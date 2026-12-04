@@ -226,6 +226,9 @@ jobs:
             echo "备份目录 $(du -sh backups | cut -f1)"
           fi
           sudo -n journalctl --vacuum-time=7d 2>&1 | tail -1 || echo "系统日志：没有 sudo 权限，跳过"
+          # 12-03 国内硬盘满（0 可用），数据库清不动：先删教材同步缓存 textbook.sync（下次部署会从 textbook 重新复制一份）
+          avail=$(df --output=avail -k / | tail -1)
+          if [ "$avail" -lt 3000000 ] && [ -d /opt/wenquest/textbook.sync ]; then rm -rf /opt/wenquest/textbook.sync && echo "硬盘快满，删了教材同步缓存 textbook.sync"; fi
           echo "之后 $(df -h / | tail -1)"
           SH
       - name: 国内镜像仓库只留最近 2 个版本（第 184 轮，只在 slim=yes 且 server=cn 时；不可恢复）
