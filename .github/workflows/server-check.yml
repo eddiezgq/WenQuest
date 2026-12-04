@@ -113,6 +113,12 @@ jobs:
             docker exec "$g" python3 -c "import urllib.request as u;print(u.urlopen(\"http://wqf-hub:8100/api/caddy/ask?domain=sewing.factory.wenquestrobotics.com\",timeout=5).read()[:200])" 2>&1 | tail -2
             docker exec "$g" python3 -c "import urllib.request as u;print(u.urlopen(\"http://wqf-hub-c-sewing:8100/api/health\",timeout=5).read()[:200])" 2>&1 | tail -2' 2>&1 \
             | sed 's/^/site: /' | while IFS= read -r l; do echo "::notice::$l"; done
+      - name: 网站打不开时查前门（12-03 国内重启后 80/443 超时）
+        if: always()
+        run: |
+          for u in https://wenquestech.online/ https://learn.wenquestech.online/login; do [ "${{ inputs.server }}" = cn ] || u=${u/wenquestech.online/wenquestrobotics.com}; echo "外部 $u $(curl -sS -o /dev/null -m 20 -w '%{http_code}' $u 2>&1 | tail -1)"; done | sed 's/^/web: /' | while IFS= read -r l; do echo "::notice::$l"; done
+          ssh "deploy@$HOST" 'uptime; ss -lnt | grep -E ":(80|443|22) " ; c=$(docker ps -a --format "{{.Names}} {{.Status}}" | grep -i caddy); echo "caddy: $c"; n=$(echo "$c" | head -1 | cut -d" " -f1); docker logs --tail 25 "$n" 2>&1 | cut -c1-300; for d in wenquestech.online learn.wenquestech.online; do echo "本机 $d $(curl -sk -o /dev/null -m 15 -w "%{http_code}" --resolve $d:443:127.0.0.1 https://$d/ 2>&1)"; done; docker ps -a --filter status=exited --filter status=restarting --format "{{.Names}} {{.Status}}" | head -20' 2>&1 \
+            | sed 's/^/web: /' | while IFS= read -r l; do echo "::notice::$l"; done
       - name: AI 助手每页都有（第 154 轮验收：从外面看页面带按钮、/assist.js 与问答接口能通）
         if: always()
         run: |
