@@ -25,7 +25,7 @@
         <div class="card-head"><h2>{{ $t('结果') }}</h2><span class="muted small">{{ busy ? $t('正在计算…') : '' }}</span></div>
         <div v-if="res" class="checks">
           <div v-for="e in res.errors" :key="e" class="err">✗ {{ $td(e) }}</div>
-          <div v-for="w in res.warnings" :key="w" class="warnline">{{ $t('！{a}', { a: w }) }}</div>
+          <div v-for="w in res.warnings" :key="w" class="warnline">{{ $t('！{a}', { a: $td(w) }) }}</div>
           <div v-if="res.ok" class="okline">{{ $t('✓ 校核通过') }}</div>
         </div>
         <table v-if="res" class="t figs"><tbody>
