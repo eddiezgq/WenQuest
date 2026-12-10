@@ -43,16 +43,27 @@ def _start(kind: str, port: int, env: dict, root: Path = ROOT) -> subprocess.Pop
     raise RuntimeError("did not start: " + kind)
 
 
+@pytest.fixture(scope="module")
+def packed(tmp_path_factory):
+    """照清单打包，服务从打包出来的文件夹起（和问渠 CAD 里一样；清单漏了文件这里就起不来）。"""
+    sys.path.insert(0, str(LA))
+    import pack
+
+    d = tmp_path_factory.mktemp("packed") / "apps"
+    pack.pack(ROOT, d)
+    return d
+
+
 @pytest.fixture
-def servers(tmp_path):
+def servers(tmp_path, packed):
     procs = []
     gp, ep, bp = _free_port(), _free_port(), _free_port()
     env = {"WQ_LOCAL_AUTH": TOKEN, "WQ_LOCAL_AI": "fake", "WQ_LOCAL_DATA": str(tmp_path / "data"),
            "WQ_GATEWAY_URL": f"http://127.0.0.1:{gp}", "EDA_SIM": "0", "EDA_THERMAL": "0"}
     try:
-        procs.append(_start("gw", gp, env))
-        procs.append(_start("eda", ep, env))
-        procs.append(_start("bearing", bp, env))
+        procs.append(_start("gw", gp, env, packed))
+        procs.append(_start("eda", ep, env, packed))
+        procs.append(_start("bearing", bp, env, packed))
         yield {"gw": gp, "eda": ep, "bearing": bp, "data": tmp_path / "data"}
     finally:
         for p in procs:

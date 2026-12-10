@@ -38,6 +38,7 @@ services/bearing/requirements.txt
 services/gateway/app/__init__.py
 services/gateway/app/ai.py
 services/gateway/app/moodle.py
+services/gateway/app/multilang.py
 services/gateway/app/session.py
 services/gateway/app/eda_ai.py
 services/gateway/app/bearing_ai.py
