@@ -24,6 +24,11 @@ on:
         description: "全量重建（不取回缓存、九本教材全查，要几个小时）。不勾 = 增量，只查改过的书（第 116 轮）"
         type: boolean
         default: false
+      target:
+        description: "上线到哪台：both（两台）/ cn（只国内）/ us（只美国）——第 187 轮"
+        type: choice
+        options: [both, cn, us]
+        default: both
   # 自动上线已停（2026-12-09 Eddie：“停止自动上线”；国内硬盘满）。要上线就手动启动：gh workflow run deploy.yml --ref main。
   # 原定时（恢复时去掉 # 即可）：
   # schedule:
@@ -512,7 +517,7 @@ jobs:
     needs: [build, textbook, webeditions]
     # 推送只跑检查，不上线（上线由每半小时的定时任务与手动触发做，见文件开头的 concurrency）。
     # the textbook checks are skipped when no book changed: deploy anyway (the books on the server stay as they are)
-    if: always() && !cancelled() && github.event_name != 'push' && needs.build.result == 'success' && needs.webeditions.result == 'success' && (needs.textbook.result == 'success' || needs.textbook.result == 'skipped')
+    if: always() && !cancelled() && github.event_name != 'push' && github.event.inputs.target != 'cn' && needs.build.result == 'success' && needs.webeditions.result == 'success' && (needs.textbook.result == 'success' || needs.textbook.result == 'skipped')
     runs-on: ubuntu-24.04
     environment: production
     env:
@@ -697,7 +702,7 @@ jobs:
   #   registry.cn-xxx.aliyuncs.com/命名空间 = 阿里云 ACR（第 34 轮）：另要 Secrets CN_REGISTRY_USER、CN_REGISTRY_PASSWORD
   mirror-cn:
     needs: build
-    if: github.event_name != 'push' && vars.CN_REGISTRY != ''
+    if: github.event_name != 'push' && github.event.inputs.target != 'us' && vars.CN_REGISTRY != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 240   # 自带仓库第一次要跨境传十几 GB；以后只传变化的层
     outputs:
