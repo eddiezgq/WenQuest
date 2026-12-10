@@ -41,6 +41,12 @@ on:
       - "docs/设计/WQ-LS/**"
       - "tools/wqls/spec_web.py"
   workflow_dispatch:
+    inputs:
+      target:
+        description: "上线到哪台：both（两台）/ cn（只国内）/ us（只美国）"
+        type: choice
+        options: [both, cn, us]
+        default: both
   # 第 183 轮（2026-11-24 Eddie “按建议”）：推送只跑检查，不上线；上线每天一次（UTC 21:13 = 北京时间 5:13、美东 16:13），
   # 和学习平台的每日上线（UTC 19:43）错开。上次成功上线以来数字工厂没有改动就不构建、不上线。要马上上线就手动启动。
   # 自动上线已停（2026-12-09 Eddie：“停止自动上线”）。要上线就手动启动。原定时：
@@ -771,6 +777,7 @@ jobs:
   deploy:
     name: 部署到服务器
     needs: [build]                          # 2026-11-08 ERP 演练不卡上线；2026-11-18 Eddie：电路板（KiCad）检查也不卡上线——照跑、出错标红，部署不等它
+    if: github.event.inputs.target != 'cn'   # 第 187 轮：手动上线可只上一台（target）
     runs-on: ubuntu-24.04   # ubuntu-latest 11-11 起换成 26.04，没有 openfoam 包
     environment: production
     env:
@@ -859,6 +866,7 @@ jobs:
   deploy-cn:
     name: 部署到国内服务器
     needs: [build]                          # 同上：不等电路板检查
+    if: github.event.inputs.target != 'us'
     runs-on: ubuntu-24.04   # ubuntu-latest 11-11 起换成 26.04，没有 openfoam 包
     environment: production
     timeout-minutes: 240          # 第一次要跨境传几 GB；以后只传变化的层
