@@ -24,13 +24,15 @@ on:
         description: "全量重建（不取回缓存、九本教材全查，要几个小时）。不勾 = 增量，只查改过的书（第 116 轮）"
         type: boolean
         default: false
-  schedule:
-    # 每天上线一次（2026-11-24 Eddie 定，原来每半小时）：推送只跑检查，部署攒一批一起上。
-    # 北京时间凌晨 3:43 / 美东下午 2:43（夏令时差一小时）。周一由下面的周更全量那次代替，所以这里不含周一。
-    # 这一档按增量来——取回缓存、只查“上次成功部署以来变动过的书”。
-    - cron: "43 19 * * 0,2-6"
-    # Weekly fresh build picks up Moodle security fixes from the stable branch.
-    - cron: "17 7 * * 1"
+  # 自动上线已停（2026-12-09 Eddie：“停止自动上线”；国内硬盘满）。要上线就手动启动：gh workflow run deploy.yml --ref main。
+  # 原定时（恢复时去掉 # 即可）：
+  # schedule:
+  #   # 每天上线一次（2026-11-24 Eddie 定，原来每半小时）：推送只跑检查，部署攒一批一起上。
+  #   # 北京时间凌晨 3:43 / 美东下午 2:43（夏令时差一小时）。周一由下面的周更全量那次代替，所以这里不含周一。
+  #   # 这一档按增量来——取回缓存、只查“上次成功部署以来变动过的书”。
+  #   - cron: "43 19 * * 0,2-6"
+  #   # Weekly fresh build picks up Moodle security fixes from the stable branch.
+  #   - cron: "17 7 * * 1"
 
 permissions:
   contents: read
