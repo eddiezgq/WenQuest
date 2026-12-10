@@ -89,9 +89,13 @@ for _ in $(seq 1 40); do
                 log "警告：ERPNext 单点登录没有配置成功（下次部署再试）："
                 tail -5 /tmp/wq-sso.log
             fi
-            # 企业版演示工厂（第 9 轮）：可用内存够才建；失败不影响教学工厂，下次部署再试
+            # 企业版演示工厂（第 9 轮）：第 187 轮起服务器默认不起（和主工厂重复），WQ_DEMO_FACTORY=1 才建；
+            # 关着时把还在跑的演示工厂容器停掉删掉（数据卷留着，要恢复把开关打开重新部署即可）
             avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
-            if [ "$avail" -lt "${DEMO_MIN_MEM_MB:-1200}" ] && ! dc exec -T erp-backend test -d sites/demo; then
+            if [ "$(envval WQ_DEMO_FACTORY)" != 1 ]; then
+                dc --profile demo rm -sf bus-demo hub-demo sim-demo bridge-demo erp-frontend-demo >/dev/null 2>&1 || true
+                log "演示工厂不起（第 187 轮；要起在 .env 写 WQ_DEMO_FACTORY=1）"
+            elif [ "$avail" -lt "${DEMO_MIN_MEM_MB:-1200}" ] && ! dc exec -T erp-backend test -d sites/demo; then
                 log "警告：可用内存只有 ${avail} MB，演示工厂暂不建（需要约 1.2 GB）。请把服务器升到 16 GB 后重新部署。"
             elif bash -c ". '$(dirname "$0")/lib.sh'; demo_setup"; then
                 log "演示工厂已就绪：https://demo.$(envval SITE_DOMAIN)"

@@ -55,6 +55,8 @@ DATA_SCHEMAS = {
                                 "set_energy"]},
         "qty": {"type": "integer", "minimum": 1}}),
     "machine.ack": _obj(["accepted"], {"accepted": {"type": "boolean"}}),
+    # 第 187 轮：有人在用页面（枢纽每分钟最多发一次，仿真车间据此暂停 / 接着跑）
+    "hub.presence": _obj([], {}),
     # 第 17 轮 C 期：仿真车间的完整状态快照（推演用），主题 wq/gearbox/machining/sim/snapshot
     "sim.snapshot": _obj(["snapshot"], {"snapshot": _obj(["t", "epoch", "wos", "machines"]), "request": STR}),
     "quality.measurement": _obj(

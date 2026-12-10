@@ -458,6 +458,24 @@ def teach_only(path):
         and not (DOMAINS_ON and any(path == p or path.startswith(p + "/") for p in DOMAIN_API))
 
 
+_PRESENCE = {"t": 0.0}
+
+
+@app.middleware("http")
+async def _presence(request: Request, call_next):
+    """第 187 轮：有人用页面（浏览器发来的请求）时，每分钟往总线发一次“有人”，仿真车间据此决定暂停还是接着跑。
+    厂与厂之间、桥接、ERPNext 回调这些程序发来的请求不算。"""
+    now = time.time()
+    if now - _PRESENCE["t"] >= 60 and request.headers.get("user-agent", "").startswith("Mozilla") \
+            and request.url.path != "/api/health" and H.bus:
+        _PRESENCE["t"] = now
+        try:
+            H.bus.publish_msg("wq/gearbox/presence", wqbus.make("hub.presence", "hub", {}, mode=DEFAULT_MODE))
+        except Exception:                       # 发不出去不影响页面
+            log.debug("presence 没发出去", exc_info=True)
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def _demo_plant_only(request: Request, call_next):
     if not DEMO_PLANT and (teach_only(request.url.path) or (request.url.path == "/api/labs" and not _labs_api.has_labs())):

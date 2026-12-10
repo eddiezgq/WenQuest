@@ -102,7 +102,7 @@ def services(c, ci_ports=None, classes=None):
         WQ_NODERED_URL="", WQ_ERPNEXT_API="http://erp-frontend-c-%s:8080" % cid,
         WQ_ERP_API_KEY="${%s:-}" % env_key(cid, "ERP_API_KEY"), WQ_ERP_API_SECRET="${%s:-}" % env_key(cid, "ERP_API_SECRET"),
         WQ_ERP_OAUTH_SECRET="${%s:-}" % env_key(cid, "ERP_OAUTH_SECRET"),
-        WQ_AI_PER_HOUR="${WQ_AI_PER_HOUR:-30}", WQ_HISTORY_DAYS="${WQ_HISTORY_DAYS:-30}", WQ_LIBRARY_DIR="/library",
+        WQ_AI_PER_HOUR="${WQ_AI_PER_HOUR:-30}", WQ_HISTORY_DAYS="${WQ_HISTORY_DAYS:-30}", WQ_ONT_EVENT_DAYS="${WQ_ONT_EVENT_DAYS:-7}", WQ_LIBRARY_DIR="/library",
         WQ_LIBRARY_ORIGINS="https://%s.factory.${SITE_DOMAIN}" % cid, WQ_PUBLIC_URL="https://%s.factory.${SITE_DOMAIN}" % cid,
         WQ_CLAUDE_KEY="${WQ_CLAUDE_KEY:-}", WQ_CLAUDE_MODEL="${WQ_CLAUDE_MODEL:-claude-sonnet-5}",
         WQ_DEEPSEEK_KEY="${WQ_DEEPSEEK_KEY:-}", WQ_DEEPSEEK_MODEL="${WQ_DEEPSEEK_MODEL:-deepseek-chat}",
@@ -118,7 +118,7 @@ def services(c, ci_ports=None, classes=None):
                      "interval": "15s", "timeout": "8s", "retries": 5, "start_period": "30s"},
         networks={"default": {}, "edge": {"aliases": ["wqf-hub-c-" + cid]}, "erp": {"aliases": ["wqf-hub-c-" + cid]}})
     s["sim-c-" + cid] = dict(app, command=["python", "sim/main.py"], depends_on=["bus-c-" + cid], environment=dict(
-        base_env, WQ_MQTT_USER="sim", WQ_MQTT_PASSWORD="${WQ_MQTT_SIM_PASSWORD:?}", WQ_SIM_SPEED="${WQ_SIM_SPEED:-20}",
+        base_env, WQ_MQTT_USER="sim", WQ_MQTT_PASSWORD="${WQ_MQTT_SIM_PASSWORD:?}", WQ_SIM_SPEED="${WQ_SIM_SPEED:-20}", WQ_SIM_IDLE_MIN="${WQ_SIM_IDLE_MIN:-30}",
         WQ_OPENPLC_CHECK_URL="http://openplc:8300"))
     s["bridge-c-" + cid] = {"image": "${FACTORY_BRIDGE_IMAGE:?FACTORY_BRIDGE_IMAGE}", "restart": "unless-stopped", "logging": log,
                             "depends_on": ["bus-c-" + cid], "networks": ["default", "erp"],

@@ -3,7 +3,9 @@
 
 环境变量：WQ_MQTT_HOST / WQ_MQTT_PORT、WQ_MODE（teach / prod）、
 WQ_SIM_SPEED（倍速，默认 20：1 分钟真实时间 = 20 分钟仿真时间）、
-WQ_SIM_AUTOSTART（1 = 派工即开工，不等终端点“开工”）、WQ_TZ（工厂所在时区）。
+WQ_SIM_AUTOSTART（1 = 派工即开工，不等终端点“开工”）、WQ_TZ（工厂所在时区）、
+WQ_SIM_IDLE_MIN（第 187 轮：这么多分钟没人用页面、也没有指令，就暂停仿真时间，有人来自动接着跑；0 = 不暂停，默认 0）。
+枢纽在有人用页面时每分钟往 wq/gearbox/presence 发一次“有人”。
 
 仿真器自身的指令发到 wq/gearbox/machining/sim/cmd（仅教学模式）：
   load_scenario  重新开始并载入“实验 7”教学情景（历史库应先由工作台清空）
@@ -30,6 +32,7 @@ from sim.engine import Clock, Engine  # noqa: E402
 from sim import scenario  # noqa: E402
 
 log = logging.getLogger("sim")
+PRESENCE = "wq/gearbox/presence"          # 第 187 轮：枢纽在有人用页面时发
 
 
 class Service:
@@ -37,6 +40,8 @@ class Service:
         self.mode = os.environ.get("WQ_MODE", "teach")
         self.speed = float(os.environ.get("WQ_SIM_SPEED", "20"))
         self.auto = os.environ.get("WQ_SIM_AUTOSTART", "0") == "1"
+        self.idle_s = float(os.environ.get("WQ_SIM_IDLE_MIN", "0") or 0) * 60
+        self.last_seen = time.time()
         self.tz = os.environ.get("WQ_TZ", "America/New_York")
         self.bus = Bus("wq-sim", mode=self.mode)
         self.inbox = queue.Queue()
@@ -130,8 +135,25 @@ class Service:
             return True, "措施已实施" + ("" if gone else "（数据是否改善请看后续零件）")
         return False, "仿真器不支持指令 " + str(cmd)
 
+    def seen(self):
+        """有人用页面或来了指令：记下时间；暂停着就接着跑。"""
+        self.last_seen = time.time()
+        if self.eng.clock.paused:
+            self.eng.clock.resume()
+            log.info("有人来了，仿真接着跑")
+
+    def idle(self):
+        """开了 WQ_SIM_IDLE_MIN 且这么久没人：暂停仿真时间，返回 True。"""
+        if not self.idle_s or time.time() - self.last_seen < self.idle_s:
+            return False
+        if not self.eng.clock.paused:
+            self.eng.clock.pause()
+            log.info("%.0f 分钟没人用，仿真暂停", self.idle_s / 60)
+        return True
+
     def run(self):
         self.bus.subscribe("wq/gearbox/+/+/cmd", lambda t, m: self.inbox.put((t, m)))
+        self.bus.subscribe(PRESENCE, lambda t, m: self.seen())
         self.bus.start()
         log.info("仿真车间已接总线 %s:%s，模式 %s，倍速 %s，自动开工 %s",
                  self.bus.host, self.bus.port, self.mode, self.speed, self.auto)
@@ -143,6 +165,7 @@ class Service:
                 try:
                     while True:
                         t, m = self.inbox.get_nowait()
+                        self.seen()
                         unit = t.split("/")[3]
                         if self.vplc.handle(unit, m):
                             log.info("虚拟 PLC：%s 收到程序（班次 %s）", unit, m["data"].get("run_id"))
@@ -159,6 +182,9 @@ class Service:
                         log.info("指令 %s %s → %s %s", unit, m["data"].get("command"), ok, reason)
                 except queue.Empty:
                     pass
+                if self.idle():
+                    time.sleep(0.5)
+                    continue
                 self.eng.run_due()
                 time.sleep(0.05)
         except KeyboardInterrupt:

@@ -95,11 +95,25 @@ class Clock:
         self.t0_wall = wall()
         self.t0_sim = 0.0
 
+    paused = False
+
     def now(self):
+        if self.paused:
+            return self.t0_sim
         return self.t0_sim + (self.wall() - self.t0_wall) * self.speed
 
     def set_speed(self, speed):
         self.t0_sim, self.t0_wall, self.speed = self.now(), self.wall(), float(speed)
+
+    def pause(self):
+        """停住仿真时间（第 187 轮：没人用时暂停，不再空转记事件）。"""
+        if not self.paused:
+            self.t0_sim, self.paused = self.now(), True
+
+    def resume(self):
+        """从停住的那一刻接着走，不补跑停着的这段。"""
+        if self.paused:
+            self.t0_wall, self.paused = self.wall(), False
 
 
 class Part:

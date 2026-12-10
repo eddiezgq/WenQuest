@@ -145,33 +145,10 @@ erp.{$SITE_DOMAIN} {
 	}
 }
 
-# 数字工厂企业版演示工厂（第 9 轮）：生产模式，与教学工厂隔离；ERPNext 用 demo 站点
-demo.{$SITE_DOMAIN} {
+# 数字工厂企业版演示工厂（第 9 轮）：第 187 轮起服务器不再起（和主工厂重复），旧网址转到主工厂
+demo.{$SITE_DOMAIN}, demo-erp.{$SITE_DOMAIN} {
 	import security_headers
-	encode zstd gzip
-	request_body {
-		max_size 60MB
-	}
-	import assist_widget
-	handle /mqtt* {
-		reverse_proxy wqf-bus-demo:9001
-	}
-	handle {
-		reverse_proxy wqf-hub-demo:8100
-	}
-}
-
-demo-erp.{$SITE_DOMAIN} {
-	import security_headers
-	encode zstd gzip
-	request_body {
-		max_size 60MB
-	}
-	reverse_proxy wqf-erp-demo:8080 {
-		transport http {
-			read_timeout 300s
-		}
-	}
+	redir https://factory.{$SITE_DOMAIN}{uri} 302
 }
 
 # 数字工厂班级（小组）工厂（第 10 轮）：每个班一座独立的教学工厂，编号在 factory/deploy/classes.yaml

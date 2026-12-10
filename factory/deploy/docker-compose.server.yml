@@ -93,6 +93,7 @@ services:
       WQ_ERP_OAUTH_SECRET: ${WQ_ERP_OAUTH_SECRET:-}
       WQ_AI_PER_HOUR: ${WQ_AI_PER_HOUR:-30}
       WQ_HISTORY_DAYS: ${WQ_HISTORY_DAYS:-30}
+      WQ_ONT_EVENT_DAYS: ${WQ_ONT_EVENT_DAYS:-7}        # 第 187 轮：事件明细只留 7 天（原默认 30 天，各厂 2G+）
       WQ_LIBRARY_DIR: /library
       WQ_LIBRARY_ORIGINS: https://learn.${SITE_DOMAIN},https://factory.${SITE_DOMAIN}
       WQ_FACTORY_READ_KEY: ${WQ_FACTORY_READ_KEY:-}      # 课程接口只读钥匙（第 4 轮 C2）
@@ -138,6 +139,7 @@ services:
       WQ_MQTT_USER: sim
       WQ_MQTT_PASSWORD: ${WQ_MQTT_SIM_PASSWORD:?}
       WQ_SIM_SPEED: ${WQ_SIM_SPEED:-20}
+      WQ_SIM_IDLE_MIN: ${WQ_SIM_IDLE_MIN:-30}            # 第 187 轮：30 分钟没人用就暂停，有人来自动接着跑
       WQ_OPENPLC_CHECK_URL: http://openplc:8300          # 虚拟 PLC 的 OpenPLC 兼容性检查（第 18 轮第 8 步）
     depends_on: [bus]
 
@@ -188,6 +190,7 @@ services:
   # ------------------------------------------------------------------ 企业版演示工厂（第 9 轮）：生产模式，与教学工厂完全隔离
   # 总线、枢纽、仿真、桥接另起一组（-demo）；历史库在同一数据库服务器的 wq_demo 库；ERPNext 用同一套程序里的 demo 站点
   bus-demo:
+    profiles: [demo]                                  # 第 187 轮：服务器不再起演示工厂（和主工厂重复）
     image: ${FACTORY_MQTT_IMAGE:-eclipse-mosquitto:2.0.20}
     restart: unless-stopped
     logging: *logging
@@ -199,6 +202,7 @@ services:
       edge: { aliases: [wqf-bus-demo] }
 
   hub-demo:
+    profiles: [demo]                                  # 第 187 轮：服务器不再起演示工厂（和主工厂重复）
     <<: *app
     environment:
       <<: *demo-env
@@ -217,6 +221,7 @@ services:
       WQ_ERP_OAUTH_SECRET: ${WQ_DEMO_ERP_OAUTH_SECRET:-}
       WQ_AI_PER_HOUR: ${WQ_AI_PER_HOUR:-30}
       WQ_HISTORY_DAYS: ${WQ_HISTORY_DAYS:-30}
+      WQ_ONT_EVENT_DAYS: ${WQ_ONT_EVENT_DAYS:-7}        # 第 187 轮：事件明细只留 7 天（原默认 30 天，各厂 2G+）
       WQ_LIBRARY_DIR: /library
       WQ_LIBRARY_ORIGINS: https://demo.${SITE_DOMAIN}
       WQ_PUBLIC_URL: https://demo.${SITE_DOMAIN}
@@ -249,6 +254,7 @@ services:
       erp: { aliases: [wqf-hub-demo] }
 
   sim-demo:
+    profiles: [demo]                                  # 第 187 轮：服务器不再起演示工厂（和主工厂重复）
     <<: *app
     command: ["python", "sim/main.py"]
     environment:
@@ -260,6 +266,7 @@ services:
     depends_on: [bus-demo]
 
   bridge-demo:
+    profiles: [demo]                                  # 第 187 轮：服务器不再起演示工厂（和主工厂重复）
     image: ${FACTORY_BRIDGE_IMAGE:?FACTORY_BRIDGE_IMAGE}
     restart: unless-stopped
     logging: *logging
@@ -280,6 +287,7 @@ services:
 
   # ERPNext demo 站点的网页入口：同一套 ERPNext 程序，按站点名 demo 服务
   erp-frontend-demo:
+    profiles: [demo]                                  # 第 187 轮：服务器不再起演示工厂（和主工厂重复）
     <<: *erpnext
     command: ["nginx-entrypoint.sh"]
     environment:

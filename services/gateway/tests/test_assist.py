@@ -113,4 +113,8 @@ def test_every_site_page_has_the_assistant():
     assert not cn or cn == ["404.html"], f"国内官网缺：{cn}"
     assert '<script src="/assist.js" defer></script>' in (root / "factory/digital/web/index.html").read_text(encoding="utf-8")
     caddy = (root / "deploy/Caddyfile").read_text(encoding="utf-8")
-    assert caddy.count("import assist_widget") >= 3
+    # 数字工厂的每个网址都带助手：主工厂、工业园各厂（第 187 轮起演示工厂不再起，demo. 转到主工厂）
+    import re as _re
+    for host in ("factory.{$SITE_DOMAIN}", "*.factory.{$SITE_DOMAIN}"):
+        block = _re.search(_re.escape(host) + r" \{(.*?)\n\}", caddy, _re.S)
+        assert block and "import assist_widget" in block.group(1), host

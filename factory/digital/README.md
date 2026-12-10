@@ -45,6 +45,8 @@ ERPNext 沿用上一级目录 `factory` 里的那套（端口 8090，数据由 `
 
 停止：`docker compose down`（数据保留）；连数据一起清掉：`docker compose down -v`。
 
+**一键启动（第 187 轮）**：`.\install-local.ps1`（问渠减速器厂）或 `.\install-local.ps1 -Plant robot`（工业园某座厂），自动用模拟 ERPNext，见 `docs/帮助/数字工厂本机版.md`。
+
 **更新到最新版本**：在 `factory\digital` 目录运行 `.\update.ps1`（拉取 GitHub 上的最新代码、重新构建并启动）。数字工厂的代码在问渠仓库的 `factory/` 目录；只改这里时，GitHub 不会重新部署学习平台的服务器。
 
 ## 三、日常使用
