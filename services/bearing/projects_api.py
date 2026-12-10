@@ -47,8 +47,14 @@ def client() -> httpx.Client:
     return _CLIENT[0]
 
 
+LOCAL_AUTH = os.environ.get("WQ_LOCAL_AUTH", "")  # 第 187 轮：问渠 CAD 里本机运行时，转给本机网关的口令
+
+
 def _headers(request: Request) -> dict:
-    return {k: request.headers[k] for k in ("cookie", "authorization") if request.headers.get(k)}
+    h = {k: request.headers[k] for k in ("cookie", "authorization") if request.headers.get(k)}
+    if not h and LOCAL_AUTH:
+        h = {"authorization": "Bearer " + LOCAL_AUTH}
+    return h
 
 
 def identity(request: Request) -> dict:

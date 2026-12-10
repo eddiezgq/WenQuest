@@ -1,0 +1,10 @@
+# 第 187 轮：本机运行问渠电子、问渠轴承要的 Python 包（版本照 services/eda、services/bearing 的 requirements）
+fastapi==0.141.1
+uvicorn==0.46.0
+httpx==0.28.1
+python-multipart==0.0.26
+shapely==2.1.2
+gerbonara==1.6.3
+openpyxl==3.1.5
+scipy>=1.13
+cryptography>=42
