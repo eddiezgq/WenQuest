@@ -75,7 +75,7 @@ chains:
 characteristics:
 - id: P1
   name: 针杆孔轴线对旋梭轴孔轴线的位置度
-  spec: Ø0.05，即 y 向偏离 ±0.025（针杆轴线与旋梭轴线垂直相交）
+  spec: Ø0.05（针杆轴线与旋梭轴线垂直相交）
   nominal: 0.0
   es: 0.025
   ei: -0.025
@@ -182,14 +182,14 @@ characteristics:
   key: true
 - id: P12
   name: 旋梭轴孔对下轴公共轴线 D 的平行度
-  spec: 0.012/100（斜齿轮 6 级的轴线平行度）
+  spec: 0.012/100，公差带为两平行平面（斜齿轮 6 级的轴线平行度）
   nominal: 0.0
   es: 0.012
   ei: 0.0
   kind: geo
 - id: P13
   name: 上轴 B 对下轴 D 的平行度
-  spec: 0.03/300（同步带两轮对齐）
+  spec: 0.03/300，公差带为两平行平面，两个方向各一（同步带两轮对齐）
   nominal: 0.0
   es: 0.03
   ei: 0.0
@@ -211,7 +211,7 @@ characteristics:
   kind: geo
 - id: P16
   name: 电机法兰端面对 B 的垂直度
-  spec: '0.02'
+  spec: 0.02；端面 Ra 1.6
   nominal: 0.0
   es: 0.02
   ei: 0.0
@@ -279,7 +279,7 @@ characteristics:
   kind: dim
 - id: P27
   name: 送布摆轴、抬牙摆轴、调节器轴的位置
-  spec: 对旋梭轴孔 ± 0.1（y、z）；F、L 对下轴公共轴线 D 的平行度 0.05/100
+  spec: 对旋梭轴孔 ± 0.1（y、z）；F、L 对下轴公共轴线 D 的平行度 0.05/100，公差带为两平行平面
   kind: other
 - id: P28
   name: 压脚与操纵件的轴孔、销孔（G4.7）

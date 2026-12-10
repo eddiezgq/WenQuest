@@ -131,7 +131,7 @@ def upper():
         dict(id="C8", name="铸件质量", spec="HT250：硬度 190–240 HBW；首件 X 光检查电机座、立柱脚、针杆导套座无缩松；"
              "首件三坐标测机臂顶分油块平台处（x 170…200、y ±9）铸出顶面高度 ≥ 251.5（平台 z 250.0 的余量不少于 1.5，G8.0 第 7 步）", kind="other"),
         dict(id="C9", name="压脚杆导套孔（上、下）", spec="2 × Ø12 H7（+0.018/0），Ra 1.6；轴线 x −16、y 6（G4.7）", nominal=12, es=0.018, ei=0.0, kind="dim", key=True),
-        dict(id="C10", name="压脚杆孔对针杆孔的平行度", spec="0.03/100（同一次装夹由机床保证）", nominal=0.0, es=0.03, ei=0.0, kind="geo"),
+        dict(id="C10", name="压脚杆孔对针杆孔的平行度", spec="0.03/100，公差带为两平行平面（同一次装夹由机床保证）", nominal=0.0, es=0.03, ei=0.0, kind="geo"),
     ]
     holes = {
         "前轴承孔（粗）": [("铸出", 30.0, 0.6, -0.6), (20, 34.0, 0.1, 0.0)],
@@ -262,7 +262,7 @@ def lower():
         dict(id="C3", name="机座高度（A 到顶面）", spec="62 ± 0.05", nominal=62, es=0.05, ei=-0.05, kind="dim", key=True, qms="机座高度 Bed height (mm)"),
         dict(id="C4", name="针板座", spec="深 2.5 ± 0.03，平面度 0.03，对 A 平行度 0.03", nominal=2.5, es=0.03, ei=-0.03, kind="dim", key=True),
         dict(id="C5", name="滑板座", spec="深 1.5 ± 0.05", nominal=1.5, es=0.05, ei=-0.05, kind="dim"),
-        dict(id="C6", name="工艺孔（底边法兰）", spec="2 × Ø10 H7（+0.015/0），中心距 507.9 ± 0.02：合件精加工（工序 70）和检测的基准", nominal=10, es=0.015, ei=0.0,
+        dict(id="C6", name="工艺孔（底边法兰）", spec="2 × Ø10 H7（+0.015/0），中心距 507.86 ± 0.02：合件精加工（工序 70）和检测的基准", nominal=10, es=0.015, ei=0.0,
              kind="dim", key=True),
         dict(id="C7", name="螺钉过孔与锪平", spec="4 × Ø11，背面锪平 Ø18 深 1.5", kind="other"),
         dict(id="C8", name="螺纹孔与铰链孔", spec="4 × M3-6H（针板）；2 × Ø8.2 H11 铰链销孔", kind="other"),
@@ -283,7 +283,7 @@ def lower():
     o10["steps"] = [
         step(1, "粗铣底面 A（3 → 0.8）", "T01", "G08", face_mill(100, 10, 160, 0.18, 197, 522, 2.2), vc=160, f=1.8, ap=2.2),
         step(2, "半精铣底面 A（留 0.3），平面度 0.05", "T01", "G09", face_mill(100, 10, 200, 0.10, 197, 522, 0.5), vc=200, f=1.0, ap=0.5),
-        step(3, "定心、钻、扩、铰两个工艺孔 Ø10 H7（底边法兰对角，中心距 507.9 ± 0.02）", "T03", "G04",
+        step(3, "定心、钻、扩、铰两个工艺孔 Ø10 H7（底边法兰对角，中心距 507.86 ± 0.02）", "T03", "G04",
              {"tb": drill(9.5, 0.2, 70, 8, 2)["tb"] + bore(9.85, 0.15, 60, 8)["tb"] * 2 + bore(10, 0.3, 12, 8)["tb"] * 2}, vc=70, f=0.2),
     ]
     o10["inspect"] = [dict(char="底面 A 平面度 0.05", gauge="G09", freq="首件、每 10 件"), dict(char="工艺孔 Ø10 H7（C6）", gauge="G04", freq="每件")]
@@ -382,7 +382,7 @@ def pair():
         dict(id="G17", name="0.02 塞尺"),
     ]
     chars = [
-        dict(id="P1", name="针杆孔轴线对旋梭轴孔轴线的位置度", spec="Ø0.05，即 y 向偏离 ±0.025（针杆轴线与旋梭轴线垂直相交）", nominal=0.0, es=0.025, ei=-0.025,
+        dict(id="P1", name="针杆孔轴线对旋梭轴孔轴线的位置度", spec="Ø0.05（针杆轴线与旋梭轴线垂直相交）", nominal=0.0, es=0.025, ei=-0.025,
              kind="geo", key=True),
         dict(id="P2", name="针杆孔轴线对上轴孔公共轴线 B 的位置度", spec="Ø0.05（针杆轴线与 B 垂直相交，x = 0）", nominal=0.0, es=0.05, ei=0.0, kind="geo", key=True),
         dict(id="P3", name="前轴承孔（6203）", spec="Ø40 H7（+0.025/0），Ra 1.6", nominal=40, es=0.025, ei=0.0, kind="dim", key=True,
@@ -399,11 +399,11 @@ def pair():
         dict(id="P9", name="旋梭轴孔", spec="Ø14 H7（+0.018/0），Ra 1.6（压两个铜套）", nominal=14, es=0.018, ei=0.0, kind="dim", key=True),
         dict(id="P10", name="旋梭轴孔中心高（到底面 A）", spec="40.5 ± 0.05", nominal=40.5, es=0.05, ei=-0.05, kind="dim"),
         dict(id="P11", name="齿轮中心距（旋梭轴孔—下轴孔）", spec="31.058 ± 0.015", nominal=31.058, es=0.015, ei=-0.015, kind="dim", key=True),
-        dict(id="P12", name="旋梭轴孔对下轴公共轴线 D 的平行度", spec="0.012/100（斜齿轮 6 级的轴线平行度）", nominal=0.0, es=0.012, ei=0.0, kind="geo"),
-        dict(id="P13", name="上轴 B 对下轴 D 的平行度", spec="0.03/300（同步带两轮对齐）", nominal=0.0, es=0.03, ei=0.0, kind="geo"),
+        dict(id="P12", name="旋梭轴孔对下轴公共轴线 D 的平行度", spec="0.012/100，公差带为两平行平面（斜齿轮 6 级的轴线平行度）", nominal=0.0, es=0.012, ei=0.0, kind="geo"),
+        dict(id="P13", name="上轴 B 对下轴 D 的平行度", spec="0.03/300，公差带为两平行平面，两个方向各一（同步带两轮对齐）", nominal=0.0, es=0.03, ei=0.0, kind="geo"),
         dict(id="P14", name="电机止口", spec="Ø52 h7（0/−0.030），Ra 1.6", nominal=52, es=0.0, ei=-0.030, kind="dim", key=True),
         dict(id="P15", name="电机止口对 B 的同轴度", spec="Ø0.03", nominal=0.0, es=0.03, ei=0.0, kind="geo"),
-        dict(id="P16", name="电机法兰端面对 B 的垂直度", spec="0.02", nominal=0.0, es=0.02, ei=0.0, kind="geo"),
+        dict(id="P16", name="电机法兰端面对 B 的垂直度", spec="0.02；端面 Ra 1.6", nominal=0.0, es=0.02, ei=0.0, kind="geo"),
         dict(id="P17", name="针杆轴线对针板座（合箱找正）", spec="Ø0.1：找正检棒插进针板孔基准检具的 Ø12 H6 衬套", nominal=0.0, es=0.1, ei=0.0, kind="geo"),
         dict(id="P18", name="合箱：接合面贴合、螺钉、锥销", spec="0.02 塞尺塞不进；4 × M10（10.9 级）45 N·m 对角两次拧紧；2 × 锥销 10 × 40（GB/T 117，1:50）红丹接触 ≥ 75%、露出 3–4 mm",
              kind="other", key=True),
@@ -416,7 +416,7 @@ def pair():
         dict(id="P24", name="抬牙摆轴孔", spec="前 Ø16 H7（+0.018/0）、后 Ø14 H7（+0.018/0），Ra 1.6", nominal=14, es=0.018, ei=0.0, kind="dim", key=True),
         dict(id="P25", name="抬牙摆轴两孔同轴度", spec="Ø0.03（公共轴线 L）", nominal=0.0, es=0.03, ei=0.0, kind="geo"),
         dict(id="P26", name="调节器轴孔", spec="Ø10 H7（+0.015/0），Ra 1.6", nominal=10, es=0.015, ei=0.0, kind="dim"),
-        dict(id="P27", name="送布摆轴、抬牙摆轴、调节器轴的位置", spec="对旋梭轴孔 ± 0.1（y、z）；F、L 对下轴公共轴线 D 的平行度 0.05/100", kind="other"),
+        dict(id="P27", name="送布摆轴、抬牙摆轴、调节器轴的位置", spec="对旋梭轴孔 ± 0.1（y、z）；F、L 对下轴公共轴线 D 的平行度 0.05/100，公差带为两平行平面", kind="other"),
         dict(id="P28", name="压脚与操纵件的轴孔、销孔（G4.7）", spec="夹线柱 Ø5 H7；针距旋钮、倒缝扳手、手抬扳手轴孔 Ø8 H7；松线轴、C1、C2、松线拨杆 Ø6 H7；位置 ± 0.1",
              nominal=6, es=0.012, ei=0.0, kind="dim"),
         dict(id="P29", name="调压螺钉孔", spec="M18 × 1.5-6H 螺纹深 15（机头顶，压脚杆轴线上）", kind="other"),

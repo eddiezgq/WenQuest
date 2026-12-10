@@ -100,7 +100,7 @@ characteristics:
   key: true
 - id: C10
   name: 压脚杆孔对针杆孔的平行度
-  spec: 0.03/100（同一次装夹由机床保证）
+  spec: 0.03/100，公差带为两平行平面（同一次装夹由机床保证）
   nominal: 0.0
   es: 0.03
   ei: 0.0

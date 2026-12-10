@@ -148,7 +148,7 @@ def lower_part(step: Path) -> Sheet:
     sh.leader_note(pp, (pp[0] - 10, pp[1] + 50), "2 × Ø10 H7 工艺孔（底边法兰）")
     sh.dim(tv, (-94.4, -30.0, 0), (401.4, -30.0, 0), "495.8", offset=-60)
     sh.dim(tv, (401.4, -30.0, 0), (401.4, 80.0, 0), "110", offset=-15, orient="v")
-    sh.dim(tv, (-94.4, -30.0, 0), (401.4, 80.0, 0), "507.9 ± 0.02", orient="a", offset=-8)
+    sh.dim(tv, (-94.4, -30.0, 0), (401.4, 80.0, 0), "507.86 ± 0.02", orient="a", offset=-8)
     for (x, y) in ((-27, -17), (27, -17), (-27, 17), (27, 17)):
         sh.center_mark(tv, (x, y, 0), 1.25)
     sh.roughness_rest((505, 42), "Ra 12.5")
@@ -408,13 +408,13 @@ def fixture_p70_sheet(step_u: Path, step_l: Path) -> Sheet:
     sh.view(shapes, "left", scale=0.2, ref3=(153, 27, 20), at=(320, 140), hidden=False, phantom=[u, lo])
     sh.balloon_row(fv, [(n, (s_.center().X, s_.center().Y, s_.center().Z)) for n, _, _, _, _, s_ in parts], along="x", at=48, gap=12)
     sh.dim(fv, (-130, 0, -222), (-130, 0, -62), "160", offset=20, orient="v")
-    sh.dim(tv, (LOWER_PINS[0][0], LOWER_PINS[0][1], 0), (LOWER_PINS[1][0], LOWER_PINS[1][1], 0), "507.9 ± 0.005", orient="a", offset=10)
+    sh.dim(tv, (LOWER_PINS[0][0], LOWER_PINS[0][1], 0), (LOWER_PINS[1][0], LOWER_PINS[1][1], 0), "507.86 ± 0.005", orient="a", offset=10)
     sh.bom([(n, code, name, q, m, "") for n, code, name, q, m, _ in parts])
     sh.requirements([
         "定位：下件底面 A 放在 4 个支承钉上（限 3 个自由度），两工艺孔 Ø10 H7 套液压圆柱涨销和削边涨销（零间隙，限 3 个）。",
         "夹紧：4 个液压回转压板压在机座顶面四角，正对下面的支承钉，不产生弯矩。最大的外力是工序 70 第 1 步从下往上钻锥销孔，"
         "约 650 N，取安全系数 2.07、减去合件重 238 N，需要 1.1 kN；4 MPa 时每个 1.4 kN（计算见 精度分析.json fixture_pair）。精镗前油压降到 40%。",
-        "支承钉顶面等高 0.005，对过渡板底面平行度 0.005；两涨销中心距 507.9 ± 0.005。",
+        "支承钉顶面等高 0.005，对过渡板底面平行度 0.005；两涨销中心距 507.86 ± 0.005。",
         "框架高 160，中间空着：直角铣头放在机座底下，向上钻铰锥销孔。工序 L30（下件单独粗镗）也用本夹具。",
         "两个旋转导向套（预紧角接触轴承，内孔 Ø17）翻上后，轴线对主轴同轴 0.002（在机用检棒调整）：右支架给上轴镗杆（B 0°），"
         "左支架给下轴镗杆（B 180°）；不用时翻下，让开另一端的加工。",
