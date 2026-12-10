@@ -529,6 +529,32 @@ def test_explain_covers_every_line(plan, shaft, plate_step):
         assert "程序头" in kinds and ("M30" in kinds)
 
 
+def test_explain_keeps_rule_risks_when_model_answers(plan, shaft):
+    """第 186 轮：接了模型以后，规则写的风险提示（首件试切等）一条不丢，模型的只往后加、不重复。"""
+    from hub import cam_ai as A
+    design = cam.design_profile(shaft[0]["segments"], shaft[0]["chamfer"])
+    spec = J.plan_turn(plan, 20, design, 1)
+    progs = J.generate(spec)
+    nc = progs[0]["gcode"]
+    job = {"spec": spec, "programs": progs}
+    rules = A.rules_explain(job, 0, nc)["risks"]
+    assert any("首件试切" in r for r in rules)
+
+    class FakeLLM:
+        name = "fake"
+
+        def available(self):
+            return True
+
+        def run(self, system, messages, tools, call_tool, max_turns=2):
+            call_tool("explain_program", {"blocks": [{"index": 0, "text": "程序头"}],
+                                          "risks": ["夹持长度不够时注意让刀", rules[0], "  "]})
+
+    e = A.explain(FakeLLM(), job, 0, nc)
+    assert e["risks"][:len(rules)] == rules                       # 规则的全在、顺序不变
+    assert e["risks"][len(rules):] == ["夹持长度不够时注意让刀"]     # 模型的追加在后，重复的、空的不加
+    assert e["engine"] == "fake"
+
 def test_cutting_power_check(plan, shaft):
     """与工艺规程同一张 Kienzle 表：45 钢 kc1.1 = 2220 MPa、mc = 0.14；ap 2.5、f 0.3、vc 120 → 约 3.94 kW"""
     design = cam.design_profile(shaft[0]["segments"], shaft[0]["chamfer"])

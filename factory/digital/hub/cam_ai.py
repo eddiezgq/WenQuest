@@ -341,6 +341,9 @@ def explain(llm, job, k, nc):
     for i, b in enumerate(base["blocks"]):
         if texts.get(i):
             b["text"] = texts[i]
-    risks = [r for r in got.get("risks") or [] if isinstance(r, str) and r.strip()]
-    return {"blocks": base["blocks"], "risks": base["risks"][:len(job["programs"][k].get("checks") or [])] + risks or base["risks"],
-            "engine": llm.name}
+    # 第 186 轮（cam-ai-textbook ADR-0163 §7）：规则写的风险提示（首件试切、刀补、切深……）一条不删，模型只往后追加不重复的
+    risks = list(base["risks"])
+    for r in got.get("risks") or []:
+        if isinstance(r, str) and r.strip() and r.strip() not in risks:
+            risks.append(r.strip())
+    return {"blocks": base["blocks"], "risks": risks, "engine": llm.name}
