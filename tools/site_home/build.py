@@ -132,6 +132,98 @@ def video_cfg(cat):
     return json.dumps({"pinned": v.get("sewing_pinned", [])}, ensure_ascii=False)
 
 
+# 第 189 轮：编号产品清单（/01–/06），短片由 tools/site_home/media.py 剪出，鼠标移上去（手机点开）才加载
+PRODUCTS = [
+    ("quality", "质量与流程", "Quality and workflows",
+     "不合格、8D、纠正预防，ISO 9001 / 13485 过程包；任何表单都能配审批流程（OA）；签字留痕、只增不改",
+     "Nonconformance, 8D and CAPA, ISO 9001 / 13485 process packs; approval workflows for any form; signatures and an append-only trail"),
+    ("erp", "ERP", "ERP",
+     "基于开源 ERPNext：订单、物料、库存、采购、生产、成本；从采购到收款一条链的看板",
+     "Built on open-source ERPNext: orders, items, inventory, purchasing, production, cost; one dashboard from purchase order to payment"),
+    ("shopfloor", "车间与追溯", "Shop floor and traceability",
+     "生产记录逐步判定、扫码与标签、模拟召回；批次拆合与返工谱系在开发中",
+     "Production records judged step by step, scanning and labels, mock recalls; lot split, merge and rework genealogy in development"),
+    ("cad", "问渠 CAD", "WenQuest CAD",
+     "基于 FreeCAD 的零件、装配、工程图；零件库与 AI 选型，校核由程序判断，缺数据报“未知”",
+     "Parts, assemblies and drawings on FreeCAD; a parts library with AI selection, checks decided by code, missing data reported as unknown"),
+    ("cam", "问渠 CAM", "WenQuest CAM",
+     "车铣编程、仿真，FANUC、西门子、海德汉、马扎克、大隈等后处理，按机床回读核对",
+     "Turning and milling, simulation, posts for FANUC, Siemens, Heidenhain, Mazak, Okuma and more, verified by read-back"),
+    ("sim", "仿真：多体动力学与有限元", "Simulation: multibody dynamics and FEA",
+     "装配体直接算动力学，结果与手算逐项核对；有限元算应力、变形、模态与疲劳",
+     "Dynamics straight from the assembly, checked against hand calculation; FEA for stress, deflection, modes and fatigue"),
+]
+
+
+def products_html():
+    rows = []
+    for i, (key, zh, en, dzh, den) in enumerate(PRODUCTS, 1):
+        rows.append(
+            f'      <details class="prow" data-clip="/media/home/p-{key}.mp4">'
+            f'<summary><span class="pno">/0{i}</span><b>{T(zh, en)}</b><span class="pdesc">{T(dzh, den)}</span></summary>'
+            f'<div class="pmedia"><video muted loop playsinline preload="none" poster="/media/home/p-{key}.jpg" '
+            f'aria-label="{zh} / {en}"></video></div></details>')
+    return "\n".join(rows)
+
+
+def proof_html():
+    """实测卡片：只读 site/data/proof.json（tools/site_home/proof.py 生成），没有就不出卡片。"""
+    import html as H
+    import json
+    p = ROOT / "site" / "data" / "proof.json"
+    if not p.exists():
+        return "", ""
+    d = json.loads(p.read_text(encoding="utf-8"))
+    cards = []
+    for c in d["cards"]:
+        body = f'<b>{H.escape(c["big"])}</b><span>{T(H.escape(c["zh"]), H.escape(c["en"]))}</span>'
+        if c.get("src"):
+            cards.append(f'        <a class="pcard" href="{H.escape(c["src"])}">{body}</a>')
+        else:
+            cards.append(f'        <div class="pcard">{body}</div>')
+    return "\n".join(cards), d["asof"]
+
+
+HOME_JS = """<script>
+(function () {
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var save = navigator.connection && navigator.connection.saveData;
+  // 首屏视频：减少动态效果、省流量模式只显示封面；小屏用 854 版；一直有暂停按钮
+  var v = document.getElementById("heroVideo"), pb = document.getElementById("heroPause");
+  if (v && !calm && !save) {
+    v.src = innerWidth < 900 ? v.dataset.srcSmall : v.dataset.src;
+    v.play().then(function () { pb.hidden = false; }).catch(function () {});
+    pb.onclick = function () {
+      if (v.paused) { v.play(); pb.classList.remove("on"); } else { v.pause(); pb.classList.add("on"); }
+    };
+  }
+  // 专题大图：点横条换图
+  var tabs = document.querySelectorAll(".ftabs [data-f]"), bigs = document.querySelectorAll(".fbig");
+  tabs.forEach(function (t) {
+    t.onclick = function () {
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+      bigs.forEach(function (b) { b.hidden = b.dataset.f !== t.dataset.f; });
+    };
+  });
+  // 产品清单：打开（点）或鼠标移上去才加载短片并播放
+  var rows = document.querySelectorAll(".prow");
+  function play(r) {
+    var vid = r.querySelector("video");
+    if (!vid.src) vid.src = r.dataset.clip;
+    if (!calm) vid.play().catch(function () {});
+  }
+  rows.forEach(function (r) {
+    r.addEventListener("toggle", function () { if (r.open) play(r); else r.querySelector("video").pause(); });
+    r.addEventListener("mouseenter", function () {
+      if (!matchMedia("(hover: hover)").matches) return;
+      rows.forEach(function (o) { if (o !== r) o.open = false; });
+      r.open = true;
+    });
+  });
+})();
+</script>"""
+
+
 def page(body, title, desc, scripts, vals):
     out = (HERE / "_head.html").read_text(encoding="utf-8") + body + (HERE / "_foot.html").read_text(encoding="utf-8")
     out = out.replace("__TITLE__", title).replace("__DESC__", desc).replace("__PAGE_SCRIPTS__", scripts)
@@ -161,14 +253,15 @@ def main():
     vals["__INTRO__"] = (f'<p class="aintro"><button type="button" class="vb big" data-yt="{top}">▶ {T("两分钟看懂问渠", "WenQuest in two minutes")}</button></p>'
                          if top else "")
     vals["__VCFG__"] = video_cfg(cat)
+    vals["__PRODUCTS__"] = products_html()
+    vals["__PROOF__"], vals["__PROOF_ASOF__"] = proof_html()
     snip = HERE / "snippets"
-    for k in ("INDUSTRY", "CASES", "ABOUT"):
-        vals[f"__SNIP_{k}__" if k != "ABOUT" else "__SEC_ABOUT__"] = (snip / f"{k.lower()}.html").read_text(encoding="utf-8").rstrip("\n")
+    vals["__SEC_ABOUT__"] = (snip / "about.html").read_text(encoding="utf-8").rstrip("\n")
     # 第 188 轮：首页以企业为主；教育内容（四个专业、课程地图、招生与学费……）搬到 /education/
     home = page((HERE / "home.tpl.html").read_text(encoding="utf-8"),
                 "WenQuest · 问渠 — AI-native quality, ERP and CAD software for manufacturers",
                 "WenQuest · 问渠 — Quality + ERP and Quality + CAD for small and mid-sized manufacturers; every module also on its own. Install it yourself; your data stays with you.",
-                "", vals)
+                HOME_JS, vals)
     (ROOT / "site" / "index.html").write_text(home, encoding="utf-8")
     edu_scripts = ('<script src="/videos.js"></script>\n<script>WQVideos.render(Object.assign(' + vals["__VCFG__"] +
                    ", {pop: document.getElementById('v-pop'), sew: document.getElementById('v-sew'), popN: 3, sewLatest: 1}));</script>")

@@ -6,12 +6,16 @@
     <nav class="main" id="mainnav" aria-label="Main">
       <div class="dd"><button type="button" aria-haspopup="true"><span data-zh>产品</span><span data-en>Products</span></button>
         <div class="menu">
+          <a href="#products"><span data-zh>六个模块</span><span data-en>Six modules</span></a>
           <a href="#bundle-erp"><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></a>
-          <a href="#bundle-cad"><span data-zh>质量 + CAD</span><span data-en>Quality + CAD</span></a>
-          <a href="#modules"><span data-zh>各模块单独用</span><span data-en>Modules on their own</span></a>
-          <a href="#industry"><span data-zh>行业专用软件与定制</span><span data-en>Industry software &amp; custom work</span></a>
+          <a href="#bundle-cad"><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></a>
+          <div class="sep"></div>
+          <a href="/cam/"><span data-zh>凸轮设计</span><span data-en>Cam design</span></a>
+          <a href="/bearing/"><span data-zh>轴承选型</span><span data-en>Bearing selection</span></a>
+          <a href="/solutions/sewing/"><span data-zh>缝纫机方案</span><span data-en>Sewing machines</span></a>
         </div></div>
       <div class="dd"><a href="#cases"><span data-zh>案例</span><span data-en>Cases</span></a></div>
+      <div class="dd"><a href="#proof"><span data-zh>实测</span><span data-en>Benchmarks</span></a></div>
       <div class="dd"><a href="/education/"><span data-zh>教育</span><span data-en>Education</span></a></div>
       <div class="dd"><a href="/download/"><span data-zh>软件下载</span><span data-en>Downloads</span></a></div>
       <div class="dd"><button type="button" aria-haspopup="true"><span data-zh>关于我们</span><span data-en>About</span></button>
@@ -27,109 +31,123 @@
 </header>
 
 <main id="top">
-  <!-- 第 188 轮：首页以企业客户为主、机械为先 -->
-  <section class="hero biz" aria-label="WenQuest">
+  <!-- 第 189 轮：参照 Palantir——深色视频首屏、专题大图、编号产品清单、实测卡片、两个大按钮 -->
+  <section class="hero pal" aria-label="WenQuest">
+    <video class="bgv" id="heroVideo" muted loop playsinline preload="none" poster="/media/home/hero.jpg"
+           data-src="/media/home/hero-1280.mp4" data-src-small="/media/home/hero-854.mp4"
+           aria-label="问渠软件画面：WQ-LS 平缝机虚拟样机、工程图、机器人、质量看板 / WenQuest screens: WQ-LS lockstitch virtual prototype, a drawing, robots, the quality dashboard"></video>
     <div class="wrap">
       <p class="eyebrow">WenQuest · <span data-zh>给中小制造企业的 AI 原生软件</span><span data-en>AI-native software for small and mid-sized manufacturers</span></p>
-      <h1><span class="zh">质量做扎实，图纸、订单和车间连起来</span><span class="en">Quality you can prove, from drawing to order to shop floor</span></h1>
-      <p class="motto"><span data-zh>两个组合：<b>质量 + ERP</b>、<b>质量 + CAD</b>；每个模块也能单独用。AI 只起草，由人确认。下载安装，数据留在您自己的电脑或服务器上。</span><span data-en>Two bundles: <b>Quality + ERP</b> and <b>Quality + CAD</b>; every module also works on its own. The AI drafts, people confirm. Install it yourself and your data stays on your own computer or server.</span></p>
+      <h1 class="one"><span data-zh>质量做扎实，<br>从图纸到车间</span><span data-en>Quality you can prove, from drawing to shop floor</span></h1>
+      <p class="motto"><span data-zh>质量、ERP、CAD、CAM 一套软件。AI 起草，人来决定。下载安装，数据留在您自己的电脑或服务器上。</span><span data-en>Quality, ERP, CAD and CAM in one family of software. The AI drafts, people decide. Install it yourself; your data stays on your own computer or server.</span></p>
       <div class="hero-cta">
         <a class="btn gold" href="mailto:info@wenquestrobotics.com?subject=%E9%A2%84%E7%BA%A6%E6%BC%94%E7%A4%BA%20%2F%20Demo%20request"><span data-zh>预约演示</span><span data-en>Book a demo</span> →</a>
-        <a class="btn ghost" href="#bundles"><span data-zh>看两个组合</span><span data-en>See the two bundles</span></a>
+        <a class="btn ghost" href="#products"><span data-zh>看产品</span><span data-en>See the products</span></a>
       </div>
+    </div>
+    <button class="vpause" id="heroPause" type="button" hidden><span data-zh>暂停</span><span data-en>Pause</span></button>
+  </section>
+
+  <!-- 专题大图 -->
+  <section class="feat" id="featured" aria-label="Featured">
+    <div class="wrap">
+      <div class="ftabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-f="0"><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></button>
+        <button type="button" role="tab" aria-selected="false" data-f="1"><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></button>
+        <button type="button" role="tab" aria-selected="false" data-f="2"><span data-zh>WQ-LS 平缝机</span><span data-en>WQ-LS lockstitch</span></button>
+        <button type="button" role="tab" aria-selected="false" data-f="3"><span data-zh>机器人案例</span><span data-en>Robot cases</span></button>
+        <button type="button" role="tab" aria-selected="false" data-f="4"><span data-zh>数字工厂</span><span data-en>Digital factory</span></button>
+      </div>
+      <a class="fbig" data-f="0" href="#bundle-erp"><img src="/media/home/f-quality-erp.jpg" alt="质量 ERP 总看板 / Quality ERP dashboard" loading="lazy" width="1280" height="720"><span class="fcap"><small><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></small><b><span data-zh>从采购到收款一条链，哪里亮红灯一眼看到</span><span data-en>One chain from purchase order to payment; see at a glance where it turns red</span> ↗</b></span></a>
+      <a class="fbig" data-f="1" href="#bundle-cad" hidden><img src="/media/home/f-quality-cad.jpg" alt="问渠 CAD 工程图 / WenQuest CAD drawing" loading="lazy" width="1280" height="720"><span class="fcap"><small><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></small><b><span data-zh>图纸上的每个尺寸，都成为要检的项目</span><span data-en>Every dimension on the drawing becomes something to inspect</span> ↗</b></span></a>
+      <a class="fbig" data-f="2" href="https://factory.wenquestrobotics.com/wqls/" hidden><img src="/media/home/f-wqls.jpg" alt="WQ-LS 平缝机三维虚拟样机 / WQ-LS lockstitch 3D virtual prototype" loading="lazy" width="1280" height="720"><span class="fcap"><small>WQ-LS</small><b><span data-zh>自己设计的工业直驱平缝机：从一段需求到能缝的虚拟样机</span><span data-en>Our own industrial direct-drive lockstitch machine: from a brief to a virtual prototype that sews</span> ↗</b></span></a>
+      <a class="fbig" data-f="3" href="#cases" hidden><img src="/media/home/f-robots.jpg" alt="SCARA 机器人案例 / SCARA robot case" loading="lazy" width="1280" height="720"><span class="fcap"><small><span data-zh>机器人案例</span><span data-en>Robot cases</span></small><b><span data-zh>多体动力学、选型、有限元一条路走完，每个数注明出处</span><span data-en>Dynamics, selection and FEA end to end, every number traced to its source</span> ↗</b></span></a>
+      <a class="fbig" data-f="4" href="/factory/" hidden><img src="/media/home/f-factory.jpg" alt="数字工厂 / Digital factory" loading="lazy" width="1280" height="720"><span class="fcap"><small><span data-zh>数字工厂</span><span data-en>Digital factory</span></small><b><span data-zh>一座会运转的虚拟工厂，装在自己电脑上试流程、做培训</span><span data-en>A running virtual factory you install on your own computer to try processes and train staff</span> ↗</b></span></a>
     </div>
   </section>
 
-  <!-- I. 两个组合 -->
-  <section class="part" id="bundles">
+  <!-- 宣言 -->
+  <section class="say">
     <div class="wrap">
-      <div class="head">
-        <div class="roman">I</div>
+      <p><span data-zh>给中小制造企业的 AI 原生软件：从图纸、订单到车间，质量贯穿始终。</span><span data-en>AI-native software for small manufacturers: from drawing and order to the shop floor, with quality all the way through.</span></p>
+    </div>
+  </section>
+
+  <!-- 编号产品清单 -->
+  <section class="prods" id="products">
+    <div class="wrap">
+      <h2 class="sr"><span data-zh>六个模块</span><span data-en>Six modules</span></h2>
+__PRODUCTS__
+      <p class="note-box" id="modules"><span data-zh>每个模块都能单独装、单独用，以后再连起来，数据不用重录。部署方式：下载安装，数据留在您自己的电脑或服务器上。</span><span data-en>Every module installs and works on its own; connect them later without re-entering data. Install it yourself; your data stays on your own computer or server.</span></p>
+    </div>
+  </section>
+
+  <!-- 两个组合：左图右文 -->
+  <section class="split" id="bundles">
+    <div class="wrap">
+      <div class="srow" id="bundle-erp">
+        <img src="/media/home/f-quality-erp.jpg" alt="质量 ERP 看板 / Quality ERP dashboard" loading="lazy" width="1280" height="720">
         <div>
-          <h2><span data-zh>两个组合</span><span data-en>Two bundles</span></h2>
-          <p class="lead"><span data-zh>小厂最常说的难处：软件贵、实施费高、上手难、质量记录靠表格。我们先把质量做成骨架，再接上经营或设计。</span><span data-en>What small manufacturers tell us most: software costs too much, implementation costs more, it is hard to learn, and quality records live in spreadsheets. We build quality as the backbone, then connect it to the business side or to design.</span></p>
+          <small><span data-zh>组合一</span><span data-en>Bundle 1</span></small>
+          <h2><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></h2>
+          <p><span data-zh>订单、库存、采购、生产和质量是一套数据，审核要的记录随手就有。基于开源 ERPNext；文件控制、不合格与纠正预防、追溯按 ISO 9001 / ISO 13485 的要求组织；带流程管理与 OA、接口中心。</span><span data-en>Orders, inventory, purchasing, production and quality on one set of data, so the records an audit asks for are already there. Built on open-source ERPNext; document control, nonconformance and CAPA, and traceability organized around ISO 9001 / ISO 13485; with workflows, office approvals and an integration hub.</span></p>
+          <a class="btn" href="mailto:info@wenquestrobotics.com?subject=Quality%20%2B%20ERP%20demo"><span data-zh>预约演示</span><span data-en>Book a demo</span> →</a>
         </div>
       </div>
-      <div class="body" style="margin-left:0">
-        <div class="solcards bundles">
-<div class="solcard" id="bundle-erp"><span class="tag"><span data-zh>组合一</span><span data-en>Bundle 1</span></span><b><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></b><span class="what"><span data-zh>订单、库存、采购、生产和质量是一套数据，审核要的记录随手就有。</span><span data-en>Orders, inventory, purchasing, production and quality on one set of data, so the records an audit asks for are already there.</span></span><ul><li><span data-zh>文件控制、不合格与纠正预防、追溯，按 ISO 9001 / ISO 13485 的要求组织</span><span data-en>Document control, nonconformance and CAPA, traceability, organized around ISO 9001 / ISO 13485</span></li><li><span data-zh>基于开源 ERPNext：物料、BOM、销售、采购、库存</span><span data-en>Built on open-source ERPNext: items, BOMs, sales, purchasing, inventory</span></li><li><span data-zh>AI 起草（如纠正措施、检验记录），由人确认后才写入；每次 AI 运行都留记录</span><span data-en>The AI drafts (corrective actions, inspection records…); nothing is written until a person confirms, and every AI run is logged</span></li></ul><span class="go"><span data-zh>下载安装（安装包准备中，先预约演示）</span><span data-en>Install it yourself (installer coming; book a demo for now)</span></span></div>
-<div class="solcard" id="bundle-cad"><span class="tag"><span data-zh>组合二</span><span data-en>Bundle 2</span></span><b><span data-zh>质量 + CAD</span><span data-en>Quality + CAD</span></b><span class="what"><span data-zh>从图纸上的尺寸和公差出发，到检验计划和首件检验报告。</span><span data-en>From the dimensions and tolerances on the drawing to the inspection plan and the first-article report.</span></span><ul><li><span data-zh>问渠 CAD（基于 FreeCAD）：零件、装配、工程图，选型与校核由程序判断，缺数据就报“未知”、不判通过</span><span data-en>WenQuest CAD (based on FreeCAD): parts, assemblies, drawings; selection and checks are decided by code, and missing data is reported as unknown, never as a pass</span></li><li><span data-zh>问渠 CAM 在同一个软件里：出数控程序、仿真，再按机床回读核对</span><span data-en>WenQuest CAM in the same program: generate CNC programs, simulate, and read them back per machine to check</span></li><li><span data-zh>图纸特性自动编号、生成检验计划与首件报告：开发中</span><span data-en>Auto-ballooned drawing characteristics, inspection plan and first-article report: in development</span></li></ul><span class="go"><span data-zh>下载安装（测试版，先预约演示）</span><span data-en>Install it yourself (beta; book a demo for now)</span></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- II. 各模块 -->
-  <section class="part alt" id="modules">
-    <div class="wrap">
-      <div class="head">
-        <div class="roman">II</div>
+      <div class="srow flip" id="bundle-cad">
+        <img src="/media/home/f-quality-cad.jpg" alt="问渠 CAD 工程图 / WenQuest CAD drawing" loading="lazy" width="1280" height="720">
         <div>
-          <h2><span data-zh>各模块也能单独用</span><span data-en>Every module works on its own</span></h2>
-          <p class="lead"><span data-zh>先用一个，以后再连起来，数据不用重录。</span><span data-en>Start with one and connect the rest later, without re-entering data.</span></p>
-        </div>
-      </div>
-      <div class="body" style="margin-left:0">
-        <div class="mods">
-          <div><b><span data-zh>质量</span><span data-en>Quality</span></b><span><span data-zh>文件控制、不合格与纠正、追溯、审核记录</span><span data-en>Documents, nonconformance and CAPA, traceability, audit records</span></span></div>
-          <div><b><span data-zh>ERP</span><span data-en>ERP</span></b><span><span data-zh>订单、物料、库存、采购、排产、成本</span><span data-en>Orders, items, inventory, purchasing, scheduling, cost</span></span></div>
-          <div><b><span data-zh>问渠 CAD</span><span data-en>WenQuest CAD</span></b><span><span data-zh>基于 FreeCAD 的桌面 CAD，含多体动力学、有限元、凸轮与轴承计算</span><span data-en>Desktop CAD based on FreeCAD, with multibody dynamics, FEA, cam and bearing calculations</span></span></div>
-          <div><b><span data-zh>问渠 CAM</span><span data-en>WenQuest CAM</span></b><span><span data-zh>车铣编程，FANUC、西门子、海德汉、马扎克、大隈等后处理，回读核对</span><span data-en>Turning and milling, posts for FANUC, Siemens, Heidenhain, Mazak, Okuma and more, verified by read-back</span></span></div>
-          <div><b><span data-zh>零件库与 AI 选型</span><span data-en>Parts library and AI selection</span></b><span><span data-zh>电机、减速器、轴承等按端口、参数、包络入库，AI 提候选，程序校核</span><span data-en>Motors, gearboxes, bearings and more stored as ports, parameters and envelopes; the AI proposes, code checks</span></span></div>
-          <div><b><span data-zh>数字工厂</span><span data-en>Digital factory</span></b><span><span data-zh>一键装在自己电脑上，用来试流程、做培训</span><span data-en>One-click install on your own computer, to try out processes and train staff</span></span></div>
-        </div>
-        <p class="note-box"><span data-zh>部署方式：下载安装，数据留在您自己的电脑或服务器上；不放在我们的服务器。</span><span data-en>Deployment: download and install; your data stays on your own computer or server, not on ours.</span></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- III. 行业专用软件与定制 -->
-  <section class="part" id="industry">
-    <div class="wrap">
-      <div class="head">
-        <div class="roman">III</div>
-        <div>
-          <h2><span data-zh>行业专用软件与定制</span><span data-en>Industry software and custom work</span></h2>
-          <p class="lead"><span data-zh>把企业自己的设计计算、校核和工艺经验做成软件。</span><span data-en>Your own design calculations, checks and process know-how, turned into software.</span></p>
-        </div>
-      </div>
-      <div class="body" style="margin-left:0">
-        <div class="solcards six">
-__SNIP_INDUSTRY__
+          <small><span data-zh>组合二</span><span data-en>Bundle 2</span></small>
+          <h2><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></h2>
+          <p><span data-zh>问渠 CAD（基于 FreeCAD，含问渠 CAM）出图、出程序；质量模块收图纸特性做检验规程和首件检验报告，程序跟着批次走。图纸特性自动编号与首件报告、程序上机核对在开发中。</span><span data-en>WenQuest CAD (based on FreeCAD, with WenQuest CAM) makes the drawings and the programs; the quality module takes the drawing characteristics for inspection procedures and first-article reports, and each lot records its program. Auto-ballooned characteristics, first-article reports and program checks at the machine are in development.</span></p>
+          <a class="btn" href="/download/"><span data-zh>下载问渠 CAD 测试版</span><span data-en>Download the WenQuest CAD beta</span> →</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- IV. 案例 -->
-  <section class="part alt" id="cases">
+  <!-- 实测卡片（数字由 tools/site_home/proof.py 从对标表与结果文件读出，site/data/proof.json） -->
+  <section class="proof" id="proof">
+    <div class="wrap">
+      <h2><span data-zh>实测，不是口号</span><span data-en>Measured, not claimed</span></h2>
+      <div class="pcards">
+__PROOF__
+      </div>
+      <p class="pnote"><span data-zh>数字截至 __PROOF_ASOF__，由程序从对标表和结果文件读出。</span><span data-en>Figures as of __PROOF_ASOF__, read by code from the benchmark tables and result files.</span></p>
+    </div>
+  </section>
+
+  <!-- 案例 -->
+  <section class="part" id="cases">
     <div class="wrap">
       <div class="head">
-        <div class="roman">IV</div>
+        <div class="roman">—</div>
         <div>
           <h2><span data-zh>案例</span><span data-en>Cases</span></h2>
-          <p class="lead"><span data-zh>每个案例都用真实零件参数算出来，算不清的地方如实写“未知”。</span><span data-en>Every case is computed from real part data; where we cannot tell, we say “unknown”.</span></p>
+          <p class="lead"><span data-zh>机器人和缝纫机，每个都走完多体动力学、选型、有限元；算不清的地方如实写“未知”。</span><span data-en>Robots and sewing machines, each taken through dynamics, part selection and FEA; where we cannot tell, we say “unknown”.</span></p>
         </div>
       </div>
-      <div class="body">
-__SNIP_CASES__
-        <div class="links"><a class="btn solid" href="/cases/"><span data-zh>全部案例</span><span data-en>All cases</span> →</a></div>
+      <div class="ccards">
+        <a href="https://factory.wenquestrobotics.com/wqls/"><b>WQ-LS</b><span><span data-zh>自己设计的工业直驱平缝机：十道关口，网页上能转、能透视、能缝</span><span data-en>Our own industrial direct-drive lockstitch machine: ten gates, a virtual prototype you can turn, see through and run in the browser</span></span></a>
+        <a href="/cases/teaching-arm.html"><b><span data-zh>原创 A · 桌面教学五轴臂</span><span data-en>Original A · desktop teaching arm</span></b><span><span data-zh>一段需求，AI 提构型、程序核；多体动力学用真实装配体复核，10 个支架做有限元</span><span data-en>From one brief: the AI proposes, code checks; dynamics re-checked on the real assembly, FEA on ten brackets</span></span></a>
+        <a href="/cases/sewing-loader.html"><b><span data-zh>原创 B · 裁片上下料机器人</span><span data-en>Original B · cut-piece loading robot</span></b><span><span data-zh>AI 推荐的悬臂龙门被程序判不通过，改双侧支撑龙门再算</span><span data-en>The cantilever gantry the AI proposed failed the code's check; recomputed as a double-sided gantry</span></span></a>
+        <a href="/cases/cobot-joint.html"><b><span data-zh>协作机器人关节与整臂</span><span data-en>Cobot joints and full arm</span></b><span><span data-zh>UR5e 一类：关节力矩、选型、空心轴应力、整臂下垂与模态</span><span data-en>UR5e class: joint torques, selection, hollow-shaft stress, arm sag and modes</span></span></a>
+        <a href="/cases/scara.html"><b>SCARA</b><span><span data-zh>600 mm 一类：快慢两种节拍的力矩，大臂拓扑优化</span><span data-en>600 mm class: torques at two cycle times, topology-optimized inner arm</span></span></a>
+        <a href="/cases/"><b><span data-zh>全部案例</span><span data-en>All cases</span> →</b><span><span data-zh>还有轴承、凸轮、数字主线追溯</span><span data-en>Also bearings, cams and digital-thread tracing</span></span></a>
       </div>
     </div>
   </section>
 
-  <!-- V. 教育 -->
-  <section class="part alt" id="education">
+  <!-- 两个大按钮 -->
+  <section class="cta2">
+    <a class="ctab light" href="mailto:info@wenquestrobotics.com?subject=%E9%A2%84%E7%BA%A6%E6%BC%94%E7%A4%BA%20%2F%20Demo%20request"><span data-zh>预约演示</span><span data-en>Book a demo</span><i>→</i></a>
+    <a class="ctab dark" href="/download/"><span data-zh>下载试用</span><span data-en>Download and try</span><i>→</i></a>
+  </section>
+
+  <!-- 教育入口 -->
+  <section class="edustrip" id="education">
     <div class="wrap">
-      <div class="head">
-        <div class="roman">V</div>
-        <div>
-          <h2><span data-zh>教育</span><span data-en>Education</span></h2>
-        </div>
-      </div>
-      <div class="body">
-        <a class="educard" href="/education/"><b><span data-zh>学习平台、教材与虚拟实验</span><span data-en>Learning platform, textbooks and virtual labs</span></b><span><span data-zh>__CH__ 章自编教材、__LAB__ 个浏览器虚拟实验、数字工厂教学版；四个专业、课程地图、招生与学费都在教育页。</span><span data-en>__CH__ chapters of our own textbooks, __LAB__ browser labs and a digital factory for teaching; programs, the course map and admissions are on the education page.</span></span><span class="go"><span data-zh>进入教育页</span><span data-en>Go to Education</span> →</span></a>
-      </div>
+      <a href="/education/"><b><span data-zh>教育</span><span data-en>Education</span></b><span><span data-zh>__CH__ 章自编教材、__LAB__ 个浏览器虚拟实验、数字工厂教学版；四个专业与招生在教育页</span><span data-en>__CH__ chapters of our own textbooks, __LAB__ browser labs and a digital factory for teaching; programs and admissions on the education page</span></span><i>→</i></a>
     </div>
   </section>
 

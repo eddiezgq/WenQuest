@@ -1,0 +1,12 @@
+{
+ "report.md": {
+  "repo": "eddiezgq/freecad-ai-parts",
+  "path": "examples/robots/teaching-arm/out/report.md",
+  "commit": "dd21e4d884f0712b3607badd5676d78a4442ca2b"
+ },
+ "comparison.md": {
+  "repo": "eddiezgq/freecad-ai-parts",
+  "path": "examples/robots/teaching-arm/out/comparison.md",
+  "commit": "dd21e4d884f0712b3607badd5676d78a4442ca2b"
+ }
+}

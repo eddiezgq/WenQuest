@@ -347,6 +347,83 @@
   html[lang="en"] .educard b { font-family: var(--serif); }
   .educard > span { color: var(--muted); }
   .educard .go { color: var(--accent-ink); font-weight: 500; }
+  /* 第 189 轮：参照 Palantir */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hero.pal { min-height: min(100vh, 860px); align-items: center; background: #0b0d10; }
+  .hero.pal .bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; z-index: 0; }
+  .hero.pal::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(11,13,16,.88) 0%, rgba(11,13,16,.55) 38%, rgba(11,13,16,0) 62%); pointer-events: none; }
+  .hero.pal .wrap { max-width: 1340px; padding-block: 120px 80px; }
+  .hero.pal h1, .hero.pal .motto { max-width: 560px; }
+  .hero.pal h1.one { margin: 0; font: 600 clamp(34px, 4.8vw, 62px)/1.12 var(--serif-zh); }
+  html[lang="en"] .hero.pal h1.one { font: 400 clamp(34px, 4.6vw, 60px)/1.08 var(--body); letter-spacing: -.01em; }
+  .vpause { position: absolute; right: 24px; bottom: 24px; z-index: 3; font: 500 13px/1 var(--body); color: #e9eef0; background: rgba(11,13,16,.5); border: 1px solid rgba(233,238,240,.5); border-radius: 2px; padding: 8px 12px; cursor: pointer; }
+  .vpause.on::before { content: "▶ "; }
+  @media (max-width: 900px) { .hero.pal::after { background: rgba(11,13,16,.72); } }
+  .feat { background: #e9e7e1; padding-block: 72px; }
+  .ftabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .ftabs button { font: 500 14px/1 var(--body); color: var(--muted); background: #f6f5f1; border: 0; border-radius: 2px; padding: 9px 12px; cursor: pointer; }
+  .ftabs button[aria-selected="true"] { color: #121c21; background: #fff; box-shadow: 0 0 0 1px #121c21 inset; }
+  .fbig[hidden] { display: none; }
+  .fbig { display: block; position: relative; border-radius: 4px; overflow: hidden; background: #0b0d10; }
+  .fbig img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .fcap { position: absolute; left: 20px; top: 20px; max-width: min(560px, 80%); background: rgba(40,44,48,.86); color: #f2f4f5; padding: 14px 16px; border-radius: 2px; display: flex; flex-direction: column; gap: 6px; }
+  .fcap small { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: #c9d1d4; }
+  .fcap b { font: 400 clamp(17px, 2vw, 24px)/1.3 var(--body); }
+  @media (max-width: 560px) { .fcap { left: 10px; top: 10px; padding: 10px 12px; } .fcap b { font-size: 15px; } }
+  .say { padding-block: 120px; }
+  .say p { margin: 0 auto; max-width: 28ch; text-align: center; font: 300 clamp(28px, 4.2vw, 54px)/1.18 var(--body); color: #8a9196; text-wrap: balance; }
+  .prods { padding-block: 24px 96px; }
+  .prow { border-top: 1px solid var(--line); }
+  .prow:last-of-type { border-bottom: 1px solid var(--line); }
+  .prow summary { list-style: none; display: grid; grid-template-columns: 64px minmax(180px, 300px) minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 22px 0; cursor: pointer; }
+  .prow summary::-webkit-details-marker { display: none; }
+  .pno { font: 500 13px/1 var(--mono); color: var(--muted); }
+  .prow summary b { font: 500 clamp(18px, 2vw, 22px)/1.3 var(--body); }
+  .pdesc { color: var(--muted); }
+  .pmedia { padding: 0 0 24px 80px; }
+  .pmedia video { display: block; width: 100%; max-width: 760px; aspect-ratio: 16 / 9; background: #0b0d10; border-radius: 4px; }
+  @media (max-width: 720px) { .prow summary { grid-template-columns: 44px minmax(0, 1fr); } .pdesc { grid-column: 2; } .pmedia { padding-left: 0; } }
+  .prods .note-box { margin-top: 24px; }
+  .split { background: #e9e7e1; padding-block: 72px; }
+  .srow { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 40px; align-items: center; margin-bottom: 48px; }
+  .srow:last-child { margin-bottom: 0; }
+  .srow.flip img { order: 2; }
+  .srow img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; display: block; }
+  .srow small { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
+  .srow h2 { margin: 10px 0 12px; font: 500 clamp(28px, 3.4vw, 40px)/1.15 var(--body); }
+  .srow p { color: var(--muted); margin: 0 0 20px; }
+  @media (max-width: 820px) { .srow { grid-template-columns: 1fr; gap: 20px; } .srow.flip img { order: 0; } }
+  .proof { background: var(--night); color: var(--night-ink); padding-block: 88px; }
+  .proof h2 { margin: 0 0 32px; font: 400 clamp(28px, 3.4vw, 42px)/1.2 var(--body); }
+  .pcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .pcard { display: flex; flex-direction: column; gap: 14px; padding: 22px; background: var(--night-2); border: 1px solid var(--night-line); border-radius: 4px; color: var(--night-muted); text-decoration: none; }
+  a.pcard:hover { border-color: var(--accent); }
+  .pcard b { font: 300 clamp(34px, 3.6vw, 46px)/1 var(--body); color: var(--night-ink); }
+  .pnote { margin: 18px 0 0; font-size: 13.5px; color: var(--night-muted); }
+  @media (max-width: 980px) { .pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .pcards { grid-template-columns: 1fr; } }
+  .ccards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .ccards a { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); text-decoration: none; color: inherit; }
+  .ccards a:hover { border-color: var(--accent-ink); }
+  .ccards b { font: 500 18px/1.3 var(--body); }
+  .ccards span { color: var(--muted); font-size: 15px; }
+  @media (max-width: 900px) { .ccards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { .ccards { grid-template-columns: 1fr; } }
+  .cta2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 14px; }
+  .ctab { display: flex; justify-content: space-between; align-items: flex-start; min-height: 170px; padding: 24px 28px; text-decoration: none; font: 400 clamp(28px, 3.6vw, 46px)/1.1 var(--body); border-radius: 2px; }
+  .ctab i { font-style: normal; }
+  .ctab.light { background: #dcdad3; color: #121c21; }
+  .ctab.dark { background: #121c21; color: #f2f4f5; }
+  .ctab:hover { outline: 2px solid var(--accent); }
+  @media (max-width: 720px) { .cta2 { grid-template-columns: 1fr; } .ctab { min-height: 120px; } }
+  .edustrip { padding-block: 28px; border-top: 1px solid var(--line); }
+  .edustrip a { display: flex; gap: 16px; align-items: baseline; text-decoration: none; color: inherit; }
+  .edustrip b { font: 500 18px/1.3 var(--body); }
+  .edustrip span { color: var(--muted); flex: 1; }
+  footer .cols.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  footer .cols.four a { color: var(--night-ink); text-decoration: none; display: block; margin: 0 0 8px; }
+  footer .cols.four a:hover { color: var(--accent); }
+  @media (max-width: 820px) { footer .cols.four { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -358,12 +435,16 @@
     <nav class="main" id="mainnav" aria-label="Main">
       <div class="dd"><button type="button" aria-haspopup="true"><span data-zh>产品</span><span data-en>Products</span></button>
         <div class="menu">
+          <a href="#products"><span data-zh>六个模块</span><span data-en>Six modules</span></a>
           <a href="#bundle-erp"><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></a>
-          <a href="#bundle-cad"><span data-zh>质量 + CAD</span><span data-en>Quality + CAD</span></a>
-          <a href="#modules"><span data-zh>各模块单独用</span><span data-en>Modules on their own</span></a>
-          <a href="#industry"><span data-zh>行业专用软件与定制</span><span data-en>Industry software &amp; custom work</span></a>
+          <a href="#bundle-cad"><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></a>
+          <div class="sep"></div>
+          <a href="/cam/"><span data-zh>凸轮设计</span><span data-en>Cam design</span></a>
+          <a href="/bearing/"><span data-zh>轴承选型</span><span data-en>Bearing selection</span></a>
+          <a href="/solutions/sewing/"><span data-zh>缝纫机方案</span><span data-en>Sewing machines</span></a>
         </div></div>
       <div class="dd"><a href="#cases"><span data-zh>案例</span><span data-en>Cases</span></a></div>
+      <div class="dd"><a href="#proof"><span data-zh>实测</span><span data-en>Benchmarks</span></a></div>
       <div class="dd"><a href="/education/"><span data-zh>教育</span><span data-en>Education</span></a></div>
       <div class="dd"><a href="/download/"><span data-zh>软件下载</span><span data-en>Downloads</span></a></div>
       <div class="dd"><button type="button" aria-haspopup="true"><span data-zh>关于我们</span><span data-en>About</span></button>
@@ -379,117 +460,131 @@
 </header>
 
 <main id="top">
-  <!-- 第 188 轮：首页以企业客户为主、机械为先 -->
-  <section class="hero biz" aria-label="WenQuest">
+  <!-- 第 189 轮：参照 Palantir——深色视频首屏、专题大图、编号产品清单、实测卡片、两个大按钮 -->
+  <section class="hero pal" aria-label="WenQuest">
+    <video class="bgv" id="heroVideo" muted loop playsinline preload="none" poster="/media/home/hero.jpg"
+           data-src="/media/home/hero-1280.mp4" data-src-small="/media/home/hero-854.mp4"
+           aria-label="问渠软件画面：WQ-LS 平缝机虚拟样机、工程图、机器人、质量看板 / WenQuest screens: WQ-LS lockstitch virtual prototype, a drawing, robots, the quality dashboard"></video>
     <div class="wrap">
       <p class="eyebrow">WenQuest · <span data-zh>给中小制造企业的 AI 原生软件</span><span data-en>AI-native software for small and mid-sized manufacturers</span></p>
-      <h1><span class="zh">质量做扎实，图纸、订单和车间连起来</span><span class="en">Quality you can prove, from drawing to order to shop floor</span></h1>
-      <p class="motto"><span data-zh>两个组合：<b>质量 + ERP</b>、<b>质量 + CAD</b>；每个模块也能单独用。AI 只起草，由人确认。下载安装，数据留在您自己的电脑或服务器上。</span><span data-en>Two bundles: <b>Quality + ERP</b> and <b>Quality + CAD</b>; every module also works on its own. The AI drafts, people confirm. Install it yourself and your data stays on your own computer or server.</span></p>
+      <h1 class="one"><span data-zh>质量做扎实，<br>从图纸到车间</span><span data-en>Quality you can prove, from drawing to shop floor</span></h1>
+      <p class="motto"><span data-zh>质量、ERP、CAD、CAM 一套软件。AI 起草，人来决定。下载安装，数据留在您自己的电脑或服务器上。</span><span data-en>Quality, ERP, CAD and CAM in one family of software. The AI drafts, people decide. Install it yourself; your data stays on your own computer or server.</span></p>
       <div class="hero-cta">
         <a class="btn gold" href="mailto:info@wenquestrobotics.com?subject=%E9%A2%84%E7%BA%A6%E6%BC%94%E7%A4%BA%20%2F%20Demo%20request"><span data-zh>预约演示</span><span data-en>Book a demo</span> →</a>
-        <a class="btn ghost" href="#bundles"><span data-zh>看两个组合</span><span data-en>See the two bundles</span></a>
+        <a class="btn ghost" href="#products"><span data-zh>看产品</span><span data-en>See the products</span></a>
       </div>
+    </div>
+    <button class="vpause" id="heroPause" type="button" hidden><span data-zh>暂停</span><span data-en>Pause</span></button>
+  </section>
+
+  <!-- 专题大图 -->
+  <section class="feat" id="featured" aria-label="Featured">
+    <div class="wrap">
+      <div class="ftabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-f="0"><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></button>
+        <button type="button" role="tab" aria-selected="false" data-f="1"><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></button>
+        <button type="button" role="tab" aria-selected="false" data-f="2"><span data-zh>WQ-LS 平缝机</span><span data-en>WQ-LS lockstitch</span></button>
+        <button type="button" role="tab" aria-selected="false" data-f="3"><span data-zh>机器人案例</span><span data-en>Robot cases</span></button>
+        <button type="button" role="tab" aria-selected="false" data-f="4"><span data-zh>数字工厂</span><span data-en>Digital factory</span></button>
+      </div>
+      <a class="fbig" data-f="0" href="#bundle-erp"><img src="/media/home/f-quality-erp.jpg" alt="质量 ERP 总看板 / Quality ERP dashboard" loading="lazy" width="1280" height="720"><span class="fcap"><small><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></small><b><span data-zh>从采购到收款一条链，哪里亮红灯一眼看到</span><span data-en>One chain from purchase order to payment; see at a glance where it turns red</span> ↗</b></span></a>
+      <a class="fbig" data-f="1" href="#bundle-cad" hidden><img src="/media/home/f-quality-cad.jpg" alt="问渠 CAD 工程图 / WenQuest CAD drawing" loading="lazy" width="1280" height="720"><span class="fcap"><small><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></small><b><span data-zh>图纸上的每个尺寸，都成为要检的项目</span><span data-en>Every dimension on the drawing becomes something to inspect</span> ↗</b></span></a>
+      <a class="fbig" data-f="2" href="https://factory.wenquestrobotics.com/wqls/" hidden><img src="/media/home/f-wqls.jpg" alt="WQ-LS 平缝机三维虚拟样机 / WQ-LS lockstitch 3D virtual prototype" loading="lazy" width="1280" height="720"><span class="fcap"><small>WQ-LS</small><b><span data-zh>自己设计的工业直驱平缝机：从一段需求到能缝的虚拟样机</span><span data-en>Our own industrial direct-drive lockstitch machine: from a brief to a virtual prototype that sews</span> ↗</b></span></a>
+      <a class="fbig" data-f="3" href="#cases" hidden><img src="/media/home/f-robots.jpg" alt="SCARA 机器人案例 / SCARA robot case" loading="lazy" width="1280" height="720"><span class="fcap"><small><span data-zh>机器人案例</span><span data-en>Robot cases</span></small><b><span data-zh>多体动力学、选型、有限元一条路走完，每个数注明出处</span><span data-en>Dynamics, selection and FEA end to end, every number traced to its source</span> ↗</b></span></a>
+      <a class="fbig" data-f="4" href="/factory/" hidden><img src="/media/home/f-factory.jpg" alt="数字工厂 / Digital factory" loading="lazy" width="1280" height="720"><span class="fcap"><small><span data-zh>数字工厂</span><span data-en>Digital factory</span></small><b><span data-zh>一座会运转的虚拟工厂，装在自己电脑上试流程、做培训</span><span data-en>A running virtual factory you install on your own computer to try processes and train staff</span> ↗</b></span></a>
     </div>
   </section>
 
-  <!-- I. 两个组合 -->
-  <section class="part" id="bundles">
+  <!-- 宣言 -->
+  <section class="say">
     <div class="wrap">
-      <div class="head">
-        <div class="roman">I</div>
+      <p><span data-zh>给中小制造企业的 AI 原生软件：从图纸、订单到车间，质量贯穿始终。</span><span data-en>AI-native software for small manufacturers: from drawing and order to the shop floor, with quality all the way through.</span></p>
+    </div>
+  </section>
+
+  <!-- 编号产品清单 -->
+  <section class="prods" id="products">
+    <div class="wrap">
+      <h2 class="sr"><span data-zh>六个模块</span><span data-en>Six modules</span></h2>
+      <details class="prow" data-clip="/media/home/p-quality.mp4"><summary><span class="pno">/01</span><b><span data-zh>质量与流程</span><span data-en>Quality and workflows</span></b><span class="pdesc"><span data-zh>不合格、8D、纠正预防，ISO 9001 / 13485 过程包；任何表单都能配审批流程（OA）；签字留痕、只增不改</span><span data-en>Nonconformance, 8D and CAPA, ISO 9001 / 13485 process packs; approval workflows for any form; signatures and an append-only trail</span></span></summary><div class="pmedia"><video muted loop playsinline preload="none" poster="/media/home/p-quality.jpg" aria-label="质量与流程 / Quality and workflows"></video></div></details>
+      <details class="prow" data-clip="/media/home/p-erp.mp4"><summary><span class="pno">/02</span><b><span data-zh>ERP</span><span data-en>ERP</span></b><span class="pdesc"><span data-zh>基于开源 ERPNext：订单、物料、库存、采购、生产、成本；从采购到收款一条链的看板</span><span data-en>Built on open-source ERPNext: orders, items, inventory, purchasing, production, cost; one dashboard from purchase order to payment</span></span></summary><div class="pmedia"><video muted loop playsinline preload="none" poster="/media/home/p-erp.jpg" aria-label="ERP / ERP"></video></div></details>
+      <details class="prow" data-clip="/media/home/p-shopfloor.mp4"><summary><span class="pno">/03</span><b><span data-zh>车间与追溯</span><span data-en>Shop floor and traceability</span></b><span class="pdesc"><span data-zh>生产记录逐步判定、扫码与标签、模拟召回；批次拆合与返工谱系在开发中</span><span data-en>Production records judged step by step, scanning and labels, mock recalls; lot split, merge and rework genealogy in development</span></span></summary><div class="pmedia"><video muted loop playsinline preload="none" poster="/media/home/p-shopfloor.jpg" aria-label="车间与追溯 / Shop floor and traceability"></video></div></details>
+      <details class="prow" data-clip="/media/home/p-cad.mp4"><summary><span class="pno">/04</span><b><span data-zh>问渠 CAD</span><span data-en>WenQuest CAD</span></b><span class="pdesc"><span data-zh>基于 FreeCAD 的零件、装配、工程图；零件库与 AI 选型，校核由程序判断，缺数据报“未知”</span><span data-en>Parts, assemblies and drawings on FreeCAD; a parts library with AI selection, checks decided by code, missing data reported as unknown</span></span></summary><div class="pmedia"><video muted loop playsinline preload="none" poster="/media/home/p-cad.jpg" aria-label="问渠 CAD / WenQuest CAD"></video></div></details>
+      <details class="prow" data-clip="/media/home/p-cam.mp4"><summary><span class="pno">/05</span><b><span data-zh>问渠 CAM</span><span data-en>WenQuest CAM</span></b><span class="pdesc"><span data-zh>车铣编程、仿真，FANUC、西门子、海德汉、马扎克、大隈等后处理，按机床回读核对</span><span data-en>Turning and milling, simulation, posts for FANUC, Siemens, Heidenhain, Mazak, Okuma and more, verified by read-back</span></span></summary><div class="pmedia"><video muted loop playsinline preload="none" poster="/media/home/p-cam.jpg" aria-label="问渠 CAM / WenQuest CAM"></video></div></details>
+      <details class="prow" data-clip="/media/home/p-sim.mp4"><summary><span class="pno">/06</span><b><span data-zh>仿真：多体动力学与有限元</span><span data-en>Simulation: multibody dynamics and FEA</span></b><span class="pdesc"><span data-zh>装配体直接算动力学，结果与手算逐项核对；有限元算应力、变形、模态与疲劳</span><span data-en>Dynamics straight from the assembly, checked against hand calculation; FEA for stress, deflection, modes and fatigue</span></span></summary><div class="pmedia"><video muted loop playsinline preload="none" poster="/media/home/p-sim.jpg" aria-label="仿真：多体动力学与有限元 / Simulation: multibody dynamics and FEA"></video></div></details>
+      <p class="note-box" id="modules"><span data-zh>每个模块都能单独装、单独用，以后再连起来，数据不用重录。部署方式：下载安装，数据留在您自己的电脑或服务器上。</span><span data-en>Every module installs and works on its own; connect them later without re-entering data. Install it yourself; your data stays on your own computer or server.</span></p>
+    </div>
+  </section>
+
+  <!-- 两个组合：左图右文 -->
+  <section class="split" id="bundles">
+    <div class="wrap">
+      <div class="srow" id="bundle-erp">
+        <img src="/media/home/f-quality-erp.jpg" alt="质量 ERP 看板 / Quality ERP dashboard" loading="lazy" width="1280" height="720">
         <div>
-          <h2><span data-zh>两个组合</span><span data-en>Two bundles</span></h2>
-          <p class="lead"><span data-zh>小厂最常说的难处：软件贵、实施费高、上手难、质量记录靠表格。我们先把质量做成骨架，再接上经营或设计。</span><span data-en>What small manufacturers tell us most: software costs too much, implementation costs more, it is hard to learn, and quality records live in spreadsheets. We build quality as the backbone, then connect it to the business side or to design.</span></p>
+          <small><span data-zh>组合一</span><span data-en>Bundle 1</span></small>
+          <h2><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></h2>
+          <p><span data-zh>订单、库存、采购、生产和质量是一套数据，审核要的记录随手就有。基于开源 ERPNext；文件控制、不合格与纠正预防、追溯按 ISO 9001 / ISO 13485 的要求组织；带流程管理与 OA、接口中心。</span><span data-en>Orders, inventory, purchasing, production and quality on one set of data, so the records an audit asks for are already there. Built on open-source ERPNext; document control, nonconformance and CAPA, and traceability organized around ISO 9001 / ISO 13485; with workflows, office approvals and an integration hub.</span></p>
+          <a class="btn" href="mailto:info@wenquestrobotics.com?subject=Quality%20%2B%20ERP%20demo"><span data-zh>预约演示</span><span data-en>Book a demo</span> →</a>
         </div>
       </div>
-      <div class="body" style="margin-left:0">
-        <div class="solcards bundles">
-<div class="solcard" id="bundle-erp"><span class="tag"><span data-zh>组合一</span><span data-en>Bundle 1</span></span><b><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></b><span class="what"><span data-zh>订单、库存、采购、生产和质量是一套数据，审核要的记录随手就有。</span><span data-en>Orders, inventory, purchasing, production and quality on one set of data, so the records an audit asks for are already there.</span></span><ul><li><span data-zh>文件控制、不合格与纠正预防、追溯，按 ISO 9001 / ISO 13485 的要求组织</span><span data-en>Document control, nonconformance and CAPA, traceability, organized around ISO 9001 / ISO 13485</span></li><li><span data-zh>基于开源 ERPNext：物料、BOM、销售、采购、库存</span><span data-en>Built on open-source ERPNext: items, BOMs, sales, purchasing, inventory</span></li><li><span data-zh>AI 起草（如纠正措施、检验记录），由人确认后才写入；每次 AI 运行都留记录</span><span data-en>The AI drafts (corrective actions, inspection records…); nothing is written until a person confirms, and every AI run is logged</span></li></ul><span class="go"><span data-zh>下载安装（安装包准备中，先预约演示）</span><span data-en>Install it yourself (installer coming; book a demo for now)</span></span></div>
-<div class="solcard" id="bundle-cad"><span class="tag"><span data-zh>组合二</span><span data-en>Bundle 2</span></span><b><span data-zh>质量 + CAD</span><span data-en>Quality + CAD</span></b><span class="what"><span data-zh>从图纸上的尺寸和公差出发，到检验计划和首件检验报告。</span><span data-en>From the dimensions and tolerances on the drawing to the inspection plan and the first-article report.</span></span><ul><li><span data-zh>问渠 CAD（基于 FreeCAD）：零件、装配、工程图，选型与校核由程序判断，缺数据就报“未知”、不判通过</span><span data-en>WenQuest CAD (based on FreeCAD): parts, assemblies, drawings; selection and checks are decided by code, and missing data is reported as unknown, never as a pass</span></li><li><span data-zh>问渠 CAM 在同一个软件里：出数控程序、仿真，再按机床回读核对</span><span data-en>WenQuest CAM in the same program: generate CNC programs, simulate, and read them back per machine to check</span></li><li><span data-zh>图纸特性自动编号、生成检验计划与首件报告：开发中</span><span data-en>Auto-ballooned drawing characteristics, inspection plan and first-article report: in development</span></li></ul><span class="go"><span data-zh>下载安装（测试版，先预约演示）</span><span data-en>Install it yourself (beta; book a demo for now)</span></span></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- II. 各模块 -->
-  <section class="part alt" id="modules">
-    <div class="wrap">
-      <div class="head">
-        <div class="roman">II</div>
+      <div class="srow flip" id="bundle-cad">
+        <img src="/media/home/f-quality-cad.jpg" alt="问渠 CAD 工程图 / WenQuest CAD drawing" loading="lazy" width="1280" height="720">
         <div>
-          <h2><span data-zh>各模块也能单独用</span><span data-en>Every module works on its own</span></h2>
-          <p class="lead"><span data-zh>先用一个，以后再连起来，数据不用重录。</span><span data-en>Start with one and connect the rest later, without re-entering data.</span></p>
-        </div>
-      </div>
-      <div class="body" style="margin-left:0">
-        <div class="mods">
-          <div><b><span data-zh>质量</span><span data-en>Quality</span></b><span><span data-zh>文件控制、不合格与纠正、追溯、审核记录</span><span data-en>Documents, nonconformance and CAPA, traceability, audit records</span></span></div>
-          <div><b><span data-zh>ERP</span><span data-en>ERP</span></b><span><span data-zh>订单、物料、库存、采购、排产、成本</span><span data-en>Orders, items, inventory, purchasing, scheduling, cost</span></span></div>
-          <div><b><span data-zh>问渠 CAD</span><span data-en>WenQuest CAD</span></b><span><span data-zh>基于 FreeCAD 的桌面 CAD，含多体动力学、有限元、凸轮与轴承计算</span><span data-en>Desktop CAD based on FreeCAD, with multibody dynamics, FEA, cam and bearing calculations</span></span></div>
-          <div><b><span data-zh>问渠 CAM</span><span data-en>WenQuest CAM</span></b><span><span data-zh>车铣编程，FANUC、西门子、海德汉、马扎克、大隈等后处理，回读核对</span><span data-en>Turning and milling, posts for FANUC, Siemens, Heidenhain, Mazak, Okuma and more, verified by read-back</span></span></div>
-          <div><b><span data-zh>零件库与 AI 选型</span><span data-en>Parts library and AI selection</span></b><span><span data-zh>电机、减速器、轴承等按端口、参数、包络入库，AI 提候选，程序校核</span><span data-en>Motors, gearboxes, bearings and more stored as ports, parameters and envelopes; the AI proposes, code checks</span></span></div>
-          <div><b><span data-zh>数字工厂</span><span data-en>Digital factory</span></b><span><span data-zh>一键装在自己电脑上，用来试流程、做培训</span><span data-en>One-click install on your own computer, to try out processes and train staff</span></span></div>
-        </div>
-        <p class="note-box"><span data-zh>部署方式：下载安装，数据留在您自己的电脑或服务器上；不放在我们的服务器。</span><span data-en>Deployment: download and install; your data stays on your own computer or server, not on ours.</span></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- III. 行业专用软件与定制 -->
-  <section class="part" id="industry">
-    <div class="wrap">
-      <div class="head">
-        <div class="roman">III</div>
-        <div>
-          <h2><span data-zh>行业专用软件与定制</span><span data-en>Industry software and custom work</span></h2>
-          <p class="lead"><span data-zh>把企业自己的设计计算、校核和工艺经验做成软件。</span><span data-en>Your own design calculations, checks and process know-how, turned into software.</span></p>
-        </div>
-      </div>
-      <div class="body" style="margin-left:0">
-        <div class="solcards six">
-<a class="solcard half" href="/cases/cam.html"><span class="tag"><span data-zh>专用软件</span><span data-en>Industry software</span></span><b><span data-zh>凸轮设计与制造</span><span data-en>Cam design & manufacturing</span></b><span class="what"><span data-zh>从运动要求到凸轮廓线，再到加工误差与补偿。</span><span data-en>From motion requirements to the cam profile, and on to machining error and compensation.</span></span><ul><li><span data-zh>挑线、送布等凸轮机构的运动与受力</span><span data-en>Motion and forces of take-up, feed and other cam mechanisms</span></li><li><span data-zh>廓线误差在高速下引起的加速度误差</span><span data-en>How micron-level profile errors become acceleration errors at speed</span></li><li><span data-zh>磨削补偿：算出能修掉哪些误差</span><span data-en>Grinding compensation: what can be corrected</span></li></ul><span class="go"><span data-zh>打开软件</span><span data-en>Open the software</span> →</span></a>
-<a class="solcard half" href="/cases/bearing.html"><span class="tag"><span data-zh>专用软件</span><span data-en>Industry software</span></span><b><span data-zh>轴承设计与制造</span><span data-en>Bearing design & manufacturing</span></b><span class="what"><span data-zh>给轴承厂的设计校核：每个钢球受多大力，一眼看清。</span><span data-en>Design checks for bearing makers: see the load on every ball at a glance.</span></span><ul><li><span data-zh>深沟球、角接触球轴承每个钢球的载荷、接触应力与接触椭圆</span><span data-en>Load, contact stress and contact ellipse of every ball in deep-groove and angular-contact bearings</span></li><li><span data-zh>装配和温差后的工作游隙、油膜厚度</span><span data-en>Operating clearance after fit and temperature, oil-film thickness</span></li><li><span data-zh>故障特征频率，导出计算书</span><span data-en>Defect frequencies, with a calculation report</span></li></ul><span class="go"><span data-zh>了解与试用</span><span data-en>Learn more and try it</span> →</span></a>
-<div class="solcard wide" id="sewing-software"><span class="tag"><span data-zh>专用软件 · SaaS + FreeCAD</span><span data-en>Industry software · SaaS + FreeCAD</span></span><b><span data-zh>缝纫机设计与制造</span><span data-en>Sewing machine design & manufacturing</span></b><span class="what"><span data-zh>平缝机、包缝机、绷缝机的机构设计、校核与出件：在网页上直接用，也能装进 FreeCAD。绣花、花样机随后上线。</span><span data-en>Mechanism design, checks and deliverables for lockstitch, overlock and coverstitch machines: use it in the browser or inside FreeCAD. Embroidery and pattern machines follow.</span></span><ul><li><span data-zh>改参数，当场看三维样机、运动时序和红绿灯校核（惯性力、钩线、挑线、送布、张力、共振、尺寸链）</span><span data-en>Change a parameter and see the 3D prototype, timing and traffic-light checks (inertia, hook, take-up, feed, tension, resonance, dimension chain)</span></li><li><span data-zh>一键出设计计算书、三维模型（STEP）、零件轮廓（DXF）、调机卡；绷缝机还出耗线量与线团计划</span><span data-en>One click for the calculation report, 3D model (STEP), part outlines (DXF) and adjustment card; thread consumption and cone plans for coverstitch</span></li><li><span data-zh>FreeCAD 工作台：同一份计算核心，结果与网页版一致；可提交到数字工厂审批</span><span data-en>FreeCAD workbench: the same calculation core, the same results; submit to the digital factory for approval</span></li></ul><span class="go"><a href="https://learn.wenquestrobotics.com/pages/sewing/sewing"><span data-zh>在线使用</span><span data-en>Use it online</span> →</a><a href="https://learn.wenquestrobotics.com/pages/sewing/sewing?tab=export"><span data-zh>下载 FreeCAD 模块</span><span data-en>FreeCAD module</span> →</a><a href="#contact"><span data-zh>预约演示</span><span data-en>Book a demo</span> →</a></span></div>
-            <a class="solcard wide" href="mailto:info@wenquestrobotics.com?subject=%E4%BC%81%E4%B8%9A%E5%AE%9A%E5%88%B6%20%2F%20Custom%20solution"><span class="tag"><span data-zh>定制</span><span data-en>Custom</span></span><b><span data-zh>为企业定制</span><span data-en>Built for your company</span></b><span class="what"><span data-zh>按企业自己的产品、工艺和流程定制，像凸轮、缝纫机这样做成你所在行业的专用软件。</span><span data-en>Tailored to your own products, processes and workflows, like the cam and sewing-machine software, built for your industry.</span></span><ul><li><span data-zh>行业专用软件：把企业的设计计算、校核和工艺经验做成软件</span><span data-en>Industry software: your design calculations, checks and process know-how turned into software</span></li><li><span data-zh>参数配置器模板：你的产品按客户要求出图、出价、下单</span><span data-en>Configurator templates: your products drawn, priced and ordered to customer requirements</span></li><li><span data-zh>报表、看板和与企业已有系统的对接</span><span data-en>Reports, dashboards and links to the systems you already run</span></li></ul><span class="go"><span data-zh>谈谈你的需求</span><span data-en>Tell us what you need</span> →</span></a>
+          <small><span data-zh>组合二</span><span data-en>Bundle 2</span></small>
+          <h2><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></h2>
+          <p><span data-zh>问渠 CAD（基于 FreeCAD，含问渠 CAM）出图、出程序；质量模块收图纸特性做检验规程和首件检验报告，程序跟着批次走。图纸特性自动编号与首件报告、程序上机核对在开发中。</span><span data-en>WenQuest CAD (based on FreeCAD, with WenQuest CAM) makes the drawings and the programs; the quality module takes the drawing characteristics for inspection procedures and first-article reports, and each lot records its program. Auto-ballooned characteristics, first-article reports and program checks at the machine are in development.</span></p>
+          <a class="btn" href="/download/"><span data-zh>下载问渠 CAD 测试版</span><span data-en>Download the WenQuest CAD beta</span> →</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- IV. 案例 -->
-  <section class="part alt" id="cases">
+  <!-- 实测卡片（数字由 tools/site_home/proof.py 从对标表与结果文件读出，site/data/proof.json） -->
+  <section class="proof" id="proof">
+    <div class="wrap">
+      <h2><span data-zh>实测，不是口号</span><span data-en>Measured, not claimed</span></h2>
+      <div class="pcards">
+        <a class="pcard" href="https://github.com/eddiezgq/wenquest-cad/blob/main/docs/对标-SolidWorks.md"><b>81 / 95</b><span><span data-zh>对标 SolidWorks 2026：95 项里 81 项“有”、11 项“半”、3 项“无”，逐项装上安装包实测。</span><span data-en>Benchmarked against SolidWorks 2026: of 95 features, 81 have, 11 partial, 3 missing — each tested on an installed build.</span></span></a>
+        <a class="pcard" href="https://github.com/eddiezgq/wenquest-cad/blob/main/docs/对标-Adams.md"><b>47 / 48</b><span><span data-zh>多体动力学对标 Adams：48 项里 47 项“有”，结果在服务器上与手算逐项核对。</span><span data-en>Multibody dynamics benchmarked against Adams: 47 of 48 features, each result checked against hand calculation on a server.</span></span></a>
+        <div class="pcard"><b>0.04%</b><span><span data-zh>六轴协作臂肩关节扭转：问渠算 3.64′，另用独立实现的公式复算 3.638′，相差 0.04%。</span><span data-en>Six-axis cobot shoulder twist: WenQuest 3.64′, recomputed with an independent implementation 3.638′ — 0.04% apart.</span></span></div>
+        <a class="pcard" href="https://github.com/eddiezgq/freecad-ai-parts/blob/main/examples/robots/sewing-loader-xyz/out/report.md"><b>2.59 mm</b><span><span data-zh>AI 推荐的悬臂龙门被程序判不通过：放料误差 2.59 mm，要求 ±1 mm。AI 起草，程序把关。</span><span data-en>The cantilever gantry the AI proposed was rejected by code: placement error 2.59 mm against ±1 mm. AI drafts; code checks.</span></span></a>
+      </div>
+      <p class="pnote"><span data-zh>数字截至 2026-12-11，由程序从对标表和结果文件读出。</span><span data-en>Figures as of 2026-12-11, read by code from the benchmark tables and result files.</span></p>
+    </div>
+  </section>
+
+  <!-- 案例 -->
+  <section class="part" id="cases">
     <div class="wrap">
       <div class="head">
-        <div class="roman">IV</div>
+        <div class="roman">—</div>
         <div>
           <h2><span data-zh>案例</span><span data-en>Cases</span></h2>
-          <p class="lead"><span data-zh>每个案例都用真实零件参数算出来，算不清的地方如实写“未知”。</span><span data-en>Every case is computed from real part data; where we cannot tell, we say “unknown”.</span></p>
+          <p class="lead"><span data-zh>机器人和缝纫机，每个都走完多体动力学、选型、有限元；算不清的地方如实写“未知”。</span><span data-en>Robots and sewing machines, each taken through dynamics, part selection and FEA; where we cannot tell, we say “unknown”.</span></p>
         </div>
       </div>
-      <div class="body">
-        <div class="casecards">
-          <a href="/cases/cobot-joint.html"><span class="mono"><span data-zh>典型应用 01</span><span data-en>Case 01</span></span><b><span data-zh>协作机器人关节</span><span data-en>Cobot joint</span></b><span class="q"><span data-zh>只用现成零件，能不能做出一台协作机器人的肩关节？</span><span data-en>Can a cobot shoulder be built from catalogue parts alone?</span></span></a>
-          <a href="/cases/scara.html"><span class="mono"><span data-zh>典型应用 02</span><span data-en>Case 02</span></span><b><span data-zh>SCARA 机器人</span><span data-en>SCARA robot</span></b><span class="q"><span data-zh>节拍定了 0.4 秒，零件库能不能供得上？</span><span data-en>A 0.4 s cycle: can the library supply it?</span></span></a>
-          <a href="/cases/lockstitch.html"><span class="mono"><span data-zh>典型应用 03</span><span data-en>Case 03</span></span><b><span data-zh>直驱平缝机</span><span data-en>Direct-drive lockstitch</span></b><span class="q"><span data-zh>每分钟 5000 针，主轴电机该选多大？</span><span data-en>5,000 stitches a minute: how big a motor?</span></span></a>
-          <a href="/cases/digital-thread.html"><span class="mono"><span data-zh>专题案例 04</span><span data-en>Topic case 04</span></span><b><span data-zh>一台报警，追到砂轮</span><span data-en>From complaint to wheel</span></b><span class="q"><span data-zh>客户一个电话，追到车间那片砂轮，再找出同样隐患的设备。</span><span data-en>One call, traced to one grinding wheel and forward to every unit at risk.</span></span></a>
-        </div>
-        <div class="links"><a class="btn solid" href="/cases/"><span data-zh>全部案例</span><span data-en>All cases</span> →</a></div>
+      <div class="ccards">
+        <a href="https://factory.wenquestrobotics.com/wqls/"><b>WQ-LS</b><span><span data-zh>自己设计的工业直驱平缝机：十道关口，网页上能转、能透视、能缝</span><span data-en>Our own industrial direct-drive lockstitch machine: ten gates, a virtual prototype you can turn, see through and run in the browser</span></span></a>
+        <a href="/cases/teaching-arm.html"><b><span data-zh>原创 A · 桌面教学五轴臂</span><span data-en>Original A · desktop teaching arm</span></b><span><span data-zh>一段需求，AI 提构型、程序核；多体动力学用真实装配体复核，10 个支架做有限元</span><span data-en>From one brief: the AI proposes, code checks; dynamics re-checked on the real assembly, FEA on ten brackets</span></span></a>
+        <a href="/cases/sewing-loader.html"><b><span data-zh>原创 B · 裁片上下料机器人</span><span data-en>Original B · cut-piece loading robot</span></b><span><span data-zh>AI 推荐的悬臂龙门被程序判不通过，改双侧支撑龙门再算</span><span data-en>The cantilever gantry the AI proposed failed the code's check; recomputed as a double-sided gantry</span></span></a>
+        <a href="/cases/cobot-joint.html"><b><span data-zh>协作机器人关节与整臂</span><span data-en>Cobot joints and full arm</span></b><span><span data-zh>UR5e 一类：关节力矩、选型、空心轴应力、整臂下垂与模态</span><span data-en>UR5e class: joint torques, selection, hollow-shaft stress, arm sag and modes</span></span></a>
+        <a href="/cases/scara.html"><b>SCARA</b><span><span data-zh>600 mm 一类：快慢两种节拍的力矩，大臂拓扑优化</span><span data-en>600 mm class: torques at two cycle times, topology-optimized inner arm</span></span></a>
+        <a href="/cases/"><b><span data-zh>全部案例</span><span data-en>All cases</span> →</b><span><span data-zh>还有轴承、凸轮、数字主线追溯</span><span data-en>Also bearings, cams and digital-thread tracing</span></span></a>
       </div>
     </div>
   </section>
 
-  <!-- V. 教育 -->
-  <section class="part alt" id="education">
+  <!-- 两个大按钮 -->
+  <section class="cta2">
+    <a class="ctab light" href="mailto:info@wenquestrobotics.com?subject=%E9%A2%84%E7%BA%A6%E6%BC%94%E7%A4%BA%20%2F%20Demo%20request"><span data-zh>预约演示</span><span data-en>Book a demo</span><i>→</i></a>
+    <a class="ctab dark" href="/download/"><span data-zh>下载试用</span><span data-en>Download and try</span><i>→</i></a>
+  </section>
+
+  <!-- 教育入口 -->
+  <section class="edustrip" id="education">
     <div class="wrap">
-      <div class="head">
-        <div class="roman">V</div>
-        <div>
-          <h2><span data-zh>教育</span><span data-en>Education</span></h2>
-        </div>
-      </div>
-      <div class="body">
-        <a class="educard" href="/education/"><b><span data-zh>学习平台、教材与虚拟实验</span><span data-en>Learning platform, textbooks and virtual labs</span></b><span><span data-zh>161 章自编教材、381 个浏览器虚拟实验、数字工厂教学版；四个专业、课程地图、招生与学费都在教育页。</span><span data-en>161 chapters of our own textbooks, 381 browser labs and a digital factory for teaching; programs, the course map and admissions are on the education page.</span></span><span class="go"><span data-zh>进入教育页</span><span data-en>Go to Education</span> →</span></a>
-      </div>
+      <a href="/education/"><b><span data-zh>教育</span><span data-en>Education</span></b><span><span data-zh>161 章自编教材、381 个浏览器虚拟实验、数字工厂教学版；四个专业与招生在教育页</span><span data-en>161 chapters of our own textbooks, 381 browser labs and a digital factory for teaching; programs and admissions on the education page</span></span><i>→</i></a>
     </div>
   </section>
 
@@ -497,7 +592,7 @@
   <section class="part" id="about">
     <div class="wrap">
       <div class="head">
-        <div class="roman">VI</div>
+        <div class="roman">—</div>
         <div><h2><span data-zh>关于我们</span><span data-en>About us</span></h2></div>
       </div>
       <div class="body">
@@ -517,22 +612,40 @@
 
 <footer>
   <div class="wrap">
-    <div class="cols">
+    <div class="cols four">
       <div>
-        <h3><span data-zh>问渠</span><span data-en>WenQuest</span></h3>
-        <p><span data-zh>给中小制造企业的 AI 原生软件：质量 + ERP、质量 + CAD，各模块也能单独用。另有教材、虚拟实验与数字工厂教学版。</span><span data-en>AI-native software for small and mid-sized manufacturers: Quality + ERP and Quality + CAD, each module also on its own. Plus textbooks, virtual labs and a digital factory for teaching.</span></p>
-        <p><a href="/" style="color:var(--night-ink)"><span data-zh>回首页</span><span data-en>Home</span></a> · <a href="/cases/" style="color:var(--night-ink)"><span data-zh>案例</span><span data-en>Cases</span></a> · <a href="/education/" style="color:var(--night-ink)"><span data-zh>教育</span><span data-en>Education</span></a> · <a href="https://learn.wenquestrobotics.com/" style="color:var(--night-ink)"><span data-zh>学习平台</span><span data-en>Platform</span></a> · <a href="/download/" style="color:var(--night-ink)"><span data-zh>软件下载</span><span data-en>Downloads</span></a></p>
+        <h3><span data-zh>产品</span><span data-en>Products</span></h3>
+        <a href="/#products"><span data-zh>质量与流程</span><span data-en>Quality and workflows</span></a>
+        <a href="/#products">ERP</a>
+        <a href="/#products"><span data-zh>问渠 CAD / CAM</span><span data-en>WenQuest CAD / CAM</span></a>
+        <a href="/cam/"><span data-zh>凸轮设计</span><span data-en>Cam design</span></a>
+        <a href="/bearing/"><span data-zh>轴承选型</span><span data-en>Bearing selection</span></a>
       </div>
       <div>
-        <h3><span data-zh>AI 助教</span><span data-en>AI tutor</span></h3>
-        <p><span data-zh>只依据课程资料回答并注明出处；作业和实验只引导思路；评分建议由老师复核后才生效。</span><span data-en>Answers only from course materials, with sources; guides rather than solves; grading suggestions count only after an instructor reviews them.</span></p>
+        <h3><span data-zh>组合与案例</span><span data-en>Bundles and cases</span></h3>
+        <a href="/#bundle-erp"><span data-zh>质量 + ERP</span><span data-en>Quality + ERP</span></a>
+        <a href="/#bundle-cad"><span data-zh>质量 + CAD/CAM</span><span data-en>Quality + CAD/CAM</span></a>
+        <a href="/cases/"><span data-zh>全部案例</span><span data-en>All cases</span></a>
+        <a href="/solutions/sewing/"><span data-zh>缝纫机方案</span><span data-en>Sewing machines</span></a>
+        <a href="/factory/"><span data-zh>数字工厂</span><span data-en>Digital factory</span></a>
       </div>
       <div>
-        <h3><span data-zh>联系方式</span><span data-en>Contact</span></h3>
+        <h3><span data-zh>资源</span><span data-en>Resources</span></h3>
+        <a href="/download/"><span data-zh>软件下载</span><span data-en>Downloads</span></a>
+        <a href="/#proof"><span data-zh>实测与对标</span><span data-en>Benchmarks</span></a>
+        <a href="/education/"><span data-zh>教育</span><span data-en>Education</span></a>
+        <a href="https://learn.wenquestrobotics.com/"><span data-zh>学习平台</span><span data-en>Learning platform</span></a>
+        <a href="/help/"><span data-zh>帮助</span><span data-en>Help (Chinese)</span></a>
+      </div>
+      <div>
+        <h3><span data-zh>公司</span><span data-en>Company</span></h3>
+        <a href="/#about"><span data-zh>愿景与使命</span><span data-en>Vision and mission</span></a>
+        <a href="/#about-founder"><span data-zh>创办人</span><span data-en>Founder</span></a>
+        <a href="/#contact"><span data-zh>联系我们</span><span data-en>Contact</span></a>
         <p class="addr">info@wenquestrobotics.com</p>
       </div>
     </div>
-    <div class="base"><span>© 2026 WenQuest Robotics Academy · 问渠机器人学院</span><span><a href="/terms.html"><span data-zh>用户协议</span><span data-en>Terms</span></a> · <a href="/privacy.html"><span data-zh>隐私说明</span><span data-en>Privacy</span></a> · <a href="/help/"><span data-zh>帮助</span><span data-en>Help (Chinese)</span></a> · wenquestrobotics.com</span></div>
+    <div class="base"><span>© 2026 WenQuest · 问渠</span><span><a href="/terms.html"><span data-zh>用户协议</span><span data-en>Terms</span></a> · <a href="/privacy.html"><span data-zh>隐私说明</span><span data-en>Privacy</span></a> · <a href="/help/"><span data-zh>帮助</span><span data-en>Help (Chinese)</span></a> · wenquestrobotics.com</span></div>
   </div>
 </footer>
 
@@ -661,7 +774,44 @@
   })();
 })();
 </script>
-
+<script>
+(function () {
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var save = navigator.connection && navigator.connection.saveData;
+  // 首屏视频：减少动态效果、省流量模式只显示封面；小屏用 854 版；一直有暂停按钮
+  var v = document.getElementById("heroVideo"), pb = document.getElementById("heroPause");
+  if (v && !calm && !save) {
+    v.src = innerWidth < 900 ? v.dataset.srcSmall : v.dataset.src;
+    v.play().then(function () { pb.hidden = false; }).catch(function () {});
+    pb.onclick = function () {
+      if (v.paused) { v.play(); pb.classList.remove("on"); } else { v.pause(); pb.classList.add("on"); }
+    };
+  }
+  // 专题大图：点横条换图
+  var tabs = document.querySelectorAll(".ftabs [data-f]"), bigs = document.querySelectorAll(".fbig");
+  tabs.forEach(function (t) {
+    t.onclick = function () {
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+      bigs.forEach(function (b) { b.hidden = b.dataset.f !== t.dataset.f; });
+    };
+  });
+  // 产品清单：打开（点）或鼠标移上去才加载短片并播放
+  var rows = document.querySelectorAll(".prow");
+  function play(r) {
+    var vid = r.querySelector("video");
+    if (!vid.src) vid.src = r.dataset.clip;
+    if (!calm) vid.play().catch(function () {});
+  }
+  rows.forEach(function (r) {
+    r.addEventListener("toggle", function () { if (r.open) play(r); else r.querySelector("video").pause(); });
+    r.addEventListener("mouseenter", function () {
+      if (!matchMedia("(hover: hover)").matches) return;
+      rows.forEach(function (o) { if (o !== r) o.open = false; });
+      r.open = true;
+    });
+  });
+})();
+</script>
 <script src="/auth.js" defer></script>
 <script src="/assist.js" defer></script>
 </body>

@@ -1,0 +1,38 @@
+{
+ "_note": "由 tools/site_home/proof.py 生成，不要手改。",
+ "asof": "2026-12-11",
+ "cards": [
+  {
+   "key": "sw",
+   "big": "81 / 95",
+   "zh": "对标 SolidWorks 2026：95 项里 81 项“有”、11 项“半”、3 项“无”，逐项装上安装包实测。",
+   "en": "Benchmarked against SolidWorks 2026: of 95 features, 81 have, 11 partial, 3 missing — each tested on an installed build.",
+   "src": "https://github.com/eddiezgq/wenquest-cad/blob/main/docs/对标-SolidWorks.md",
+   "sha": "dca40c2"
+  },
+  {
+   "key": "adams",
+   "big": "47 / 48",
+   "zh": "多体动力学对标 Adams：48 项里 47 项“有”，结果在服务器上与手算逐项核对。",
+   "en": "Multibody dynamics benchmarked against Adams: 47 of 48 features, each result checked against hand calculation on a server.",
+   "src": "https://github.com/eddiezgq/wenquest-cad/blob/main/docs/对标-Adams.md",
+   "sha": "dca40c2"
+  },
+  {
+   "key": "mbd",
+   "big": "0.04%",
+   "zh": "六轴协作臂肩关节扭转：问渠算 3.64′，另用独立实现的公式复算 3.638′，相差 0.04%。",
+   "en": "Six-axis cobot shoulder twist: WenQuest 3.64′, recomputed with an independent implementation 3.638′ — 0.04% apart.",
+   "src": null,
+   "sha": "d9d2b5e"
+  },
+  {
+   "key": "gate",
+   "big": "2.59 mm",
+   "zh": "AI 推荐的悬臂龙门被程序判不通过：放料误差 2.59 mm，要求 ±1 mm。AI 起草，程序把关。",
+   "en": "The cantilever gantry the AI proposed was rejected by code: placement error 2.59 mm against ±1 mm. AI drafts; code checks.",
+   "src": "https://github.com/eddiezgq/freecad-ai-parts/blob/main/examples/robots/sewing-loader-xyz/out/report.md",
+   "sha": "dd21e4d"
+  }
+ ]
+}

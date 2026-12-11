@@ -1,5 +1,6 @@
 """第 188 轮：官网链接自检（tools/site_linkcheck.py）与首页结构。不联网。"""
 import importlib.util
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -60,3 +61,26 @@ def test_homepage_is_for_companies_and_education_moved():
     cn = (ROOT / "site" / "cn" / "index.html").read_text(encoding="utf-8")
     assert "云上部署" not in cn and "qms." not in cn
     assert "progress.json" not in home + cn          # 进展内部用，不上官网（Eddie 12-10 22:13）
+
+
+def test_homepage_media_round_189():
+    """第 189 轮：首屏视频有封面和暂停按钮；每段产品短片和封面都在；实测数字来自 proof.json；原创机器人案例页在。"""
+    import re
+    home = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    media = ROOT / "site" / "media" / "home"
+    assert 'id="heroVideo"' in home and 'poster="/media/home/hero.jpg"' in home and 'id="heroPause"' in home
+    for f in ("hero-1280.mp4", "hero-854.mp4", "hero.jpg"):
+        assert (media / f).stat().st_size > 1000, f
+    assert (media / "hero-1280.mp4").stat().st_size <= 4 * 1024 * 1024        # 细则：首屏视频 ≤ 4 MB
+    clips = re.findall(r'data-clip="/media/home/(p-[a-z]+)\.mp4"', home)
+    assert len(clips) == 6
+    for c in clips:
+        assert (media / f"{c}.mp4").stat().st_size <= 1024 * 1024 and (media / f"{c}.jpg").exists(), c
+    assert sum(p.stat().st_size for p in media.iterdir()) <= 8 * 1024 * 1024   # 整页媒体 ≤ 8 MB
+    proof = json.loads((ROOT / "site" / "data" / "proof.json").read_text(encoding="utf-8"))
+    for c in proof["cards"]:
+        assert c["big"] in home
+    for slug in ("teaching-arm", "sewing-loader"):
+        page = (ROOT / "site" / "cases" / f"{slug}.html").read_text(encoding="utf-8")
+        assert "github.com/eddiezgq/freecad-ai-parts/blob/" in page
+        assert f'href="/cases/{slug}.html"' in home

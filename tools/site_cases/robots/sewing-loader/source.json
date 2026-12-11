@@ -1,0 +1,12 @@
+{
+ "report.md": {
+  "repo": "eddiezgq/freecad-ai-parts",
+  "path": "examples/robots/sewing-loader-xyz-bridge/out/report.md",
+  "commit": "dd21e4d884f0712b3607badd5676d78a4442ca2b"
+ },
+ "rejected.md": {
+  "repo": "eddiezgq/freecad-ai-parts",
+  "path": "examples/robots/sewing-loader-xyz/out/report.md",
+  "commit": "dd21e4d884f0712b3607badd5676d78a4442ca2b"
+ }
+}
