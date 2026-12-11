@@ -112,8 +112,6 @@ def numbers(en=False):
             sec = None
         link = f'<a href="#{sec}">{name}</a>' if sec else name
         state = ("Online" if sec else "In progress") if en else ("已上线" if sec else "制作中")
-        if sec and n >= 22:  # 第二版新课：文字先上，录屏下一批
-            state = "Text online; videos to come" if en else "文字已上线，录屏待补"
         rows.append(f"<tr><td>{mod}</td><td>{link}</td><td>{what}</td><td>{make}</td><td>{state}</td></tr>")
     head = ("<th>Module</th><th>Lesson</th><th>Contents</th><th>What you make (WQ-LS part)</th><th>Status</th>" if en else
             "<th>模块</th><th>课</th><th>内容</th><th>做出什么（WQ-LS 零件）</th><th>状态</th>")

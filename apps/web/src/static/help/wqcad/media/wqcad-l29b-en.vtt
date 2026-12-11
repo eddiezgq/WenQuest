@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.635 --> 00:00:06.804
+WenQuest Tools → Cam Model: open a WenQuest Cam project and build the solids in WenQuest CAD
+
+00:00:06.804 --> 00:00:18.804
+Pick the example barrel-feed: a barrel-cam feed mechanism
+
+00:00:23.850 --> 00:00:33.804
+The cam kernel re-runs the checks (summary in the Report view), then builds the barrel cam and roller: the roller sits in the groove without overlap
+
+00:00:33.804 --> 00:00:43.000
+WenQuest Tools → WenQuest Cam shows motion laws in the browser: cycloidal Cv = 2, Ca = 2π, as in Norton's textbook

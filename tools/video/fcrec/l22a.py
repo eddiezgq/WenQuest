@@ -33,7 +33,7 @@ def script(d):
     yield 800
     for name, val in (("spinThickness", 2), ("spinRadius", 2), ("spinLength", 20)):
         yield from steps.type_into(d, v2.spin(name), "%g mm" % val)
-    yield from v2.panel_combo(d, "comboBendPlane", "Inside")
+    yield from v2.panel_combo(d, "comboBendPlane", 1)  # 外部 / 内部 / 居中：第 2 项是“里侧”
     yield from steps.task_ok(d)
     yield 800
     b = [o for o in doc.Objects if o.TypeId == "Part::FeaturePython" and hasattr(o, "BendSide")][0]

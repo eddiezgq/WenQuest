@@ -434,7 +434,26 @@ def save_answer(doc, name):
     os.makedirs(d, exist_ok=True)
     p = os.path.join(d, name + ("-en" if L("zh", "en") == "en" else "") + ".FCStd")
     try:
-        doc.saveAs(p)
+        doc.saveCopy(p)          # 存副本：不改文档名（saveAs 会把标签页名换掉，录在片尾里）
         log("answer saved", p)
     except Exception as e:
         log("answer save failed", p, e)
+
+
+def mdi_tab_3d(d):
+    """真点窗口底下的标签，切回三维视图（例如切割清单打开了电子表格窗口以后）"""
+    mdi = Gui.getMainWindow().findChild(QtWidgets.QMdiArea)
+    tb = mdi.findChild(QtWidgets.QTabBar)
+    subs = mdi.subWindowList()
+    for i in range(tb.count() if tb else 0):
+        if i < len(subs) and subs[i].widget().metaObject().className() == "Gui::View3DInventor":
+            p = tb.mapToGlobal(tb.tabRect(i).center())
+            yield d.move(p, 700)
+            d.click(p)
+            yield 900
+            return
+    log("mdi_tab_3d: no tab")
+    for sw in subs:
+        if sw.widget().metaObject().className() == "Gui::View3DInventor":
+            mdi.setActiveSubWindow(sw)
+    yield 600

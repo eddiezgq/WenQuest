@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.727 --> 00:00:11.697
+Before rendering, give parts appearances. Parts without one get it from their material (steel, aluminium, copper…), or are treated as plastic in their current colour
+
+00:00:11.697 --> 00:00:23.697
+Select the head in the tree (the whole part), Render → Appearance, choose Car paint
+
+00:00:24.351 --> 00:00:35.338
+Select the handwheel, choose Matte plastic
+
+00:00:35.338 --> 00:00:47.338
+Pick a face in the 3D view first and only that face gets it; the colour button changes the colour. Appearances are saved with the part and used by the renderer

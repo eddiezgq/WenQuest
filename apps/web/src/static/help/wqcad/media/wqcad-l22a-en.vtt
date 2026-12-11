@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.786 --> 00:00:03.635
+An L-shaped polyline: outer sides 50 and 30
+
+00:00:03.635 --> 00:00:15.635
+Select it, Sheet Metal → Base Flange: thickness 2, inner radius 2, width 20, bend inside
+
+00:00:26.363 --> 00:00:30.010
+The outside is exactly the sketch, 50 × 30, thickness 2
+
+00:00:30.010 --> 00:00:38.979
+Pick the inner face, Sheet Metal → Flat Pattern, K-factor 0.5
+
+00:00:38.979 --> 00:00:43.811
+Flat length = 46 + 26 + π/2 × (2 + 0.5 × 2) = 76.712; one bend: UP 90° R2
+
+00:00:43.811 --> 00:00:49.856
+Select the flat pattern, Sheet Metal → Flat Pattern Drawing: bend line and note are drawn
+
+00:00:49.856 --> 00:00:58.000
+Sheet Metal → Export DXF: outline on layer OUTLINE, bend lines on BEND, ready for the laser cutter

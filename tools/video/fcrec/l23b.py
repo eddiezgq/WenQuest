@@ -60,7 +60,10 @@ def script(d):
     yield d.say(L("清单自己更新：长边一根 736 × 1000 × 7.8 × 10⁻⁶ = %s kg（斜接杆体积按中心线长算）" % rows[1][6],
                   "The list updates itself: one long member 736 × 1000 × 7.8 × 10⁻⁶ = %s kg (a mitred member's volume uses its centreline length)" % rows[1][6]))
     yield 4500
-    yield d.say(L("〔焊件 → 切割清单表〕：把清单放进工程图", "Weldments → Cut List Table: put the list on a drawing"))
+    yield d.say(L("清单是一张电子表格；点下面的标签回到三维视图，〔焊件 → 切割清单表〕把它放进工程图",
+                  "The list is a spreadsheet; click the tab below to return to the 3D view, then Weldments → Cut List Table puts it on a drawing"))
+    yield from v2.mdi_tab_3d(d)
+    log("cutlistdrawing active", Gui.Command.get("WQ_CutListDrawing").isActive(), len(weldment.leaves(doc)))
     yield from d.rb("WQ_CutListDrawing")
     yield 3500
     v = [o for o in doc.Objects if o.TypeId == "TechDraw::DrawViewSpreadsheet"]

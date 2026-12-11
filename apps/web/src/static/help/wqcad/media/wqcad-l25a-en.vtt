@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.628 --> 00:00:07.136
+The vault is ready (PDM → New Vault, pick an empty folder); the needle bar part is saved inside it
+
+00:00:07.136 --> 00:00:15.062
+PDM → Add Files: the part enters the vault as version 1, state In work
+
+00:00:15.062 --> 00:00:19.162
+To change it, PDM → Check Out first: the file is locked to you
+
+00:00:19.162 --> 00:00:25.036
+Change the length from 120 to 122
+
+00:00:25.036 --> 00:00:35.328
+PDM → Check In, and say what changed: “2 mm longer”
+
+00:00:35.328 --> 00:00:43.880
+Version 2, and the lock is released. Every version is kept; PDM → History can get or roll back any of them

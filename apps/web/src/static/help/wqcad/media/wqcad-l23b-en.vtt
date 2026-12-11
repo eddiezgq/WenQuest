@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.627 --> 00:00:04.601
+The mitred frame from the last clip: four RHS60x40x4 members
+
+00:00:04.601 --> 00:00:09.925
+Weldments → Cut List: members of the same length and end cuts are grouped
+
+00:00:09.925 --> 00:00:16.426
+Two groups: 2 × 1060 and 2 × 660, 45° at both ends; no material yet, so weight says unknown, not 0
+
+00:00:16.426 --> 00:00:19.751
+Give the frame material S235JR (density 7.8 g/cm³)
+
+00:00:19.751 --> 00:00:28.426
+The list updates itself: one long member 736 × 1000 × 7.8 × 10⁻⁶ = 5.741 kg (a mitred member's volume uses its centreline length)
+
+00:00:28.426 --> 00:00:36.701
+The list is a spreadsheet; click the tab below to return to the 3D view, then Weldments → Cut List Table puts it on a drawing
+
+00:00:36.701 --> 00:00:42.840
+Change the sketch and the members, the list and the table all follow

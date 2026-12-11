@@ -35,10 +35,9 @@ def script(d):
     v2.check_eq("review", v.record(rel)["state"], "review")
     yield d.say(L("设计者甲自己点〔PDM → 批准〕：被拒，不许批自己的", "Alice, the designer, presses PDM → Approve herself: refused, you can't approve your own work"))
     yield from d.rb("WQ_PdmApprove")
-    yield from v2.wait_dialog(d)
-    yield 2500
-    yield from v2.press(d, v2.modal())
-    yield 1000
+    yield from comment(d, "")                    # 先问意见
+    yield from v2.msg_ok(d, 3000)                # 再报：不许批自己的
+    v2.check_eq("refused", ("自己" in d._msg) or ("own" in d._msg), True)
     v2.check_eq("still review", v.record(rel)["state"], "review")
     yield d.say(L("换审核人乙登录，〔PDM → 批准〕，意见写“同意”", "Now Bob, the reviewer, presses PDM → Approve and comments “OK”"))
     os.environ[pdm.USER_ENV] = L("乙", "Bob")

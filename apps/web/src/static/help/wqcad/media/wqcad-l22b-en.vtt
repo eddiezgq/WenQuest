@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.738 --> 00:00:06.249
+A 100 × 60 × 2 plate; at the front-left corner a flange profile: up 22, then out 12
+
+00:00:06.249 --> 00:00:11.124
+Select the profile, then Ctrl-click the front and right top edges
+
+00:00:11.124 --> 00:00:20.087
+Sheet Metal → Miter Flange, gap 0.2
+
+00:00:20.087 --> 00:00:29.723
+The flange runs along both edges, mitred at the corner with a 0.2 gap: flange volume 11302.118 mm³ (section area × centroid path, same by hand)
+
+00:00:29.723 --> 00:00:36.059
+The gap is a parameter: change it to 0.5 in the properties
+
+00:00:36.059 --> 00:00:41.800
+11273.757 mm³; it unfolds to a flat blank with 4 bends of 90°

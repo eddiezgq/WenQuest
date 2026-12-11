@@ -13,7 +13,7 @@ def vault_with_part(added=False):
     v = pdm.Vault.create(root)
     pdmgui.set_vault(v)
     doc = App.newDocument(L("针杆", "NeedleBar"))
-    o = doc.addObject("Part::Cylinder", L("针杆", "NeedleBar"))
+    o = doc.addObject("Part::Cylinder", L("针杆杆身", "NeedleBarShaft"))  # 和文档名不同：设计树里点得准
     o.Radius, o.Height = 4, 120
     doc.recompute()
     p = v.abspath(L("零件/针杆.FCStd", "parts/NeedleBar.FCStd"))

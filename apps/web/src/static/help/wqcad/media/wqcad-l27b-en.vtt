@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.780 --> 00:00:05.025
+The pipe from the last clip, and another route in space above it
+
+00:00:05.025 --> 00:00:13.706
+Select the pipe, Piping → Spool Drawing: an isometric view plus cut list and fittings
+
+00:00:13.706 --> 00:00:20.443
+Cut list: 923.8 and 523.8; fittings: elbow T60 90° × 1
+
+00:00:20.443 --> 00:00:31.002
+Select the upper route, Piping → Tube, spec T12 (minimum bend radius 24)
+
+00:00:31.002 --> 00:00:37.774
+One tube, two bends: centreline 629.398; the YBC table (feed Y, rotate B, bend C) has C = 90° for both
+
+00:00:37.774 --> 00:00:46.920
+Piping → Check: bend radius, and whether the straight between bends is long enough to clamp

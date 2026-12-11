@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.642 --> 00:00:05.419
+A 60 × 40 × 20 molding with no holes, so no shut-off surfaces are needed
+
+00:00:05.419 --> 00:00:14.019
+Select it, Mold → Tooling Split: pull direction +Z
+
+00:00:14.019 --> 00:00:20.400
+The block extends 20 beyond the part on every side
+
+00:00:20.400 --> 00:00:26.768
+Block 100 × 80 × 60. The flat parting plane is at the part's bottom: core 100 × 80 × 20 = 160000
+
+00:00:26.768 --> 00:00:32.618
+Cavity 100 × 80 × 40 − part 48000 = 272000; the three add up to the whole block, 480000
+
+00:00:32.618 --> 00:00:43.640
+Mold → Mold List: size and volume of core and cavity (also exports CSV)

@@ -32,10 +32,7 @@ def script(d):
     v2.check_eq("spool table", bool(sym) and "923.8" in sym[-1].Symbol and "523.8" in sym[-1].Symbol, True)
     yield d.say(L("切管表：923.8、523.8；管件：弯头 T60 90° × 1", "Cut list: 923.8 and 523.8; fittings: elbow T60 90° × 1"))
     yield 3500
-    mdi = Gui.getMainWindow().findChild(QtWidgets.QMdiArea)
-    for sw in mdi.subWindowList():
-        if sw.widget().metaObject().className() == "Gui::View3DInventor":
-            mdi.setActiveSubWindow(sw)
+    yield from v2.mdi_tab_3d(d)
     yield 1200
     v2.iso_fit()
     yield d.say(L("选上面那条路径，〔管路 → 弯管〕选 T12（最小弯曲半径 24）", "Select the upper route, Piping → Tube, spec T12 (minimum bend radius 24)"))

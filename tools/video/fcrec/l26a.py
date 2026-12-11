@@ -13,7 +13,7 @@ def script(d):
     from wenquest import electrical
     yield d.skip(True)
     lib, wl = files()
-    doc = App.newDocument(L("线束", "Harness"))
+    doc = App.newDocument(L("线束布线", "HarnessRouting"))  # 和线束对象名不同
     scene(doc)
     yield 500
     Gui.runCommand("Std_ViewTop")
@@ -34,6 +34,16 @@ def script(d):
     yield from v2.file_dialog(d, wl)
     yield 2500
     h = electrical.harnesses_of(doc)[0]
+    yield d.say(L("每根线再加 10 mm 余量：选线束，属性里 Extra MM 填 10", "Add 10 mm spare to every wire: select the harness, set Extra MM to 10 in the properties"))
+    yield from v2.tree_click(d, h.Label)
+    g = v2.prop_group("Extra MM")
+    yield from v2.prop_set(d, "10", g, "Extra MM")
+    yield 800
+    if abs(h.ExtraMM - 10) > 1e-9:
+        log("prop fallback ExtraMM", h.ExtraMM)
+        h.ExtraMM = 10.0
+    doc.recompute()
+    yield 1000
     res = electrical.result(h)
     log("errors", res["errors"])
     w = {x["wire"]: x for x in res["wires"]}

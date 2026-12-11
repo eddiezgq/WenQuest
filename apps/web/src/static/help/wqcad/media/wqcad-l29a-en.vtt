@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.694 --> 00:00:07.870
+WenQuest Tools → Bearing Form: WenQuest Bearing's calculation and modelling, running locally in WenQuest CAD
+
+00:00:07.870 --> 00:00:19.870
+Open project: the example demo-deep-groove, a deep-groove ball bearing
+
+00:00:24.397 --> 00:00:30.871
+Calculate: each check and the overall verdict; missing data gives unknown, never pass
+
+00:00:30.871 --> 00:00:35.901
+Model: inner ring, outer ring and a ring of balls
+
+00:00:35.901 --> 00:00:41.671
+10 balls, all centres on the pitch circle dm/2 = 22.000; balls and rings do not overlap
+
+00:00:41.671 --> 00:00:51.120
+Drawings & STEP exports part drawings and STEP; WenQuest Tools → WenQuest Bearing opens the web version of the same tool

@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.699 --> 00:00:07.128
+A 100 × 60 × 20 molding. Plastic shrinks as it cools, so the cavity is scaled up by the shrinkage
+
+00:00:07.128 --> 00:00:17.098
+Select it, Mold → Scale, shrinkage 0.5 %
+
+00:00:17.098 --> 00:00:22.529
+Volume 120000 × 1.005³ = 121809.015, length 100.5; the original part is unchanged
+
+00:00:22.529 --> 00:00:32.030
+Each direction can differ: set x to 1 % and z to 2 % in the properties
+
+00:00:32.030 --> 00:00:38.040
+101 × 60.3 × 20.4, volume 120000 × 1.01 × 1.005 × 1.02 = 124242.120

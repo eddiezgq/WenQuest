@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.637 --> 00:00:09.333
+The machine with its appearances from the last clip. The render uses the current view's camera, so turn to the angle you want first
+
+00:00:09.333 --> 00:00:14.808
+Render → Render: scene Studio, Preview quality, denoise, floor shadow; press Start
+
+00:00:14.808 --> 00:00:26.808
+Start first prepares the scene (meshing the whole machine takes a while; cut from this video), then renders pass after pass
+
+00:00:31.970 --> 00:00:41.780
+Preview finishes in seconds; Normal and High run more passes and the noise keeps dropping. Press Stop when it looks right, and Save image for a PNG
+
+00:00:41.780 --> 00:00:53.780
+Switch to the White product scene and render again: the usual shot for manuals and web pages
+
+00:01:02.757 --> 00:01:08.880
+Render → Turntable: the model turns a full circle and becomes an MP4

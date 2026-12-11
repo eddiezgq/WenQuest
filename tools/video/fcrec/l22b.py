@@ -14,7 +14,7 @@ T = R = 2.0
 def script(d):
     import SheetMetalBaseCmd
     yield d.skip(True)
-    doc = App.newDocument(L("斜接法兰", "MiterFlange"))
+    doc = App.newDocument(L("斜接法兰练习", "MiterFlangeDemo"))  # 和特征名不同
     sk = doc.addObject("Sketcher::SketchObject", L("板草图", "PlateSketch"))
     pts = [(0, 0), (100, 0), (100, 60), (0, 60)]
     for i in range(4):

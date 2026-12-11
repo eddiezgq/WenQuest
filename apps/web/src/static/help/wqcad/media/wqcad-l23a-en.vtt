@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.754 --> 00:00:05.055
+A sketch: a 1000 × 600 rectangle, the centrelines of four members
+
+00:00:05.055 --> 00:00:17.055
+Select it, Weldments → Structural Member: pick type, standard, size down to RHS60x40x4, corner Miter
+
+00:00:29.374 --> 00:00:35.404
+Four members: outer lengths 1060 and 660, 45° mitres at both ends that meet without overlap
+
+00:00:35.404 --> 00:00:39.604
+Volume = section area 736 × total centreline 3200 = 2355200 mm³
+
+00:00:39.604 --> 00:00:46.181
+The corner is a parameter: set it to Butt 1 in the properties
+
+00:00:46.181 --> 00:00:53.400
+Long sides run through at 1060, short sides 540 between them; volume still 2 355 200

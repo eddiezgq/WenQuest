@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.623 --> 00:00:07.267
+A pipe route: (0,0,0) → (1000,0,0) → (1000,600,0) (drawn with Piping → Pipe Route by picking points)
+
+00:00:07.267 --> 00:00:19.267
+Piping → Library: import the practice library: T60 pipe, OD 60.3, wall 3.2, elbow radius 76.2
+
+00:00:22.218 --> 00:00:30.011
+Piping → Pipe, spec T60
+
+00:00:30.011 --> 00:00:36.993
+One 90° elbow at the corner; the two straight pipes are cut to 1000 − 76.2 = 923.8 and 600 − 76.2 = 523.8
+
+00:00:36.993 --> 00:00:45.080
+Pipes and elbow are real solids: bore 53.9, wall 3.2 everywhere; change the route and they follow

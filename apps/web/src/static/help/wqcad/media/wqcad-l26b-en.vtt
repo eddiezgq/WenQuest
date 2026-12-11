@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.712 --> 00:00:06.679
+The harness from the last clip. The library says minimum bend radius = 5 × bundle diameter
+
+00:00:06.679 --> 00:00:14.634
+Electrical → Route Check: R30 ≥ 5 × 4.309 = 21.547, pass
+
+00:00:14.634 --> 00:00:24.236
+Change the trunk corner to R21 and check again
+
+00:00:24.236 --> 00:00:28.079
+R21 < 21.547: fail, short by 0.547; that segment turns red
+
+00:00:28.079 --> 00:00:35.004
+Electrical → Flatten Route: a flat harness drawing, each segment as long as in 3D, for the harness board
+
+00:00:35.004 --> 00:00:41.560
+Electrical → Export: the wire list with lengths and the harness BOM as CSV

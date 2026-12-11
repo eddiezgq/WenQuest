@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.675 --> 00:00:07.436
+Three connectors: J1 with 3 pins, J2 with 2, J3 with 1 (pins added with Electrical → Connection Point)
+
+00:00:07.436 --> 00:00:11.585
+Harness routes: a trunk with an R30 corner, and a branch to J3
+
+00:00:11.585 --> 00:00:23.585
+Electrical → Wire Library: import the practice library (two wire types, both 2 mm OD)
+
+00:00:26.660 --> 00:00:38.660
+Electrical → Import Wire List: W1 and W2 run from J1 to J2, W3 from J1 to J3
+
+00:00:43.661 --> 00:00:50.312
+Add 10 mm spare to every wire: select the harness, set Extra MM to 10 in the properties
+
+00:00:50.312 --> 00:00:56.961
+Wires are routed from the list: W1 = path 167.124 + 5 at each end + 10 spare = 187.124; W3 = 207.124
+
+00:00:56.961 --> 00:01:05.720
+The first trunk segment carries 3 wires: bundle diameter 2(1 + 2/√3) = 4.309; the upper one carries 2: 4.000

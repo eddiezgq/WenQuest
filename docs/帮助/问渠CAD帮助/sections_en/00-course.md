@@ -25,7 +25,7 @@ The text writes 〔Features → Fillet → Variable Size Fillet〕, meaning: cli
 
 {{table}}
 
-Lessons 22–29 (Specialist modules) were added in December 2026: the text and the in-page diagrams come first; their recordings follow in the next batch.
+Lessons 22–29 (Specialist modules) were added in December 2026, each with two recordings (real clicks on the ribbon; every number checked against a hand calculation); the models from “Follow along” can be downloaded to compare.
 
 ### How the recordings are made
 
