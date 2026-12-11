@@ -860,43 +860,43 @@
    "buttons": [
     {
      "cmd": "FEM_Analysis",
-     "label": "New Analysis"
+     "label": "新建分析"
     },
     {
      "cmd": "FEM_MaterialSolid",
-     "label": "Solid Material"
+     "label": "固体材料"
     },
     {
      "cmd": "FEM_ConstraintFixed",
-     "label": "Fixed Boundary Condition"
+     "label": "固定边界条件"
     },
     {
      "cmd": "FEM_ConstraintForce",
-     "label": "Force Load"
+     "label": "力载荷"
     },
     {
      "cmd": "FEM_ConstraintPressure",
-     "label": "Pressure Load"
+     "label": "压力载荷"
     },
     {
      "cmd": "FEM_MeshGmshFromShape",
-     "label": "Mesh From Shape by Gmsh"
+     "label": "通过 Gmsh 从形状生成网格"
     },
     {
      "cmd": "FEM_MeshNetgenFromShape",
-     "label": "Mesh From Shape by Netgen"
+     "label": "通过 Netgen 从形状生成网格"
     },
     {
      "cmd": "FEM_SolverCalculiX",
-     "label": "Solver CalculiX"
+     "label": "求解器 CalculiX"
     },
     {
      "cmd": "FEM_SolverRun",
-     "label": "Run Solver"
+     "label": "运行求解器"
     },
     {
      "cmd": "FEM_ResultShow",
-     "label": "Show Result"
+     "label": "显示结果"
     }
    ]
   },
@@ -1627,43 +1627,43 @@
    "buttons": [
     {
      "cmd": "FEM_Analysis",
-     "label": "New Analysis"
+     "label": "新建分析"
     },
     {
      "cmd": "FEM_MaterialSolid",
-     "label": "Solid Material"
+     "label": "固体材料"
     },
     {
      "cmd": "FEM_ConstraintFixed",
-     "label": "Fixed Boundary Condition"
+     "label": "固定边界条件"
     },
     {
      "cmd": "FEM_ConstraintForce",
-     "label": "Force Load"
+     "label": "力载荷"
     },
     {
      "cmd": "FEM_ConstraintPressure",
-     "label": "Pressure Load"
+     "label": "压力载荷"
     },
     {
      "cmd": "FEM_MeshGmshFromShape",
-     "label": "Mesh From Shape by Gmsh"
+     "label": "通过 Gmsh 从形状生成网格"
     },
     {
      "cmd": "FEM_MeshNetgenFromShape",
-     "label": "Mesh From Shape by Netgen"
+     "label": "通过 Netgen 从形状生成网格"
     },
     {
      "cmd": "FEM_SolverCalculiX",
-     "label": "Solver CalculiX"
+     "label": "求解器 CalculiX"
     },
     {
      "cmd": "FEM_SolverRun",
-     "label": "Run Solver"
+     "label": "运行求解器"
     },
     {
      "cmd": "FEM_ResultShow",
-     "label": "Show Result"
+     "label": "显示结果"
     }
    ]
   },
@@ -1926,7 +1926,7 @@
     },
     {
      "cmd": "Std_PrintPdf",
-     "label": "Export PDF"
+     "label": "导出 PDF"
     }
    ]
   },
