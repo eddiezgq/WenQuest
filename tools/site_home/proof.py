@@ -13,6 +13,7 @@ import datetime as dt
 import json
 import re
 import subprocess
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -42,7 +43,7 @@ def table_status(md: str) -> collections.Counter:
 
 def cards(a) -> list[dict]:
     out = []
-    repo_url = "https://github.com/eddiezgq/{}/blob/main/{}"
+    repo_url = "https://github.com/eddiezgq/{}/blob/main/{}"  # 中文文件名在 cards() 里转码
 
     md, sha = show(a.cad, "docs/对标-SolidWorks.md")
     c = table_status(md)
@@ -78,6 +79,9 @@ def cards(a) -> list[dict]:
                     "zh": f"AI 推荐的悬臂龙门被程序判不通过：放料误差 {m.group(1)} mm，要求 ±{m.group(2)} mm。AI 起草，程序把关。",
                     "en": f"The cantilever gantry the AI proposed was rejected by code: placement error {m.group(1)} mm against ±{m.group(2)} mm. AI drafts; code checks.",
                     "src": repo_url.format("freecad-ai-parts", "examples/robots/sewing-loader-xyz/out/report.md"), "sha": sha})
+    for c in out:
+        if c.get("src"):
+            c["src"] = urllib.parse.quote(c["src"], safe=":/%")
     return out
 
 

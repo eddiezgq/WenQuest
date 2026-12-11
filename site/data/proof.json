@@ -7,16 +7,16 @@
    "big": "81 / 95",
    "zh": "对标 SolidWorks 2026：95 项里 81 项“有”、11 项“半”、3 项“无”，逐项装上安装包实测。",
    "en": "Benchmarked against SolidWorks 2026: of 95 features, 81 have, 11 partial, 3 missing — each tested on an installed build.",
-   "src": "https://github.com/eddiezgq/wenquest-cad/blob/main/docs/对标-SolidWorks.md",
-   "sha": "dca40c2"
+   "src": "https://github.com/eddiezgq/wenquest-cad/blob/main/docs/%E5%AF%B9%E6%A0%87-SolidWorks.md",
+   "sha": "4b589ef"
   },
   {
    "key": "adams",
    "big": "47 / 48",
    "zh": "多体动力学对标 Adams：48 项里 47 项“有”，结果在服务器上与手算逐项核对。",
    "en": "Multibody dynamics benchmarked against Adams: 47 of 48 features, each result checked against hand calculation on a server.",
-   "src": "https://github.com/eddiezgq/wenquest-cad/blob/main/docs/对标-Adams.md",
-   "sha": "dca40c2"
+   "src": "https://github.com/eddiezgq/wenquest-cad/blob/main/docs/%E5%AF%B9%E6%A0%87-Adams.md",
+   "sha": "4b589ef"
   },
   {
    "key": "mbd",

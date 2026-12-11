@@ -84,3 +84,10 @@ def test_homepage_media_round_189():
         page = (ROOT / "site" / "cases" / f"{slug}.html").read_text(encoding="utf-8")
         assert "github.com/eddiezgq/freecad-ai-parts/blob/" in page
         assert f'href="/cases/{slug}.html"' in home
+
+
+def test_non_ascii_links_are_encoded_before_fetching():
+    """12-11 上线后误报：GitHub 上中文文件名的链接要先转码再请求。"""
+    assert lc.iri_to_uri("https://github.com/x/y/blob/main/docs/对标-Adams.md") == \
+        "https://github.com/x/y/blob/main/docs/%E5%AF%B9%E6%A0%87-Adams.md"
+    assert lc.iri_to_uri("https://a.test/p?q=1&r=2") == "https://a.test/p?q=1&r=2"

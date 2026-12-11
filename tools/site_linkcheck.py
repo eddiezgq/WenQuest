@@ -104,9 +104,17 @@ def check_offline(site: str) -> list[str]:
 
 # ---------------------------------------------------------------- online
 
+def iri_to_uri(url: str) -> str:
+    """Percent-encode non-ASCII characters in a link (e.g. Chinese file names on GitHub) so it can be requested."""
+    u = urllib.parse.urlsplit(url)
+    return urllib.parse.urlunsplit((u.scheme, u.netloc.encode("idna").decode("ascii") if u.netloc else u.netloc,
+                                    urllib.parse.quote(u.path, safe="/%:@!$&'()*+,;=-._~"),
+                                    urllib.parse.quote(u.query, safe="=&%/:+,;-._~"), u.fragment))
+
+
 def fetch(url: str, timeout: float = 20) -> tuple[int, int, str]:
     """Return (status, bytes, body text). status 0 = no answer."""
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    req = urllib.request.Request(iri_to_uri(url), headers={"User-Agent": UA})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             body = r.read()
