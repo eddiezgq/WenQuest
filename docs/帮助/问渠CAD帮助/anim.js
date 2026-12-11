@@ -30,16 +30,16 @@
   // ---------------------------------------------------------------- 第 1 课：界面地图（网页画的示意，点一块看说明）
   A.uimap = function (el) {
     const R = [
-      ["menu", T("菜单", "Menu bar"), 0, 0, 1, 0.045, T("所有命令都在这里：文件、编辑、视图、工具、宏，以及当前工作台自己的菜单。", "Every command lives here: File, Edit, View, Tools, Macro, plus the current workbench's own menus.")],
-      ["tool", T("工具栏", "Toolbars"), 0, 0.045, 0.62, 0.11, T("常用命令的按钮。鼠标停在按钮上会显示名字和说明；换工作台，这里跟着换。", "Buttons for common commands. Hover to see a name and description; they change with the workbench.")],
-      ["wb", T("工作台", "Workbench"), 0.62, 0.045, 0.2, 0.055, T("工作台下拉框：零件设计、草图、装配、工程图、有限元、AI Parts……换一个，工具就换一套。", "Workbench selector: Part Design, Sketcher, Assembly, TechDraw, FEM, AI Parts… each brings its own set of tools.")],
-      ["tree", T("模型树", "Model tree"), 0, 0.155, 0.17, 0.42, T("文件里的每个对象，按建模的先后排。选中、隐藏（空格）、改名、拖动换组都在这里。", "Every object in the file, in modelling order. Select, hide (Space), rename and drag between groups here.")],
-      ["prop", T("属性", "Properties"), 0, 0.575, 0.17, 0.36, T("选中对象的数据：位置、尺寸、颜色……能直接改数。", "Data of the selected object: placement, sizes, colour… you can type new values.")],
-      ["view", T("三维视图", "3D view"), 0.17, 0.155, 0.6, 0.78, T("看模型、点选的地方。CAD 导航：中键拖平移，中键 + 左键拖旋转，滚轮缩放。", "Where you look at and pick the model. CAD navigation: middle-drag pans, middle + left drag rotates, wheel zooms.")],
-      ["cube", T("导航立方体", "Nav cube"), 0.67, 0.165, 0.09, 0.16, T("点面 = 正对那一面看；点角 = 轴测；箭头 = 转 45°。", "Click a face = look straight at it; a corner = isometric; arrows = turn 45°.")],
-      ["task", T("任务面板", "Tasks panel"), 0.77, 0.155, 0.23, 0.78, T("命令的参数在这里填：画草图时显示约束和自由度，凸台时填长度……做完点“确定”。", "Command parameters go here: constraints and degrees of freedom while sketching, the length of a pad… click OK when done.")],
-      ["report", T("报告视图", "Report view"), 0.17, 0.79, 0.6, 0.145, T("提示、警告、出错写在这里（视图 → 面板 → 报告视图）。出了问题先看它。", "Messages, warnings and errors (View → Panels → Report view). Look here first when something goes wrong.")],
-      ["status", T("状态栏", "Status bar"), 0, 0.935, 1, 0.065, T("鼠标指着什么、坐标、当前导航方式（CAD）和单位。", "What the mouse is over, coordinates, the navigation style (CAD) and units.")],
+      ["menu", T("菜单", "Menu bar"), 0, 0, 1, 0.05, T("FreeCAD 原来的菜单都在（文件、编辑、视图、工具……），另加一个“问渠”菜单。老用户照样能用。", "All of FreeCAD's menus are still here (File, Edit, View, Tools…), plus a “WenQuest” menu. Long-time FreeCAD users can keep working as before.")],
+      ["tabs", T("命令区的页", "Ribbon tabs"), 0, 0.05, 0.76, 0.055, T("特征、草图、钣金、焊件、曲面、评估……点一页，下面换成这一页的按钮。打开装配体、工程图，页跟着换成装配体、视图布局、注解。", "Features, Sketch, Sheet Metal, Weldments, Surfaces, Evaluate… click a tab to show its buttons. Open an assembly or a drawing and the tabs change to Assembly, View Layout, Annotation.")],
+      ["search", T("搜命令", "Search"), 0.76, 0.05, 0.24, 0.055, T("Ctrl+F：打命令的名字（中文、英文、SolidWorks 叫法、FreeCAD 叫法都认），回车就执行。", "Ctrl+F: type a command name (English, Chinese, the SolidWorks name or the FreeCAD name) and press Enter to run it.")],
+      ["btn", T("命令区的按钮", "Ribbon buttons"), 0, 0.105, 1, 0.11, T("按 SolidWorks 的习惯排：大按钮是常用的，带小箭头的点箭头还有一组命令。窗口窄放不下时左右滚动。", "Laid out the SolidWorks way: big buttons are the common ones; a small arrow opens a group of related commands. A narrow window scrolls left and right.")],
+      ["tree", T("设计树 / 参数", "Design tree / parameters"), 0, 0.215, 0.2, 0.47, T("文件里的每个对象，按建模先后排；点一个命令，这里换成它的参数面板（SolidWorks 叫属性管理器），填完点“确定”。", "Every object in the file, in modelling order. Start a command and its parameter panel appears here (the SolidWorks PropertyManager); click OK when done.")],
+      ["prop", T("属性", "Properties"), 0, 0.685, 0.2, 0.25, T("选中对象的数据：位置、尺寸、颜色……能直接改数。", "Data of the selected object: placement, sizes, colour… you can type new values.")],
+      ["view", T("三维视图", "3D view"), 0.2, 0.215, 0.8, 0.59, T("看模型、点选的地方。中键拖旋转，Ctrl + 中键拖平移，滚轮缩放（SolidWorks 的鼠标习惯）。", "Where you look at and pick the model. Middle-drag rotates, Ctrl + middle-drag pans, the wheel zooms (the SolidWorks mouse habits).")],
+      ["cube", T("导航立方体", "Nav cube"), 0.88, 0.225, 0.11, 0.17, T("点面 = 正对那一面看；点角 = 轴测；箭头 = 转 45°。空格键弹出“视图定向”。", "Click a face = look straight at it; a corner = isometric; arrows = turn 45°. Space opens View Orientation.")],
+      ["report", T("报告视图", "Report view"), 0.2, 0.805, 0.8, 0.13, T("提示、警告、出错写在这里（视图 → 面板 → 报告视图）。出了问题先看它。", "Messages, warnings and errors (View → Panels → Report view). Look here first when something goes wrong.")],
+      ["status", T("状态栏", "Status bar"), 0, 0.935, 1, 0.065, T("鼠标指着什么、坐标、当前导航方式和单位。", "What the mouse is over, coordinates, the navigation style and units.")],
     ];
     const cv = canvas(el, 360);
     let cur = "view", hover = null;
@@ -335,7 +335,7 @@
       const xr = w + sh, xl = -w + sh;
       const yr = -Math.sqrt(Math.max(R * R - xr * xr, 0.01)), yl = -Math.sqrt(Math.max(R * R - xl * xl, 0.01));
       const free = L.filter((x) => !on[x[2]]).length;
-      const col = free === 0 ? c.ok : c.ink;
+      const col = free === 0 ? c.ink : c.accent;   // SolidWorks 的颜色：完全定义黑、欠定义蓝（问渠缺省）
       g.strokeStyle = c.line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, oy); g.lineTo(cv.W(), oy); g.moveTo(ox, 0); g.lineTo(ox, cv.H); g.stroke();
       g.strokeStyle = col; g.lineWidth = 2.2; g.beginPath();
       g.moveTo(X(xr), Y(yr)); g.lineTo(X(xr), Y(-d)); g.lineTo(X(xl), Y(-d)); g.lineTo(X(xl), Y(yl));
@@ -343,11 +343,42 @@
       g.stroke();
       g.beginPath(); g.arc(X(0), Y(0), (P.bore / 2) * S, 0, 7); g.stroke();
       g.setLineDash([6, 4]); g.strokeStyle = free === 0 ? c.ok : c.accent; g.beginPath(); g.moveTo(X(0), Y(-d - 1.5 + cl1 * 1.5)); g.lineTo(X(0), Y(R + 1.5 + cl2)); g.stroke(); g.setLineDash([]);
-      txt(g, free === 0 ? T("完全约束", "Fully constrained") : T(`约束不足：${free} 个自由度`, `Under-constrained: ${free} degrees of freedom`), 14, 22, free === 0 ? c.ok : c.ink, 15, "left", true);
+      txt(g, free === 0 ? T("完全定义（黑）", "Fully defined (black)") : T(`欠定义（蓝）：${free} 个自由度`, `Under-defined (blue): ${free} degrees of freedom`), 14, 22, free === 0 ? c.ink : c.accent, 15, "left", true);
       txt(g, T("（几何上的竖直、重合、直径 8、圆心在原点已经有了）", "(vertical, coincident, diameter 8 and centre on origin are already there)"), 14, 42, c.muted, 12);
-      info.innerHTML = free === 0 ? T("全绿：轮廓每一处都定了，拖不动。凸台 8 mm 就是针夹。", "All green: every part of the outline is fixed and cannot be dragged. Pad 8 mm and it is the needle clamp.") :
+      info.innerHTML = free === 0 ? T("全黑：轮廓每一处都定了，拖不动。凸台 8 mm 就是针夹。", "All black: every part of the outline is fixed and cannot be dragged. Pad 8 mm and it is the needle clamp.") :
         T("还在动的部分 = 还没定住的量：", "What still moves = what is not fixed yet: ") + L.filter((x) => !on[x[2]]).map((x) => x[0].replace(/ [\d.]+$/, "")).join(T("、", ", ")) + T("。", ".");
     });
+  };
+
+  // ---------------------------------------------------------------- 第 1 课：问渠命令区（页、按钮、下拉，取自问渠 CAD 真界面导出的 ribbon json）
+  A.ribbon = function (el) {
+    const KIND = [["part", T("零件", "Part")], ["assembly", T("装配体", "Assembly")], ["drawing", T("工程图", "Drawing")]];
+    let kind = "part", page = 0;
+    const kb = bar(el, ""), tb = bar(el, "");
+    const box = document.createElement("div");
+    box.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;padding:10px 2px;min-height:120px;align-content:flex-start";
+    el.appendChild(box);
+    const info = cap(el, "");
+    const btn = (label, on, fn) => { const b = document.createElement("button"); b.textContent = label; if (on) b.className = "on"; b.onclick = fn; return b; };
+    function draw() {
+      const pages = DATA.ribbon[kind];
+      kb.innerHTML = ""; tb.innerHTML = ""; box.innerHTML = "";
+      kb.append(T("打开的文档：", "Open document: "));
+      KIND.forEach(([k, n]) => kb.appendChild(btn(n, k === kind, () => { kind = k; page = 0; draw(); })));
+      pages.forEach(([n], i) => tb.appendChild(btn(n, i === page, () => { page = i; draw(); })));
+      const [pname, buttons] = pages[page];
+      let groups = 0;
+      buttons.forEach(([n, items]) => {
+        const d = document.createElement("span");
+        d.style.cssText = "border:1px solid var(--line);border-radius:5px;padding:3px 8px;font-size:13px;background:var(--paper)";
+        d.textContent = n + (items.length ? " ▾" : "");
+        if (items.length) { groups++; d.title = items.join("\n"); d.style.cursor = "help"; d.onclick = () => { info.innerHTML = `<b>${n}</b> ▾ ${T("：", ": ")}${items.join(T("、", ", "))}`; }; }
+        box.appendChild(d);
+      });
+      info.innerHTML = buttons.length ? T(`“${pname}”页：${buttons.length} 个按钮，其中 ${groups} 个带 ▾（点它看下拉里的命令）。`, `“${pname}” tab: ${buttons.length} buttons, ${groups} with ▾ (click one to see the commands in it).`)
+        : T(`“${pname}”页：装了 AI 工作台、有授权才有按钮（第 21 课）。`, `“${pname}” tab: buttons appear once the AI workbench is installed and licensed (lesson 21).`);
+    }
+    draw();
   };
 
   document.querySelectorAll(".anim[data-anim]").forEach((el) => { const f = A[el.dataset.anim]; if (f) f(el); });

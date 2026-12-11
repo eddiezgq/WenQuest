@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""问渠 CAD 的网页版帮助 = 培训课程（wenquest-cad 仓库《细则-帮助与培训》，21 课；先做第 1、3、4 课样课）。
+"""问渠 CAD 的网页版帮助 = 培训课程（wenquest-cad 仓库《细则-帮助与培训》，21 课；第二版加命令区和第 22–29 课，见《细则-帮助更新-第二版》）。
 
   python3 docs/帮助/问渠CAD帮助/build.py          （要 pip install markdown）
 
@@ -19,6 +19,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(HERE.parent / "_帮助生成"))
+sys.path.insert(0, str(HERE))
 import helpgen as HG  # noqa: E402
 
 OUT = ROOT / "apps/web/src/static/help/wqcad"
@@ -27,7 +28,7 @@ BRAND = "问渠 CAD"
 
 # 课程目录：全部 21 课都列在第 0 节的表里；已经写成的课才有自己的一节
 LESSONS = [
-    ("一 入门", 1, "认识界面：工作台、模型树、属性、报告视图；鼠标导航；视图、选择；首选项、单位", "打开 WQ-LS 整机，转着看", "l01"),
+    ("一 入门", 1, "认识界面：问渠命令区（页、按钮、搜命令）、设计树、属性、报告视图；鼠标导航；视图、选择、选择过滤器；首选项、单位", "打开 WQ-LS 整机，转着看", "l01"),
     ("一 入门", 2, "文件与数据：新建、保存、撤销；导入导出 STEP / STL / DXF；对象和依赖关系", "导出一个零件给别人", "l02"),
     ("二 草图", 3, "草图入门：直线、圆、圆弧、矩形、多段线；构造线", "压脚杆套环；针夹轮廓", "l03"),
     ("二 草图", 4, "约束：几何约束、尺寸约束、完全约束、过约束怎么查", "针夹（完全约束）", "l04"),
@@ -48,11 +49,20 @@ LESSONS = [
     ("七 进阶", 19, "有限元：问渠有限元（FEM 工作台手建分析 + 计算并核查 + 报告）", "针杆曲柄 5000 r/min 下的应力", "l19"),
     ("七 进阶", 20, "问渠 CAD 的不同：29 个补丁修了什么", "官方 FreeCAD 与问渠 CAD 对照", "l20"),
     ("八 AI", 21, "AI 工作台：零件选型与校验、企业零件库、AI 设计零件", "关节选型与校验；示范企业库；上轴设计回放", "l21"),
+    # 第九模块（2026-12 第二版，wenquest-cad《细则-帮助更新-第二版》）：跟着做先用对标实测核过的练习件
+    ("九 专业模块", 22, "钣金：法兰、斜接法兰、转折、实体转钣金；K 因子、折弯表、展开；平板型式图与 DXF；成形工具", "L 形支架展开；斜接法兰盒", "l22"),
+    ("九 专业模块", 23, "焊件：结构构件、斜接 / 对接、剪裁延伸、焊缝、切割清单", "RHS 方管框架与下料单", "l23"),
+    ("九 专业模块", 24, "渲染：外观、场景、照片级出图、转台动画", "WQ-LS 整机产品图", "l24"),
+    ("九 专业模块", 25, "PDM：库、检入检出、版本、审批、修订版、数据卡", "针杆进库走一遍审批", "l25"),
+    ("九 专业模块", 26, "电气：连接点、线束路径、接线表自动布线、弯曲与干涉检查、展平图", "三个接插件的分支线束", "l26"),
+    ("九 专业模块", 27, "管路：硬管（弯头、三通、法兰）、弯管 YBC、切管表、管段图", "L 形管段下料", "l27"),
+    ("九 专业模块", 28, "模具：收缩、分型、型芯型腔、侧抽；填充分析（预览）", "方块的型芯型腔（体积守恒）", "l28"),
+    ("九 专业模块", 29, "问渠工具：电子、贴片、轴承、凸轮（本机运行）", "深沟球轴承建模；圆柱凸轮建模；CTRL-LS 资料包检查", "l29"),
 ]
 
 # 英文课表（美国版中英双语，11-19 Eddie 定；顺序、录屏同 LESSONS）
 LESSONS_EN = [
-    ("1 Getting started", "The window: workbenches, model tree, properties, report view; mouse navigation; views and selection; preferences and units", "Open the WQ-LS machine and look around"),
+    ("1 Getting started", "The window: the WenQuest ribbon (tabs, buttons, command search), design tree, properties, report view; mouse navigation; views, selection and the selection filter; preferences and units", "Open the WQ-LS machine and look around"),
     ("1 Getting started", "Files and data: new, save, undo; import/export STEP / STL / DXF; objects and dependencies", "Export a part for someone else"),
     ("2 Sketching", "Sketching basics: line, circle, arc, rectangle, polyline; construction geometry", "Presser-bar collar; needle-clamp outline"),
     ("2 Sketching", "Constraints: geometric, dimensional, fully constrained, finding over-constraints", "Needle clamp (fully constrained)"),
@@ -73,12 +83,20 @@ LESSONS_EN = [
     ("7 Advanced", "FEA with WenQuest FEA (hand-built FEM analysis, compute and check, report)", "Needle-bar crank stress at 5000 rpm"),
     ("7 Advanced", "What is different in WenQuest CAD: the 29 patches", "Official FreeCAD versus WenQuest CAD"),
     ("8 AI", "AI workbench: part selection and checks, company parts library, AI part design", "Joint selection and checks; demo company library; replay the upper-shaft design"),
+    ("9 Specialist modules", "Sheet metal: flanges, miter flange, jog, convert a solid; K-factor, bend table, flat pattern; flat-pattern drawing and DXF; forming tools", "Unfold an L bracket; a miter-flange box"),
+    ("9 Specialist modules", "Weldments: structural members, miter / butt corners, trim and extend, weld beads, cut lists", "An RHS frame and its cut list"),
+    ("9 Specialist modules", "Rendering: appearances, scenes, photo-real images, turntables", "A product shot of the WQ-LS machine"),
+    ("9 Specialist modules", "PDM: vaults, check-out / check-in, versions, approval, revisions, data cards", "Put the needle bar through approval"),
+    ("9 Specialist modules", "Electrical: connection points, harness routes, auto-routing from a wire list, bend and clash checks, flattened drawings", "A branched harness between three connectors"),
+    ("9 Specialist modules", "Piping: rigid pipe (elbows, tees, flanges), bent tube YBC, cut lists, spool drawings", "Cut lengths for an L-shaped spool"),
+    ("9 Specialist modules", "Mold tools: shrinkage, parting, core and cavity, side cores; fill analysis (preview)", "Core and cavity of a block (volume conservation)"),
+    ("9 Specialist modules", "WenQuest Tools: Electronics, PCBA, Bearing, Cam (running on this computer)", "Model a deep-groove ball bearing; a barrel cam; check the CTRL-LS board pack"),
 ]
 
-FILES = ["00-course", "l01", "l02", "l03", "l04", "l05", "l06", "l07", "l08", "l09", "l10", "l11", "l12", "l13", "l14", "l15", "l16", "l17", "l18", "l19", "l20", "l21", "appA-install"]
-FILES_EN = FILES   # 第 21 课英文版 11-23 录好（AI 工作台 59aa749）
-EDITION = dict(title="问渠 CAD · 帮助与培训课程", short="帮助与培训课程（已上线：第 1–21 课）", other=("English", "en/"), files=FILES)
-EDITION_EN = dict(title="WenQuest CAD · Help and training course", short="Help and training course (online: lessons 1–21)",
+FILES = ["00-course"] + [f"l{n:02d}" for n in range(1, 30)] + ["appA-install"]
+FILES_EN = FILES   # 第 21 课英文版 11-23 录好（AI 工作台 59aa749）；第 22–29 课中英同一批写（第二版）
+EDITION = dict(title="问渠 CAD · 帮助与培训课程", short="帮助与培训课程（第二版：第 1–29 课）", other=("English", "en/"), files=FILES)
+EDITION_EN = dict(title="WenQuest CAD · Help and training course", short="Help and training course (2nd edition: lessons 1–29)",
                   other=("中文", "../"), files=FILES_EN)
 
 
@@ -94,6 +112,8 @@ def numbers(en=False):
             sec = None
         link = f'<a href="#{sec}">{name}</a>' if sec else name
         state = ("Online" if sec else "In progress") if en else ("已上线" if sec else "制作中")
+        if sec and n >= 22:  # 第二版新课：文字先上，录屏下一批
+            state = "Text online; videos to come" if en else "文字已上线，录屏待补"
         rows.append(f"<tr><td>{mod}</td><td>{link}</td><td>{what}</td><td>{make}</td><td>{state}</td></tr>")
     head = ("<th>Module</th><th>Lesson</th><th>Contents</th><th>What you make (WQ-LS part)</th><th>Status</th>" if en else
             "<th>模块</th><th>课</th><th>内容</th><th>做出什么（WQ-LS 零件）</th><th>状态</th>")
@@ -123,9 +143,13 @@ def numbers(en=False):
     }
 
 
-def anim_data(prefix="media/"):
+def anim_data(prefix="media/", en=False):
     P = json.loads((HERE / "parts.json").read_text(encoding="utf-8"))
-    return {"parts": P, "three": prefix + "three.min.js"}
+    rb = json.loads((HERE / ("ribbon-en.json" if en else "ribbon-zh.json")).read_text(encoding="utf-8"))
+    # 第 1 课“命令区”示意用：只要页名、按钮名、下拉里的命令名
+    rb = {k: [[p["label"], [[b["label"], [x["label"] for x in b.get("items", [])]] for b in p["buttons"]]] for p in pages]
+          for k, pages in rb.items()}
+    return {"parts": P, "three": prefix + "three.min.js", "ribbon": rb}
 
 
 # 国内学习平台只出中文：去掉“English”切换
@@ -140,25 +164,51 @@ UI_EN = [('<html lang="zh-CN">', '<html lang="en">'), ("☰ 目录", "☰ Conten
          ('srclang="zh" label="中文"', 'srclang="en" label="English"')]
 
 
+# 命令区位置：课文里写 〔页 → 按钮〕，网页上显示成一个灰底小标签“页 › 按钮”（check_ribbon.py 查它们都真有）
+RB_CSS = ("<style>.rb{font-size:.94em;background:var(--soft);border:1px solid var(--line);border-radius:4px;"
+          "padding:0 5px;white-space:nowrap;display:inline-block;margin:1px 0}</style>")
+
+
+def staged(src):
+    """把课文抄到临时目录，〔…〕换成标签。"""
+    import re
+    import tempfile
+    tmp = Path(tempfile.mkdtemp())
+    (tmp / "sections").mkdir()
+    for f in src.glob("*.md"):
+        t = f.read_text(encoding="utf-8")
+        t = t.replace("〕〔", "〕 〔")  # 连着写的几个标签之间留空，窄屏能换行
+        t = re.sub(r"〔([^〕]+)〕", lambda m: '<span class="rb">' + " › ".join(x.strip() for x in m.group(1).split("→")) + "</span>", t)
+        (tmp / "sections" / f.name).write_text(t, encoding="utf-8")
+    return tmp
+
+
 def main():
+    import check_ribbon
+    if check_ribbon.main():
+        sys.exit("帮助里有对不上命令区的位置（见上面）")
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "media").mkdir(exist_ok=True)
-    shutil.copy2(THREE, OUT / "media" / "three.min.js")
+    if THREE.exists():  # site/vendor 是部署时取的，本地没有就用 media 里已有的那份
+        shutil.copy2(THREE, OUT / "media" / "three.min.js")
     js = (HERE / "anim.js").read_text(encoding="utf-8")
-    HG.build(HERE, BRAND, EDITION, "web", numbers(), anim_data(), OUT, "media/", lambda a, ed: "#", js)
-    p = OUT / "index.html"
-    p.write_text(p.read_text(encoding="utf-8").replace(">看English<", ">English<").replace("</body>", HIDE_EN_CN + "\n</body>"), encoding="utf-8")
-    # 英文页：sections_en/ 的课文 + 英文界面的录屏（-en）+ 英文字幕
-    import tempfile
-    src_en = Path(tempfile.mkdtemp())
-    shutil.copytree(HERE / "sections_en", src_en / "sections")
+    src = staged(HERE / "sections")
     try:
-        HG.build(src_en, "WenQuest CAD", EDITION_EN, "web", numbers(en=True), anim_data("../media/"), OUT / "en", "../media/",
+        HG.build(src, BRAND, EDITION, "web", numbers(), anim_data(), OUT, "media/", lambda a, ed: "#", js)
+    finally:
+        shutil.rmtree(src)
+    p = OUT / "index.html"
+    p.write_text(p.read_text(encoding="utf-8").replace(">看English<", ">English<").replace("</body>", HIDE_EN_CN + "\n</body>")
+                 .replace("</head>", RB_CSS + "</head>", 1), encoding="utf-8")
+    # 英文页：sections_en/ 的课文 + 英文界面的录屏（-en）+ 英文字幕
+    src_en = staged(HERE / "sections_en")
+    try:
+        HG.build(src_en, "WenQuest CAD", EDITION_EN, "web", numbers(en=True), anim_data("../media/", en=True), OUT / "en", "../media/",
                  lambda a, ed: "#", js)
     finally:
         shutil.rmtree(src_en)
     p = OUT / "en" / "index.html"
-    t = p.read_text(encoding="utf-8").replace(">看中文<", ">中文<")
+    t = p.read_text(encoding="utf-8").replace(">看中文<", ">中文<").replace("</head>", RB_CSS + "</head>", 1)
     for a, b in UI_EN:
         assert a in t, a
         t = t.replace(a, b)

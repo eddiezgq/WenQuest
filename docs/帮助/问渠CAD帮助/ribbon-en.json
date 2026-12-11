@@ -1,0 +1,2441 @@
+{
+ "part": [
+  {
+   "key": "features",
+   "label": "Features",
+   "buttons": [
+    {
+     "cmd": "PartDesign_Pad",
+     "label": "Extruded Boss/Base"
+    },
+    {
+     "cmd": "WQ_PadToVertex",
+     "label": "Up To Vertex"
+    },
+    {
+     "cmd": "WQ_ThinPad",
+     "label": "Thin Feature"
+    },
+    {
+     "cmd": "PartDesign_Revolution",
+     "label": "Revolved Boss/Base"
+    },
+    {
+     "cmd": "PartDesign_AdditivePipe",
+     "label": "Swept Boss/Base"
+    },
+    {
+     "label": "Loft",
+     "items": [
+      {
+       "cmd": "PartDesign_AdditiveLoft",
+       "label": "Lofted Boss/Base"
+      },
+      {
+       "cmd": "WQ_GuideLoft",
+       "label": "Loft (Guide Curves)"
+      },
+      {
+       "cmd": "WQ_CenterlineLoft",
+       "label": "Loft (Centerline Parameters)"
+      }
+     ]
+    },
+    {
+     "cmd": "PartDesign_AdditiveHelix",
+     "label": "Helical Boss"
+    },
+    {
+     "cmd": "WQ_Rib",
+     "label": "Rib"
+    },
+    {
+     "cmd": "PartDesign_Pocket",
+     "label": "Extruded Cut"
+    },
+    {
+     "cmd": "PartDesign_Groove",
+     "label": "Revolved Cut"
+    },
+    {
+     "cmd": "PartDesign_SubtractivePipe",
+     "label": "Swept Cut"
+    },
+    {
+     "cmd": "PartDesign_SubtractiveLoft",
+     "label": "Lofted Cut"
+    },
+    {
+     "cmd": "PartDesign_SubtractiveHelix",
+     "label": "Helical Cut"
+    },
+    {
+     "cmd": "WQ_Thread",
+     "label": "Thread"
+    },
+    {
+     "label": "Fillet",
+     "items": [
+      {
+       "cmd": "PartDesign_Fillet",
+       "label": "Fillet"
+      },
+      {
+       "cmd": "WQ_VariableFillet",
+       "label": "Variable Size Fillet"
+      },
+      {
+       "cmd": "WQ_FaceFillet",
+       "label": "Face Fillet"
+      },
+      {
+       "cmd": "WQ_FullRoundFillet",
+       "label": "Full Round Fillet"
+      },
+      {
+       "cmd": "WQ_FilletExpert",
+       "label": "FilletXpert"
+      }
+     ]
+    },
+    {
+     "cmd": "PartDesign_Chamfer",
+     "label": "Chamfer"
+    },
+    {
+     "cmd": "PartDesign_Draft",
+     "label": "Draft"
+    },
+    {
+     "label": "Shell",
+     "items": [
+      {
+       "cmd": "PartDesign_Thickness",
+       "label": "Shell"
+      },
+      {
+       "cmd": "WQ_MultiShell",
+       "label": "Multi-thickness Settings"
+      }
+     ]
+    },
+    {
+     "cmd": "PartDesign_LinearPattern",
+     "label": "Linear Pattern"
+    },
+    {
+     "cmd": "PartDesign_PolarPattern",
+     "label": "Circular Pattern"
+    },
+    {
+     "cmd": "PartDesign_Mirrored",
+     "label": "Mirror"
+    },
+    {
+     "cmd": "PartDesign_MultiTransform",
+     "label": "Multi-Transform"
+    },
+    {
+     "cmd": "WQ_CurvePattern",
+     "label": "Curve Driven Pattern"
+    },
+    {
+     "cmd": "WQ_SketchPattern",
+     "label": "Sketch Driven Pattern"
+    },
+    {
+     "cmd": "WQ_FillPattern",
+     "label": "Fill Pattern"
+    },
+    {
+     "cmd": "PartDesign_Hole",
+     "label": "Hole Wizard"
+    },
+    {
+     "cmd": "WQ_CosmeticThread",
+     "label": "Cosmetic Thread"
+    },
+    {
+     "label": "Reference Geometry",
+     "items": [
+      {
+       "cmd": "PartDesign_Plane",
+       "label": "Plane"
+      },
+      {
+       "cmd": "PartDesign_Line",
+       "label": "Axis"
+      },
+      {
+       "cmd": "PartDesign_Point",
+       "label": "Point"
+      },
+      {
+       "cmd": "PartDesign_CoordinateSystem",
+       "label": "Coordinate System"
+      }
+     ]
+    },
+    {
+     "cmd": "PartDesign_Boolean",
+     "label": "Combine"
+    },
+    {
+     "label": "Bodies",
+     "items": [
+      {
+       "cmd": "WQ_SplitBody",
+       "label": "Split"
+      },
+      {
+       "cmd": "WQ_MoveCopyBody",
+       "label": "Move/Copy Bodies"
+      }
+     ]
+    },
+    {
+     "label": "Direct Editing",
+     "items": [
+      {
+       "cmd": "WQ_MoveFace",
+       "label": "Move Face"
+      },
+      {
+       "cmd": "WQ_ReplaceFace",
+       "label": "Replace Face"
+      }
+     ]
+    },
+    {
+     "cmd": "WQ_Instant3D",
+     "label": "Instant3D"
+    },
+    {
+     "label": "Boundary",
+     "items": [
+      {
+       "cmd": "WQ_BoundaryBoss",
+       "label": "Boundary Boss/Base"
+      },
+      {
+       "cmd": "WQ_BoundaryCut",
+       "label": "Boundary Cut"
+      }
+     ]
+    },
+    {
+     "label": "Deform",
+     "items": [
+      {
+       "cmd": "WQ_Wrap",
+       "label": "Wrap"
+      },
+      {
+       "cmd": "WQ_Dome",
+       "label": "Dome"
+      },
+      {
+       "cmd": "WQ_Flex",
+       "label": "Flex"
+      },
+      {
+       "cmd": "WQ_Deform",
+       "label": "Deform"
+      }
+     ]
+    },
+    {
+     "cmd": "PartDesign_Body",
+     "label": "New Body"
+    },
+    {
+     "cmd": "WQ_ConfigurationManager",
+     "label": "ConfigurationManager"
+    },
+    {
+     "cmd": "WQ_DesignTable",
+     "label": "Design Table"
+    },
+    {
+     "cmd": "WQ_Equations",
+     "label": "Equations"
+    },
+    {
+     "cmd": "WQ_CustomProperties",
+     "label": "Custom Properties"
+    },
+    {
+     "cmd": "WQ_NewFolder",
+     "label": "Add to New Folder"
+    },
+    {
+     "cmd": "Std_SetMaterial",
+     "label": "Edit Material"
+    },
+    {
+     "cmd": "WQ_AutoDrawing",
+     "label": "Auto-Generate Drawing"
+    },
+    {
+     "label": "Selection Filter",
+     "items": [
+      {
+       "cmd": "WQ_FilterFaces",
+       "label": "Filter Faces"
+      },
+      {
+       "cmd": "WQ_FilterEdges",
+       "label": "Filter Edges"
+      },
+      {
+       "cmd": "WQ_FilterVertices",
+       "label": "Filter Vertices"
+      },
+      {
+       "cmd": "WQ_FilterOff",
+       "label": "Clear All Filters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sketch",
+   "label": "Sketch",
+   "buttons": [
+    {
+     "cmd": "PartDesign_NewSketch",
+     "label": "Sketch"
+    },
+    {
+     "cmd": "Sketcher_LeaveSketch",
+     "label": "Exit Sketch"
+    },
+    {
+     "cmd": "Sketcher_Dimension",
+     "label": "Smart Dimension"
+    },
+    {
+     "label": "Relations",
+     "items": [
+      {
+       "cmd": "Sketcher_ConstrainCoincidentUnified",
+       "label": "Coincident"
+      },
+      {
+       "cmd": "Sketcher_ConstrainHorizontal",
+       "label": "Horizontal"
+      },
+      {
+       "cmd": "Sketcher_ConstrainVertical",
+       "label": "Vertical"
+      },
+      {
+       "cmd": "Sketcher_ConstrainParallel",
+       "label": "Parallel"
+      },
+      {
+       "cmd": "Sketcher_ConstrainPerpendicular",
+       "label": "Perpendicular"
+      },
+      {
+       "cmd": "Sketcher_ConstrainTangent",
+       "label": "Tangent"
+      },
+      {
+       "cmd": "Sketcher_ConstrainEqual",
+       "label": "Equal"
+      },
+      {
+       "cmd": "Sketcher_ConstrainSymmetric",
+       "label": "Symmetric"
+      },
+      {
+       "cmd": "Sketcher_ConstrainLock",
+       "label": "Fix"
+      },
+      {
+       "cmd": "Sketcher_ConstrainBlock",
+       "label": "Block"
+      }
+     ]
+    },
+    {
+     "cmd": "Sketcher_CreateLine",
+     "label": "Line"
+    },
+    {
+     "cmd": "Sketcher_CreatePolyline",
+     "label": "Polyline"
+    },
+    {
+     "cmd": "Sketcher_CreateRectangle",
+     "label": "Corner Rectangle"
+    },
+    {
+     "cmd": "Sketcher_CreateRectangle_Center",
+     "label": "Center Rectangle"
+    },
+    {
+     "cmd": "Sketcher_CreateCircle",
+     "label": "Circle"
+    },
+    {
+     "cmd": "Sketcher_CreateArc",
+     "label": "Centerpoint Arc"
+    },
+    {
+     "cmd": "Sketcher_Create3PointArc",
+     "label": "3 Point Arc"
+    },
+    {
+     "cmd": "Sketcher_CreateRegularPolygon",
+     "label": "Polygon"
+    },
+    {
+     "cmd": "Sketcher_CreateSlot",
+     "label": "Slot"
+    },
+    {
+     "cmd": "Sketcher_CreateBSpline",
+     "label": "Spline"
+    },
+    {
+     "cmd": "Sketcher_CreateBSplineByInterpolation",
+     "label": "Spline"
+    },
+    {
+     "cmd": "Sketcher_CreateEllipseByCenter",
+     "label": "Ellipse"
+    },
+    {
+     "cmd": "Sketcher_CreatePoint",
+     "label": "Point"
+    },
+    {
+     "cmd": "Sketcher_CreateFillet",
+     "label": "Sketch Fillet"
+    },
+    {
+     "cmd": "Sketcher_CreateChamfer",
+     "label": "Sketch Chamfer"
+    },
+    {
+     "cmd": "Sketcher_Trimming",
+     "label": "Trim Entities"
+    },
+    {
+     "cmd": "Sketcher_Extend",
+     "label": "Extend Entities"
+    },
+    {
+     "cmd": "Sketcher_Split",
+     "label": "Split Entities"
+    },
+    {
+     "cmd": "Sketcher_Projection",
+     "label": "Convert Entities"
+    },
+    {
+     "cmd": "Sketcher_Intersection",
+     "label": "Intersection Curve"
+    },
+    {
+     "cmd": "Sketcher_Offset",
+     "label": "Offset Entities"
+    },
+    {
+     "cmd": "Sketcher_Symmetry",
+     "label": "Mirror Entities"
+    },
+    {
+     "cmd": "Sketcher_RectangularArray",
+     "label": "Linear Sketch Pattern"
+    },
+    {
+     "cmd": "Sketcher_Rotate",
+     "label": "Circular Sketch Pattern"
+    },
+    {
+     "cmd": "Sketcher_Translate",
+     "label": "Move Entities"
+    },
+    {
+     "cmd": "Sketcher_Scale",
+     "label": "Scale Entities"
+    },
+    {
+     "cmd": "Sketcher_ValidateSketch",
+     "label": "Check Sketch for Feature"
+    },
+    {
+     "cmd": "WQ_CheckSketch",
+     "label": "Check Sketch for Feature"
+    },
+    {
+     "cmd": "WQ_RepairSketch",
+     "label": "Repair Sketch"
+    },
+    {
+     "cmd": "WQ_SketchText",
+     "label": "Text"
+    },
+    {
+     "label": "Blocks",
+     "items": [
+      {
+       "cmd": "WQ_MakeBlock",
+       "label": "Make Block"
+      },
+      {
+       "cmd": "WQ_InsertBlock",
+       "label": "Insert Block"
+      },
+      {
+       "cmd": "WQ_SaveBlock",
+       "label": "Save Block"
+      }
+     ]
+    },
+    {
+     "cmd": "WQ_Sketch3D",
+     "label": "3D Sketch"
+    },
+    {
+     "label": "Selection Filter",
+     "items": [
+      {
+       "cmd": "WQ_FilterFaces",
+       "label": "Filter Faces"
+      },
+      {
+       "cmd": "WQ_FilterEdges",
+       "label": "Filter Edges"
+      },
+      {
+       "cmd": "WQ_FilterVertices",
+       "label": "Filter Vertices"
+      },
+      {
+       "cmd": "WQ_FilterOff",
+       "label": "Clear All Filters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sheetmetal",
+   "label": "Sheet Metal",
+   "buttons": [
+    {
+     "cmd": "SheetMetal_AddBase",
+     "label": "Base Flange/Tab"
+    },
+    {
+     "cmd": "SheetMetal_AddWall",
+     "label": "Edge Flange"
+    },
+    {
+     "cmd": "WQ_SheetMetalMiterFlange",
+     "label": "Miter Flange"
+    },
+    {
+     "cmd": "SheetMetal_AddHem",
+     "label": "Hem"
+    },
+    {
+     "cmd": "SheetMetal_AddFoldWall",
+     "label": "Sketched Bend"
+    },
+    {
+     "cmd": "WQ_SheetMetalJog",
+     "label": "Jog"
+    },
+    {
+     "cmd": "SheetMetal_FromSolid",
+     "label": "Convert to Sheet Metal"
+    },
+    {
+     "cmd": "SheetMetal_AddBend",
+     "label": "Insert Bends"
+    },
+    {
+     "cmd": "SheetMetal_AddJunction",
+     "label": "Rip"
+    },
+    {
+     "cmd": "WQ_SheetMetalFlatPattern",
+     "label": "Flat Pattern"
+    },
+    {
+     "cmd": "SheetMetal_Unfold",
+     "label": "Unfold"
+    },
+    {
+     "cmd": "WQ_SheetMetalBendTable",
+     "label": "Bend Table"
+    },
+    {
+     "cmd": "WQ_SheetMetalFlatDrawing",
+     "label": "Flat Pattern Drawing"
+    },
+    {
+     "cmd": "WQ_SheetMetalExportDXF",
+     "label": "Export DXF"
+    },
+    {
+     "cmd": "SheetMetal_AddCornerRelief",
+     "label": "Corner Relief"
+    },
+    {
+     "cmd": "WQ_SheetMetalFormingTool",
+     "label": "Forming Tool"
+    },
+    {
+     "cmd": "SheetMetal_Forming",
+     "label": "Form with Solid Tool"
+    }
+   ]
+  },
+  {
+   "key": "weldment",
+   "label": "Weldments",
+   "buttons": [
+    {
+     "cmd": "WQ_StructuralMember",
+     "label": "Structural Member"
+    },
+    {
+     "cmd": "WQ_TrimExtend",
+     "label": "Trim/Extend"
+    },
+    {
+     "cmd": "WQ_WeldBead",
+     "label": "Weld Bead"
+    },
+    {
+     "cmd": "WQ_CutList",
+     "label": "Cut List"
+    },
+    {
+     "cmd": "WQ_CutListDrawing",
+     "label": "Cut List Table"
+    }
+   ]
+  },
+  {
+   "key": "surface",
+   "label": "Surfaces",
+   "buttons": [
+    {
+     "cmd": "WQ_ExtrudedSurface",
+     "label": "Extruded Surface"
+    },
+    {
+     "cmd": "WQ_RevolvedSurface",
+     "label": "Revolved Surface"
+    },
+    {
+     "cmd": "WQ_SweptSurface",
+     "label": "Swept Surface"
+    },
+    {
+     "cmd": "WQ_LoftedSurface",
+     "label": "Lofted Surface"
+    },
+    {
+     "cmd": "WQ_BoundarySurface",
+     "label": "Boundary Surface"
+    },
+    {
+     "cmd": "WQ_PlanarSurface",
+     "label": "Planar Surface"
+    },
+    {
+     "cmd": "Surface_Filling",
+     "label": "Filled Surface"
+    },
+    {
+     "cmd": "WQ_OffsetSurface",
+     "label": "Offset Surface"
+    },
+    {
+     "cmd": "Surface_ExtendFace",
+     "label": "Extend Surface"
+    },
+    {
+     "cmd": "WQ_TrimSurface",
+     "label": "Trim Surface"
+    },
+    {
+     "cmd": "WQ_KnitSurface",
+     "label": "Knit Surface"
+    },
+    {
+     "cmd": "WQ_Thicken",
+     "label": "Thicken"
+    },
+    {
+     "cmd": "WQ_Curvature",
+     "label": "Curvature"
+    },
+    {
+     "cmd": "WQ_Zebra",
+     "label": "Zebra Stripes"
+    },
+    {
+     "label": "Selection Filter",
+     "items": [
+      {
+       "cmd": "WQ_FilterFaces",
+       "label": "Filter Faces"
+      },
+      {
+       "cmd": "WQ_FilterEdges",
+       "label": "Filter Edges"
+      },
+      {
+       "cmd": "WQ_FilterVertices",
+       "label": "Filter Vertices"
+      },
+      {
+       "cmd": "WQ_FilterOff",
+       "label": "Clear All Filters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "evaluate",
+   "label": "Evaluate",
+   "buttons": [
+    {
+     "cmd": "Std_Measure",
+     "label": "Measure"
+    },
+    {
+     "cmd": "WQ_MassProperties",
+     "label": "Mass Properties"
+    },
+    {
+     "cmd": "WQ_Check",
+     "label": "Check"
+    },
+    {
+     "cmd": "Std_ToggleClipPlane",
+     "label": "Section View"
+    },
+    {
+     "cmd": "Part_SectionCut",
+     "label": "Persistent Section Cut"
+    },
+    {
+     "cmd": "WQ_Curvature",
+     "label": "Curvature"
+    },
+    {
+     "cmd": "WQ_Zebra",
+     "label": "Zebra Stripes"
+    },
+    {
+     "cmd": "WQ_DraftAnalysis",
+     "label": "Draft Analysis"
+    },
+    {
+     "cmd": "WQ_ThicknessAnalysis",
+     "label": "Thickness Analysis"
+    },
+    {
+     "cmd": "WQ_UndercutAnalysis",
+     "label": "Undercut Analysis"
+    },
+    {
+     "cmd": "WQ_SymmetryCheck",
+     "label": "Symmetry Check"
+    },
+    {
+     "label": "Selection Filter",
+     "items": [
+      {
+       "cmd": "WQ_FilterFaces",
+       "label": "Filter Faces"
+      },
+      {
+       "cmd": "WQ_FilterEdges",
+       "label": "Filter Edges"
+      },
+      {
+       "cmd": "WQ_FilterVertices",
+       "label": "Filter Vertices"
+      },
+      {
+       "cmd": "WQ_FilterOff",
+       "label": "Clear All Filters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "mold",
+   "label": "Mold Tools",
+   "buttons": [
+    {
+     "cmd": "WQ_DraftAnalysis",
+     "label": "Draft Analysis"
+    },
+    {
+     "cmd": "WQ_UndercutAnalysis",
+     "label": "Undercut Analysis"
+    },
+    {
+     "cmd": "WQ_MoldScale",
+     "label": "Scale"
+    },
+    {
+     "cmd": "WQ_PartingLine",
+     "label": "Parting Lines"
+    },
+    {
+     "cmd": "WQ_ShutOff",
+     "label": "Shut-off Surfaces"
+    },
+    {
+     "cmd": "WQ_CoreCavity",
+     "label": "Tooling Split"
+    },
+    {
+     "cmd": "WQ_SideCore",
+     "label": "Core"
+    },
+    {
+     "cmd": "WQ_MoldList",
+     "label": "Mold List"
+    }
+   ]
+  },
+  {
+   "key": "fill",
+   "label": "Plastics",
+   "buttons": [
+    {
+     "cmd": "WQ_FillSetup",
+     "label": "Fill Setup"
+    },
+    {
+     "cmd": "WQ_FillGate",
+     "label": "Injection Location"
+    },
+    {
+     "cmd": "WQ_FillVent",
+     "label": "Vent"
+    },
+    {
+     "cmd": "WQ_FillRun",
+     "label": "Run"
+    },
+    {
+     "cmd": "WQ_FillStop",
+     "label": "Stop"
+    },
+    {
+     "cmd": "WQ_FillResults",
+     "label": "Results"
+    },
+    {
+     "cmd": "WQ_FillPlay",
+     "label": "Animate Fill"
+    },
+    {
+     "cmd": "WQ_FillReport",
+     "label": "Report"
+    }
+   ]
+  },
+  {
+   "key": "simulation",
+   "label": "Simulation",
+   "buttons": [
+    {
+     "cmd": "FEM_Analysis",
+     "label": "New Analysis"
+    },
+    {
+     "cmd": "FEM_MaterialSolid",
+     "label": "Solid Material"
+    },
+    {
+     "cmd": "FEM_ConstraintFixed",
+     "label": "Fixed Boundary Condition"
+    },
+    {
+     "cmd": "FEM_ConstraintForce",
+     "label": "Force Load"
+    },
+    {
+     "cmd": "FEM_ConstraintPressure",
+     "label": "Pressure Load"
+    },
+    {
+     "cmd": "FEM_MeshGmshFromShape",
+     "label": "Mesh From Shape by Gmsh"
+    },
+    {
+     "cmd": "FEM_MeshNetgenFromShape",
+     "label": "Mesh From Shape by Netgen"
+    },
+    {
+     "cmd": "FEM_SolverCalculiX",
+     "label": "Solver CalculiX"
+    },
+    {
+     "cmd": "FEM_SolverRun",
+     "label": "Run Solver"
+    },
+    {
+     "cmd": "FEM_ResultShow",
+     "label": "Show Result"
+    }
+   ]
+  },
+  {
+   "key": "render",
+   "label": "Render",
+   "buttons": [
+    {
+     "cmd": "WQ_Appearance",
+     "label": "Appearances"
+    },
+    {
+     "cmd": "WQ_Render",
+     "label": "Render"
+    },
+    {
+     "cmd": "WQ_Turntable",
+     "label": "Turntable"
+    }
+   ]
+  },
+  {
+   "key": "electrical",
+   "label": "Electrical",
+   "buttons": [
+    {
+     "cmd": "WQ_ConnPoint",
+     "label": "Connection Point"
+    },
+    {
+     "cmd": "WQ_HarnessRoute",
+     "label": "Harness Route"
+    },
+    {
+     "cmd": "WQ_WireLibrary",
+     "label": "Wire Library"
+    },
+    {
+     "cmd": "WQ_HarnessWireList",
+     "label": "Import Wire List"
+    },
+    {
+     "cmd": "WQ_HarnessCheck",
+     "label": "Route Check"
+    },
+    {
+     "cmd": "WQ_HarnessFlatten",
+     "label": "Flatten Route"
+    },
+    {
+     "cmd": "WQ_HarnessExport",
+     "label": "Export Lists"
+    }
+   ]
+  },
+  {
+   "key": "piping",
+   "label": "Piping",
+   "buttons": [
+    {
+     "cmd": "WQ_PipeLibrary",
+     "label": "Piping Library"
+    },
+    {
+     "cmd": "WQ_PipeRoute",
+     "label": "Pipe Route"
+    },
+    {
+     "cmd": "WQ_PipeHard",
+     "label": "Pipe"
+    },
+    {
+     "cmd": "WQ_PipeTube",
+     "label": "Tube"
+    },
+    {
+     "cmd": "WQ_PipeCheck",
+     "label": "Piping Check"
+    },
+    {
+     "cmd": "WQ_PipeDrawing",
+     "label": "Spool Drawing"
+    },
+    {
+     "cmd": "WQ_PipeExport",
+     "label": "Export Tables"
+    }
+   ]
+  },
+  {
+   "key": "pdm",
+   "label": "PDM",
+   "buttons": [
+    {
+     "cmd": "WQ_PdmPanel",
+     "label": "Vault Panel"
+    },
+    {
+     "cmd": "WQ_PdmNewVault",
+     "label": "New Vault"
+    },
+    {
+     "cmd": "WQ_PdmOpenVault",
+     "label": "Open Vault"
+    },
+    {
+     "cmd": "WQ_PdmAdd",
+     "label": "Add File"
+    },
+    {
+     "cmd": "WQ_PdmCheckOut",
+     "label": "Check Out"
+    },
+    {
+     "cmd": "WQ_PdmCheckIn",
+     "label": "Check In"
+    },
+    {
+     "cmd": "WQ_PdmUndoCheckOut",
+     "label": "Undo Check Out"
+    },
+    {
+     "cmd": "WQ_PdmSubmit",
+     "label": "Submit for Review"
+    },
+    {
+     "cmd": "WQ_PdmApprove",
+     "label": "Approve"
+    },
+    {
+     "cmd": "WQ_PdmReject",
+     "label": "Reject"
+    },
+    {
+     "cmd": "WQ_PdmChange",
+     "label": "Change"
+    },
+    {
+     "cmd": "WQ_PdmCard",
+     "label": "Data Card"
+    },
+    {
+     "cmd": "WQ_PdmHistory",
+     "label": "History"
+    },
+    {
+     "cmd": "WQ_PdmWhereUsed",
+     "label": "Where Used"
+    },
+    {
+     "cmd": "WQ_PdmVerify",
+     "label": "Verify Vault"
+    }
+   ]
+  },
+  {
+   "key": "tools",
+   "label": "WenQuest Tools",
+   "buttons": [
+    {
+     "cmd": "WQ_Eda",
+     "label": "WenQuest Electronics"
+    },
+    {
+     "cmd": "WQ_Pcba",
+     "label": "WenQuest PCBA"
+    },
+    {
+     "cmd": "WQ_BearingWeb",
+     "label": "WenQuest Bearing"
+    },
+    {
+     "cmd": "WQ_BearingForm",
+     "label": "Bearing Form"
+    },
+    {
+     "cmd": "WQ_CamWeb",
+     "label": "WenQuest Cam"
+    },
+    {
+     "cmd": "WQ_CamModel",
+     "label": "Cam Model"
+    }
+   ]
+  },
+  {
+   "key": "ai",
+   "label": "WenQuest AI",
+   "buttons": []
+  }
+ ],
+ "assembly": [
+  {
+   "key": "assembly",
+   "label": "Assembly",
+   "buttons": [
+    {
+     "cmd": "Assembly_CreateAssembly",
+     "label": "New Assembly"
+    },
+    {
+     "cmd": "Assembly_Insert",
+     "label": "Insert Components"
+    },
+    {
+     "cmd": "Assembly_InsertNewPart",
+     "label": "New Part"
+    },
+    {
+     "cmd": "WQ_StandardParts",
+     "label": "Standard Parts"
+    },
+    {
+     "cmd": "WQ_SmartFasteners",
+     "label": "Smart Fasteners"
+    },
+    {
+     "cmd": "WQ_SmartMate",
+     "label": "SmartMates"
+    },
+    {
+     "label": "Mate",
+     "items": [
+      {
+       "cmd": "Assembly_CreateJointFixed",
+       "label": "Lock"
+      },
+      {
+       "cmd": "Assembly_CreateJointRevolute",
+       "label": "Hinge"
+      },
+      {
+       "cmd": "Assembly_CreateJointCylindrical",
+       "label": "Concentric"
+      },
+      {
+       "cmd": "Assembly_CreateJointSlider",
+       "label": "Slider"
+      },
+      {
+       "cmd": "Assembly_CreateJointBall",
+       "label": "Ball"
+      },
+      {
+       "cmd": "Assembly_CreateJointDistance",
+       "label": "Distance"
+      },
+      {
+       "cmd": "WQ_TangentMate",
+       "label": "Tangent"
+      },
+      {
+       "cmd": "Assembly_CreateJointParallel",
+       "label": "Parallel"
+      },
+      {
+       "cmd": "Assembly_CreateJointPerpendicular",
+       "label": "Perpendicular"
+      },
+      {
+       "cmd": "Assembly_CreateJointAngle",
+       "label": "Angle"
+      },
+      {
+       "cmd": "Assembly_CreateJointRackPinion",
+       "label": "Rack Pinion"
+      },
+      {
+       "cmd": "Assembly_CreateJointScrew",
+       "label": "Screw"
+      },
+      {
+       "cmd": "Assembly_CreateJointGears",
+       "label": "Gear"
+      },
+      {
+       "cmd": "Assembly_CreateJointBelt",
+       "label": "Belt"
+      }
+     ]
+    },
+    {
+     "label": "Mechanical Mates",
+     "items": [
+      {
+       "cmd": "WQ_CamMate",
+       "label": "Cam Mate"
+      },
+      {
+       "cmd": "WQ_HingeMate",
+       "label": "Hinge Mate"
+      },
+      {
+       "cmd": "WQ_SlotMate",
+       "label": "Slot Mate"
+      }
+     ]
+    },
+    {
+     "label": "Advanced Mates",
+     "items": [
+      {
+       "cmd": "WQ_LimitDistance",
+       "label": "Limit Distance"
+      },
+      {
+       "cmd": "WQ_LimitAngle",
+       "label": "Limit Angle"
+      },
+      {
+       "cmd": "WQ_WidthMate",
+       "label": "Width"
+      },
+      {
+       "cmd": "WQ_SymmetricMate",
+       "label": "Symmetric"
+      },
+      {
+       "cmd": "WQ_PathMate",
+       "label": "Path Mate"
+      },
+      {
+       "cmd": "WQ_LinearCoupler",
+       "label": "Linear/Linear Coupler"
+      }
+     ]
+    },
+    {
+     "cmd": "WQ_ComponentConfiguration",
+     "label": "Component Properties (Configuration)"
+    },
+    {
+     "label": "Components",
+     "items": [
+      {
+       "cmd": "WQ_ComponentPattern",
+       "label": "Linear Component Pattern"
+      },
+      {
+       "cmd": "WQ_MirrorComponent",
+       "label": "Mirror Components"
+      },
+      {
+       "cmd": "WQ_ReplaceComponent",
+       "label": "Replace Components"
+      }
+     ]
+    },
+    {
+     "label": "Assembly Features",
+     "items": [
+      {
+       "cmd": "WQ_AsmHole",
+       "label": "Hole Series"
+      },
+      {
+       "cmd": "WQ_AsmCut",
+       "label": "Extruded Cut"
+      }
+     ]
+    },
+    {
+     "label": "Large Assembly",
+     "items": [
+      {
+       "cmd": "WQ_SelectiveOpen",
+       "label": "Selective Open"
+      },
+      {
+       "cmd": "WQ_ResolveAll",
+       "label": "Set to Resolved"
+      },
+      {
+       "cmd": "WQ_Simplify",
+       "label": "Simplify"
+      }
+     ]
+    },
+    {
+     "cmd": "Assembly_ToggleGrounded",
+     "label": "Fix"
+    },
+    {
+     "cmd": "Assembly_SolveAssembly",
+     "label": "Solve Assembly"
+    },
+    {
+     "cmd": "WQ_Interference",
+     "label": "Interference Detection"
+    },
+    {
+     "cmd": "WQ_Clearance",
+     "label": "Clearance Verification"
+    },
+    {
+     "cmd": "WQ_CollisionDetection",
+     "label": "Collision Detection"
+    },
+    {
+     "cmd": "WQ_StopAtCollision",
+     "label": "Stop at collision"
+    },
+    {
+     "cmd": "Assembly_CreateView",
+     "label": "Exploded View"
+    },
+    {
+     "cmd": "WQ_ExplodeLines",
+     "label": "Explode Line Sketch"
+    },
+    {
+     "cmd": "Assembly_CreateBom",
+     "label": "Bill of Materials"
+    },
+    {
+     "cmd": "WQ_AssemblyBom",
+     "label": "Bill of Materials"
+    },
+    {
+     "cmd": "WQ_CustomProperties",
+     "label": "Custom Properties"
+    },
+    {
+     "cmd": "Assembly_CreateSimulation",
+     "label": "Motion Study"
+    }
+   ]
+  },
+  {
+   "key": "sketch",
+   "label": "Sketch",
+   "buttons": [
+    {
+     "cmd": "PartDesign_NewSketch",
+     "label": "Sketch"
+    },
+    {
+     "cmd": "Sketcher_LeaveSketch",
+     "label": "Exit Sketch"
+    },
+    {
+     "cmd": "Sketcher_Dimension",
+     "label": "Smart Dimension"
+    },
+    {
+     "label": "Relations",
+     "items": [
+      {
+       "cmd": "Sketcher_ConstrainCoincidentUnified",
+       "label": "Coincident"
+      },
+      {
+       "cmd": "Sketcher_ConstrainHorizontal",
+       "label": "Horizontal"
+      },
+      {
+       "cmd": "Sketcher_ConstrainVertical",
+       "label": "Vertical"
+      },
+      {
+       "cmd": "Sketcher_ConstrainParallel",
+       "label": "Parallel"
+      },
+      {
+       "cmd": "Sketcher_ConstrainPerpendicular",
+       "label": "Perpendicular"
+      },
+      {
+       "cmd": "Sketcher_ConstrainTangent",
+       "label": "Tangent"
+      },
+      {
+       "cmd": "Sketcher_ConstrainEqual",
+       "label": "Equal"
+      },
+      {
+       "cmd": "Sketcher_ConstrainSymmetric",
+       "label": "Symmetric"
+      },
+      {
+       "cmd": "Sketcher_ConstrainLock",
+       "label": "Fix"
+      },
+      {
+       "cmd": "Sketcher_ConstrainBlock",
+       "label": "Block"
+      }
+     ]
+    },
+    {
+     "cmd": "Sketcher_CreateLine",
+     "label": "Line"
+    },
+    {
+     "cmd": "Sketcher_CreatePolyline",
+     "label": "Polyline"
+    },
+    {
+     "cmd": "Sketcher_CreateRectangle",
+     "label": "Corner Rectangle"
+    },
+    {
+     "cmd": "Sketcher_CreateRectangle_Center",
+     "label": "Center Rectangle"
+    },
+    {
+     "cmd": "Sketcher_CreateCircle",
+     "label": "Circle"
+    },
+    {
+     "cmd": "Sketcher_CreateArc",
+     "label": "Centerpoint Arc"
+    },
+    {
+     "cmd": "Sketcher_Create3PointArc",
+     "label": "3 Point Arc"
+    },
+    {
+     "cmd": "Sketcher_CreateRegularPolygon",
+     "label": "Polygon"
+    },
+    {
+     "cmd": "Sketcher_CreateSlot",
+     "label": "Slot"
+    },
+    {
+     "cmd": "Sketcher_CreateBSpline",
+     "label": "Spline"
+    },
+    {
+     "cmd": "Sketcher_CreateBSplineByInterpolation",
+     "label": "Spline"
+    },
+    {
+     "cmd": "Sketcher_CreateEllipseByCenter",
+     "label": "Ellipse"
+    },
+    {
+     "cmd": "Sketcher_CreatePoint",
+     "label": "Point"
+    },
+    {
+     "cmd": "Sketcher_CreateFillet",
+     "label": "Sketch Fillet"
+    },
+    {
+     "cmd": "Sketcher_CreateChamfer",
+     "label": "Sketch Chamfer"
+    },
+    {
+     "cmd": "Sketcher_Trimming",
+     "label": "Trim Entities"
+    },
+    {
+     "cmd": "Sketcher_Extend",
+     "label": "Extend Entities"
+    },
+    {
+     "cmd": "Sketcher_Split",
+     "label": "Split Entities"
+    },
+    {
+     "cmd": "Sketcher_Projection",
+     "label": "Convert Entities"
+    },
+    {
+     "cmd": "Sketcher_Intersection",
+     "label": "Intersection Curve"
+    },
+    {
+     "cmd": "Sketcher_Offset",
+     "label": "Offset Entities"
+    },
+    {
+     "cmd": "Sketcher_Symmetry",
+     "label": "Mirror Entities"
+    },
+    {
+     "cmd": "Sketcher_RectangularArray",
+     "label": "Linear Sketch Pattern"
+    },
+    {
+     "cmd": "Sketcher_Rotate",
+     "label": "Circular Sketch Pattern"
+    },
+    {
+     "cmd": "Sketcher_Translate",
+     "label": "Move Entities"
+    },
+    {
+     "cmd": "Sketcher_Scale",
+     "label": "Scale Entities"
+    },
+    {
+     "cmd": "Sketcher_ValidateSketch",
+     "label": "Check Sketch for Feature"
+    },
+    {
+     "cmd": "WQ_CheckSketch",
+     "label": "Check Sketch for Feature"
+    },
+    {
+     "cmd": "WQ_RepairSketch",
+     "label": "Repair Sketch"
+    },
+    {
+     "cmd": "WQ_SketchText",
+     "label": "Text"
+    },
+    {
+     "label": "Blocks",
+     "items": [
+      {
+       "cmd": "WQ_MakeBlock",
+       "label": "Make Block"
+      },
+      {
+       "cmd": "WQ_InsertBlock",
+       "label": "Insert Block"
+      },
+      {
+       "cmd": "WQ_SaveBlock",
+       "label": "Save Block"
+      }
+     ]
+    },
+    {
+     "cmd": "WQ_Sketch3D",
+     "label": "3D Sketch"
+    },
+    {
+     "label": "Selection Filter",
+     "items": [
+      {
+       "cmd": "WQ_FilterFaces",
+       "label": "Filter Faces"
+      },
+      {
+       "cmd": "WQ_FilterEdges",
+       "label": "Filter Edges"
+      },
+      {
+       "cmd": "WQ_FilterVertices",
+       "label": "Filter Vertices"
+      },
+      {
+       "cmd": "WQ_FilterOff",
+       "label": "Clear All Filters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "evaluate",
+   "label": "Evaluate",
+   "buttons": [
+    {
+     "cmd": "Std_Measure",
+     "label": "Measure"
+    },
+    {
+     "cmd": "WQ_MassProperties",
+     "label": "Mass Properties"
+    },
+    {
+     "cmd": "WQ_Check",
+     "label": "Check"
+    },
+    {
+     "cmd": "Std_ToggleClipPlane",
+     "label": "Section View"
+    },
+    {
+     "cmd": "Part_SectionCut",
+     "label": "Persistent Section Cut"
+    },
+    {
+     "cmd": "WQ_Curvature",
+     "label": "Curvature"
+    },
+    {
+     "cmd": "WQ_Zebra",
+     "label": "Zebra Stripes"
+    },
+    {
+     "cmd": "WQ_DraftAnalysis",
+     "label": "Draft Analysis"
+    },
+    {
+     "cmd": "WQ_ThicknessAnalysis",
+     "label": "Thickness Analysis"
+    },
+    {
+     "cmd": "WQ_UndercutAnalysis",
+     "label": "Undercut Analysis"
+    },
+    {
+     "cmd": "WQ_SymmetryCheck",
+     "label": "Symmetry Check"
+    },
+    {
+     "label": "Selection Filter",
+     "items": [
+      {
+       "cmd": "WQ_FilterFaces",
+       "label": "Filter Faces"
+      },
+      {
+       "cmd": "WQ_FilterEdges",
+       "label": "Filter Edges"
+      },
+      {
+       "cmd": "WQ_FilterVertices",
+       "label": "Filter Vertices"
+      },
+      {
+       "cmd": "WQ_FilterOff",
+       "label": "Clear All Filters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "simulation",
+   "label": "Simulation",
+   "buttons": [
+    {
+     "cmd": "FEM_Analysis",
+     "label": "New Analysis"
+    },
+    {
+     "cmd": "FEM_MaterialSolid",
+     "label": "Solid Material"
+    },
+    {
+     "cmd": "FEM_ConstraintFixed",
+     "label": "Fixed Boundary Condition"
+    },
+    {
+     "cmd": "FEM_ConstraintForce",
+     "label": "Force Load"
+    },
+    {
+     "cmd": "FEM_ConstraintPressure",
+     "label": "Pressure Load"
+    },
+    {
+     "cmd": "FEM_MeshGmshFromShape",
+     "label": "Mesh From Shape by Gmsh"
+    },
+    {
+     "cmd": "FEM_MeshNetgenFromShape",
+     "label": "Mesh From Shape by Netgen"
+    },
+    {
+     "cmd": "FEM_SolverCalculiX",
+     "label": "Solver CalculiX"
+    },
+    {
+     "cmd": "FEM_SolverRun",
+     "label": "Run Solver"
+    },
+    {
+     "cmd": "FEM_ResultShow",
+     "label": "Show Result"
+    }
+   ]
+  },
+  {
+   "key": "render",
+   "label": "Render",
+   "buttons": [
+    {
+     "cmd": "WQ_Appearance",
+     "label": "Appearances"
+    },
+    {
+     "cmd": "WQ_Render",
+     "label": "Render"
+    },
+    {
+     "cmd": "WQ_Turntable",
+     "label": "Turntable"
+    }
+   ]
+  },
+  {
+   "key": "electrical",
+   "label": "Electrical",
+   "buttons": [
+    {
+     "cmd": "WQ_ConnPoint",
+     "label": "Connection Point"
+    },
+    {
+     "cmd": "WQ_HarnessRoute",
+     "label": "Harness Route"
+    },
+    {
+     "cmd": "WQ_WireLibrary",
+     "label": "Wire Library"
+    },
+    {
+     "cmd": "WQ_HarnessWireList",
+     "label": "Import Wire List"
+    },
+    {
+     "cmd": "WQ_HarnessCheck",
+     "label": "Route Check"
+    },
+    {
+     "cmd": "WQ_HarnessFlatten",
+     "label": "Flatten Route"
+    },
+    {
+     "cmd": "WQ_HarnessExport",
+     "label": "Export Lists"
+    }
+   ]
+  },
+  {
+   "key": "piping",
+   "label": "Piping",
+   "buttons": [
+    {
+     "cmd": "WQ_PipeLibrary",
+     "label": "Piping Library"
+    },
+    {
+     "cmd": "WQ_PipeRoute",
+     "label": "Pipe Route"
+    },
+    {
+     "cmd": "WQ_PipeHard",
+     "label": "Pipe"
+    },
+    {
+     "cmd": "WQ_PipeTube",
+     "label": "Tube"
+    },
+    {
+     "cmd": "WQ_PipeCheck",
+     "label": "Piping Check"
+    },
+    {
+     "cmd": "WQ_PipeDrawing",
+     "label": "Spool Drawing"
+    },
+    {
+     "cmd": "WQ_PipeExport",
+     "label": "Export Tables"
+    }
+   ]
+  },
+  {
+   "key": "pdm",
+   "label": "PDM",
+   "buttons": [
+    {
+     "cmd": "WQ_PdmPanel",
+     "label": "Vault Panel"
+    },
+    {
+     "cmd": "WQ_PdmNewVault",
+     "label": "New Vault"
+    },
+    {
+     "cmd": "WQ_PdmOpenVault",
+     "label": "Open Vault"
+    },
+    {
+     "cmd": "WQ_PdmAdd",
+     "label": "Add File"
+    },
+    {
+     "cmd": "WQ_PdmCheckOut",
+     "label": "Check Out"
+    },
+    {
+     "cmd": "WQ_PdmCheckIn",
+     "label": "Check In"
+    },
+    {
+     "cmd": "WQ_PdmUndoCheckOut",
+     "label": "Undo Check Out"
+    },
+    {
+     "cmd": "WQ_PdmSubmit",
+     "label": "Submit for Review"
+    },
+    {
+     "cmd": "WQ_PdmApprove",
+     "label": "Approve"
+    },
+    {
+     "cmd": "WQ_PdmReject",
+     "label": "Reject"
+    },
+    {
+     "cmd": "WQ_PdmChange",
+     "label": "Change"
+    },
+    {
+     "cmd": "WQ_PdmCard",
+     "label": "Data Card"
+    },
+    {
+     "cmd": "WQ_PdmHistory",
+     "label": "History"
+    },
+    {
+     "cmd": "WQ_PdmWhereUsed",
+     "label": "Where Used"
+    },
+    {
+     "cmd": "WQ_PdmVerify",
+     "label": "Verify Vault"
+    }
+   ]
+  },
+  {
+   "key": "tools",
+   "label": "WenQuest Tools",
+   "buttons": [
+    {
+     "cmd": "WQ_Eda",
+     "label": "WenQuest Electronics"
+    },
+    {
+     "cmd": "WQ_Pcba",
+     "label": "WenQuest PCBA"
+    },
+    {
+     "cmd": "WQ_BearingWeb",
+     "label": "WenQuest Bearing"
+    },
+    {
+     "cmd": "WQ_BearingForm",
+     "label": "Bearing Form"
+    },
+    {
+     "cmd": "WQ_CamWeb",
+     "label": "WenQuest Cam"
+    },
+    {
+     "cmd": "WQ_CamModel",
+     "label": "Cam Model"
+    }
+   ]
+  },
+  {
+   "key": "ai",
+   "label": "WenQuest AI",
+   "buttons": []
+  }
+ ],
+ "drawing": [
+  {
+   "key": "layout",
+   "label": "View Layout",
+   "buttons": [
+    {
+     "cmd": "TechDraw_PageDefault",
+     "label": "New Sheet"
+    },
+    {
+     "cmd": "TechDraw_PageTemplate",
+     "label": "New Sheet From Template"
+    },
+    {
+     "cmd": "TechDraw_View",
+     "label": "Model View"
+    },
+    {
+     "cmd": "WQ_Standard3View",
+     "label": "Standard 3 View"
+    },
+    {
+     "cmd": "WQ_AutoDrawing",
+     "label": "Auto-Generate Drawing"
+    },
+    {
+     "cmd": "WQ_ProjectionAngle",
+     "label": "First Angle / Third Angle"
+    },
+    {
+     "cmd": "TechDraw_ProjectionGroup",
+     "label": "Projection Group"
+    },
+    {
+     "cmd": "TechDraw_SectionView",
+     "label": "Section View"
+    },
+    {
+     "cmd": "TechDraw_ComplexSection",
+     "label": "Aligned/Stepped Section"
+    },
+    {
+     "cmd": "WQ_HalfSection",
+     "label": "Half Section"
+    },
+    {
+     "cmd": "WQ_BrokenOutSection",
+     "label": "Broken-out Section"
+    },
+    {
+     "cmd": "TechDraw_DetailView",
+     "label": "Detail View"
+    },
+    {
+     "cmd": "TechDraw_BrokenView",
+     "label": "Break"
+    },
+    {
+     "cmd": "TechDraw_ActiveView",
+     "label": "Insert Active 3D View"
+    },
+    {
+     "cmd": "TechDraw_ExportPageDXF",
+     "label": "Save as DXF"
+    },
+    {
+     "cmd": "TechDraw_ExportPageSVG",
+     "label": "Save as SVG"
+    },
+    {
+     "cmd": "Std_PrintPdf",
+     "label": "Export PDF"
+    }
+   ]
+  },
+  {
+   "key": "annotate",
+   "label": "Annotation",
+   "buttons": [
+    {
+     "cmd": "WQ_ModelItems",
+     "label": "Model Items"
+    },
+    {
+     "cmd": "TechDraw_Dimension",
+     "label": "Smart Dimension"
+    },
+    {
+     "label": "Chain / Ordinate",
+     "items": [
+      {
+       "cmd": "TechDraw_ExtensionCreateHorizChainDimension",
+       "label": "Chain Dimension"
+      },
+      {
+       "cmd": "TechDraw_ExtensionCreateVertChainDimension",
+       "label": "Chain Dimension"
+      },
+      {
+       "cmd": "TechDraw_ExtensionCreateHorizCoordDimension",
+       "label": "Ordinate Dimension"
+      },
+      {
+       "cmd": "TechDraw_ExtensionCreateVertCoordDimension",
+       "label": "Ordinate Dimension"
+      }
+     ]
+    },
+    {
+     "label": "Chamfer Dimension",
+     "items": [
+      {
+       "cmd": "TechDraw_ExtensionCreateHorizChamferDimension",
+       "label": "Chamfer Dimension"
+      },
+      {
+       "cmd": "TechDraw_ExtensionCreateVertChamferDimension",
+       "label": "Chamfer Dimension"
+      }
+     ]
+    },
+    {
+     "cmd": "WQ_HoleCallout",
+     "label": "Hole Callout"
+    },
+    {
+     "cmd": "TechDraw_HoleShaftFit",
+     "label": "Hole/Shaft Fit"
+    },
+    {
+     "cmd": "WQ_GeomTolerance",
+     "label": "Geometric Tolerance"
+    },
+    {
+     "cmd": "WQ_Datum",
+     "label": "Datum Feature"
+    },
+    {
+     "cmd": "TechDraw_Annotation",
+     "label": "Note"
+    },
+    {
+     "cmd": "TechDraw_RichTextAnnotation",
+     "label": "Rich Text Note"
+    },
+    {
+     "cmd": "TechDraw_LeaderLine",
+     "label": "Leader Line"
+    },
+    {
+     "cmd": "TechDraw_Balloon",
+     "label": "Balloon"
+    },
+    {
+     "cmd": "WQ_AutoBalloon",
+     "label": "AutoBalloon"
+    },
+    {
+     "cmd": "WQ_BOM",
+     "label": "Bill of Materials"
+    },
+    {
+     "label": "Tables",
+     "items": [
+      {
+       "cmd": "WQ_HoleTable",
+       "label": "Hole Table"
+      },
+      {
+       "cmd": "WQ_RevisionTable",
+       "label": "Revision Table"
+      },
+      {
+       "cmd": "WQ_CutListDrawing",
+       "label": "Cut List Table"
+      }
+     ]
+    },
+    {
+     "cmd": "TechDraw_SurfaceFinishSymbols",
+     "label": "Surface Finish"
+    },
+    {
+     "cmd": "TechDraw_WeldSymbol",
+     "label": "Weld Symbol"
+    },
+    {
+     "cmd": "TechDraw_Hatch",
+     "label": "Area Hatch/Fill"
+    },
+    {
+     "cmd": "TechDraw_FaceCenterLine",
+     "label": "Centerline"
+    },
+    {
+     "cmd": "TechDraw_2LineCenterLine",
+     "label": "Centerline Between 2 Lines"
+    },
+    {
+     "cmd": "TechDraw_ExtensionCircleCenterLines",
+     "label": "Center Mark"
+    },
+    {
+     "cmd": "TechDraw_ExtensionThreadHoleSide",
+     "label": "Cosmetic Thread (Hole)"
+    },
+    {
+     "cmd": "TechDraw_ExtensionThreadBoltSide",
+     "label": "Cosmetic Thread (Bolt)"
+    },
+    {
+     "cmd": "WQ_ThreadsToDrawing",
+     "label": "Cosmetic Threads to Drawing"
+    },
+    {
+     "cmd": "TechDraw_FillTemplateFields",
+     "label": "Fill Title Block"
+    }
+   ]
+  },
+  {
+   "key": "sketch",
+   "label": "Sketch",
+   "buttons": [
+    {
+     "cmd": "PartDesign_NewSketch",
+     "label": "Sketch"
+    },
+    {
+     "cmd": "Sketcher_LeaveSketch",
+     "label": "Exit Sketch"
+    },
+    {
+     "cmd": "Sketcher_Dimension",
+     "label": "Smart Dimension"
+    },
+    {
+     "label": "Relations",
+     "items": [
+      {
+       "cmd": "Sketcher_ConstrainCoincidentUnified",
+       "label": "Coincident"
+      },
+      {
+       "cmd": "Sketcher_ConstrainHorizontal",
+       "label": "Horizontal"
+      },
+      {
+       "cmd": "Sketcher_ConstrainVertical",
+       "label": "Vertical"
+      },
+      {
+       "cmd": "Sketcher_ConstrainParallel",
+       "label": "Parallel"
+      },
+      {
+       "cmd": "Sketcher_ConstrainPerpendicular",
+       "label": "Perpendicular"
+      },
+      {
+       "cmd": "Sketcher_ConstrainTangent",
+       "label": "Tangent"
+      },
+      {
+       "cmd": "Sketcher_ConstrainEqual",
+       "label": "Equal"
+      },
+      {
+       "cmd": "Sketcher_ConstrainSymmetric",
+       "label": "Symmetric"
+      },
+      {
+       "cmd": "Sketcher_ConstrainLock",
+       "label": "Fix"
+      },
+      {
+       "cmd": "Sketcher_ConstrainBlock",
+       "label": "Block"
+      }
+     ]
+    },
+    {
+     "cmd": "Sketcher_CreateLine",
+     "label": "Line"
+    },
+    {
+     "cmd": "Sketcher_CreatePolyline",
+     "label": "Polyline"
+    },
+    {
+     "cmd": "Sketcher_CreateRectangle",
+     "label": "Corner Rectangle"
+    },
+    {
+     "cmd": "Sketcher_CreateRectangle_Center",
+     "label": "Center Rectangle"
+    },
+    {
+     "cmd": "Sketcher_CreateCircle",
+     "label": "Circle"
+    },
+    {
+     "cmd": "Sketcher_CreateArc",
+     "label": "Centerpoint Arc"
+    },
+    {
+     "cmd": "Sketcher_Create3PointArc",
+     "label": "3 Point Arc"
+    },
+    {
+     "cmd": "Sketcher_CreateRegularPolygon",
+     "label": "Polygon"
+    },
+    {
+     "cmd": "Sketcher_CreateSlot",
+     "label": "Slot"
+    },
+    {
+     "cmd": "Sketcher_CreateBSpline",
+     "label": "Spline"
+    },
+    {
+     "cmd": "Sketcher_CreateBSplineByInterpolation",
+     "label": "Spline"
+    },
+    {
+     "cmd": "Sketcher_CreateEllipseByCenter",
+     "label": "Ellipse"
+    },
+    {
+     "cmd": "Sketcher_CreatePoint",
+     "label": "Point"
+    },
+    {
+     "cmd": "Sketcher_CreateFillet",
+     "label": "Sketch Fillet"
+    },
+    {
+     "cmd": "Sketcher_CreateChamfer",
+     "label": "Sketch Chamfer"
+    },
+    {
+     "cmd": "Sketcher_Trimming",
+     "label": "Trim Entities"
+    },
+    {
+     "cmd": "Sketcher_Extend",
+     "label": "Extend Entities"
+    },
+    {
+     "cmd": "Sketcher_Split",
+     "label": "Split Entities"
+    },
+    {
+     "cmd": "Sketcher_Projection",
+     "label": "Convert Entities"
+    },
+    {
+     "cmd": "Sketcher_Intersection",
+     "label": "Intersection Curve"
+    },
+    {
+     "cmd": "Sketcher_Offset",
+     "label": "Offset Entities"
+    },
+    {
+     "cmd": "Sketcher_Symmetry",
+     "label": "Mirror Entities"
+    },
+    {
+     "cmd": "Sketcher_RectangularArray",
+     "label": "Linear Sketch Pattern"
+    },
+    {
+     "cmd": "Sketcher_Rotate",
+     "label": "Circular Sketch Pattern"
+    },
+    {
+     "cmd": "Sketcher_Translate",
+     "label": "Move Entities"
+    },
+    {
+     "cmd": "Sketcher_Scale",
+     "label": "Scale Entities"
+    },
+    {
+     "cmd": "Sketcher_ValidateSketch",
+     "label": "Check Sketch for Feature"
+    },
+    {
+     "cmd": "WQ_CheckSketch",
+     "label": "Check Sketch for Feature"
+    },
+    {
+     "cmd": "WQ_RepairSketch",
+     "label": "Repair Sketch"
+    },
+    {
+     "cmd": "WQ_SketchText",
+     "label": "Text"
+    },
+    {
+     "label": "Blocks",
+     "items": [
+      {
+       "cmd": "WQ_MakeBlock",
+       "label": "Make Block"
+      },
+      {
+       "cmd": "WQ_InsertBlock",
+       "label": "Insert Block"
+      },
+      {
+       "cmd": "WQ_SaveBlock",
+       "label": "Save Block"
+      }
+     ]
+    },
+    {
+     "cmd": "WQ_Sketch3D",
+     "label": "3D Sketch"
+    },
+    {
+     "label": "Selection Filter",
+     "items": [
+      {
+       "cmd": "WQ_FilterFaces",
+       "label": "Filter Faces"
+      },
+      {
+       "cmd": "WQ_FilterEdges",
+       "label": "Filter Edges"
+      },
+      {
+       "cmd": "WQ_FilterVertices",
+       "label": "Filter Vertices"
+      },
+      {
+       "cmd": "WQ_FilterOff",
+       "label": "Clear All Filters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "evaluate",
+   "label": "Evaluate",
+   "buttons": [
+    {
+     "cmd": "Std_Measure",
+     "label": "Measure"
+    },
+    {
+     "cmd": "WQ_MassProperties",
+     "label": "Mass Properties"
+    },
+    {
+     "cmd": "WQ_Check",
+     "label": "Check"
+    },
+    {
+     "cmd": "Std_ToggleClipPlane",
+     "label": "Section View"
+    },
+    {
+     "cmd": "Part_SectionCut",
+     "label": "Persistent Section Cut"
+    },
+    {
+     "cmd": "WQ_Curvature",
+     "label": "Curvature"
+    },
+    {
+     "cmd": "WQ_Zebra",
+     "label": "Zebra Stripes"
+    },
+    {
+     "cmd": "WQ_DraftAnalysis",
+     "label": "Draft Analysis"
+    },
+    {
+     "cmd": "WQ_ThicknessAnalysis",
+     "label": "Thickness Analysis"
+    },
+    {
+     "cmd": "WQ_UndercutAnalysis",
+     "label": "Undercut Analysis"
+    },
+    {
+     "cmd": "WQ_SymmetryCheck",
+     "label": "Symmetry Check"
+    },
+    {
+     "label": "Selection Filter",
+     "items": [
+      {
+       "cmd": "WQ_FilterFaces",
+       "label": "Filter Faces"
+      },
+      {
+       "cmd": "WQ_FilterEdges",
+       "label": "Filter Edges"
+      },
+      {
+       "cmd": "WQ_FilterVertices",
+       "label": "Filter Vertices"
+      },
+      {
+       "cmd": "WQ_FilterOff",
+       "label": "Clear All Filters"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "pdm",
+   "label": "PDM",
+   "buttons": [
+    {
+     "cmd": "WQ_PdmPanel",
+     "label": "Vault Panel"
+    },
+    {
+     "cmd": "WQ_PdmNewVault",
+     "label": "New Vault"
+    },
+    {
+     "cmd": "WQ_PdmOpenVault",
+     "label": "Open Vault"
+    },
+    {
+     "cmd": "WQ_PdmAdd",
+     "label": "Add File"
+    },
+    {
+     "cmd": "WQ_PdmCheckOut",
+     "label": "Check Out"
+    },
+    {
+     "cmd": "WQ_PdmCheckIn",
+     "label": "Check In"
+    },
+    {
+     "cmd": "WQ_PdmUndoCheckOut",
+     "label": "Undo Check Out"
+    },
+    {
+     "cmd": "WQ_PdmSubmit",
+     "label": "Submit for Review"
+    },
+    {
+     "cmd": "WQ_PdmApprove",
+     "label": "Approve"
+    },
+    {
+     "cmd": "WQ_PdmReject",
+     "label": "Reject"
+    },
+    {
+     "cmd": "WQ_PdmChange",
+     "label": "Change"
+    },
+    {
+     "cmd": "WQ_PdmCard",
+     "label": "Data Card"
+    },
+    {
+     "cmd": "WQ_PdmHistory",
+     "label": "History"
+    },
+    {
+     "cmd": "WQ_PdmWhereUsed",
+     "label": "Where Used"
+    },
+    {
+     "cmd": "WQ_PdmVerify",
+     "label": "Verify Vault"
+    }
+   ]
+  }
+ ]
+}
