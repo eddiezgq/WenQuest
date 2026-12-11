@@ -1,0 +1,83 @@
+# 第 188 轮：官网“最新进展”与链接自检。
+# 1) 推送 site/data/progress.json 到 main：只把这一个文件同步到两台服务器（几秒钟，不重建、不重启任何服务；
+#    Eddie 12-10“按建议”：这不算上线）。哪台的首页还不是第 188 轮的新版（页面里没有 id="prog"），那台就跳过。
+# 2) 每天一次在线查两站：首页和它链到的站内页面要 200 且不是空页面，外部链接要打得开；有问题这次运行就红，
+#    总控每晚 20:37 跨窗口协调时看结果报给 Eddie。
+name: Site data and link check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/data/progress.json"
+      - ".github/workflows/site-data.yml"
+  schedule:
+    - cron: "23 12 * * *"     # 每天 12:23 UTC（北京时间 20:23、美东早上 7 点多）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: site-data
+
+jobs:
+  sync:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: us
+            site: https://wenquestrobotics.com
+            host_secret: DEPLOY_HOST
+          - name: cn
+            site: https://wenquestech.online
+            host_secret: CN_DEPLOY_HOST
+    steps:
+      - uses: actions/checkout@v4
+      - name: Progress data is valid
+        run: |
+          python3 - <<'EOF'
+          import datetime, json
+          d = json.load(open("site/data/progress.json", encoding="utf-8"))
+          assert d["items"], "no items"
+          for it in d["items"]:
+              datetime.date.fromisoformat(it["date"]); assert it["zh"].strip() and it["en"].strip(), it
+          print(len(d["items"]), "items OK")
+          EOF
+      - name: Live homepage already reads progress.json?
+        id: live
+        run: |
+          if curl -fsS --max-time 30 "${{ matrix.site }}/" | grep -q 'id="prog"'; then echo "go=1" >> "$GITHUB_OUTPUT"
+          else echo "go=0" >> "$GITHUB_OUTPUT"; echo "::notice::${{ matrix.name }}：线上首页还不是第 188 轮新版，不同步（等上线后再推一次或手动运行）"; fi
+      - name: Set up SSH
+        if: steps.live.outputs.go == '1'
+        env:
+          HOST: ${{ matrix.name == 'cn' && secrets.CN_DEPLOY_HOST || secrets.DEPLOY_HOST }}
+          KEY: ${{ matrix.name == 'cn' && secrets.CN_DEPLOY_SSH_KEY || secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ matrix.name == 'cn' && secrets.CN_DEPLOY_KNOWN_HOSTS || secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$HOST" || { echo "::error::${{ matrix.host_secret }} 没设"; exit 1; }
+          echo "HOST=$HOST" >> "$GITHUB_ENV"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          if [ -n "$KNOWN" ]; then printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts; else ssh-keyscan -t ed25519 "$HOST" > ~/.ssh/known_hosts; fi
+      - name: Copy the one file
+        if: steps.live.outputs.go == '1'
+        run: |
+          ssh "deploy@$HOST" "mkdir -p /opt/wenquest/site/data"
+          scp -q site/data/progress.json "deploy@$HOST:/opt/wenquest/site/data/progress.json.part"
+          ssh "deploy@$HOST" "chmod 644 /opt/wenquest/site/data/progress.json.part && mv -f /opt/wenquest/site/data/progress.json.part /opt/wenquest/site/data/progress.json"
+          sleep 2
+          curl -fsS --max-time 30 "${{ matrix.site }}/data/progress.json" | cmp - site/data/progress.json && echo "live copy matches"
+
+  linkcheck:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Both sites, online
+        run: python3 tools/site_linkcheck.py --online https://wenquestrobotics.com https://wenquestech.online

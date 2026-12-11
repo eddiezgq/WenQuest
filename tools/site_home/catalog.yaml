@@ -50,7 +50,6 @@ groups:
       - {zh: "数字工厂实验", en: "Factory labs", dz: "__FLAB__ 个实验：从订单到交付、追因、标定、售后", de: "__FLAB__ labs: order to delivery, root cause, calibration, after-sales", url: "https://factory.wenquestrobotics.com/labs", login: true, intro: factory}
       - {zh: "零件与机器人库", en: "Parts and robot library", dz: "标准件、厂商零部件、机器人整机，参数与三维", de: "Standard parts, vendor components and robots, with specs and 3D", url: "https://factory.wenquestrobotics.com/library"}
       - {zh: "典型应用与案例", en: "Cases", dz: "协作机器人关节、SCARA、平缝机、数字主线", de: "Cobot joint, SCARA, lockstitch machine, digital thread", url: "/cases/"}
-      - {zh: "企业版演示工厂", en: "Enterprise demo plant", dz: "生产模式：设计发布、审批、配置器出图出价", de: "Production mode: design release, approval, configure-to-quote", url: "https://demo.wenquestrobotics.com/", login: true}
   # 第 101 轮：电子这条线（第 82–103 轮另一个会话做的，已上线的才写）。设计都是示例设计，卡片上写明
   - key: elec
     wide: true
@@ -86,7 +85,7 @@ groups:
       - {zh: "多体动力学", en: "Multibody dynamics", dz: "机械臂动作、关节力矩、减速器寿命", de: "Robot motions, joint torques, gear life", url: "https://factory.wenquestrobotics.com/mbd", login: true}
       - {zh: "流体分析", en: "CFD", dz: "风扇冷却、流动与传热", de: "Fan cooling, flow and heat transfer", url: "https://factory.wenquestrobotics.com/cfd", login: true}
       - {zh: "设计优化", en: "Design optimization", dz: "自动调尺寸，轻量化", de: "Automatic sizing and lightweighting", url: "https://factory.wenquestrobotics.com/opt", login: true}
-      - {zh: "问渠质量 ERP", en: "WenQuest Ops (quality ERP)", dz: "以质量体系为骨架的 AI ERP：文件控制、不合格与纠正、追溯，AI 起草、人来决定", de: "An AI ERP built on the quality system: documents, nonconformance and CAPA, traceability; AI drafts, people decide", url: "https://qms.wenquestrobotics.com/", login: true, intro: qms}
+      - {zh: "问渠质量 ERP", en: "WenQuest Ops (quality ERP)", dz: "以质量体系为骨架的 AI ERP：文件控制、不合格与纠正、追溯，AI 起草、人来决定", de: "An AI ERP built on the quality system: documents, nonconformance and CAPA, traceability; AI drafts, people decide", url: "/#bundle-erp", intro: qms}
       - {zh: "ERP 经营与生产", en: "ERP / MES", dz: "基于开源 ERPNext：订单、物料、排产、成本", de: "On open-source ERPNext: orders, materials, scheduling, cost", url: "https://factory.wenquestrobotics.com/finance", login: true}
       - {zh: "厂情中枢", en: "Command center", dz: "一张图看全厂，异常追因、推演、AI 提醒", de: "The whole plant at a glance: root cause, what-if, AI alerts", url: "https://factory.wenquestrobotics.com/ont", login: true}
       - {zh: "数字孪生", en: "Digital twin", dz: "现场设备的寿命、残差与预测性维护", de: "Field units' remaining life and predictive maintenance", url: "https://factory.wenquestrobotics.com/twin", login: true}

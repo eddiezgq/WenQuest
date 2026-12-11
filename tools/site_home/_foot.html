@@ -1,0 +1,152 @@
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h3><span data-zh>问渠</span><span data-en>WenQuest</span></h3>
+        <p><span data-zh>给中小制造企业的 AI 原生软件：质量 + ERP、质量 + CAD，各模块也能单独用。另有教材、虚拟实验与数字工厂教学版。</span><span data-en>AI-native software for small and mid-sized manufacturers: Quality + ERP and Quality + CAD, each module also on its own. Plus textbooks, virtual labs and a digital factory for teaching.</span></p>
+        <p><a href="/" style="color:var(--night-ink)"><span data-zh>回首页</span><span data-en>Home</span></a> · <a href="/cases/" style="color:var(--night-ink)"><span data-zh>案例</span><span data-en>Cases</span></a> · <a href="/education/" style="color:var(--night-ink)"><span data-zh>教育</span><span data-en>Education</span></a> · <a href="https://learn.wenquestrobotics.com/" style="color:var(--night-ink)"><span data-zh>学习平台</span><span data-en>Platform</span></a> · <a href="/download/" style="color:var(--night-ink)"><span data-zh>软件下载</span><span data-en>Downloads</span></a></p>
+      </div>
+      <div>
+        <h3><span data-zh>AI 助教</span><span data-en>AI tutor</span></h3>
+        <p><span data-zh>只依据课程资料回答并注明出处；作业和实验只引导思路；评分建议由老师复核后才生效。</span><span data-en>Answers only from course materials, with sources; guides rather than solves; grading suggestions count only after an instructor reviews them.</span></p>
+      </div>
+      <div>
+        <h3><span data-zh>联系方式</span><span data-en>Contact</span></h3>
+        <p class="addr">info@wenquestrobotics.com</p>
+      </div>
+    </div>
+    <div class="base"><span>© 2026 WenQuest Robotics Academy · 问渠机器人学院</span><span><a href="/terms.html"><span data-zh>用户协议</span><span data-en>Terms</span></a> · <a href="/privacy.html"><span data-zh>隐私说明</span><span data-en>Privacy</span></a> · <a href="/help/"><span data-zh>帮助</span><span data-en>Help (Chinese)</span></a> · wenquestrobotics.com</span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // ---- language ----
+  const root = document.documentElement, btn = document.getElementById("langBtn");
+  let stored = null;
+  try { stored = localStorage.getItem("wq-site-lang2"); } catch (e) {}
+  let lang = stored || (location.hostname.endsWith("wenquestech.online") ? "zh" : "en");
+  const setLang = (l) => { lang = l; root.lang = l === "en" ? "en" : "zh-CN"; btn.textContent = l === "en" ? "中文" : "EN"; try { localStorage.setItem("wq-site-lang2", l); } catch (e) {} };
+  setLang(lang);
+  btn.onclick = () => setLang(lang === "en" ? "zh" : "en");
+
+  // ---- copy email ----
+  const copy = document.getElementById("copy");
+  if (copy) copy.onclick = async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("addr").textContent); copy.textContent = "✓"; }
+    catch (e) { copy.textContent = "info@wenquestrobotics.com"; }
+  };
+
+
+  // ---- menus: click to open (touch), close on outside click; burger on narrow screens ----
+  const top = document.getElementById("topbar"), burger = document.getElementById("burger");
+  burger.onclick = () => { const o = top.classList.toggle("menu-open"); burger.setAttribute("aria-expanded", o ? "true" : "false"); };
+  document.querySelectorAll("nav.main .dd > button").forEach(b => b.addEventListener("click", e => {
+    const dd = b.parentElement, was = dd.classList.contains("open");
+    document.querySelectorAll("nav.main .dd.open").forEach(x => x.classList.remove("open"));
+    if (!was) dd.classList.add("open");
+    e.stopPropagation();
+  }));
+  document.addEventListener("click", e => { if (!e.target.closest("nav.main")) document.querySelectorAll("nav.main .dd.open").forEach(x => x.classList.remove("open")); });
+  document.querySelectorAll("nav.main .menu a").forEach(a => a.addEventListener("click", () => {
+    document.querySelectorAll("nav.main .dd.open").forEach(x => x.classList.remove("open"));
+    top.classList.remove("menu-open"); burger.setAttribute("aria-expanded", "false");
+    if (a.dataset.tier) showTier(a.dataset.tier);
+  }));
+
+  // ---- course map tiers ----
+  function showTier(t) {
+    document.querySelectorAll(".tiers button").forEach(b => b.setAttribute("aria-selected", b.dataset.t === t ? "true" : "false"));
+    document.querySelectorAll(".tier").forEach(d => d.classList.toggle("on", d.dataset.t === t));
+  }
+  document.querySelectorAll(".tiers button").forEach(b => b.addEventListener("click", () => showTier(b.dataset.t)));
+
+  // ---- two double pendulums (chaos) ----
+  const cv = document.getElementById("chaos");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const g = 9.81, m1 = 1, m2 = 1, l1 = 1, l2 = 1, dt = 0.001;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function deriv(s) {
+    const [a1, a2, w1, w2] = s, d = a1 - a2, den = 2 * m1 + m2 - m2 * Math.cos(2 * d);
+    const b1 = (-g * (2 * m1 + m2) * Math.sin(a1) - m2 * g * Math.sin(a1 - 2 * a2) - 2 * Math.sin(d) * m2 * (w2 * w2 * l2 + w1 * w1 * l1 * Math.cos(d))) / (l1 * den);
+    const b2 = (2 * Math.sin(d) * (w1 * w1 * l1 * (m1 + m2) + g * (m1 + m2) * Math.cos(a1) + w2 * w2 * l2 * m2 * Math.cos(d))) / (l2 * den);
+    return [w1, w2, b1, b2];
+  }
+  function rk4(s) {
+    const k1 = deriv(s), k2 = deriv(s.map((v, i) => v + dt / 2 * k1[i])), k3 = deriv(s.map((v, i) => v + dt / 2 * k2[i])), k4 = deriv(s.map((v, i) => v + dt * k3[i]));
+    return s.map((v, i) => v + dt / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  }
+  let A, B, t, trailA, trailB, W = 0, H = 0, dpr = 1;
+  function release() {
+    const a1 = 2.0 + Math.random() * 0.6, a2 = 2.3 + Math.random() * 0.6;
+    A = [a1, a2, 0, 0]; B = [a1, a2 + 0.001, 0, 0]; t = 0; trailA = []; trailB = [];
+  }
+  function fit() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
+  function geom() {
+    const wide = W > 820, scale = Math.min(H * 0.19, wide ? W * 0.12 : W * 0.2);
+    return { ox: wide ? W * 0.74 : W * 0.5, oy: wide ? H * 0.45 : H * 0.3, s: scale };
+  }
+  function tip(s, G) {
+    const x1 = G.ox + G.s * Math.sin(s[0]), y1 = G.oy + G.s * Math.cos(s[0]);
+    return [x1, y1, x1 + G.s * Math.sin(s[1]), y1 + G.s * Math.cos(s[1])];
+  }
+  const gapEl = document.getElementById("gap"), ttEl = document.getElementById("tt");
+  function draw() {
+    const G = geom();
+    ctx.clearRect(0, 0, W, H);
+    // grid
+    ctx.strokeStyle = "rgba(143,161,168,0.08)"; ctx.lineWidth = 1;
+    for (let x = G.ox % 40; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = G.oy % 40; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    const trail = (tr, col) => {
+      for (let i = 1; i < tr.length; i++) {
+        ctx.strokeStyle = col; ctx.globalAlpha = (i / tr.length) * 0.9; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(tr[i - 1][0], tr[i - 1][1]); ctx.lineTo(tr[i][0], tr[i][1]); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    };
+    trail(trailB, css("--blue")); trail(trailA, css("--accent"));
+    const arm = (s, col) => {
+      const [x1, y1, x2, y2] = tip(s, G);
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(G.ox, G.oy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x1, y1, 5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x2, y2, 6, 0, 7); ctx.fill();
+    };
+    arm(B, "rgba(92,184,214,0.85)"); arm(A, "rgba(242,183,5,0.95)");
+    ctx.fillStyle = "#e9eef0"; ctx.beginPath(); ctx.arc(G.ox, G.oy, 4, 0, 7); ctx.fill();
+    gapEl.textContent = Math.abs(A[1] - B[1]).toFixed(3);
+    ttEl.textContent = t.toFixed(1);
+  }
+  function stepTo(frames) {
+    const G = geom();
+    for (let f = 0; f < frames; f++) {
+      for (let k = 0; k < 16; k++) { A = rk4(A); B = rk4(B); t += dt; }
+      const a = tip(A, G), b = tip(B, G);
+      trailA.push([a[2], a[3]]); trailB.push([b[2], b[3]]);
+      if (trailA.length > 260) { trailA.shift(); trailB.shift(); }
+    }
+  }
+  fit(); release();
+  addEventListener("resize", () => { fit(); trailA = []; trailB = []; });
+  document.getElementById("again").onclick = release;
+  if (reduce) { stepTo(600); draw(); return; }
+  let visible = true;
+  new IntersectionObserver((e) => { visible = e[0].isIntersecting; }).observe(cv);
+  (function loop() {
+    if (visible && !document.hidden) { stepTo(1); draw(); if (t > 40) release(); }
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+__PAGE_SCRIPTS__
+<script src="/auth.js" defer></script>
+<script src="/assist.js" defer></script>
+</body>
+</html>

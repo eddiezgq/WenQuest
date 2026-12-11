@@ -280,3 +280,8 @@ form.demo select { font: 400 16px/1.4 var(--body); padding: 6px 10px; border: 1p
 /* 首屏数字和事件链不让页面跳（11-06）：计数留够宽度，事件链单独一块、按最长的一条留高（hub3d.js reserve） */
 .hero .hfig b { display: inline-block; min-width: 5ch; font-variant-numeric: tabular-nums; }
 .hero .hfig #hchain { display: block; }
+/* 第 188 轮：最新进展 */
+.prog { list-style: none; margin: 0; padding: 0; max-width: 76ch; }
+.prog li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.prog time { font: 500 13px/1.7 ui-monospace, monospace; color: var(--water-ink); }
+@media (max-width: 560px) { .prog li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }

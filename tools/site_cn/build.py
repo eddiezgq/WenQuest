@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 PREVIEW = "--preview" in sys.argv
 OUT = ROOT / "site" / ("cn-preview" if PREVIEW else "cn")
-VER = "96a"                                   # 改了 cn.css、cn.js 就改这里，浏览器取新文件
+VER = "188a"                                   # 改了 cn.css、cn.js 就改这里，浏览器取新文件
 
 # ---------------------------------------------------------------- 由服务器 .env 填入的信息（Caddy templates）
 
@@ -40,7 +40,6 @@ EMAIL = env("WQ_CONTACT_EMAIL", "邮箱")
 ADDRESS = env("WQ_ADDRESS", "地址")
 AI_REG = env("WQ_AI_REG", "生成式AI登记编号")
 LEARN = "#" if PREVIEW else 'https://learn.{{env "SITE_DOMAIN"}}'
-QMS = "#" if PREVIEW else 'https://qms.{{env "SITE_DOMAIN"}}'
 FACTORY = "#" if PREVIEW else 'https://factory.{{env "SITE_DOMAIN"}}'  # 第 144 轮：国内数字工厂
 
 
@@ -86,8 +85,7 @@ def entries():
     items = [(n, d, LEARN + u, tag) for n, d, u, tag in ENTRIES] + [
         ("凸轮设计与制造软件", "运动要求到廓线、误差与补偿", "/download/", "在问渠 CAD 里用"),
         ("轴承设计与制造软件", "每个钢球的载荷、游隙、油膜", "/download/", "在问渠 CAD 里用"),
-        ("问渠质量 ERP", "演示企业：体系自查、不合格、追溯", QMS + "/", "在线演示"),
-        ("数字工业园", "减速器、机器人、电路板、芯片、传感器、电机、缝纫机 8 座厂：车间、ERP、厂情中枢、实训", "/solutions/platform/#park", "需登录"),
+        ("数字工业园", "减速器厂、机器人厂、缝纫机厂等：车间、ERP、厂情中枢、实训", "/solutions/platform/#park", "需登录"),
     ]
     cards = "".join(f'<a class="card" href="{u}" style="text-decoration:none"><span class="tag">{tag}</span><h3 style="margin-top:10px">{n}</h3><p>{d}</p></a>'
                     for n, d, u, tag in items)
@@ -271,25 +269,39 @@ DEMO_NOTE = "截图来自产品的演示环境，演示企业、人名和数据�
 DEPLOY_STEPS = [
     ("调研", "看你的产品、流程、表单和现有系统，列出要用的模块。"),
     ("配置", "按你的规则配好流程、表单、编码和权限，导入现有数据。"),
-    ("上线", "在境内云服务器上为你开一套独立的系统（数据单独隔离、每天备份），先选一条产品线或一个车间试运行，再推广。"),
-    ("持续完善", "你提意见，AI 起草改动，你确认后生效；修好的问题、新加的功能自动更新到你的系统，每次改动有记录、可撤回。"),
+    ("安装", "下载安装到你自己的电脑或服务器上，数据留在你自己手里；先选一条产品线或一个车间试运行，再推广。"),
+    ("持续完善", "你提意见，AI 起草改动，你确认后生效；修好的问题、新加的功能随新版本发布，你决定何时升级，每次改动有记录、可撤回。"),
 ]
 
 # ================================================================ 首页
 
+def progress():
+    """第 188 轮：首页“最新进展”，与美国站共用 site/data/progress.json（只用中文），网页打开时读取。"""
+    # 不把条目写进页面（否则每更新一条都要重新生成网页、过“site/cn 与 tools/site_cn 一致”检查），网页打开时读文件填入
+    lis = '<li><span>正在读取最新进展……</span></li>'
+    js = ("<script>(function(){var u=document.getElementById('prog');if(!u||!window.fetch)return;"
+          "function e(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
+          "fetch('/data/progress.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){"
+          "if(!d||!d.items||!d.items.length)return;var a=d.items.slice().sort(function(x,y){return x.date<y.date?1:-1;}).slice(0,6);"
+          "u.innerHTML=a.map(function(x){return '<li><time datetime=\"'+e(x.date)+'\">'+e(x.date)+'</time><span>'+e(x.zh)+'</span></li>';}).join('');"
+          "}).catch(function(){});})();</script>")
+    return f'<ul class="prog" id="prog">{lis}</ul>{js}'
+
+
+
 def home():
     flag_qms = f"""<article class="flag">
   <div class="shot"><img src="/assets/qms-health.jpg" alt="问渠质量 ERP：质量体系按记录每日自查" loading="lazy"></div>
-  <div class="txt"><span class="tag">旗舰一</span><h3>问渠质量 ERP</h3>
+  <div class="txt"><span class="tag">组合一</span><h3>质量 + ERP（问渠质量 ERP）</h3>
   <p>以质量体系为核心的 AI ERP。标准变成流程和检查，体系每天按记录自查；文件、不合格、来料检验、追溯召回，和接单、物料、排产、采购、财务在同一套数据里。</p>
   {ul(["AI 把共享盘里的文件分类，检查整个文件库，起草新文件，人审批", "不合格与纠正、来料检验、控制图、帕累托、鱼骨图与 5 Why、过程 FMEA", "生产记录逐步签字，出了问题一键追溯到批次、设备和人"])}
   <a class="more" href="/solutions/qms-erp/">了解问渠质量 ERP →</a>{vchips("qms")}</div></article>"""
-    flag_plat = f"""<article class="flag">
-  <div class="shot"><img src="/assets/platform-12steps.jpg" alt="问渠数字工厂集成平台：从需求到车间完工 12 步" loading="lazy"></div>
-  <div class="txt"><span class="tag">旗舰二</span><h3>问渠数字工厂集成平台</h3>
-  <p>CAD、CAM、CAE、MES、MRP、ERP 信息集成化平台：改一次设计，下游自动跟着变，车间只拿到批准过的版本。</p>
-  {ul(["设计 → 审批 → 物料版本与 BOM → MRP → 排产与车间执行 → 数控程序 → 质量 → 厂情中枢", "接你已有的 CAD（SolidWorks、FreeCAD，或任何能导出 STEP 的软件）", "选哪几个模块就集成哪几个，也可以整套上"])}
-  <a class="more" href="/solutions/platform/">了解集成平台 →</a>{vchips("factory")}</div></article>"""
+    flag_cad = f"""<article class="flag">
+  <div class="shot"><img src="/assets/case-cobot-joint.jpg" alt="问渠 CAD：协作机器人关节选型与校核" loading="lazy"></div>
+  <div class="txt"><span class="tag">组合二</span><h3>质量 + CAD</h3>
+  <p>从图纸上的尺寸和公差出发，到检验计划和首件检验报告。问渠 CAD 基于 FreeCAD，问渠 CAM 在同一个软件里。</p>
+  {ul(["零件、装配、工程图；选型与校核由程序判断，缺数据就报“未知”、不判通过", "数控编程：出程序、仿真，再按机床回读核对；FANUC、西门子、海德汉、马扎克、大隈等后处理", "图纸特性自动编号、生成检验计划与首件报告：开发中"])}
+  <a class="more" href="/download/">下载问渠 CAD（测试版）→</a></div></article>"""
     products = f"""<div class="cards" style="--n:3">
   <article class="card"><div class="shot"><img src="/assets/sewing-video.jpg" alt="缝纫机设计与制造软件" loading="lazy"></div>
     <span class="tag">成熟产品</span><h3 style="margin-top:12px">缝纫机设计与制造软件</h3>
@@ -324,23 +336,24 @@ def home():
   <p class="eyebrow">问渠科技 · AI 原生的制造业软件</p>
   <h1><span class="nw">按你的工厂来配，</span><span class="nw"><em>模块自由组合</em>，</span><span class="nw">快速上线、越用越合身。</span></h1>
   <p class="lead">我们用 AI 重新构造制造企业的软件，不是在老系统上加一个聊天框：整理文件、起草流程、每天自查、追查原因、生成程序，这些原来要人一点点做的事交给 AI，人只做判断和审批。</p>
-  <div class="btns"><a class="btn solid" href="/contact/">预约演示 →</a><a class="btn" href="#flagships">看两个旗舰产品</a>{vbtn("overview", "▶ 两分钟看懂问渠")}</div>
+  <div class="btns"><a class="btn solid" href="/contact/">预约演示 →</a><a class="btn" href="#flagships">看两个组合</a>{vbtn("overview", "▶ 两分钟看懂问渠")}</div>
   <p class="motto">问渠那得清如许，为有源头活水来。</p>
   <p class="hfig">厂情中枢 · 设备 → 数据 → 事件 · 对象 / 关系 <b id="hcount">—</b> · 数据 <b id="hrate">—</b>/分钟<br><span class="hc">事件链 <span id="hchain"></span></span></p>
   <ol class="hsteps" id="hsteps"></ol>
 </div>
 <div class="wrap" style="position:relative;z-index:2"><div class="pillars">
   <div><span class="no">01</span><h3>AI 原生</h3><p>每项功能都写清“AI 做什么、人做什么”。AI 起草，人批准才生效，全程留痕。</p></div>
-  <div><span class="no">02</span><h3>自由组合</h3><p>质量、ERP、MRP、MES、CAD、CAM、CAE、厂情中枢，每个模块都能单独用，也能任意组合，经同一条数据总线连在一起，并对接你已有的系统。</p></div>
-  <div><span class="no">03</span><h3>个性化配置，云上自动更新</h3><p>按你的产品、流程、表单和标准配置，不让企业去适应软件。默认部署在境内云服务器上，每家一套、数据隔离；上线后按你的反馈持续完善，AI 起草改动，你确认后生效，更新自动送达。</p></div>
+  <div><span class="no">02</span><h3>自由组合</h3><p>两个组合：质量 + ERP、质量 + CAD。质量、ERP、问渠 CAD、问渠 CAM、零件库与 AI 选型、数字工厂，每个模块也能单独用，以后再连起来。</p></div>
+  <div><span class="no">03</span><h3>下载安装，数据在自己手里</h3><p>按你的产品、流程、表单和标准配置，不让企业去适应软件。软件装在你自己的电脑或服务器上，数据不放在我们这里；上线后按你的反馈持续完善，AI 起草改动，你确认后生效。</p></div>
 </div></div></section>
 <script src="/assets/hub3d.js?v={VER}"></script>
 <script>WQHub3D.start(document.getElementById("hub3d"), {{chain: document.getElementById("hchain"), steps: document.getElementById("hsteps"), count: document.getElementById("hcount"), rate: document.getElementById("hrate"), area: document.querySelector(".hero > .wrap")}});</script>
 <div id="flagships"></div>
-{part("旗舰产品", "两个旗舰：质量为核心的 AI ERP，和一条数字主线", "两者可以单独上，也可以合在一起：质量 ERP 管体系和经营，集成平台把设计、工艺和车间接进来。", f'<div class="flagships">{flag_qms}{flag_plat}</div><p class="note">{DEMO_NOTE}</p>')}
+{part("两个组合", "质量 + ERP、质量 + CAD", "小厂最常说的难处：软件贵、实施费高、上手难、质量记录靠表格。我们先把质量做成骨架，再接上经营或设计；要整条数字主线的，见<a href=\"/solutions/platform/\">数字工厂集成平台</a>。", f'<div class="flagships">{flag_qms}{flag_cad}</div><p class="note">{DEMO_NOTE}</p>')}
 {part("成熟产品", "两款已经可以交付的行业软件", "网页直接用，也能装进 FreeCAD；计算核心相同，结果一致；设计结果可以提交到集成平台审批。", products, "alt")}
 {part("定制", "制造业专用软件定制", None, custom)}
-{part("部署", "部署怎么走", "默认云上部署、自动更新：每家单位一套独立实例，我们负责更新和备份；坚持数据放在自己云账号或机房的，也可以专属部署。可以只上一个模块，先解决一个问题，再逐步扩展。", steps(DEPLOY_STEPS), "dark")}
+{part("部署", "部署怎么走", "下载安装到你自己的电脑或服务器上，数据留在你自己手里。可以只上一个模块，先解决一个问题，再逐步扩展。安装包准备中，现在请先预约演示。", steps(DEPLOY_STEPS), "dark")}
+{part("最新进展", "最新进展", "产品每做成一件就记一条。", progress(), "alt")}
 {part("案例", "典型案例", "从需求到车间完工，每一步做了什么、得出什么数、产出了什么，都在平台里留着。", cases, "alt")}
 {part("直接进入", "已开通的单位直接进入", "学校、企业开通在线体验后，从这里直接打开各产品。", entries(), "alt")}
 {part("服务", "技术服务、教育服务和咨询", None, three)}
@@ -366,7 +379,7 @@ def qms():
 <div class="split rev"><div><h3>从批次到客户，几秒钟</h3><p>供应商发来警告：某批来料有问题。从来料批次向下追到用了它的生产记录，再追到发给了哪几家客户，一张图看完，召回范围清清楚楚。</p></div>{shot("qms-trace.jpg", "向下追溯：来料批次 → 生产记录 → 客户（演示数据）")}</div>"""
     more = f"""<div class="gallery">{shot("qms-capa.jpg", "不合格品报告：隔离、处置、纠正预防，职责分离")}{shot("qms-spc.jpg", "控制图：来自已签字的检验记录，过程偏移自动提示")}
 {shot("qms-anomaly.jpg", "异常：迟交订单点一下，沿关联记录追到原因")}{shot("qms-wall.jpg", "车间大屏：整家公司的运营情况实时显示")}</div><p class="note">{DEMO_NOTE}</p>"""
-    body = f"""{hero("旗舰产品一", "问渠质量 ERP：以质量体系为核心的 AI ERP", "质量不是 ERP 里的一个角落，而是整套系统的骨架：标准写成流程和检查，每一张单据都按体系走，体系每天按记录自己检查自己。", "企业服务 / 问渠质量 ERP", [("预约演示", "/contact/"), ("在线演示", QMS + "/"), ("和集成平台怎么组合", "/solutions/platform/#combine")], video="qms")}
+    body = f"""{hero("旗舰产品一", "问渠质量 ERP：以质量体系为核心的 AI ERP", "质量不是 ERP 里的一个角落，而是整套系统的骨架：标准写成流程和检查，每一张单据都按体系走，体系每天按记录自己检查自己。", "企业服务 / 问渠质量 ERP", [("预约演示", "/contact/"), ("和集成平台怎么组合", "/solutions/platform/#combine")], video="qms")}
 {part("一", "AI 做什么、人做什么", "AI 只起草和建议；凡是会生效的东西，都要人批准，系统记下谁、在什么时候、批准了哪一版。", ai_table([
         ("把共享盘里的文件分类，找出缺的、过期的、互相矛盾的", "决定保留、修订还是作废"),
         ("按标准条款起草程序文件、作业指导书、表单", "审批，批准后才受控生效"),
@@ -378,7 +391,7 @@ def qms():
 {part("二", "看几个画面", None, gallery, "alt")}
 {part("三", "功能", None, feats)}
 {part("四", "更多画面", None, more, "alt")}
-{part("五", "适合谁、怎么上", "要过质量体系审核、客户审核的中小制造企业；文件多、记录散、追溯靠翻纸的工厂。可以只上质量部分，再逐步接 ERP 和集成平台的其他模块。默认部署在境内云服务器，每家一套独立系统、自动更新；现正接受试点企业，免费试用 3 个月，在“预约演示”里说明即可。", steps(DEPLOY_STEPS))}
+{part("五", "适合谁、怎么上", "要过质量体系审核、客户审核的中小制造企业；文件多、记录散、追溯靠翻纸的工厂。可以只上质量部分，再逐步接 ERP 和集成平台的其他模块。下载安装到企业自己的电脑或服务器，数据留在企业自己手里；现正接受试点企业，免费试用 3 个月，在“预约演示”里说明即可。", steps(DEPLOY_STEPS))}
 {cta()}"""
     page("/solutions/qms-erp/", "问渠质量 ERP", "问渠质量 ERP：以质量体系为核心的 AI ERP，AI 归类与起草文件、每日按记录自查体系、不合格与纠正预防、来料检验、控制图、追溯召回，与 ERP 同一套数据。", body, "/solutions/qms-erp/")
 
