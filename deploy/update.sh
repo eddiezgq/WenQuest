@@ -77,11 +77,12 @@ fi
 
 log "Starting services..."
 dc up -d --no-build --remove-orphans
-# 第 173 轮：美国服务器上不再跑凸轮、轴承、问渠电子（只留企业服务器那一份）；以前起过的容器删掉，数据卷不动
+# 第 173 轮：美国服务器上不再跑凸轮、轴承、问渠电子（只留企业服务器那一份）；第 187 轮国内也不跑（并进问渠 CAD 安装版）。
+# 以前起过的容器删掉，数据卷不动
 if ! tools_here; then
     for s in cam bearing eda; do
         ids=$(docker ps -aq --filter "label=com.docker.compose.project.working_dir=$WQ_DIR" --filter "label=com.docker.compose.service=$s")
-        [ -z "$ids" ] || { docker rm -f $ids >/dev/null; log "Removed the $s container (it runs on the enterprise server now)."; }
+        [ -z "$ids" ] || { docker rm -f $ids >/dev/null; log "Removed the $s container (it runs inside WenQuest CAD / on the enterprise server now)."; }
     done
 fi
 

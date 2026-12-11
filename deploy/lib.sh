@@ -40,8 +40,10 @@ set_images() {
 }
 
 # 凸轮、轴承、问渠电子（compose 里的 tools 一组）：国内服务器在本机跑；美国只在企业服务器 app. 上跑一份（第 173 轮）。
+# 第 187 轮（12-10 Eddie）：凸轮、轴承、问渠电子并进问渠 CAD 安装版（本机运行），国内服务器也不再起；
+# 美国只在企业服务器上跑（第 173 轮）。只有 .env 里明说 WQ_TOOLS_HERE=1 的服务器才起这一组。
 tools_here() {
-    [ "$(envval WQ_REGION)" = cn ] || [ "$(envval WQ_TOOLS_HERE)" = 1 ]
+    [ "$(envval WQ_TOOLS_HERE)" = 1 ]
 }
 
 dc() {
