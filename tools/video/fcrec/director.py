@@ -200,11 +200,18 @@ class Director:
             btn = group
         r.scroll.ensureWidgetVisible(btn)
         yield 250
+        for _ in range(30):                     # FreeCAD 隔一会儿才刷新命令能不能用（选了东西以后）：等它亮
+            if a.isEnabled():
+                break
+            yield 100
         rc = btn.rect()
+        log("rb", cmd, key, btn.objectName(), btn.mapToGlobal(rc.center()), btn.isVisible())
         if group is None or a is group._wq_acts[0]:
             p = btn.mapToGlobal(QtCore.QPoint(rc.center().x() - (8 if group is not None else 0), rc.center().y()))
             yield self.move(p, ms)
-            self.click(p)
+            self.ring(p)
+            # 点击放到下一轮事件里：命令若开模态对话框（exec），不卡住剧本
+            QtCore.QTimer.singleShot(0, lambda: self.click(p, ring=False))
             yield 600
             return
         p = btn.mapToGlobal(QtCore.QPoint(rc.right() - 6, rc.center().y()))     # 小箭头
