@@ -57,14 +57,15 @@ def packed(tmp_path_factory):
 @pytest.fixture
 def servers(tmp_path, packed):
     procs = []
-    gp, ep, bp = _free_port(), _free_port(), _free_port()
+    gp, ep, bp, cp = _free_port(), _free_port(), _free_port(), _free_port()
     env = {"WQ_LOCAL_AUTH": TOKEN, "WQ_LOCAL_AI": "fake", "WQ_LOCAL_DATA": str(tmp_path / "data"),
            "WQ_GATEWAY_URL": f"http://127.0.0.1:{gp}", "EDA_SIM": "0", "EDA_THERMAL": "0"}
     try:
         procs.append(_start("gw", gp, env, packed))
         procs.append(_start("eda", ep, env, packed))
         procs.append(_start("bearing", bp, env, packed))
-        yield {"gw": gp, "eda": ep, "bearing": bp, "data": tmp_path / "data"}
+        procs.append(_start("cam", cp, env, packed))
+        yield {"gw": gp, "eda": ep, "bearing": bp, "cam": cp, "data": tmp_path / "data"}
     finally:
         for p in procs:
             p.terminate()
@@ -81,6 +82,7 @@ def test_pack_copies_the_manifest(tmp_path):
     info = pack.pack(ROOT, tmp_path / "apps")
     d = tmp_path / "apps"
     for rel in ("eda/wqeda/__init__.py", "services/eda/app.py", "services/bearing/bearingkit/hertz.py",
+                "services/cam/camkit/laws.py", "services/gateway/app/cam_ai.py",
                 "services/gateway/app/eda_ai.py", "services/localapps/serve.py", "factory/designs/drv-joint/design.yaml"):
         assert (d / rel).is_file(), rel
     assert info["files"] > 50 and json.loads((d / "PACKED.json").read_text(encoding="utf-8"))["files"] == info["files"]
@@ -124,3 +126,22 @@ def test_bearing_projects_stay_on_this_computer(servers):
     assert (servers["data"] / "bearing.db").is_file()
     a = httpx.post(b + "/api/analyse", json=body, timeout=120)
     assert a.status_code == 200, a.text
+
+
+def test_cam_runs_locally_and_keeps_projects_here(servers):
+    """问渠凸轮（第 187 轮补）：摆线规律 Cv = 2、Ca = 2π；示例项目能算；项目存在本机。"""
+    import math
+
+    c = f"http://127.0.0.1:{servers['cam']}"
+    laws = httpx.get(c + "/api/laws").json()
+    cyc = [x for x in (laws if isinstance(laws, list) else laws.get("laws", [])) if x.get("key") == "cycloidal"][0]
+    assert abs(cyc["Cv"] - 2) < 1e-9 and abs(cyc["Ca"] - 2 * math.pi) < 1e-9
+    assert "packaging-plate" in [e["id"] for e in httpx.get(c + "/api/examples").json()]
+    body = httpx.get(c + "/api/examples/packaging-plate").json()
+    r = httpx.post(c + "/api/analyse", json={"project": body}, timeout=120)
+    assert r.status_code == 200, r.text
+    me = httpx.get(c + "/api/me").json()
+    assert me.get("login") and me.get("org") == "本机"
+    r = httpx.post(c + "/api/projects", json={"name": "凸轮试验", "kind": "cam", "body": body})
+    assert r.status_code == 200, r.text
+    assert (servers["data"] / "cam.db").is_file()

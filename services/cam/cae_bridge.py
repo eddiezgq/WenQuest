@@ -40,6 +40,8 @@ def identity(request: Request) -> dict:
         headers["cookie"] = request.headers["cookie"]
     if request.headers.get("authorization"):
         headers["authorization"] = request.headers["authorization"]
+    if not headers and os.environ.get("WQ_LOCAL_AUTH"):  # 第 187 轮：问渠 CAD 里本机运行
+        headers["authorization"] = "Bearer " + os.environ["WQ_LOCAL_AUTH"]
     if not headers:
         return {"login": False, "licensed": False, "org": "", "user_id": None, "name": ""}
     try:

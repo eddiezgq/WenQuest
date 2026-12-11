@@ -1,7 +1,7 @@
-"""本机网关（第 187 轮）：问渠电子、问渠轴承在问渠 CAD 里本机运行时，代替学习平台网关的那几条接口。
+"""本机网关（第 187 轮）：问渠电子、问渠轴承在问渠 CAD 里本机运行时，代替学习平台网关的那几条接口（问渠凸轮同样）。
 
 服务器版的电子、轴承服务把 AI 起草、云端项目转给学习平台的网关（登录、开通、限次、记录都在网关）。本机版没有学习平台：
-这里起一个只听 127.0.0.1 的小网关，**直接用网关自己的代码**（gateway/app 里的 eda_ai、bearing_ai、bearing_projects：
+这里起一个只听 127.0.0.1 的小网关，**直接用网关自己的代码**（gateway/app 里的 eda_ai、bearing_ai、bearing_projects、cam_ai、cam_projects：
 同一套提示词、同一套字段校验、同一种项目库），只是把“谁登录了”换成本机这一个人：
 
 - 电子、轴承服务用环境变量 WQ_LOCAL_AUTH 里的口令当 Bearer 转过来；口令对上就是本机用户（user_id 1、单位“本机”）。
@@ -27,7 +27,7 @@ import httpx  # noqa: E402
 from fastapi import FastAPI, Request  # noqa: E402
 from fastapi.responses import JSONResponse  # noqa: E402
 
-from app import bearing_ai, bearing_projects, eda_ai  # noqa: E402
+from app import bearing_ai, bearing_projects, cam_ai, cam_projects, eda_ai  # noqa: E402
 from app.ai import ModelGateway  # noqa: E402
 from app.moodle import EngineError  # noqa: E402
 from app.session import Session  # noqa: E402
@@ -71,7 +71,7 @@ def create_app(token: str | None = None, data_dir: str | None = None) -> FastAPI
     data = Path(data_dir or os.environ.get("WQ_LOCAL_DATA") or (Path.home() / "WenQuestLocal"))
     app = FastAPI(title="WenQuest local gateway", docs_url=None, redoc_url=None, openapi_url=None)
     codec = _Codec(token)
-    state = SimpleNamespace(settings=SimpleNamespace(data_dir=str(data), eda_ai_daily=10_000),
+    state = SimpleNamespace(settings=SimpleNamespace(data_dir=str(data), eda_ai_daily=10_000, cam_ai_daily=10_000),
                             codec=codec, moodle=_Moodle(), ai=model_gateway(httpx.AsyncClient(timeout=200)))
     os.environ.setdefault("WQ_BEARING_AI_DAILY", "10000")  # 本机不限次
 
@@ -106,6 +106,8 @@ def create_app(token: str | None = None, data_dir: str | None = None) -> FastAPI
     eda_ai.register(app, m)
     bearing_ai.register(app, m)
     bearing_projects.register(app, m)
+    cam_ai.register(app, m)
+    cam_projects.register(app, m)
     return app
 
 

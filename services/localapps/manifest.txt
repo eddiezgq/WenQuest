@@ -1,6 +1,6 @@
 # 第 187 轮：问渠 CAD 安装包从本仓库取的文件（相对仓库根，和 services/eda、services/bearing 的 Dockerfile 一致）。
-# 一行一个文件或文件夹；pack.py 照这个清单拷，保持仓库里的相对位置。轴承网页（apps/bearing）要先 npm run build，
-# 产物 apps/bearing/dist 拷到 services/bearing/web。
+# 一行一个文件或文件夹；pack.py 照这个清单拷，保持仓库里的相对位置。轴承、凸轮网页（apps/bearing、apps/cam）要先 npm run build，
+# 产物拷到 services/bearing/web、services/cam/web（pack.py --web bearing=… --web cam=…）。
 eda/wqeda
 eda/parts
 eda/examples/factories
@@ -35,6 +35,15 @@ services/bearing/bearingkit
 services/bearing/examples
 services/bearing/freecad
 services/bearing/requirements.txt
+services/cam/app.py
+services/cam/projects_api.py
+services/cam/ai_api.py
+services/cam/cae_bridge.py
+services/cam/system_api.py
+services/cam/camkit
+services/cam/examples
+services/cam/freecad
+services/cam/requirements.txt
 services/gateway/app/__init__.py
 services/gateway/app/ai.py
 services/gateway/app/moodle.py
@@ -43,6 +52,8 @@ services/gateway/app/session.py
 services/gateway/app/eda_ai.py
 services/gateway/app/bearing_ai.py
 services/gateway/app/bearing_projects.py
+services/gateway/app/cam_ai.py
+services/gateway/app/cam_projects.py
 services/localapps/localgw.py
 services/localapps/serve.py
 services/localapps/manifest.txt
