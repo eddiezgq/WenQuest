@@ -340,10 +340,6 @@
   .mods span { color: var(--muted); font-size: 14.5px; }
   @media (max-width: 900px) { .mods { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .mods { grid-template-columns: minmax(0, 1fr); } }
-  .prog { list-style: none; margin: 0; padding: 0; max-width: 76ch; }
-  .prog li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .prog time { font: 500 13px/1.7 var(--mono); color: var(--accent-ink); }
-  .prog a { color: inherit; }
   @media (max-width: 560px) { .prog li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
   .educard { display: flex; flex-direction: column; gap: 8px; max-width: 62ch; text-decoration: none; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); padding: 20px; }
   .educard:hover { border-color: var(--accent-ink); }

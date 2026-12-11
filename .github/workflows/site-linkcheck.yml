@@ -1,0 +1,23 @@
+# 第 188 轮：每天一次在线查两站官网：首页和它链到的站内页面要 200 且不是空页面，外部链接要打得开；
+# 有问题这次运行就红，总控每晚 20:37 跨窗口协调时看结果报给 Eddie。
+# （原计划的“最新进展”上官网，Eddie 12-10 22:13 定：进展内部用，不上线——已撤。）
+name: Site link check
+
+on:
+  schedule:
+    - cron: "23 12 * * *"     # 每天 12:23 UTC（北京时间 20:23、美东早上 7 点多）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: site-linkcheck
+
+jobs:
+  linkcheck:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Both sites, online
+        run: python3 tools/site_linkcheck.py --online https://wenquestrobotics.com https://wenquestech.online

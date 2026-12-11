@@ -1,6 +1,6 @@
 """生成官网首页 site/index.html 与教育页 site/education/index.html（第 27 轮“三之二”；第 188 轮拆成企业首页 + 教育页）。
 
-模板：_head.html + home.tpl.html / education.tpl.html + _foot.html；片段在 snippets/；最新进展读 site/data/progress.json。
+模板：_head.html + home.tpl.html / education.tpl.html + _foot.html；片段在 snippets/。
 
     python3 tools/site_home/build.py
 
@@ -132,43 +132,6 @@ def video_cfg(cat):
     return json.dumps({"pinned": v.get("sewing_pinned", [])}, ensure_ascii=False)
 
 
-def progress_html(limit=6):
-    """第 188 轮：首页“最新进展”，数据 site/data/progress.json。构建时只检查数据；条目由网页打开时读文件填入，
-    所以只同步这个文件就能更新，不用重新生成网页。"""
-    import json
-    items = json.loads((ROOT / "site" / "data" / "progress.json").read_text(encoding="utf-8"))["items"]
-    for it in items:
-        for k in ("date", "zh", "en"):
-            if not it.get(k):
-                raise SystemExit(f"progress.json 缺 {k}：{it}")
-        dt.date.fromisoformat(it["date"])
-        if it.get("url"):
-            check_link(it["url"], probs := [])
-            if probs:
-                raise SystemExit(f"progress.json 站内链接找不到文件：{probs}")
-    # 页面里不写死条目（否则每更新一条都要重新生成、上线网页）：网页打开时读 /data/progress.json 填进来。
-    return ('          <li class="loading"><span>' + T("正在读取最新进展……", "Loading what's new…") +
-            ' <a href="/data/progress.json">progress.json</a></span></li>')
-
-
-PROGRESS_JS = """<script>
-(function () {
-  var ul = document.getElementById("prog");
-  if (!ul || !window.fetch) return;
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
-  fetch("/data/progress.json", {cache: "no-cache"}).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || !d.items || !d.items.length) return;
-    var it = d.items.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 6);
-    ul.innerHTML = it.map(function (x) {
-      var t = '<span data-zh>' + esc(x.zh) + '</span><span data-en>' + esc(x.en) + '</span>';
-      if (x.url && /^(\\/|https:)/.test(x.url)) t = '<a href="' + esc(x.url) + '">' + t + '</a>';
-      return '<li><time datetime="' + esc(x.date) + '">' + esc(x.date) + '</time><span>' + t + '</span></li>';
-    }).join("");
-  }).catch(function () {});
-})();
-</script>"""
-
-
 def page(body, title, desc, scripts, vals):
     out = (HERE / "_head.html").read_text(encoding="utf-8") + body + (HERE / "_foot.html").read_text(encoding="utf-8")
     out = out.replace("__TITLE__", title).replace("__DESC__", desc).replace("__PAGE_SCRIPTS__", scripts)
@@ -198,7 +161,6 @@ def main():
     vals["__INTRO__"] = (f'<p class="aintro"><button type="button" class="vb big" data-yt="{top}">▶ {T("两分钟看懂问渠", "WenQuest in two minutes")}</button></p>'
                          if top else "")
     vals["__VCFG__"] = video_cfg(cat)
-    vals["__PROGRESS__"] = progress_html()
     snip = HERE / "snippets"
     for k in ("INDUSTRY", "CASES", "ABOUT"):
         vals[f"__SNIP_{k}__" if k != "ABOUT" else "__SEC_ABOUT__"] = (snip / f"{k.lower()}.html").read_text(encoding="utf-8").rstrip("\n")
@@ -206,7 +168,7 @@ def main():
     home = page((HERE / "home.tpl.html").read_text(encoding="utf-8"),
                 "WenQuest · 问渠 — AI-native quality, ERP and CAD software for manufacturers",
                 "WenQuest · 问渠 — Quality + ERP and Quality + CAD for small and mid-sized manufacturers; every module also on its own. Install it yourself; your data stays with you.",
-                PROGRESS_JS, vals)
+                "", vals)
     (ROOT / "site" / "index.html").write_text(home, encoding="utf-8")
     edu_scripts = ('<script src="/videos.js"></script>\n<script>WQVideos.render(Object.assign(' + vals["__VCFG__"] +
                    ", {pop: document.getElementById('v-pop'), sew: document.getElementById('v-sew'), popN: 3, sewLatest: 1}));</script>")

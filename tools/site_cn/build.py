@@ -275,20 +275,6 @@ DEPLOY_STEPS = [
 
 # ================================================================ 首页
 
-def progress():
-    """第 188 轮：首页“最新进展”，与美国站共用 site/data/progress.json（只用中文），网页打开时读取。"""
-    # 不把条目写进页面（否则每更新一条都要重新生成网页、过“site/cn 与 tools/site_cn 一致”检查），网页打开时读文件填入
-    lis = '<li><span>正在读取最新进展……</span></li>'
-    js = ("<script>(function(){var u=document.getElementById('prog');if(!u||!window.fetch)return;"
-          "function e(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];});}"
-          "fetch('/data/progress.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(d){"
-          "if(!d||!d.items||!d.items.length)return;var a=d.items.slice().sort(function(x,y){return x.date<y.date?1:-1;}).slice(0,6);"
-          "u.innerHTML=a.map(function(x){return '<li><time datetime=\"'+e(x.date)+'\">'+e(x.date)+'</time><span>'+e(x.zh)+'</span></li>';}).join('');"
-          "}).catch(function(){});})();</script>")
-    return f'<ul class="prog" id="prog">{lis}</ul>{js}'
-
-
-
 def home():
     flag_qms = f"""<article class="flag">
   <div class="shot"><img src="/assets/qms-health.jpg" alt="问渠质量 ERP：质量体系按记录每日自查" loading="lazy"></div>
@@ -353,7 +339,6 @@ def home():
 {part("成熟产品", "两款已经可以交付的行业软件", "网页直接用，也能装进 FreeCAD；计算核心相同，结果一致；设计结果可以提交到集成平台审批。", products, "alt")}
 {part("定制", "制造业专用软件定制", None, custom)}
 {part("部署", "部署怎么走", "下载安装到你自己的电脑或服务器上，数据留在你自己手里。可以只上一个模块，先解决一个问题，再逐步扩展。安装包准备中，现在请先预约演示。", steps(DEPLOY_STEPS), "dark")}
-{part("最新进展", "最新进展", "产品每做成一件就记一条。", progress(), "alt")}
 {part("案例", "典型案例", "从需求到车间完工，每一步做了什么、得出什么数、产出了什么，都在平台里留着。", cases, "alt")}
 {part("直接进入", "已开通的单位直接进入", "学校、企业开通在线体验后，从这里直接打开各产品。", entries(), "alt")}
 {part("服务", "技术服务、教育服务和咨询", None, three)}

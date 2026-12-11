@@ -18,9 +18,8 @@ on:
       # 招标抓取（第 119 轮）单独由 tender-crawler.yml 运行，不影响平台
       - "ops/**"
       - ".github/workflows/tender-crawler.yml"
-      # 官网“最新进展”数据与链接自检（第 188 轮）单独由 site-data.yml 运行，只同步一个文件
-      - "site/data/progress.json"
-      - ".github/workflows/site-data.yml"
+      # 官网在线链接自检（第 188 轮）单独由 site-linkcheck.yml 定时运行
+      - ".github/workflows/site-linkcheck.yml"
   workflow_dispatch:
     inputs:
       fresh:

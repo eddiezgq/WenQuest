@@ -7,7 +7,7 @@
 - （无未办）
 
 ## 当前在做
-- 第 188 轮首页改版（12-10 Eddie“按建议”）：企业为主两站首页、/education/、最新进展（site/data/progress.json + site-data.yml）、链接自检 tools/site_linkcheck.py 已做完；**待 Eddie 点头上线两站**，上线后在线自检 0 坏链接才算完；6 条进展等他看
+- 第 188 轮首页改版（12-10 Eddie“按建议”）：企业为主两站首页、/education/、链接自检（tools/site_linkcheck.py + 每日 site-linkcheck.yml）已做完；“最新进展”Eddie 22:13 定内部用、不上官网，已撤；**待 Eddie 点头上线两站**，上线后在线自检 0 坏链接才算完
 - 第 187 轮服务器瘦身已完成（国内只留学习平台与一套数字工厂，ERP 改下载版）；第 186 轮剩机壳 FreeCAD 零件与图纸重出
 
 ## 下一步
