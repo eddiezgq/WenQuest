@@ -1,34 +1,37 @@
 WEBVTT
 
-00:00:00.759 --> 00:00:08.758
-Start page: new, open, examples. Click "Open" and open the WQ-LS lockstitch machine
+00:00:00.716 --> 00:00:05.433
+This is the complete WQ-LS lockstitch machine: 95 parts in seven groups
 
-00:00:08.758 --> 00:00:13.657
-At the top is the menu bar: File, Edit, View, Tools… every command is here
+00:00:05.433 --> 00:00:10.633
+At the top, the menus: all of FreeCAD's are still here, plus a “WenQuest” menu
 
-00:00:13.657 --> 00:00:19.757
-Below it, the toolbars: buttons for common commands. Hover over a button to see what it does
+00:00:10.633 --> 00:00:18.132
+Below it, the WenQuest ribbon. The top row holds the tabs; an assembly is open, so these are the assembly tabs
 
-00:00:19.757 --> 00:00:27.257
-The workbench selector: Part Design, Sketcher, Assembly, TechDraw, FEM… switch workbench and the toolbars change
+00:00:18.132 --> 00:00:22.882
+Below them, the buttons of this tab, named and arranged the SolidWorks way
 
-00:00:27.257 --> 00:00:33.257
-Top left, the model tree: every object in the file. WQ-LS is grouped into eight assemblies
+00:00:22.882 --> 00:00:28.283
+Top right, the search box (Ctrl+F): type a command name and press Enter to run it
 
-00:00:33.257 --> 00:00:39.182
-Bottom left, the properties: select an object to see its placement, colour and dimensions
+00:00:28.283 --> 00:00:33.232
+On the left, the design tree: every object in the file, in modelling order
 
-00:00:39.182 --> 00:00:44.182
-The big area in the middle is the 3D view, where you look at and pick parts
+00:00:33.232 --> 00:00:38.833
+Bottom left, the properties: select an object to see its placement, colour and sizes
 
-00:00:44.182 --> 00:00:49.008
-Top right, the navigation cube: click a face to look from that direction
+00:00:38.833 --> 00:00:44.832
+The big area is the 3D view: middle-drag rotates, Ctrl + middle-drag pans, the wheel zooms
 
-00:00:49.008 --> 00:00:54.607
-Report view: messages, warnings and errors appear here (View → Panels → Report view)
+00:00:44.832 --> 00:00:49.282
+Top right, the navigation cube: click a face to look from that side
 
-00:00:54.607 --> 00:01:00.332
-At the bottom, the status bar: what the mouse is over, the navigation style, the units
+00:00:49.282 --> 00:00:54.359
+The report view: messages, warnings and errors (View → Panels → Report view)
 
-00:01:00.332 --> 00:01:07.160
-That is the FreeCAD interface. WenQuest CAD is built on it, so it looks the same
+00:00:54.359 --> 00:00:59.757
+At the bottom, the status bar: the navigation style at the right reads SolidWorks
+
+00:00:59.757 --> 00:01:07.880
+SolidWorks users will feel at home; FreeCAD's menus, toolbars and workbenches are all still there

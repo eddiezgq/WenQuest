@@ -171,6 +171,66 @@ class Director:
                         return tb, i
         return None, None
 
+    # ------------------------------------------------------------ 问渠命令区（第二版录屏）
+    def rb(self, cmd, ms=800):
+        """yield from d.rb("PartDesign_Pad")：真点命令区——不在当前页就先点页签，再点按钮；
+        命令在带 ▾ 的组里且不是组里第一个：点小箭头，再点弹出菜单里的那一项（和人点的一样）。"""
+        from wenquest import ribbon as R
+        r = R.ribbon()
+        has = lambda k: cmd in getattr(r.pages.get(k), "actions_by_cmd", {})
+        cur = r.current_key()
+        key = cur if has(cur) else next((k for k in r.pages if has(k)), None)
+        if key is None:
+            log("rb miss", cmd)
+            Gui.runCommand(cmd)
+            yield 800
+            return
+        if key != cur:
+            i = [r.tabs.tabData(n) for n in range(r.tabs.count())].index(key)
+            p = r.tabs.mapToGlobal(r.tabs.tabRect(i).center())
+            yield self.move(p, ms)
+            self.click(p)
+            yield 700
+        page = r.pages[key]
+        a = page.actions_by_cmd[cmd]
+        btn = page.findChild(QtWidgets.QToolButton, "wqbtn:" + cmd)
+        group = None
+        if btn is None:
+            group = next(b for b in page.findChildren(QtWidgets.QToolButton) if a in getattr(b, "_wq_acts", []))
+            btn = group
+        r.scroll.ensureWidgetVisible(btn)
+        yield 250
+        rc = btn.rect()
+        if group is None or a is group._wq_acts[0]:
+            p = btn.mapToGlobal(QtCore.QPoint(rc.center().x() - (8 if group is not None else 0), rc.center().y()))
+            yield self.move(p, ms)
+            self.click(p)
+            yield 600
+            return
+        p = btn.mapToGlobal(QtCore.QPoint(rc.right() - 6, rc.center().y()))     # 小箭头
+        yield self.move(p, ms)
+        self.ring(p)
+        QtCore.QTimer.singleShot(0, btn.showMenu)        # showMenu 自己开一层事件循环：放到下一轮，剧本照常往下走
+        yield 700
+        m = group._wq_menu
+        q = m.mapToGlobal(m.actionGeometry(a).center())
+        yield self.move(q, 600)
+        self.ring(q)
+        yield 250
+        m.close()
+        QtCore.QTimer.singleShot(0, a.trigger)
+        yield 700
+
+    def rb_tab(self, key, ms=800):
+        """只点页签（讲命令区时翻页用）"""
+        from wenquest import ribbon as R
+        r = R.ribbon()
+        i = [r.tabs.tabData(n) for n in range(r.tabs.count())].index(key)
+        p = r.tabs.mapToGlobal(r.tabs.tabRect(i).center())
+        yield self.move(p, ms)
+        self.click(p)
+        yield 700
+
     # ------------------------------------------------------------ 真鼠标、真键盘
     def _send(self, kind, gpt, button=Qt.NoButton, buttons=Qt.NoButton, mods=Qt.NoModifier):
         w = QtWidgets.QApplication.widgetAt(gpt)

@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.728 --> 00:00:05.724
+New part: Ctrl+N, choose “Part”, OK
+
+00:00:05.724 --> 00:00:17.724
+The top row of the ribbon holds the tabs. A part has Features, Sketch, Sheet Metal, Weldments, Surfaces, Evaluate…
+
+00:00:18.824 --> 00:00:27.671
+Big buttons are the common ones; a button with ▾ is a group: the button runs the first command, the arrow opens the group
+
+00:00:27.671 --> 00:00:34.499
+Can't remember the tab? Ctrl+F and type the name — English, Chinese, the SolidWorks or the FreeCAD name
+
+00:00:34.499 --> 00:00:37.499
+Enter runs the first hit; this time press Esc
+
+00:00:37.499 --> 00:00:44.724
+The last button on every tab is the selection filter: faces only, edges only…
+
+00:00:44.724 --> 00:00:50.526
+The tabs follow the document: open the machine assembly and they become the assembly tabs
+
+00:00:50.526 --> 00:00:58.520
+Button names follow SolidWorks; hover a button and the tooltip also shows FreeCAD's original name

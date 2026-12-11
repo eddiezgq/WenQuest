@@ -7,9 +7,12 @@ COL = {"机壳": (0.80,0.82,0.80), "主轴与挑线": (0.72,0.74,0.78), "勾线�
 def go():
   try:
     doc = App.openDocument(R+"model/WQ-LS.FCStd")
+    for a in doc.Objects:
+        if a.TypeId == "Assembly::AssemblyObject":   # build_model 在 freecadcmd 里建的装配默认不显示
+            a.Visibility = True
     for g in doc.Objects:
         if g.TypeId == "App::DocumentObjectGroup":
-            c = COL[g.Label]; g.Visibility = True
+            c = COL.get(g.Label, (0.7, 0.7, 0.7)); g.Visibility = True
             for o in g.Group:
                 o.Visibility = True
                 vo = o.ViewObject

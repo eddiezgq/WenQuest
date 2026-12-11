@@ -432,7 +432,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p>Lessons 22–29 (Specialist modules) were added in December 2026: the text and the in-page diagrams come first; their recordings follow in the next batch.</p>
 <h3 id="course-4">How the recordings are made</h3>
 <p>Every recording is the real software at work, English interface: where the mouse clicks and what is typed, the software really does — sketches, constraints and pads are all computed by the software itself.</p>
-<p><strong>Note: the recordings of lessons 1–21 were made in November 2026, before the WenQuest ribbon existed</strong>, so they show FreeCAD's original menus and toolbars. The steps are the same; where a button is, go by the grey labels in the text. Recordings made with the ribbon will replace them in the next batch. Lessons 1–19 were recorded with the official FreeCAD 1.1.4 on a cloud computer, with the WenQuest CAD branding and the same AI workbench; from lesson 20 the recordings use WenQuest CAD with its kernel patches (Linux build).</p>
+<p><strong>Note: the recordings of lessons 2–21 were made in November 2026, before the WenQuest ribbon existed</strong> (lesson 1 has been re-recorded with the ribbon), so they show FreeCAD's original menus and toolbars. The steps are the same; where a button is, go by the grey labels in the text. Recordings made with the ribbon will replace them in the next batch. Lessons 1–19 were recorded with the official FreeCAD 1.1.4 on a cloud computer, with the WenQuest CAD branding and the same AI workbench; from lesson 20 the recordings use WenQuest CAD with its kernel patches (Linux build).</p>
 <p>The recordings have English subtitles (toggle them at the bottom right of the video). Narration will be added later.</p></section>
 <section id="l01"><h2><span class="n">01</span>Lesson 1 The window</h2><p class="lead">You will be able to name every part of the window; find commands on the WenQuest ribbon and search for them; rotate, pan and zoom a model with the mouse; switch standard views; select a part and read its properties; and find where units and navigation style are set. About 1.5 hours.</p><h3 id="l01-goal">What you will be able to do</h3>
 <ul>
@@ -443,12 +443,12 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <li>Select a part and read its data in the properties; use the selection filter to pick only faces or only edges.</li>
 </ul>
 
-<p>File used: the complete WQ-LS lockstitch machine (110 parts in eight groups).</p>
+<p>File used: the complete WQ-LS lockstitch machine (95 parts in seven groups).</p>
 <h3 id="l01-ui">The parts of the window</h3>
 <p>The WenQuest CAD window has ten areas. Click the picture below to see what each one does.</p>
 <div class="anim" data-anim="uimap"></div>
 <p>SolidWorks users will feel at home: the <strong>ribbon</strong> is across the top (SolidWorks calls it the CommandManager), the <strong>design tree</strong> is on the left, and when you start a command its parameter panel appears where the design tree was (the SolidWorks PropertyManager). FreeCAD users do not have to relearn anything: FreeCAD's menus, toolbars and workbenches are all still there, and “View → Workbench” still switches workbenches; the ribbon simply arranges the commands of all those workbenches the SolidWorks way, so you never have to switch.</p>
-<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l01a-en.jpg"><source src="../media/wqcad-l01a-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l01a-en.vtt"></video><figcaption>▶ Recording: the window (about 50 s; recorded in November, before the ribbon)</figcaption></figure>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l01a-en.jpg"><source src="../media/wqcad-l01a-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l01a-en.vtt"></video><figcaption>▶ Recording: the window — ribbon, design tree, properties, 3D view… (about 1 min)</figcaption></figure>
 <h3 id="l01-ribbon">The WenQuest ribbon</h3>
 <p>The top row of the ribbon holds the <strong>tabs</strong>; below are the <strong>buttons</strong> of the current tab. The tabs follow the open document:</p>
 <table>
@@ -475,6 +475,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </table>
 <p>Click the tabs below to see the buttons on each (exported from the real WenQuest CAD interface):</p>
 <div class="anim" data-anim="ribbon"></div>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l01r-en.jpg"><source src="../media/wqcad-l01r-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l01r-en.vtt"></video><figcaption>▶ Recording: the ribbon — tabs, ▾ groups, Ctrl+F search, selection filter; open an assembly and the tabs follow (about 1 min)</figcaption></figure>
 <p>A few rules:</p>
 <ul>
 <li><strong>Big buttons</strong> are the common commands; the small buttons stacked three to a column are the less common ones.</li>
@@ -537,8 +538,8 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </tr>
 </tbody>
 </table>
-<p><strong>Note</strong>: in FreeCAD the Space bar hides / shows objects. WenQuest CAD gives Space to “View Orientation”, as SolidWorks does; hide / show from the right-click menu or the eye in the design tree. The recordings of lessons 1–19 use FreeCAD's original “CAD” navigation style (middle-drag pans) — go by the table here.</p>
-<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l01b-en.jpg"><source src="../media/wqcad-l01b-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l01b-en.vtt"></video><figcaption>▶ Recording: navigation, standard views, selecting (about 45 s; uses FreeCAD&#x27;s original CAD navigation)</figcaption></figure>
+<p><strong>Note</strong>: in FreeCAD the Space bar hides / shows objects. WenQuest CAD gives Space to “View Orientation”, as SolidWorks does; hide / show from the right-click menu or the eye in the design tree. The recordings of lessons 2–19 use FreeCAD's original “CAD” navigation style (middle-drag pans) — go by the table here.</p>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l01b-en.jpg"><source src="../media/wqcad-l01b-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l01b-en.vtt"></video><figcaption>▶ Recording: SolidWorks mouse habits, standard views, Space for view orientation, selecting, the S key bar (about 1 min)</figcaption></figure>
 <h3 id="l01-select">Selecting precisely: selection filter and the bar next to the mouse</h3>
 <ul>
 <li><strong>Selection filter</strong>: the last button on every tab. With <span class="rb">Features › Selection Filter › Filter Faces</span> on, clicks in the 3D view pick only faces, never edges or points; <span class="rb">Features › Selection Filter › Filter Edges</span> is the opposite; <span class="rb">Features › Selection Filter › Clear All Filters</span> turns it off. Clicking a whole part in the design tree is not affected.</li>
