@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.685 --> 00:00:06.530
+A 100 × 60 × 20 plate with two Φ10 through holes; its custom properties say “Base plate”
+
+00:00:06.530 --> 00:00:18.530
+Select the part, Features → Auto-Generate Drawing
+
+00:00:19.173 --> 00:00:25.681
+Four views, the three overall dimensions, the callout “2× ⌀10 THRU”, and the title block filled in
+
+00:00:25.681 --> 00:00:31.600
+You can edit it as usual — a much faster start than an empty sheet

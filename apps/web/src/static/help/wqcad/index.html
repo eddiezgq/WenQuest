@@ -432,7 +432,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p>第 22–29 课（专业模块）是 2026 年 12 月加的，文字和网页里的示意先上，录屏下一批补。</p>
 <h3 id="course-4">录屏是怎么录的</h3>
 <p>录屏都是真软件在操作，中文界面；鼠标点哪里、键盘输什么，软件就真的执行（画草图、加约束、凸台都是软件自己算的）。</p>
-<p><strong>注意：第 2–21 课的录屏是 2026 年 11 月录的，那时还没有问渠命令区</strong>（第 1 课已按命令区重录），画面上是 FreeCAD 原来的菜单和工具栏。操作的道理一样，按钮的位置以课文里灰底小标签写的为准；按命令区重录的录屏下一批换上。第 1–19 课录屏用的是云端电脑上的官方 FreeCAD 1.1.4 加问渠 CAD 的品牌和同一版 AI 工作台；第 20 课起用带内核补丁的问渠 CAD（Linux 版）录。</p>
+<p><strong>注意：第 2–21 课的录屏是 2026 年 11 月录的，那时还没有问渠命令区</strong>（第 1 课已按命令区重录），画面上是 FreeCAD 原来的菜单和工具栏。操作的道理一样，按钮的位置以课文里灰底小标签写的为准。第 2–19 课的“新功能”各加了一段 2026 年 12 月按命令区录的新录屏（真点命令区的按钮，片中数字都和手算对过）。第 1–19 课录屏用的是云端电脑上的官方 FreeCAD 1.1.4 加问渠 CAD 的品牌和同一版 AI 工作台；第 20 课起用带内核补丁的问渠 CAD（Linux 版）录。</p>
 <p>录屏暂时没有配音，看字幕（视频右下角可以开关）。讲解配音以后补上。</p></section>
 <section id="l01"><h2><span class="n">01</span>第 1 课 认识界面</h2><p class="lead">学完能做：认出界面上每一块是干什么的；在问渠命令区里找到命令、搜命令；用鼠标转、移、缩放模型；切换标准视图；点选零件看属性；知道单位和导航方式在哪里改。约 1.5 小时。</p><h3 id="l01-goal">学完能做什么</h3>
 <ul>
@@ -699,6 +699,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l02-props">新功能：自定义属性、设计树的文件夹和回退棒</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l02n.jpg"><source src="media/wqcad-l02n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l02n.vtt"></video><figcaption>▶ 录屏：自定义属性——填零件号、名称、设计人，材料选 Steel-C15，重量自己算出 0.0624 kg（约 45 秒）</figcaption></figure>
 <p><strong>自定义属性</strong>（SolidWorks 的“文件属性”）：一个零件的图号、名称、材料、重量、设计人记在零件里，工程图的标题栏、装配体的明细表自动取用。重量不用填：体积 × 材料密度，改了尺寸或材料跟着变；没设材料的，重量写“未知”，不当 0。</p>
 <p><strong>文件夹</strong>：选几个特征，<span class="rb">特征 › 添加到新文件夹</span>，它们收进一个文件夹（只是归类，形状不变）。</p>
 <p><strong>回退棒</strong>：设计树里实体最后一个特征下面有一条蓝色横条。按住它往上拖，横条以下的特征变灰、暂时不算——看看前面的样子，或者在中间插一个特征；拖回去就全部恢复。右键横条有“回退到上一步”“退回到结尾”。这正是“依赖”的用处：后面的特征都靠前面的。</p>
@@ -847,6 +848,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l03-text">新功能：草图里写字</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l03n.jpg"><source src="media/wqcad-l03n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l03n.vtt"></video><figcaption>▶ 录屏：草图里写 WQ、字高 10，拉伸 2（体积 = 2 × 字形面积）；撑满宽度 50；改成 WQ1（约 50 秒）</figcaption></figure>
 <p>在机壳上压个商标、在面板上刻字，用 <span class="rb">草图 › 文字</span>：选一个草图（或者编辑草图时），点它，填字、字高；“撑满宽度”填一个数，字就拉伸 / 压缩到正好这么宽。字的轮廓是真的草图轮廓（“Q”的中间还带一个孔），能拉伸凸台，也能拉伸切除；回来改字，后面的凸台跟着变。</p>
 <p>跟着做：</p>
 <ol class="steps">
@@ -1012,6 +1014,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p>凸台报“草图不闭合”“自相交”，多半是三种毛病：两点之间留了一条肉眼看不见的缝、同一条线画了两遍、画出一条几乎零长度的线。<span class="rb">草图 › 检查草图合法性</span>（第二个）把三种都列出来，缝写出多宽；<span class="rb">草图 › 修复草图</span> 删掉零长度线和重复线、补上小缝，补完再查一遍。</p>
 <p>对标实测里的例子：20 × 10 的矩形一角留 0.005 mm 的缝，外加一条重复线、一条零长度线——检查报出这三处（缝“0.005，可修复”）；修复以后检查通过，拉伸 5，体积 = 面积 200 × 5。</p>
 <h3 id="l04-blocks">新功能：草图块</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l04n.jpg"><source src="media/wqcad-l04n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l04n.vtt"></video><figcaption>▶ 录屏：草图块——矩形 + 圆做成块，再插一处；改块里的圆，两处一起变（体积 343.451 → 299.469）（约 1 分钟）</figcaption></figure>
 <p>同一个轮廓要在草图里用好几次（比如一排同样的安装孔位），做成<strong>块</strong>：</p>
 <ol class="steps">
 <li>编辑草图，画 20 × 10 的矩形，中心画一个 Φ6 的圆，加好约束。</li>
@@ -1128,6 +1131,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l05-eq">新功能：方程式</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l05n.jpg"><source src="media/wqcad-l05n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l05n.vtt"></video><figcaption>▶ 录屏：方程式——孔径 = D、孔深 = 2 × D；在方程式窗口里改 D、改公式，体积跟着变（约 50 秒）</figcaption></figure>
 <p>表达式写在一个个尺寸里，多了不好找。<span class="rb">特征 › 方程式</span> 把整个零件的<strong>全局变量</strong>和<strong>所有公式</strong>列在一张表里：上面一张是变量（名字、值），下面一张是“哪个尺寸 = 什么公式 = 现在算出来多少”。在表里改变量的值、改公式，零件马上重算。</p>
 <p>跟着做（对标实测核过）：</p>
 <ol class="steps">
@@ -1340,6 +1344,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l06-ext">新功能：更多的拉伸方式、薄壁特征</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l06n.jpg"><source src="media/wqcad-l06n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l06n.vtt"></video><figcaption>▶ 录屏：薄壁特征——深 5、壁厚 1、向内 → 280 mm³；改成两侧 → 300 mm³（约 1 分钟）</figcaption></figure>
 <p><strong>终止条件</strong>：凸台的“类型”除了给定长度、两侧对称，还有：到离某个面一段距离（偏移）、成形到下一面、成形到最远面、成形到某个实体的面。对标实测：20 × 10 的草图——拉 5 是 1000；两侧对称 5 还是 1000，上下各 2.5；到 z = 8 的基准面再“偏移 −2” → 高 6、1200。</p>
 <p><strong>成形到顶点</strong>：选草图 + 一个点，<span class="rb">特征 › 成形到顶点</span>，凸台正好长到那个点的高度；点挪了凸台跟着变。实测：点在 z = 7 → 1400；挪到 z = 9 → 1800。</p>
 <p><strong>薄壁特征</strong>：<span class="rb">特征 › 薄壁特征</span> 只拉出轮廓的一圈壁（做管、做罩壳）。选草图，填深度、壁厚，再选壁朝哪边长（向内 / 向外 / 两侧）。实测（深 5、壁厚 1）：闭合的 20 × 10 向内 → <b>280</b>；向外 → (22 × 12 − 200) × 5 = 320；两侧 → (21 × 11 − 19 × 9) × 5 = 300；开口的 L 形线（20 + 10）两侧 → 150。</p>
@@ -1456,6 +1461,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l07-fillets">新功能：四种圆角</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l07n.jpg"><source src="media/wqcad-l07n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l07n.vtt"></video><figcaption>▶ 录屏：变半径圆角（两端 R1、R3）和完整圆角（板端头变 R5 半圆）（约 45 秒）</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -1625,6 +1631,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <h3 id="l08-loft">新功能：带引导线、沿中心线的放样</h3>
 <p>普通放样只看两头的截面，中间怎么过渡由软件定。<strong>引导线</strong>规定侧面的样子：方截面 20 × 20 → 10 × 10、高 15，不加引导线是棱台 3500；加一条往外鼓的引导线（过截面的一个角，半边长 w(z) = 10 − z/3 + 0.02·z(15 − z)），体积变成 ∫4w² dz = <b>4215.5</b>。<strong>中心线参数</strong>让截面沿一条曲线走、并且始终垂直于它：半径 50 的四分之一圆弧做中心线，截面 r 5 → r 3（沿弧长线性变），体积 ∫πr(s)² ds = <b>4030.09</b>。</p>
 <h3 id="l08-3d">新功能：3D 草图</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l08n.jpg"><source src="media/wqcad-l08n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l08n.vtt"></video><figcaption>▶ 录屏：3D 草图画一条空间折线（拐角 R10，长 231.416），沿它扫 Φ10 的圆（约 50 秒）</figcaption></figure>
 <p>挑线簧、油管、线束的路径不在一个平面里。<span class="rb">草图 › 3D 草图</span> 直接在空间里点点：给几个点，连成折线（拐角可以倒圆角）或过点的样条。</p>
 <p>跟着做（对标实测）：</p>
 <ol class="steps">
@@ -1750,6 +1757,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l09-more">新功能：曲线驱动、草图驱动、填充阵列</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l09n.jpg"><source src="media/wqcad-l09n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l09n.vtt"></video><figcaption>▶ 录屏：填充阵列——选孔和板面，间距 10、边距 5 → 45 个孔，压边的一个没有（约 40 秒）</figcaption></figure>
 <p><strong>曲线驱动的阵列</strong>：选要复制的特征（比如一个孔）和一个画了曲线的草图，<span class="rb">特征 › 曲线驱动的阵列</span>，填个数（含原来那个）：沿整条曲线等分。实测：R50 整圆上 8 个 Φ6 孔 → 孔心都在半径 50.000 上、相邻 45.000°，少掉的体积 2261.947（手算一致）。</p>
 <p><strong>草图驱动的阵列</strong>：选特征和一个只画了点的草图，<span class="rb">特征 › 草图驱动的阵列</span>：每个点上放一个。孔位不规则时最方便。</p>
 <p><strong>填充阵列</strong>：选特征和一个平面，<span class="rb">特征 › 填充阵列</span>，填两个方向的间距和边距：在面里按方格排满，压边的不要。</p>
@@ -1863,6 +1871,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l10-i3d">新功能：拖动改尺寸（Instant3D）</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l10n.jpg"><source src="media/wqcad-l10n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l10n.vtt"></video><figcaption>▶ 录屏：Instant3D——拖顶面上的箭头，凸台深度从 10 拖到 20（约 30 秒）</figcaption></figure>
 <p>参数化不一定要敲数。打开 <span class="rb">特征 › Instant3D</span>，点一个凸台：顶面上出现一个箭头，按住它沿法向拖，凸台深度跟着变（按 0.5 mm 一档吸附），视图不跟着转。圆角也一样：点圆角，拖箭头改半径。实测：20 × 10、深 10 的凸台，箭头往外拖约 10 mm → 深 20，体积 = 200 × 深度；R2 的圆角拖约 2 mm → 半径约 4。</p>
 <p>改出来的仍然是凸台的“长度”参数，后面依赖它的特征照样跟着变——和在属性里敲数是一回事。</p>
 <h3 id="l10-cfg">新功能：配置</h3>
@@ -2007,6 +2016,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l11-multi">新功能：多实体和直接编辑</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l11n.jpg"><source src="media/wqcad-l11n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l11n.vtt"></video><figcaption>▶ 录屏：直接编辑——选顶面“移动面” +5、再 −8，体积 12000 → 5600（约 30 秒）</figcaption></figure>
 <p><strong>分割</strong>：40 × 20 × 10 的方块在 x = 15 处<span class="rb">特征 › 多实体 › 分割</span> → 两块，3000 + 5000。<strong>移动 / 复制实体</strong>：复制一份，平移 (50, 0, 0)、绕 z 转 90° → 原件不动，副本 8000，长宽对调成 20 × 40。</p>
 <p><strong>直接编辑</strong>（没有草图、别人给的 STEP 也能改）：选平面，<span class="rb">特征 › 直接编辑 › 移动面</span> 填距离（正往外、负往里）。实测：40 × 20 × 10 方块顶面 +5 → <b>12000</b>；改 −3 → <b>5600</b>。<span class="rb">特征 › 直接编辑 › 替换面</span>：先选面、再选一个平行的目标面，把面挪过去——顶面换到 z = 13 的基准面 → <b>10400</b>。</p>
 <h3 id="l11-self">自己做</h3>
@@ -2111,6 +2121,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l12-convert">新功能：转换实体、相交曲线</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l12n.jpg"><source src="media/wqcad-l12n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l12n.vtt"></video><figcaption>▶ 录屏：转换实体——在顶面开草图，把四条边转进草图（总长 60），块改尺寸它们跟着变（约 30 秒）</figcaption></figure>
 <p><strong>转换实体</strong>（FreeCAD 叫“外部几何”）：编辑草图时点 <span class="rb">草图 › 转换实体</span>，再点零件上的边，边就投到草图里，零件改了它跟着变。实测：点方块顶面的四条边 → 草图里四条线，总长 60（10 × 20 的顶面）。</p>
 <p><strong>相交曲线</strong>：编辑草图时点 <span class="rb">草图 › 相交曲线</span>，再点一个曲面：得到曲面和草图平面的交线。实测：点 r = 10 的圆柱面 → 草图里一个 r = 10 的圆，周长 20π。</p>
 <h3 id="l12-self">自己做</h3>
@@ -2226,6 +2237,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l13-surf">新功能：曲面页</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l13n.jpg"><source src="media/wqcad-l13n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l13n.vtt"></video><figcaption>▶ 录屏：曲面页——旋转曲面做圆环面，按高斯曲率上色（外圈正、内圈负），斑马纹（约 55 秒）</figcaption></figure>
 <p>FreeCAD 原来曲面命令分散在 Part、Surface、曲线几个工作台；问渠把 SolidWorks“曲面”工具栏上的那一套放在<span class="rb">曲面</span>一页，都是参数化的（改草图跟着变）。对标实测都和手算一致：</p>
 <table>
 <thead>
@@ -2390,6 +2402,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p><strong>检查</strong>：<span class="rb">评估 › 检查</span> 一张表列出不合法、自相交、开放边（几条、总长；分成几块时最大缝隙）、最短边、最小曲率半径，有问题的行标红，点一行在模型上选中它。实测：好方块 0 个问题；少一个面的盒子开放边 4 条、总长 160；0.05 的小台阶报最短边 0.05；倒了 R3 圆角的最小半径 3。</p>
 <p><strong>厚度分析</strong> <span class="rb">评估 › 厚度分析</span> 对铸件特别有用：机头外壳抽壳以后，薄于最小厚度的地方标红。</p>
 <h3 id="l14-boundary">新功能：边界凸台、包覆、圆顶、弯曲、变形</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l14n.jpg"><source src="media/wqcad-l14n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l14n.vtt"></video><figcaption>▶ 录屏：包覆——把一个框绕到 R20 圆柱面上凸起 2（+1260 mm³，外圈更宽所以不是 1200）（约 45 秒）</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -2593,6 +2606,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l15-smart">新功能：智能配合、标准件、智能扣件</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l15n.jpg"><source src="media/wqcad-l15n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l15n.vtt"></video><figcaption>▶ 录屏：智能扣件——两块板 4 个孔，认出 4 处 M8，一键装上螺栓、垫圈、螺母（约 45 秒）</figcaption></figure>
 <p><strong>智能配合</strong>：在三维视图里按住 Alt，把一个零件的面 / 边拖到另一个零件的面 / 边上松开，问渠看两样东西是什么，自动建配合：销的底圆边拖到孔的上圆边 → 转动配合，轴线重合、销底面落在板上；两个平面 → 重合、法向相反；两个圆柱面 → 同心。认不出的组合不乱建。也可以先选两样再点 <span class="rb">装配体 › 智能配合</span>。</p>
 <p><strong>标准件库</strong> <span class="rb">装配体 › 标准件库</span>：类型 → 标准 → 规格 → 长度四级选（ISO、DIN 的螺栓、螺母、垫圈……），数量几个就插几个。实测：ISO 4017 M8×30、ISO 4032 M8、ISO 7089 M8 的尺寸和紧固件插件的表一致。（GB 标准件还没有：原文拿不到。）</p>
 <p><strong>智能扣件</strong> <span class="rb">装配体 › 智能扣件</span>：两块板上打好了孔，它认出每个孔该配什么螺栓，列一张清单给你看；点“装上”才装：螺栓头贴上板、垫圈贴下板、螺母贴垫圈，轴线对孔。实测：两块 10 mm 板、4 个 Φ9 光孔 → 认出 4 处 M8（ISO 273 中等），夹紧长度 20，螺栓长度取第一个不短于“20 + 垫圈厚 + 螺母高 + 2 个螺距”的标准长度。孔径不在表里（如 9.3）、盲孔，列出来、标“不装”。</p>
@@ -2766,6 +2780,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l16-clash">新功能：干涉、间隙、碰撞</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l16n.jpg"><source src="media/wqcad-l16n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l16n.vtt"></video><figcaption>▶ 录屏：干涉检查——两个块重叠 1000 mm³，红色画出重叠的那块（约 40 秒）</figcaption></figure>
 <p><strong>干涉检查</strong>：面板列出每一对干涉的零件和重叠体积，红色画出重叠的那块；点一行，其他零件变透明。实测：两个 20 × 20 × 20 方块，第二个挪 (10, 0, 15) → 重叠 10 × 20 × 5 = <b>1000</b> mm³。贴着（面重合）的默认不算，勾“贴合也算”才列出来（体积 0）。</p>
 <p><strong>间隙验证</strong>：填一个最小间隙，比它近的列出来，并画出最近两点的连线。实测：两块相距 3 mm，填 5 → 报 3.000；填 2 → 不报。</p>
 <p><strong>碰撞检查 + 碰撞时停止</strong>：两个都按下以后，拖零件碰上别的零件就停、接触的面标红。实测：滑块拖向挡块，停在 x = 40（滑块右面贴上挡块左面），误差 &lt; 0.5 mm；100 个零件时每步检查 &lt; 0.1 秒。</p>
@@ -2924,6 +2939,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p><strong>断开的剖视图</strong> <span class="rb">视图布局 › 断开的剖视图</span>：只在一小块区域里挖开看里面。实测：板上一个 Φ8 孔，区域 x 5–25、z 0–10，从前面挖深 25 → 剖到的面 200 − 80 = 120。</p>
 <p><strong>第一角 / 第三角</strong>：中国、欧洲用第一角（俯视在主视下面、左视在右边），美国用第三角（俯视在上面、右视在右边）。<span class="rb">视图布局 › 第一视角 / 第三视角</span> 一点就切，视图自动重排。</p>
 <h3 id="l17-auto">新功能：模型项目、自动生成工程图</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l17n.jpg"><source src="media/wqcad-l17n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l17n.vtt"></video><figcaption>▶ 录屏：自动生成工程图——一键出四个视图、尺寸、孔标注、标题栏（约 40 秒）</figcaption></figure>
 <p><strong>模型项目</strong> <span class="rb">注解 › 模型项目</span>：零件草图里定下的尺寸（40、20、Φ8、拉伸深度 10……）自动放到最能看清它的视图上，每个只放一次，数值和零件一致；放不上的（被挡住了）列出来告诉你。</p>
 <p><strong>自动生成工程图</strong> <span class="rb">视图布局 › 自动生成工程图</span>（零件里也有 <span class="rb">特征 › 自动生成工程图</span>）：一键出前、俯、左、轴测四个视图，标上长宽高、孔标注，标题栏从自定义属性填好。实测：100 × 60 × 20 的板 + 两个 Φ10 通孔 → 4 个视图，尺寸 100、60、20，孔标注“2× ⌀10 THRU”。出来以后照样能改——当个起点，比从空图纸开始快得多。</p>
 <h3 id="l17-self">自己做</h3>
@@ -3023,6 +3039,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <li>表面粗糙度写成 ISO 的“Ra 3,2”（FreeCAD 原来写成“Ra3, 2”，问渠改正了）。</li>
 </ul>
 <h3 id="l18-tables">新功能：孔表、修订表</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l18n.jpg"><source src="media/wqcad-l18n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l18n.vtt"></video><figcaption>▶ 录屏：孔表——选俯视图，点“注解 → 表格 → 孔表”，孔的编号、坐标、直径（约 35 秒）</figcaption></figure>
 <p><span class="rb">注解 › 表格</span> 的下拉：</p>
 <ul>
 <li><span class="rb">注解 › 表格 › 孔表</span>：选视图，列出所有孔的编号、坐标、直径，同一直径一组（A1、A2…、B1…）。实测：Φ10 在 (20, 15)、(80, 15)、(50, 45)，Φ6 在 (50, 15) → A1–A3、B1，坐标都对。</li>
@@ -3090,6 +3107,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l19-three">新功能：静力、模态、热三种分析都对过教材</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l19n.jpg"><source src="media/wqcad-l19n.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l19n.vtt"></video><figcaption>▶ 录屏：模态分析——钢悬臂梁，分析类型改 frequency，运行求解器，一阶 833.4 Hz 对手算 835.5 Hz（约 1 分钟）</figcaption></figure>
 <p>对标 SolidWorks Simulation 时，三种常用分析都在装好的问渠 CAD 里跑过 CalculiX（二阶四面体网格），和教材公式对：</p>
 <table>
 <thead>

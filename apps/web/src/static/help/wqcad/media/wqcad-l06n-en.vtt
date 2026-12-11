@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.692 --> 00:00:05.346
+A 20 × 10 sketch. To pad only a wall around it: Features → Thin Feature
+
+00:00:05.346 --> 00:00:17.346
+Select the sketch, Thin Feature: depth 5, wall 1, side “Inside”
+
+00:00:19.985 --> 00:00:22.846
+Volume (20 × 10 − 18 × 8) × 5 = 280
+
+00:00:22.846 --> 00:00:34.846
+Delete it (select in the tree, Edit → Delete) and do it again with “Both sides”
+
+00:00:43.478 --> 00:00:49.600
+The wall is centred on the sketch line: (21 × 11 − 19 × 9) × 5 = 300

@@ -432,7 +432,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p>Lessons 22–29 (Specialist modules) were added in December 2026: the text and the in-page diagrams come first; their recordings follow in the next batch.</p>
 <h3 id="course-4">How the recordings are made</h3>
 <p>Every recording is the real software at work, English interface: where the mouse clicks and what is typed, the software really does — sketches, constraints and pads are all computed by the software itself.</p>
-<p><strong>Note: the recordings of lessons 2–21 were made in November 2026, before the WenQuest ribbon existed</strong> (lesson 1 has been re-recorded with the ribbon), so they show FreeCAD's original menus and toolbars. The steps are the same; where a button is, go by the grey labels in the text. Recordings made with the ribbon will replace them in the next batch. Lessons 1–19 were recorded with the official FreeCAD 1.1.4 on a cloud computer, with the WenQuest CAD branding and the same AI workbench; from lesson 20 the recordings use WenQuest CAD with its kernel patches (Linux build).</p>
+<p><strong>Note: the recordings of lessons 2–21 were made in November 2026, before the WenQuest ribbon existed</strong> (lesson 1 has been re-recorded with the ribbon), so they show FreeCAD's original menus and toolbars. The steps are the same; where a button is, go by the grey labels in the text. Each “New” section of lessons 2–19 now has a recording made in December 2026 with the ribbon (real clicks on the ribbon; every number in it checked against a hand calculation). Lessons 1–19 were recorded with the official FreeCAD 1.1.4 on a cloud computer, with the WenQuest CAD branding and the same AI workbench; from lesson 20 the recordings use WenQuest CAD with its kernel patches (Linux build).</p>
 <p>The recordings have English subtitles (toggle them at the bottom right of the video). Narration will be added later.</p></section>
 <section id="l01"><h2><span class="n">01</span>Lesson 1 The window</h2><p class="lead">You will be able to name every part of the window; find commands on the WenQuest ribbon and search for them; rotate, pan and zoom a model with the mouse; switch standard views; select a part and read its properties; and find where units and navigation style are set. About 1.5 hours.</p><h3 id="l01-goal">What you will be able to do</h3>
 <ul>
@@ -699,6 +699,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l02-props">New: custom properties, design-tree folders and the rollback bar</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l02n-en.jpg"><source src="../media/wqcad-l02n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l02n-en.vtt"></video><figcaption>▶ Recording: Custom properties — part number, name, designer; material Steel-C15; the weight works itself out, 0.0624 kg (about 45 s)</figcaption></figure>
 <p><strong>Custom properties</strong> (SolidWorks “file properties”): a part's number, name, material, weight and designer are stored in the part, and the title block of its drawing and the bill of materials of an assembly take them from there. You do not type the weight: it is volume × material density and follows any change of size or material; with no material set, the weight reads “unknown”, never 0.</p>
 <p><strong>Folders</strong>: select a few features, <span class="rb">Features › Add to New Folder</span>, and they go into a folder (grouping only — the shape does not change).</p>
 <p><strong>Rollback bar</strong>: in the design tree a blue bar sits under the last feature of the body. Drag it up and the features below it turn grey and are left out for now — to look at an earlier state, or to insert a feature in the middle; drag it back and everything returns. Right-click the bar for “Roll back one step” and “Roll to end”. This is exactly what “dependencies” are for: later features build on earlier ones.</p>
@@ -847,6 +848,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l03-text">New: text in a sketch</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l03n-en.jpg"><source src="../media/wqcad-l03n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l03n-en.vtt"></video><figcaption>▶ Recording: Text WQ in a sketch, height 10, extruded 2 (volume = 2 × letter area); fit to width 50; change to WQ1 (about 50 s)</figcaption></figure>
 <p>To emboss a logo on a cover or engrave a panel, use <span class="rb">Sketch › Text</span>: select a sketch (or use it while editing one), type the text and its height; put a number into “Fit to width” and the text is stretched or squeezed to exactly that width. The letter outlines are real sketch outlines (the “Q” even has a hole), so you can pad them or cut them; change the text later and the pad follows.</p>
 <p>Follow along:</p>
 <ol class="steps">
@@ -1012,6 +1014,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p>When a pad says “sketch not closed” or “self-intersecting”, it is usually one of three things: an invisible gap between two points, the same line drawn twice, or a line of almost zero length. The second <span class="rb">Sketch › Check Sketch for Feature</span> lists all three and tells you how wide the gap is; <span class="rb">Sketch › Repair Sketch</span> deletes zero-length and duplicate lines and closes small gaps, then checks again.</p>
 <p>The benchmark example: a 20 × 10 rectangle with a 0.005 mm gap at one corner, plus a duplicate line and a zero-length line — the check reports all three (gap “0.005, repairable”); after the repair the check passes, and a pad of 5 gives area 200 × 5.</p>
 <h3 id="l04-blocks">New: sketch blocks</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l04n-en.jpg"><source src="../media/wqcad-l04n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l04n-en.vtt"></video><figcaption>▶ Recording: Sketch blocks — make a block of a rectangle and a circle, insert it again; edit the circle and both copies change (volume 343.451 → 299.469) (about 1 min)</figcaption></figure>
 <p>When the same outline is needed several times in a sketch (say a row of identical mounting holes), make it a <strong>block</strong>:</p>
 <ol class="steps">
 <li>Edit a sketch; draw a 20 × 10 rectangle with a Φ6 circle in the middle, fully constrained.</li>
@@ -1128,6 +1131,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l05-eq">New: equations</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l05n-en.jpg"><source src="../media/wqcad-l05n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l05n-en.vtt"></video><figcaption>▶ Recording: Equations — hole size = D, depth = 2 × D; change D and the formula in the Equations window, and the volume follows (about 50 s)</figcaption></figure>
 <p>Expressions live in individual dimensions and get hard to find once there are many. <span class="rb">Features › Equations</span> lists the <strong>global variables</strong> and <strong>every formula</strong> of the part in one window: the top table holds the variables (name, value), the bottom one “which dimension = what formula = current value”. Change a value or a formula in the table and the part recomputes at once.</p>
 <p>Follow along (checked in the benchmark runs):</p>
 <ol class="steps">
@@ -1340,6 +1344,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l06-ext">New: more end conditions, thin features</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l06n-en.jpg"><source src="../media/wqcad-l06n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l06n-en.vtt"></video><figcaption>▶ Recording: Thin feature — depth 5, wall 1, inward → 280 mm³; both sides → 300 mm³ (about 1 min)</figcaption></figure>
 <p><strong>End conditions</strong>: besides a given length and symmetric to plane, a pad's “Type” can go to a distance from a face (offset), up to the next face, up to the last face, or up to a face of another body. Benchmark: a 20 × 10 sketch — length 5 gives 1000; symmetric 5 is still 1000, 2.5 each side; up to a datum plane at z = 8 with “offset −2” → 6 high, 1200.</p>
 <p><strong>Up To Vertex</strong>: select the sketch and a point, <span class="rb">Features › Up To Vertex</span>, and the pad ends exactly at the point's height; move the point and the pad follows. Benchmark: point at z = 7 → 1400; moved to z = 9 → 1800.</p>
 <p><strong>Thin feature</strong>: <span class="rb">Features › Thin Feature</span> pads only a wall around the outline (tubes, covers). Select the sketch, give depth and wall thickness, then which way the wall grows (inside / outside / both). Benchmark (depth 5, wall 1): the closed 20 × 10 inside → <b>280</b>; outside → (22 × 12 − 200) × 5 = 320; both → (21 × 11 − 19 × 9) × 5 = 300; an open L-shaped line (20 + 10) on both sides → 150.</p>
@@ -1456,6 +1461,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l07-fillets">New: four kinds of fillet</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l07n-en.jpg"><source src="../media/wqcad-l07n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l07n-en.vtt"></video><figcaption>▶ Recording: Variable-radius fillet (R1 to R3) and full round fillet (the plate end becomes an R5 half-round) (about 45 s)</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -1625,6 +1631,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <h3 id="l08-loft">New: lofts with guide curves and a centerline</h3>
 <p>An ordinary loft only sees the two end sections; the software decides the transition. A <strong>guide curve</strong> fixes the side: square 20 × 20 → 10 × 10, 15 high, no guide gives a frustum of 3500; add a guide that bulges outwards (through one corner, half-width w(z) = 10 − z/3 + 0.02·z(15 − z)) and the volume becomes ∫4w² dz = <b>4215.5</b>. <strong>Centerline parameters</strong> make the section travel along a curve, always perpendicular to it: a quarter arc of radius 50 as centerline, section r 5 → r 3 (linear in arc length), volume ∫πr(s)² ds = <b>4030.09</b>.</p>
 <h3 id="l08-3d">New: 3D sketch</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l08n-en.jpg"><source src="../media/wqcad-l08n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l08n-en.vtt"></video><figcaption>▶ Recording: A 3D sketch path in space (R10 corners, length 231.416), and a Φ10 circle swept along it (about 50 s)</figcaption></figure>
 <p>The paths of a check spring, an oil pipe or a harness are not in one plane. <span class="rb">Sketch › 3D Sketch</span> places points directly in space: join them into a polyline (with optional corner fillets) or a spline through the points.</p>
 <p>Follow along (benchmark):</p>
 <ol class="steps">
@@ -1750,6 +1757,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l09-more">New: curve-driven, sketch-driven and fill patterns</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l09n-en.jpg"><source src="../media/wqcad-l09n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l09n-en.vtt"></video><figcaption>▶ Recording: Fill pattern — pick the hole and the face, spacing 10, margin 5 → 45 holes, none on the edge (about 40 s)</figcaption></figure>
 <p><strong>Curve driven pattern</strong>: select the feature to copy (say a hole) and a sketch with a curve, <span class="rb">Features › Curve Driven Pattern</span>, give the count (including the original): spread evenly along the whole curve. Benchmark: 8 Φ6 holes on a full R50 circle → all centres on radius 50.000, 45.000° apart, removed volume 2261.947 (matches the hand value).</p>
 <p><strong>Sketch driven pattern</strong>: select the feature and a sketch containing only points, <span class="rb">Features › Sketch Driven Pattern</span>: one copy on each point. Best for irregular hole layouts.</p>
 <p><strong>Fill pattern</strong>: select the feature and a planar face, <span class="rb">Features › Fill Pattern</span>, give the spacing in two directions and the margin: the face is filled on a square grid, and copies that would cross the boundary are left out.</p>
@@ -1863,6 +1871,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l10-i3d">New: drag to change sizes (Instant3D)</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l10n-en.jpg"><source src="../media/wqcad-l10n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l10n-en.vtt"></video><figcaption>▶ Recording: Instant3D — drag the arrow on the top face, the boss depth goes from 10 to 20 (about 30 s)</figcaption></figure>
 <p>Parametric does not always mean typing. Turn on <span class="rb">Features › Instant3D</span> and click a pad: an arrow appears on the top face; drag it along the normal and the pad depth follows (snapping in 0.5 mm steps) without the view turning. Fillets too: click a fillet and drag its arrow to change the radius. Benchmark: a 20 × 10 pad 10 deep, arrow dragged out about 10 mm → 20 deep, volume = 200 × depth; an R2 fillet dragged about 2 mm → radius about 4.</p>
 <p>What you change is still the pad's “Length” parameter, so the features that depend on it follow — exactly as when you type a number in the properties.</p>
 <h3 id="l10-cfg">New: configurations</h3>
@@ -2007,6 +2016,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l11-multi">New: multibody and direct editing</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l11n-en.jpg"><source src="../media/wqcad-l11n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l11n-en.vtt"></video><figcaption>▶ Recording: Direct editing — Move Face on the top face +5, then −8; volume 12000 → 5600 (about 30 s)</figcaption></figure>
 <p><strong>Split</strong>: a 40 × 20 × 10 block split at x = 15 with <span class="rb">Features › Bodies › Split</span> → two bodies, 3000 + 5000. <strong>Move / copy body</strong>: copy it, translate (50, 0, 0) and turn 90° about z → the original stays, the copy is 8000 with length and width swapped (20 × 40).</p>
 <p><strong>Direct editing</strong> (no sketch needed — works on someone else's STEP too): select a planar face, <span class="rb">Features › Direct Editing › Move Face</span>, give the distance (positive outwards, negative inwards). Benchmark: top face of a 40 × 20 × 10 block +5 → <b>12000</b>; −3 → <b>5600</b>. <span class="rb">Features › Direct Editing › Replace Face</span>: select the face, then a parallel target face, and the face moves onto it — the top face onto a datum plane at z = 13 → <b>10400</b>.</p>
 <h3 id="l11-self">On your own</h3>
@@ -2111,6 +2121,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l12-convert">New: Convert Entities and Intersection Curve</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l12n-en.jpg"><source src="../media/wqcad-l12n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l12n-en.vtt"></video><figcaption>▶ Recording: Convert Entities — sketch on the top face, convert its four edges (total 60); they follow when the block changes (about 30 s)</figcaption></figure>
 <p><strong>Convert Entities</strong> (FreeCAD “external geometry”): while editing a sketch click <span class="rb">Sketch › Convert Entities</span>, then click edges of the part: they are projected into the sketch and follow when the part changes. Benchmark: the four edges of a block's top face → four lines in the sketch, 60 long in total (a 20 × 10 face).</p>
 <p><strong>Intersection Curve</strong>: while editing a sketch click <span class="rb">Sketch › Intersection Curve</span>, then a surface: you get the curve where the surface cuts the sketch plane. Benchmark: a cylinder of r = 10 → a circle of r = 10 in the sketch, circumference 20π.</p>
 <h3 id="l12-self">On your own</h3>
@@ -2226,6 +2237,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l13-surf">New: the Surfaces tab</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l13n-en.jpg"><source src="../media/wqcad-l13n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l13n-en.vtt"></video><figcaption>▶ Recording: The Surfaces tab — a revolved torus, coloured by Gaussian curvature (positive outside, negative inside), zebra stripes (about 55 s)</figcaption></figure>
 <p>FreeCAD spreads its surface commands over the Part, Surface and Curves workbenches; WenQuest puts the set from SolidWorks' Surfaces toolbar on one <span class="rb">Surfaces</span> tab, all parametric (they follow sketch changes). Benchmark, all matching hand calculations:</p>
 <table>
 <thead>
@@ -2390,6 +2402,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p><strong>Check</strong>: <span class="rb">Evaluate › Check</span> lists invalid shapes, self-intersections, open edges (how many, total length; the largest gap when in pieces), the shortest edge and the smallest radius of curvature; problem rows are red, and clicking a row selects it on the model. Benchmark: a good block has 0 problems; a box missing a face has 4 open edges, 160 long; a 0.05 step reports a shortest edge of 0.05; an R3 fillet gives a smallest radius of 3.</p>
 <p><strong>Thickness analysis</strong> <span class="rb">Evaluate › Thickness Analysis</span> is very useful for castings: after shelling the head housing, anything thinner than the minimum turns red.</p>
 <h3 id="l14-boundary">New: boundary boss, wrap, dome, flex, deform</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l14n-en.jpg"><source src="../media/wqcad-l14n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l14n-en.vtt"></video><figcaption>▶ Recording: Wrap — a frame wrapped onto an R20 cylinder, embossed 2 (+1260 mm³, not 1200, because the outside is wider) (about 45 s)</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -2593,6 +2606,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l15-smart">New: SmartMates, standard parts, smart fasteners</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l15n-en.jpg"><source src="../media/wqcad-l15n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l15n-en.vtt"></video><figcaption>▶ Recording: Smart fasteners — two plates with 4 holes, 4 × M8 found, bolts, washers and nuts placed in one go (about 45 s)</figcaption></figure>
 <p><strong>SmartMates</strong>: in the 3D view hold Alt and drag a face or edge of one part onto a face or edge of another; WenQuest looks at what the two are and creates the mate: the bottom circular edge of a pin onto the top edge of a hole → a revolute, axes coincident and the pin's bottom on the plate; two planes → coincident, facing each other; two cylinders → concentric. Pairs it does not recognise are left alone. You can also select the two first and click <span class="rb">Assembly › SmartMates</span>.</p>
 <p><strong>Standard parts</strong> <span class="rb">Assembly › Standard Parts</span>: choose type → standard → size → length (ISO and DIN bolts, nuts, washers…) and how many to insert. Benchmark: ISO 4017 M8×30, ISO 4032 M8 and ISO 7089 M8 match the fasteners add-on's tables. (GB parts are not there yet: the standards' texts are not available.)</p>
 <p><strong>Smart fasteners</strong> <span class="rb">Assembly › Smart Fasteners</span>: with holes in two plates, it works out the bolt for each hole and shows you a list; only when you click “Add” does it insert them: bolt head on the top plate, washer on the bottom plate, nut on the washer, axes on the holes. Benchmark: two 10 mm plates with four Φ9 clearance holes → 4 × M8 (ISO 273 normal), grip 20, bolt length the first standard length not shorter than “20 + washer thickness + nut height + 2 pitches”. A hole size not in the table (say 9.3) or a blind hole is listed and marked “not added”.</p>
@@ -2766,6 +2780,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l16-clash">New: interference, clearance, collision</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l16n-en.jpg"><source src="../media/wqcad-l16n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l16n-en.vtt"></video><figcaption>▶ Recording: Interference detection — two blocks overlap by 1000 mm³, shown in red (about 40 s)</figcaption></figure>
 <p><strong>Interference detection</strong>: a panel lists every pair of interfering parts and the overlap volume, and draws the overlap in red; click a row and the other parts turn transparent. Benchmark: two 20 × 20 × 20 blocks, the second moved (10, 0, 15) → overlap 10 × 20 × 5 = <b>1000</b> mm³. Touching faces are not counted unless you tick “treat touching as interference” (volume 0).</p>
 <p><strong>Clearance verification</strong>: give a minimum clearance; anything closer is listed with a line between the two nearest points. Benchmark: two blocks 3 mm apart, minimum 5 → reports 3.000; minimum 2 → nothing.</p>
 <p><strong>Collision detection + stop at collision</strong>: with both on, a dragged part stops when it hits another, and the touching faces turn red. Benchmark: a slider dragged towards a stop halts at x = 40 (its right face on the stop's left face), error &lt; 0.5 mm; with 100 parts each step is checked in &lt; 0.1 s.</p>
@@ -2924,6 +2939,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p><strong>Broken-out section</strong> <span class="rb">View Layout › Broken-out Section</span>: open up only a small area to see inside. Benchmark: a plate with a Φ8 hole, area x 5–25, z 0–10, 25 deep from the front → cut face 200 − 80 = 120.</p>
 <p><strong>First / third angle</strong>: China and Europe use first angle (top view below the front, left view on the right); the US uses third angle (top view above, right view on the right). <span class="rb">View Layout › First Angle / Third Angle</span> switches with one click and rearranges the views.</p>
 <h3 id="l17-auto">New: model items, auto-generate drawing</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l17n-en.jpg"><source src="../media/wqcad-l17n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l17n-en.vtt"></video><figcaption>▶ Recording: Auto-generate a drawing — four views, dimensions, hole callout and title block in one go (about 40 s)</figcaption></figure>
 <p><strong>Model items</strong> <span class="rb">Annotation › Model Items</span>: the dimensions that define the part's sketches (40, 20, Φ8, pad depth 10…) are placed on the view where each is seen best, each only once, with the part's values; those that cannot be placed (hidden) are listed for you.</p>
 <p><strong>Auto-generate drawing</strong> <span class="rb">View Layout › Auto-Generate Drawing</span> (also <span class="rb">Features › Auto-Generate Drawing</span> in a part): one click gives front, top, left and isometric views, overall dimensions, hole callouts and a title block filled from the custom properties. Benchmark: a 100 × 60 × 20 plate with two Φ10 through holes → 4 views, dimensions 100, 60, 20, callout “2× ⌀10 THRU”. You can edit the result as usual — a far faster start than an empty sheet.</p>
 <h3 id="l17-self">On your own</h3>
@@ -3024,6 +3040,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <li>surface finish is written the ISO way, “Ra 3,2” (FreeCAD wrote “Ra3, 2”; WenQuest fixed it).</li>
 </ul>
 <h3 id="l18-tables">New: hole tables, revision tables</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l18n-en.jpg"><source src="../media/wqcad-l18n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l18n-en.vtt"></video><figcaption>▶ Recording: Hole table — select the top view, Annotation → Tables → Hole Table; tags, coordinates, sizes (about 35 s)</figcaption></figure>
 <p>The <span class="rb">Annotation › Tables</span> drop-down:</p>
 <ul>
 <li><span class="rb">Annotation › Tables › Hole Table</span>: select a view; every hole's label, coordinates and diameter, grouped by diameter (A1, A2…, B1…). Benchmark: Φ10 at (20, 15), (80, 15), (50, 45), Φ6 at (50, 15) → A1–A3, B1, coordinates correct.</li>
@@ -3091,6 +3108,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ol>
 
 <h3 id="l19-three">New: static, modal and thermal analyses checked against textbooks</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l19n-en.jpg"><source src="../media/wqcad-l19n-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l19n-en.vtt"></video><figcaption>▶ Recording: Modal analysis — a steel cantilever, Analysis Type frequency, run the solver; mode 1 at 833.4 Hz vs 835.5 Hz by hand (about 1 min)</figcaption></figure>
 <p>For the SolidWorks Simulation benchmark, the three common analyses were run with CalculiX (second-order tetrahedra) in the installed WenQuest CAD and compared with textbook formulas:</p>
 <table>
 <thead>

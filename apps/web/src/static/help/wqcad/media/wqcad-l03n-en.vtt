@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.678 --> 00:00:03.513
+Editing a sketch on XY: click Sketch → Text
+
+00:00:03.513 --> 00:00:13.289
+Text: WQ, height 10, OK
+
+00:00:13.289 --> 00:00:17.739
+Two outlines, W and Q — the Q even has a hole: real sketch outlines
+
+00:00:17.739 --> 00:00:28.592
+Select the text and pad it by 2
+
+00:00:28.592 --> 00:00:31.112
+Volume = 2 × the letters' area
+
+00:00:31.112 --> 00:00:37.114
+Set “Fit to width” to 50 in the properties: the text is exactly 50 wide
+
+00:00:37.114 --> 00:00:46.080
+Change the text to WQ1: three outlines now, and the pad follows

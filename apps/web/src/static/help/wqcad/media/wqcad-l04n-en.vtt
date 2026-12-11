@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.680 --> 00:00:06.951
+A 20 × 10 rectangle with a Φ6 circle in the middle — needed several times, so make it a block
+
+00:00:06.951 --> 00:00:15.353
+Select the 5 pieces (Ctrl-click each), then Sketch → Blocks → Make Block
+
+00:00:15.353 --> 00:00:27.353
+Sketch → Blocks → Insert Block: x 50, y 0, angle 90°
+
+00:00:27.391 --> 00:00:39.391
+Leave the sketch and pad 1: volume 2 × (200 − 9π) = 343.451
+
+00:00:41.452 --> 00:00:53.452
+Back in the sketch, change the second circle to Φ8, select it, Sketch → Blocks → Save Block
+
+00:00:54.853 --> 00:00:59.720
+Both are Φ8 now: volume 2 × (200 − 16π) = 299.469

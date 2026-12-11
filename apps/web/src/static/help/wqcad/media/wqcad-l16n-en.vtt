@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.658 --> 00:00:07.342
+Two 20 × 20 × 20 blocks in an assembly; the second is moved (10, 0, 15). How much do they overlap?
+
+00:00:07.342 --> 00:00:14.342
+Assembly → Interference Detection: every interfering pair with its overlap volume, the overlap drawn in red
+
+00:00:14.342 --> 00:00:16.998
+Interference volume 1000 = 10 × 20 × 5
+
+00:00:16.998 --> 00:00:21.967
+Click the row: everything else turns transparent and the overlap stands out
+
+00:00:21.967 --> 00:00:28.800
+Touching faces don't count unless you tick “Treat coincidence as interference”

@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.702 --> 00:00:06.674
+A 10 × 10 × 100 steel cantilever: left end fixed, steel, 2nd-order tetra mesh already made
+
+00:00:06.674 --> 00:00:11.475
+Hand calculation, first bending mode: (1.8751²/2π)·√(EI/ρAL⁴) = 835.5 Hz
+
+00:00:11.475 --> 00:00:18.192
+Select the solver, set Analysis Type to frequency, 4 modes
+
+00:00:18.192 --> 00:00:25.351
+Simulation → Run solver: CalculiX computes the first 4 natural frequencies
+
+00:00:25.351 --> 00:00:31.724
+Mode 1: 833.4 Hz vs 835.5 Hz by hand, 0.3 % apart (the two bending directions share a frequency)
+
+00:00:31.724 --> 00:00:38.050
+Mode 1 shape: the fixed end stays still, the free end swings most (colour = relative amplitude)
+
+00:00:38.050 --> 00:00:45.800
+Static (deflection PL³/3EI) and steady thermal (50 °C at the middle) also match the textbook

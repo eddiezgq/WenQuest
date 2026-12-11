@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.747 --> 00:00:05.584
+No sketch needed — works on someone else's STEP too: move a face directly
+
+00:00:05.584 --> 00:00:13.246
+Select the top face, Features → Direct Editing → Move Face, distance 5 (positive = outwards)
+
+00:00:13.246 --> 00:00:15.871
+40 × 20 × 15 = 12000
+
+00:00:15.871 --> 00:00:27.871
+Top face again, distance −8 (negative = inwards): 7 high, volume 5600

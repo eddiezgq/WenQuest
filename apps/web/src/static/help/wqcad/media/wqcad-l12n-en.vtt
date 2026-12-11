@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.767 --> 00:00:06.875
+Editing a sketch on the block's top face. To reuse existing edges: Sketch → Convert Entities
+
+00:00:06.875 --> 00:00:13.765
+Then click the four edges of the top face one by one
+
+00:00:13.765 --> 00:00:22.160
+Four external lines (purple) appear, 20 + 10 + 20 + 10 = 60 in total; they follow if the block changes

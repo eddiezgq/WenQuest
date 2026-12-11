@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.763 --> 00:00:05.207
+Parametric doesn't always mean typing: turn on Features → Instant3D
+
+00:00:05.207 --> 00:00:08.332
+Click the pad: an arrow appears on its top face
+
+00:00:08.332 --> 00:00:14.257
+Drag the arrow out about 10 mm: the depth follows in 0.5 mm steps, and the view stays put
+
+00:00:14.257 --> 00:00:22.280
+What changed is the pad's Length parameter, so everything depending on it follows

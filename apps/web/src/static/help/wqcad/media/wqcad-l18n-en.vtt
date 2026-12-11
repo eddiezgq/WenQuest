@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.730 --> 00:00:05.580
+A drawing of a mounting plate: three Φ10 holes and one Φ6 in the top view
+
+00:00:05.580 --> 00:00:13.311
+Select the top view in the tree, Annotation → Tables → Hole Table
+
+00:00:13.311 --> 00:00:19.405
+Each hole's tag, X, Y and size (origin lower left), grouped by size: A1–A3 are Φ10, B1 is Φ6
+
+00:00:19.405 --> 00:00:28.920
+Hole callouts and ordinate dimensions are on the Annotation tab; the Tables drop-down also has revision and cut-list tables

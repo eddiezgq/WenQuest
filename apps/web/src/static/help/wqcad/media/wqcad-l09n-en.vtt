@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.694 --> 00:00:07.659
+A 100 × 60 × 10 plate with one Φ4 hole near a corner. To fill the face on a grid: Features → Fill Pattern
+
+00:00:07.659 --> 00:00:12.566
+Select the hole in the tree, then Ctrl-click the top face
+
+00:00:12.566 --> 00:00:22.410
+Spacing 10 and 10, margin 5
+
+00:00:22.410 --> 00:00:28.040
+Count them: 9 along x × 5 along y = 45; none sit on the edge

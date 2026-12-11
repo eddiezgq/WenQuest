@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.786 --> 00:00:07.236
+Surface commands are all on the Surfaces tab. A radius 10 circle in XZ, centre 30 from the Z axis
+
+00:00:07.236 --> 00:00:15.970
+Select the sketch, Surfaces → Revolved Surface, angle 360°
+
+00:00:15.970 --> 00:00:19.686
+A torus surface: area 2π·30 × 2π·10 = 11843.525 (Pappus)
+
+00:00:19.686 --> 00:00:31.686
+Select it, Surfaces → Curvature, “Gaussian”: positive outside, negative inside, with min and max on the scale
+
+00:00:36.140 --> 00:00:47.960
+Surfaces → Zebra Stripes: stripes follow the view — continuity at a glance

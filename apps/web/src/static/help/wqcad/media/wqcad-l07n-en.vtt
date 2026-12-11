@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.785 --> 00:00:04.453
+Variable size fillet: pick the top back edge of the block
+
+00:00:04.453 --> 00:00:15.426
+Features → Fillet → Variable Size Fillet: start radius 1, end radius 3
+
+00:00:15.426 --> 00:00:18.834
+From the side: R1 at one end, R3 at the other, blending in between
+
+00:00:18.834 --> 00:00:29.617
+Full round fillet: pick the top, the end face, then the bottom — the end face becomes a half cylinder
+
+00:00:29.617 --> 00:00:36.920
+The radius is half the thickness, R5; volume less by 2 × (1 − π/4) × 5² × 40 = 429.204

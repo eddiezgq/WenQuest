@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.745 --> 00:00:06.927
+Oil pipes and check springs don't lie in one plane: Sketch → 3D Sketch places points in space
+
+00:00:06.927 --> 00:00:17.380
+Four points: 0 0 0, 100 0 0, 100 80 0, 100 80 60; corner radius R10
+
+00:00:17.380 --> 00:00:22.702
+Path length 231.416: straight lines 240, each of the two corners less 2R − πR/2
+
+00:00:22.702 --> 00:00:34.702
+Select the Φ10 circle at the start, Features → Swept Boss, click “Object” for the path, then the 3D sketch
+
+00:00:34.752 --> 00:00:39.840
+Volume π × 5² × 231.416 = 18175.36

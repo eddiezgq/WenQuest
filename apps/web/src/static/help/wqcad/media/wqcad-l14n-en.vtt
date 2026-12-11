@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.792 --> 00:00:05.972
+An R20 cylinder and, beside it, a sketch parallel to the axis: a 30 × 20 frame
+
+00:00:05.972 --> 00:00:10.222
+Select the cylinder face, then Ctrl-click the sketch in the tree
+
+00:00:10.222 --> 00:00:18.699
+Features → Deform → Wrap: mode 0 (emboss), thickness 2
+
+00:00:18.699 --> 00:00:23.471
+Volume +1260, not 2 × 30 × 20 = 1200: an emboss is wider on the outside
+
+00:00:23.471 --> 00:00:29.400
+By hand: angle 30/20 = 1.5 rad, ½ × 1.5 × (22² − 20²) × 20 = 1260
