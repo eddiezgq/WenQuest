@@ -110,7 +110,7 @@ camera:
   dist: 0.95
   lens: 50
   fstop: 5.6
-  shift: -0.16
+  shift: -0.25
 titles:
 - t:
   - 0.4
@@ -137,6 +137,6 @@ pops:
 - t:
   - 8.2
   - 10.4
-  text: 400 W
+  text: 23 W
   y: 0.3
-  sub: Motor selected
+  sub: Heat sink rejects
