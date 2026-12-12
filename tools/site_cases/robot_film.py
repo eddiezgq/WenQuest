@@ -114,7 +114,7 @@ PART_LAYOUT = {
         "macro": [[-0.10, 0.02, 0.07], [0.07, -0.06, 0.08]]},
     "scara": {"no": "02", "parts": {
         "SC-ARM1": ([0.0, 0.0, 0.07], [62, 0, 0], 0, "alu")},   # 单块板：不转，镜头始终在板面前方移动
-        "stage": [0.0, 0.0, 0.07], "size": 0.45, "macro_dist": 0.8, "wide": 1.35, "end_shift": -0.25, "macro2_t": 10.2, "az": [28, 18, -14, -18, -28, -8],   # 拓扑优化板是体素台阶边：不贴近拍
+        "stage": [0.0, 0.0, 0.07], "size": 0.45, "macro_dist": 0.8, "wide": 1.35, "end_shift": -0.25, "macro2_t": 10.2, "end_far": 1.45, "az": [28, 18, -14, -18, -28, -8],   # 拓扑优化板是体素台阶边：不贴近拍
         "macro": [[0.04, 0.0, 0.08], [-0.05, 0.0, 0.09]]},
     "lockstitch": {"no": "03", "parts": {
         "LS-101": ([-0.15, -0.05, 0.009], [0, 90, 0], 0, "steel"),
@@ -152,7 +152,7 @@ def parts_film(slug: str) -> tuple[str, dict]:
             {"t": 7.4, "look": [cx, cy, cz], "az": az[2], "el": 20, "dist": 0.80 * wd, "lens": 50, "fstop": 4.0, "shift": -0.16},
             {"t": 8.0, "look": m2, "az": az[3], "el": 14, "dist": md, "lens": 85, "fstop": 2.0, "shift": -0.12},
             {"t": L.get("macro2_t", 10.4), "look": m2, "az": az[4], "el": 12, "dist": md * 0.93, "lens": 85, "fstop": 2.0, "shift": -0.12},
-            {"t": 12.0, "look": [cx, cy, cz], "az": az[5], "el": 18, "dist": 0.95 * wd, "lens": 50, "fstop": 5.6, "shift": L.get("end_shift", -0.16)},
+            {"t": 12.0, "look": [cx, cy, cz], "az": az[5], "el": 18, "dist": 0.95 * wd * L.get("end_far", 1.0), "lens": 50, "fstop": 5.6, "shift": L.get("end_shift", -0.16)},
         ],
         "titles": [
             {"t": [0.4, 3.0], "kicker": f"Digital factory · case {L['no']}", "en": c["name"][1], "y": 0.46, "size": 80,
