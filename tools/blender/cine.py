@@ -123,6 +123,9 @@ def hud(img, t, spec, W, H):
     base = img.convert("RGBA")
     lay = Image.new("RGBA", base.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(lay)
+    if spec.get("lang") == "en":   # 第 190 轮：左侧渐暗（字压得住亮处），越往右越透明；先画，免得盖掉后画的字
+        for x in range(0, int(W * 0.6), 2):
+            d.rectangle([x, 0, x + 2, H], fill=(0, 0, 0, int(120 * (1 - x / (W * 0.6)) ** 1.6)))
     for y in range(int(H * 0.72), H, 2):            # 底部渐暗，字幕压得住亮背景
         d.rectangle([0, y, W, y + 2], fill=(0, 0, 0, int(150 * max(0.0, (y - H * 0.72) / (H * 0.28)) ** 1.5)))
     for e in spec.get("effects", []):
@@ -137,13 +140,12 @@ def hud(img, t, spec, W, H):
         if a <= t < b:
             al = int(255 * min(ease((t - a) / 0.25), ease((b - t) / 0.25)))
             y = H - 150 * s
-            d.text((W / 2 + 2 * s, y + 2 * s), v.get("zh") or v.get("en", ""), font=font(FONT_M, 46, H), fill=(0, 0, 0, al // 2), anchor="ma")
-            d.text((W / 2, y), v.get("zh") or v.get("en", ""), font=font(FONT_M, 46, H), fill=(255, 255, 255, al), anchor="ma")
+            fm = font(EN_B if (spec.get("lang") == "en" and not v.get("zh")) else FONT_M, 46, H)
+            d.text((W / 2 + 2 * s, y + 2 * s), v.get("zh") or v.get("en", ""), font=fm, fill=(0, 0, 0, al // 2), anchor="ma")
+            d.text((W / 2, y), v.get("zh") or v.get("en", ""), font=fm, fill=(255, 255, 255, al), anchor="ma")
             d.text((W / 2, y + 66 * s), v.get("en", "") if v.get("zh") else "", font=font(FONT_R, 28, H), fill=(200, 210, 222, al), anchor="ma")
     en = spec.get("lang") == "en"
-    if en:   # 左侧渐暗（字压得住亮处），越往右越透明；英文字画在单独一层，后面加柔和投影
-        for x in range(0, int(W * 0.6), 2):
-            d.rectangle([x, 0, x + 2, H], fill=(0, 0, 0, int(120 * (1 - x / (W * 0.6)) ** 1.6)))
+    if en:   # 英文字画在单独一层，后面加柔和投影（左侧渐暗在最前面画过了）
         txt = Image.new("RGBA", base.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(txt)
     for p in spec.get("pops", []):

@@ -31,7 +31,7 @@ LOOK = {
     "actuator": ("plastic_matte", (0.018, 0.019, 0.021)),      # 模组外壳：黑色哑光
     "bracket": ("aluminium", None), "made": ("aluminium", None), "link": ("aluminium", None),
     "frame": ("stainless_brushed", (0.62, 0.63, 0.64)),        # 门架型材：拉丝
-    "module": ("metal", (0.30, 0.38, 0.46)),                   # 直线模组：蓝灰阳极氧化
+    "module": ("steel", (0.30, 0.38, 0.46)),                   # 直线模组：蓝灰阳极氧化
     "gripper": ("plastic_glossy", (0.95, 0.55, 0.06)),         # 吸盘：品牌琥珀色
 }
 
@@ -89,6 +89,13 @@ def scene_lines(R, items, bb, cam, w, h, c):
                 m = mats[(key, color)] = f"m{len(mats)}"
                 lines += R.material_props(m, key, color)
             meshes.append((f"o{i}_{m}", P, T, N, m))
+    for k, ar in enumerate(c.get("areas", [])):   # 台面上的区域（mm，z = 台面）：很淡的自发光面，和短片一致
+        x0, y0, x1, y1 = (v * S for v in ar["rect"])
+        zz = ar.get("z", 0.5) * S
+        lines += [f"scene.materials.area{k}.type = matte", f"scene.materials.area{k}.kd = 0.02 0.02 0.02",
+                  "scene.materials.area{0}.emission = {1} {2} {3}".format(k, *ar["glow"])]
+        meshes.append((f"area{k}", [(x0, y0, zz), (x1, y0, zz), (x1, y1, zz), (x0, y1, zz)], [(0, 1, 2), (0, 2, 3)],
+                       None, f"area{k}"))
     z, L = bb.ZMin * S, 40 * D
     meshes.append(("floor", [(ctr.x - L, ctr.y - L, z), (ctr.x + L, ctr.y - L, z), (ctr.x + L, ctr.y + L, z),
                              (ctr.x - L, ctr.y + L, z)], [(0, 1, 2), (0, 2, 3)], None, "floor_mat"))
