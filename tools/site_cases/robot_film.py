@@ -142,7 +142,8 @@ def parts_film(slug: str) -> tuple[str, dict]:
         "models": [{"id": pid, "use": f"wqpart:{slug}/{pid}", "at": at, "rot": rot, "spin": spin, "look": look}
                    for pid, (at, rot, spin, look) in L["parts"].items()],
         "camera": [
-            {"t": 0.0, "look": m1, "az": 58, "el": 10, "dist": md, "lens": 85, "fstop": 2.0, "shift": -0.12},
+            # 片头：中景慢推（不一上来贴近零件：微距在片头字下面会是一片糊的亮斑）
+            {"t": 0.0, "look": [cx, cy, cz], "az": 62, "el": 12, "dist": 1.1, "lens": 50, "fstop": 4.0, "shift": -0.27},
             {"t": 3.2, "look": [cx, cy, cz], "az": 30, "el": 16, "dist": 0.85, "lens": 50, "fstop": 4.0, "shift": -0.16},
             {"t": 7.4, "look": [cx, cy, cz], "az": -20, "el": 20, "dist": 0.80, "lens": 50, "fstop": 4.0, "shift": -0.16},
             {"t": 8.0, "look": m2, "az": -40, "el": 14, "dist": md, "lens": 85, "fstop": 2.0, "shift": -0.12},
