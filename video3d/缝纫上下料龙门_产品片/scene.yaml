@@ -1,0 +1,157 @@
+# 第 190 轮：由 tools/site_cases/robot_film.py sewing-loader 生成（数从报告快照读），不要手改
+name: 缝纫上下料龙门_产品片
+slug: sewing-loader-film
+lang: en
+title:
+  zh: 原创案例 B：缝纫车间裁片上下料机器人
+  en: 'Original case B: a cut-piece loader for a sewing shop'
+duration: 12
+fps: 30
+style: cinematic
+samples: 64
+background:
+- 0.003
+- 0.004
+- 0.006
+floor_color: stage
+light_gain: 0.1
+softbox: 0.7
+stage:
+  center:
+  - 1.1
+  - 0.45
+  - 0.55
+  size: 3.4
+models:
+- id: loader
+  use: wqrobot:sewing-loader
+  at:
+  - 0
+  - 0
+  - 0
+  speed: 0.75
+  hold: 0.35
+- id: pick
+  use: box
+  size:
+  - 1.2
+  - 0.8
+  - 0.004
+  at:
+  - 0.6
+  - 0.4
+  - 0.002
+  color: glowamber
+- id: place
+  use: box
+  size:
+  - 0.6
+  - 0.6
+  - 0.004
+  at:
+  - 2.1
+  - 0.9
+  - 0.002
+  color: glowblue
+camera:
+- t: 0.0
+  look:
+  - 0.6
+  - 0.4
+  - 0.35
+  az: -62
+  el: 9
+  dist: 2.6
+  lens: 35
+  fstop: 2.8
+  shift: -0.16
+  follow: 0
+- t: 3.2
+  look:
+  - 1.1
+  - 0.45
+  - 0.45
+  az: -38
+  el: 18
+  dist: 5.4
+  lens: 35
+  fstop: 5.6
+  shift: -0.14
+  follow: 0
+- t: 7.4
+  look:
+  - 1.2
+  - 0.45
+  - 0.45
+  az: 18
+  el: 26
+  dist: 5.6
+  lens: 35
+  fstop: 5.6
+  shift: -0.14
+  follow: 0
+- t: 8.0
+  look:
+  - 1.2
+  - 0.45
+  - 0.2
+  az: 36
+  el: 20
+  dist: 2.6
+  lens: 50
+  fstop: 4.0
+  shift: -0.16
+  follow: 0.85
+- t: 10.4
+  look:
+  - 1.2
+  - 0.45
+  - 0.2
+  az: 52
+  el: 18
+  dist: 2.4
+  lens: 50
+  fstop: 4.0
+  shift: -0.16
+  follow: 0.85
+- t: 12.0
+  look:
+  - 1.1
+  - 0.45
+  - 0.45
+  az: 30
+  el: 22
+  dist: 6.0
+  lens: 35
+  fstop: 5.6
+  shift: -0.14
+  follow: 0
+titles:
+- t:
+  - 0.4
+  - 3.0
+  kicker: Original case B
+  en: A cut-piece loader
+  y: 0.46
+  size: 84
+  sub: Pick, turn 90°, place on the sewing feed table
+- t:
+  - 10.6
+  - 12.0
+  en: Rejected by code. Redesigned.
+  y: 0.44
+  size: 72
+  sub: Built with WenQuest.
+pops:
+- t:
+  - 3.6
+  - 6.6
+  text: 2.96 s
+  y: 0.3
+  sub: One full cycle per piece, against 3 s
+- t:
+  - 8.2
+  - 10.4
+  text: 0.396 mm
+  y: 0.3
+  sub: Frame deflection + repeatability, against ±1 mm · the AI's cantilever failed at 2.59 mm

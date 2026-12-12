@@ -57,7 +57,8 @@ PALETTE = {"body": (0.80, 0.84, 0.88), "joint": (0.22, 0.25, 0.29), "accent": (0
            "hook": (0.93, 0.66, 0.15), "feed": (0.55, 0.36, 0.72), "steel": (0.72, 0.75, 0.78), "shell": (0.86, 0.88, 0.90),
            "wood": (0.62, 0.50, 0.38), "thread": (0.16, 0.45, 0.92), "bobbin": (0.90, 0.40, 0.18), "dark": (0.30, 0.33, 0.37),
            "alu": (0.85, 0.86, 0.87), "alubrushed": (0.72, 0.73, 0.74), "blackplastic": (0.08, 0.08, 0.09),
-           "anodblue": (0.30, 0.38, 0.46), "amber": (0.95, 0.60, 0.10), "stage": (0.02, 0.02, 0.025)}
+           "anodblue": (0.30, 0.38, 0.46), "amber": (0.95, 0.60, 0.10), "stage": (0.02, 0.02, 0.025),
+           "glowamber": (1.0, 0.62, 0.10), "glowblue": (0.25, 0.62, 1.0)}
 MATS = {}
 
 
@@ -169,6 +170,10 @@ class WQRobot:
             ob.parent = self.piv.get(p["b"], root)
             ob.data.materials.append(mat(self.LOOK.get(p["k"], "alu")))
             add_group(f"{mid}.{p['k']}", ob)
+
+    def head(self):
+        """最末端那一层（吸盘 / 末端）的世界位置：镜头跟拍用。"""
+        return self.joints[-1][1].matrix_world.translation.copy()
 
     def update(self, t):
         vals = self.rm.looped(self.motion, t * self.speed, self.hold)
@@ -592,6 +597,11 @@ if STYLE == "cinematic":
 def camera(t):
     keys = SPEC["camera"]
     look = Vector(keyed(keys, t, "look"))
+    if any("follow" in k for k in keys):          # 第 190 轮：跟拍——look 往某个 wqrobot 的末端靠（follow 0–1 的权重）
+        w = keyed(keys, t, "follow")
+        rob = next(o for o in OBJ.values() if isinstance(o, WQRobot))
+        if w > 0:
+            look = look.lerp(rob.head(), w)
     az, el, dist = (math.radians(keyed(keys, t, "az")), math.radians(keyed(keys, t, "el")), keyed(keys, t, "dist"))
     cam.data.lens = keyed(keys, t, "lens") if any("lens" in k for k in keys) else 40
     cam.data.shift_x = keyed(keys, t, "shift") if any("shift" in k for k in keys) else 0.0   # 第 190 轮：主体推到画面一侧、透视不变

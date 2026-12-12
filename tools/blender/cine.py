@@ -33,7 +33,8 @@ PBR = {
     # 第 190 轮（wqrobot:）：铝件、拉丝型材、黑色哑光模组外壳、蓝灰阳极氧化模组、琥珀色吸盘、深色舞台地面
     "alu": ((0.91, 0.92, 0.92), 1.0, 0.16, 0, 0), "alubrushed": ((0.80, 0.81, 0.82), 1.0, 0.28, 0, 0),
     "blackplastic": ((0.012, 0.012, 0.014), 0.0, 0.38, 0.25, 0), "anodblue": ((0.20, 0.30, 0.40), 1.0, 0.30, 0, 0),
-    "amber": ((1.0, 0.55, 0.06), 0.0, 0.30, 0.6, 0), "stage": ((0.0035, 0.0037, 0.0042), 0.0, 0.30, 0.0, 0),
+    "amber": ((1.0, 0.55, 0.06), 0.0, 0.30, 0.6, 0),
+    "glowamber": ((0.20, 0.11, 0.01), 0.0, 0.6, 0, 0.22), "glowblue": ((0.03, 0.10, 0.20), 0.0, 0.6, 0, 0.22), "stage": ((0.0035, 0.0037, 0.0042), 0.0, 0.30, 0.0, 0),
 }
 
 
@@ -109,6 +110,13 @@ def ease(u):
     return u * u * (3 - 2 * u)
 
 
+def sub_band(d, x, y, text, f, al, s):
+    """第 190 轮：小字下面垫一条半透明深色底，任何背景上都看得清。"""
+    l, tp, r, b = d.textbbox((x, y), text, font=f, anchor="ls")
+    d.rounded_rectangle([l - 12 * s, tp - 9 * s, r + 12 * s, b + 9 * s], radius=6 * s, fill=(6, 9, 12, int(al * 0.62)))
+    d.text((x, y), text, font=f, fill=(226, 232, 238, al), anchor="ls")
+
+
 def hud(img, t, spec, W, H):
     """电影式叠字：字幕（配音的中英文）、中央大字、数字弹出、闪白、片尾标识。"""
     s = H / 1080
@@ -133,9 +141,11 @@ def hud(img, t, spec, W, H):
             d.text((W / 2, y), v.get("zh") or v.get("en", ""), font=font(FONT_M, 46, H), fill=(255, 255, 255, al), anchor="ma")
             d.text((W / 2, y + 66 * s), v.get("en", "") if v.get("zh") else "", font=font(FONT_R, 28, H), fill=(200, 210, 222, al), anchor="ma")
     en = spec.get("lang") == "en"
-    if en:   # 左侧渐暗（字压得住亮处），越往右越透明
+    if en:   # 左侧渐暗（字压得住亮处），越往右越透明；英文字画在单独一层，后面加柔和投影
         for x in range(0, int(W * 0.6), 2):
             d.rectangle([x, 0, x + 2, H], fill=(0, 0, 0, int(120 * (1 - x / (W * 0.6)) ** 1.6)))
+        txt = Image.new("RGBA", base.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(txt)
     for p in spec.get("pops", []):
         a, b = p["t"]
         if a <= t < b:
@@ -146,7 +156,7 @@ def hud(img, t, spec, W, H):
                 x, y = W * p.get("x", 0.07), H * p.get("y", 0.66) + 30 * s * (1 - ease(u * 1.4))
                 d.text((x, y), p["text"], font=font(EN_B, p.get("size", 110), H), fill=(*tuple(p.get("color", (255, 196, 64))), al), anchor="ls")
                 if p.get("sub"):
-                    d.text((x + 4 * s, y + 46 * s), p["sub"], font=font(EN_R, 30, H), fill=(214, 222, 230, al), anchor="ls")
+                    sub_band(d, x + 4 * s, y + 46 * s, p["sub"], font(EN_R, 30, H), al, s)
                 continue
             size = p.get("size", 120) * max(0.3, k)
             x, y = W * p.get("x", 0.5), H * p.get("y", 0.4)
@@ -166,7 +176,7 @@ def hud(img, t, spec, W, H):
                            fill=(242, 183, 5, al), anchor="ls")
                 d.text((x, y), p["en"], font=font(EN_B, sz, H), fill=(255, 255, 255, al), anchor="ls")
                 if p.get("sub"):
-                    d.text((x + 3 * s, y + 52 * s), p["sub"], font=font(EN_L, 32, H), fill=(200, 212, 224, al), anchor="ls")
+                    sub_band(d, x + 3 * s, y + 52 * s, p["sub"], font(EN_L, 32, H), al, s)
                 continue
             d.text((W / 2, H * p.get("y", 0.42)), p["zh"], font=font(FONT_B, p.get("size", 96), H), fill=(255, 255, 255, al), anchor="mm")
             if p.get("en"):
@@ -174,6 +184,10 @@ def hud(img, t, spec, W, H):
                        fill=(190, 205, 220, al), anchor="mm")
     if en:
         d.text((W - 40 * s, 40 * s), "WenQuest", font=font(EN_R, 24, H), fill=(255, 255, 255, 120), anchor="ra")
+        from PIL import ImageFilter
+        sh = Image.new("RGBA", base.size, (0, 0, 0, 0))
+        sh.putalpha(txt.getchannel("A").filter(ImageFilter.GaussianBlur(10 * s)).point(lambda v: int(v * 0.85)))
+        lay = Image.alpha_composite(Image.alpha_composite(lay, sh), txt)
     else:
         d.text((W - 40 * s, 40 * s), "问渠 WenQuest", font=font(FONT_M, 24, H), fill=(255, 255, 255, 110), anchor="ra")
     return Image.alpha_composite(base, lay).convert("RGB")

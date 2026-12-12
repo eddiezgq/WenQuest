@@ -22,7 +22,7 @@ def grab(md: str, pat: str) -> str:
     m = re.search(pat, md)
     if not m:
         raise SystemExit(f"报告里找不到：{pat}")
-    return m.group(1)
+    return m.group(1) if m.re.groups == 1 else m.groups()
 
 
 def teaching_arm() -> tuple[str, dict]:
@@ -40,7 +40,7 @@ def teaching_arm() -> tuple[str, dict]:
         "models": [{"id": "arm", "use": "wqrobot:teaching-arm", "at": [0, 0, 0], "speed": 1.0, "hold": 0.6}],
         "softbox": 1.0,
         "camera": [   # shift：镜头平移把机器推到画面右侧，左边留给字
-            {"t": 0.0, "look": [0.02, 0.0, 0.22], "az": 64, "el": 6, "dist": 1.0, "lens": 50, "fstop": 2.8, "shift": -0.20},
+            {"t": 0.0, "look": [0.06, 0.0, 0.26], "az": 64, "el": 6, "dist": 1.3, "lens": 50, "fstop": 2.8, "shift": -0.20},
             {"t": 3.0, "look": [0.08, 0.0, 0.26], "az": 40, "el": 10, "dist": 1.75, "lens": 50, "fstop": 4.0, "shift": -0.17},
             {"t": 7.2, "look": [0.08, 0.0, 0.30], "az": -24, "el": 15, "dist": 1.7, "lens": 50, "fstop": 5.6, "shift": -0.15},
             {"t": 8.0, "look": [0.02, 0.0, 0.18], "az": -48, "el": 12, "dist": 0.75, "lens": 85, "fstop": 4.0, "shift": -0.20},
@@ -53,16 +53,59 @@ def teaching_arm() -> tuple[str, dict]:
             {"t": [10.6, 12.0], "en": "Specified by AI.", "y": 0.44, "size": 80, "sub": "Checked by code. Built with WenQuest."},
         ],
         "pops": [
-            {"t": [3.6, 6.6], "text": f"{mass} kg", "sub": f"Full 3D assembly · {clash} interferences · {fea} brackets through FEA"},
-            {"t": [8.2, 10.4], "text": f"{j2} N·m", "sub": "Peak shoulder torque, re-checked on the real assembly"},
+            {"t": [3.6, 6.6], "text": f"{mass} kg", "y": 0.30, "sub": f"Full 3D assembly · {clash} interferences · {fea} brackets through FEA"},
+            {"t": [8.2, 10.4], "text": f"{j2} N·m", "y": 0.30, "sub": "Peak shoulder torque, re-checked on the real assembly"},
         ],
     }
     return "教学机械臂_产品片", scene
 
 
+def sewing_loader() -> tuple[str, dict]:
+    md = (HERE / "robots/sewing-loader/report.md").read_text(encoding="utf-8")
+    rej = (HERE / "robots/sewing-loader/rejected.md").read_text(encoding="utf-8")
+    err, req = grab(md, r"= ([\d.]+) mm，要求 (±[\d.]+) mm")
+    cant = grab(next(ln for ln in rej.splitlines() if "变形 不通过" in ln), r"= ([\d.]+) mm，要求 ±")
+    cyc, cyc_req = grab(md, r"停留 ([\d.]+) s，要求 ≤ ([\d.]+) s")
+    # 取料区、放料区（报告：取料区四角 (0, 0)–(1200, 800)，放料点 (2100, 900)；放料区按 600 mm 见方画），米
+    x0, y0, x1, y1 = (float(v) / 1000 for v in re.search(r"取料区四角 \((\d+), (\d+)\)–\((\d+), (\d+)\)", md).groups())
+    px, py = (float(v) / 1000 for v in re.search(r"放料点 \((\d+), (\d+)\)", md).groups())
+    scene = {
+        "name": "缝纫上下料龙门_产品片", "slug": "sewing-loader-film", "lang": "en",
+        "title": {"zh": "原创案例 B：缝纫车间裁片上下料机器人", "en": "Original case B: a cut-piece loader for a sewing shop"},
+        "duration": 12, "fps": 30, "style": "cinematic", "samples": 64,
+        "background": [0.003, 0.004, 0.006], "floor_color": "stage", "light_gain": 0.10, "softbox": 0.7,
+        "stage": {"center": [1.1, 0.45, 0.55], "size": 3.4},
+        "models": [
+            {"id": "loader", "use": "wqrobot:sewing-loader", "at": [0, 0, 0], "speed": 0.75, "hold": 0.35},
+            {"id": "pick", "use": "box", "size": [x1 - x0, y1 - y0, 0.004], "at": [(x0 + x1) / 2, (y0 + y1) / 2, 0.002], "color": "glowamber"},
+            {"id": "place", "use": "box", "size": [0.6, 0.6, 0.004], "at": [px, py, 0.002], "color": "glowblue"},
+        ],
+        "camera": [
+            {"t": 0.0, "look": [0.6, 0.4, 0.35], "az": -62, "el": 9, "dist": 2.6, "lens": 35, "fstop": 2.8, "shift": -0.16, "follow": 0},
+            {"t": 3.2, "look": [1.1, 0.45, 0.45], "az": -38, "el": 18, "dist": 5.4, "lens": 35, "fstop": 5.6, "shift": -0.14, "follow": 0},
+            {"t": 7.4, "look": [1.2, 0.45, 0.45], "az": 18, "el": 26, "dist": 5.6, "lens": 35, "fstop": 5.6, "shift": -0.14, "follow": 0},
+            {"t": 8.0, "look": [1.2, 0.45, 0.20], "az": 36, "el": 20, "dist": 2.6, "lens": 50, "fstop": 4.0, "shift": -0.16, "follow": 0.85},
+            {"t": 10.4, "look": [1.2, 0.45, 0.20], "az": 52, "el": 18, "dist": 2.4, "lens": 50, "fstop": 4.0, "shift": -0.16, "follow": 0.85},
+            {"t": 12.0, "look": [1.1, 0.45, 0.45], "az": 30, "el": 22, "dist": 6.0, "lens": 35, "fstop": 5.6, "shift": -0.14, "follow": 0},
+        ],
+        "titles": [
+            {"t": [0.4, 3.0], "kicker": "Original case B", "en": "A cut-piece loader", "y": 0.46, "size": 84,
+             "sub": "Pick, turn 90°, place on the sewing feed table"},
+            {"t": [10.6, 12.0], "en": "Rejected by code. Redesigned.", "y": 0.44, "size": 72,
+             "sub": "Built with WenQuest."},
+        ],
+        "pops": [
+            {"t": [3.6, 6.6], "text": f"{cyc} s", "y": 0.30, "sub": f"One full cycle per piece, against {cyc_req} s"},
+            {"t": [8.2, 10.4], "text": f"{err} mm", "y": 0.30,
+             "sub": f"Frame deflection + repeatability, against {req} mm · the AI's cantilever failed at {cant} mm"},
+        ],
+    }
+    return "缝纫上下料龙门_产品片", scene
+
+
 def main():
     slug = sys.argv[1]
-    name, scene = {"teaching-arm": teaching_arm}[slug]()
+    name, scene = {"teaching-arm": teaching_arm, "sewing-loader": sewing_loader}[slug]()
     d = ROOT / "video3d" / name
     d.mkdir(parents=True, exist_ok=True)
     head = f"# 第 190 轮：由 tools/site_cases/robot_film.py {slug} 生成（数从报告快照读），不要手改\n"
