@@ -1,0 +1,100 @@
+{
+ "initial": {
+  "j1_x": 0.0,
+  "j2_y": 0.0,
+  "j3_z": -50.0,
+  "j4_c": 0.0
+ },
+ "drives": [
+  {
+   "joint": "j1_x",
+   "kind": "path",
+   "segments": [
+    {
+     "to": 2100.0,
+     "t0_s": 0.32,
+     "t1_s": 1.24,
+     "accel_ratio": 0.25
+    },
+    {
+     "to": 0.0,
+     "t0_s": 1.8,
+     "t1_s": 2.72,
+     "accel_ratio": 0.25
+    }
+   ]
+  },
+  {
+   "joint": "j2_y",
+   "kind": "path",
+   "segments": [
+    {
+     "to": 900.0,
+     "t0_s": 0.32,
+     "t1_s": 1.24,
+     "accel_ratio": 0.25
+    },
+    {
+     "to": 0.0,
+     "t0_s": 1.8,
+     "t1_s": 2.72,
+     "accel_ratio": 0.25
+    }
+   ]
+  },
+  {
+   "joint": "j3_z",
+   "kind": "path",
+   "segments": [
+    {
+     "to": 80.0,
+     "t0_s": 0.0,
+     "t1_s": 0.24,
+     "accel_ratio": 0.25
+    },
+    {
+     "to": -50.0,
+     "t0_s": 1.24,
+     "t1_s": 1.48,
+     "accel_ratio": 0.25
+    },
+    {
+     "to": 80.0,
+     "t0_s": 1.56,
+     "t1_s": 1.8,
+     "accel_ratio": 0.25
+    },
+    {
+     "to": -50.0,
+     "t0_s": 2.72,
+     "t1_s": 2.96,
+     "accel_ratio": 0.25
+    }
+   ]
+  },
+  {
+   "joint": "j4_c",
+   "kind": "path",
+   "segments": [
+    {
+     "to": 90.0,
+     "t0_s": 0.32,
+     "t1_s": 1.24,
+     "accel_ratio": 0.25
+    },
+    {
+     "to": 0.0,
+     "t0_s": 1.8,
+     "t1_s": 2.72,
+     "accel_ratio": 0.25
+    }
+   ]
+  }
+ ],
+ "source": {
+  "repo": "eddiezgq/freecad-ai-parts",
+  "path": "examples/robots/sewing-loader-xyz-bridge/out/build-result.json",
+  "key": "cycle",
+  "commit": "dd21e4d"
+ }
+}

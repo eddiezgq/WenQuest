@@ -1,0 +1,57 @@
+{
+ "initial": {
+  "j1": 0.0,
+  "j2": 89.5087,
+  "j3": 1.2126,
+  "j4": -32.2811,
+  "j5": 0.0
+ },
+ "drives": [
+  {
+   "joint": "j1",
+   "kind": "move",
+   "to": 90.0,
+   "t0_s": 0.2,
+   "t1_s": 2.1999999999999993,
+   "accel_ratio": 0.25
+  },
+  {
+   "joint": "j2",
+   "kind": "move",
+   "to": -0.4913,
+   "t0_s": 0.2,
+   "t1_s": 2.1999999999999993,
+   "accel_ratio": 0.25
+  },
+  {
+   "joint": "j3",
+   "kind": "move",
+   "to": 91.2126,
+   "t0_s": 0.2,
+   "t1_s": 2.1999999999999993,
+   "accel_ratio": 0.25
+  },
+  {
+   "joint": "j4",
+   "kind": "move",
+   "to": 57.7189,
+   "t0_s": 0.2,
+   "t1_s": 2.1999999999999993,
+   "accel_ratio": 0.25
+  },
+  {
+   "joint": "j5",
+   "kind": "move",
+   "to": 90.0,
+   "t0_s": 0.2,
+   "t1_s": 2.1999999999999993,
+   "accel_ratio": 0.25
+  }
+ ],
+ "source": {
+  "repo": "eddiezgq/freecad-ai-parts",
+  "path": "examples/robots/teaching-arm/out/build-result.json",
+  "key": "duty",
+  "commit": "dd21e4d"
+ }
+}

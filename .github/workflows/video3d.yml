@@ -53,7 +53,7 @@ jobs:
           cache-dependency-path: tools/blender/requirements.txt
       - name: Blender（bpy）、字体
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk libegl1 libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-inter libegl1 libxkbcommon0 libsm6 libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 > /dev/null
           pip install -q -r tools/blender/requirements.txt
           python -m playwright install --with-deps chromium > /dev/null   # 场景用到网页虚拟实验时，运动从实验页里取
       - name: 渲染第 ${{ matrix.k }} 份

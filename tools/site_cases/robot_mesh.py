@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-import FreeCAD  # noqa: F401  (FreeCAD 自带 Python)
+import FreeCAD
 import Import
 import MeshPart
 
@@ -32,7 +32,10 @@ def joints_of(concept: dict) -> list[dict]:
     return ch["joints"]
 
 
-def main(slug: str, step: str, cad_json: str, concept_json: str) -> None:
+FINE = (0.08, 0.12)   # 电影渲染用的细网格（近景不出棱面）：弦高 mm、角度 rad；坐标取 0.01 mm 整数，gzip
+
+
+def main(slug: str, step: str, cad_json: str, concept_json: str, fine: bool = False) -> None:
     cad = json.loads(Path(cad_json).read_text(encoding="utf-8"))
     concept = json.loads(Path(concept_json).read_text(encoding="utf-8"))
     parts = parts_of(cad)
@@ -49,11 +52,11 @@ def main(slug: str, step: str, cad_json: str, concept_json: str) -> None:
             if abs(sh.Volume - v_expect) > 0.03 * v_expect:
                 raise SystemExit(f"{p['name']}：实体体积 {sh.Volume:.0f} 与质量算出的 {v_expect:.0f} mm³ 差太多，顺序可能错了")
             checked += 1
-        lin, ang = TOL[slug]
+        lin, ang = FINE if fine else TOL[slug]
         m = MeshPart.meshFromShape(Shape=sh, LinearDeflection=lin, AngularDeflection=ang, Relative=False)
         v, f = m.Topology
         out_parts.append({"n": p["name"], "k": p.get("kind") or p.get("group"), "b": p["body"],
-                          "v": [round(c * 10) for pt in v for c in (pt.x, pt.y, pt.z)],
+                          "v": [round(c * (100 if fine else 10)) for pt in v for c in (pt.x, pt.y, pt.z)],
                           "i": [k for tri in f for k in tri],
                           "c": [round(c, 1) for c in (sh.BoundBox.Center.x, sh.BoundBox.Center.y, sh.BoundBox.Center.z)]})
     # 关节：零位时各坐标系与世界平行，全局原点 = 父关节原点 + 本关节 origin_mm（方案里的约定）
@@ -74,13 +77,18 @@ def main(slug: str, step: str, cad_json: str, concept_json: str) -> None:
         if slug == "sewing-loader" and j["type"] == "revolute" and kids:
             j["origin"][0] = round(sum(p["c"][0] for p in kids) / len(kids), 1)
             j["origin"][1] = round(sum(p["c"][1] for p in kids) / len(kids), 1)
-    res = {"format": "wq-robot-mesh/1", "slug": slug, "scale": 0.1, "parts": out_parts, "joints": js,
+    res = {"format": "wq-robot-mesh/1", "slug": slug, "scale": 0.01 if fine else 0.1, "parts": out_parts, "joints": js,
            "source": {"step": Path(step).name, "parts_checked_by_volume": checked}}
-    dst = Path(__file__).resolve().parent / "assets" / f"{slug}.robot.json"
-    dst.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    dst = Path(__file__).resolve().parent / "assets" / f"{slug}.robot{'.fine.json.gz' if fine else '.json'}"
+    txt = json.dumps(res, ensure_ascii=False, separators=(",", ":"))
+    if fine:
+        import gzip
+        dst.write_bytes(gzip.compress(txt.encode("utf-8"), 9, mtime=0))
+    else:
+        dst.write_text(txt, encoding="utf-8")
     tris = sum(len(p["i"]) // 3 for p in out_parts)
     print(f"{dst.name}: {len(out_parts)} 个零件（{checked} 个按体积核对顺序），{tris} 个三角形，{dst.stat().st_size // 1024} KB")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:5], fine="--fine" in sys.argv)

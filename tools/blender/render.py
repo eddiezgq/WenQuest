@@ -55,7 +55,9 @@ PALETTE = {"body": (0.80, 0.84, 0.88), "joint": (0.22, 0.25, 0.29), "accent": (0
            "table": (0.70, 0.66, 0.60), "belt": (0.25, 0.27, 0.30), "frame": (0.55, 0.58, 0.62), "floor": (1.0, 1.0, 0.98),
            "motor": (0.85, 0.22, 0.18), "gear": (0.95, 0.75, 0.20), "needle": (0.20, 0.47, 0.80), "takeup": (0.20, 0.62, 0.38),
            "hook": (0.93, 0.66, 0.15), "feed": (0.55, 0.36, 0.72), "steel": (0.72, 0.75, 0.78), "shell": (0.86, 0.88, 0.90),
-           "wood": (0.62, 0.50, 0.38), "thread": (0.16, 0.45, 0.92), "bobbin": (0.90, 0.40, 0.18), "dark": (0.30, 0.33, 0.37)}
+           "wood": (0.62, 0.50, 0.38), "thread": (0.16, 0.45, 0.92), "bobbin": (0.90, 0.40, 0.18), "dark": (0.30, 0.33, 0.37),
+           "alu": (0.85, 0.86, 0.87), "alubrushed": (0.72, 0.73, 0.74), "blackplastic": (0.08, 0.08, 0.09),
+           "anodblue": (0.30, 0.38, 0.46), "amber": (0.95, 0.60, 0.10), "stage": (0.02, 0.02, 0.025)}
 MATS = {}
 
 
@@ -123,6 +125,59 @@ def empty(name, loc, parent=None):
     e.parent, e.location = parent, Vector(loc)
     return e
 
+
+class WQRobot:
+    """wqrobot:<案例> —— 零件库重跑出来的整机（问渠 CAD 的 STEP 三角化，tools/site_cases/assets/<案例>.robot.fine.json.gz；第 190 轮）。
+    每个运动体一层，关节按方案里的轴线转 / 移；运动取 tools/site_cases/robots/<案例>/motion.json 里校核用的那段（程序算好的
+    梯形速度曲线，robot_motion.py），来回播放，不手调。at：放在场景里的位置（米），speed：播放速度倍数。"""
+    LOOK = {"actuator": "blackplastic", "bracket": "alu", "made": "alu", "link": "alu", "frame": "alubrushed",
+            "module": "anodblue", "gripper": "amber"}
+
+    def __init__(self, mid, slug, m):
+        import gzip
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "site_cases"))
+        import robot_motion
+        self.rm, self.motion = robot_motion, robot_motion.load(slug)
+        self.speed, self.hold = m.get("speed", 1.0), m.get("hold", 0.6)
+        src = Path(__file__).resolve().parents[2] / "tools" / "site_cases" / "assets" / f"{slug}.robot.fine.json.gz"
+        d = json.loads(gzip.decompress(src.read_bytes()))
+        k = d["scale"] * 0.001                                      # 0.01 mm 整数 → 米
+        root = empty(mid, tuple(m.get("at", (0, 0, 0))))
+        self.piv, at = {"base": root}, {"base": (0.0, 0.0, 0.0)}
+        self.joints = []
+        for j in d["joints"]:
+            po = at.get(j["parent"], (0, 0, 0))
+            o = tuple(x * 0.001 for x in j["origin"])
+            e = empty(f"{mid}.{j['id']}", tuple(o[i] - po[i] for i in range(3)), self.piv.get(j["parent"], root))
+            e.rotation_mode = "AXIS_ANGLE"
+            self.piv[j["child"]], at[j["child"]] = e, o
+            self.joints.append((j, e, Vector(e.location)))
+        for p in d["parts"]:
+            v = p["v"]
+            o = at.get(p["b"], (0, 0, 0))
+            verts = [(v[i] * k - o[0], v[i + 1] * k - o[1], v[i + 2] * k - o[2]) for i in range(0, len(v), 3)]
+            tris = [tuple(p["i"][i:i + 3]) for i in range(0, len(p["i"]), 3)]
+            me = bpy.data.meshes.new(p["n"])
+            me.from_pydata(verts, [], tris)
+            me.update()
+            for poly in me.polygons:
+                poly.use_smooth = True
+            if hasattr(me, "set_sharp_from_angle"):                 # 圆柱面光滑、棱边锐利
+                me.set_sharp_from_angle(angle=math.radians(32))
+            ob = bpy.data.objects.new(p["n"], me)
+            sc.collection.objects.link(ob)
+            ob.parent = self.piv.get(p["b"], root)
+            ob.data.materials.append(mat(self.LOOK.get(p["k"], "alu")))
+            add_group(f"{mid}.{p['k']}", ob)
+
+    def update(self, t):
+        vals = self.rm.looped(self.motion, t * self.speed, self.hold)
+        for j, e, home in self.joints:
+            x = vals.get(j["id"], 0.0)
+            if j["type"] == "revolute":
+                e.rotation_axis_angle = (math.radians(x), *j["axis"])
+            else:
+                e.location = home + Vector(j["axis"]) * (x * 0.001)
 
 Y90, X90 = (math.pi / 2, 0, 0), (0, math.pi / 2, 0)
 
@@ -459,6 +514,8 @@ for m in SPEC["models"]:
     elif use == "gen:sewdesign":                  # 第 56 轮：缝纫机设计软件里这一台设计的零件（尺寸、运动由计算核心给）
         from sewdesign import SewDesign
         OBJ[mid] = SewDesign(mid, m, bpy, mat, add_group, Matrix, Vector)
+    elif use.startswith("wqrobot:"):             # 第 190 轮：零件库重跑出来的整机（问渠 CAD 的 STEP）
+        OBJ[mid] = WQRobot(mid, use[8:], m)
     elif use == "item":
         OBJ[mid] = Item(mid, m)
     elif use in ("box", "cyl"):
@@ -466,7 +523,7 @@ for m in SPEC["models"]:
     else:
         raise SystemExit(f"不认识的模型：{use}（只能用已有模型，见 场景格式.md）")
 if SPEC.get("floor", True):
-    mesh("box", (40, 40, 0.02), (0, 0, -0.01 + SPEC.get("floor_z", 0)), color="floor")
+    mesh("box", (40, 40, 0.02), (0, 0, -0.01 + SPEC.get("floor_z", 0)), color=SPEC.get("floor_color", "floor"))
 
 # ------------------------------------------------------------------ 运动
 PATHS = {}
@@ -537,6 +594,7 @@ def camera(t):
     look = Vector(keyed(keys, t, "look"))
     az, el, dist = (math.radians(keyed(keys, t, "az")), math.radians(keyed(keys, t, "el")), keyed(keys, t, "dist"))
     cam.data.lens = keyed(keys, t, "lens") if any("lens" in k for k in keys) else 40
+    cam.data.shift_x = keyed(keys, t, "shift") if any("shift" in k for k in keys) else 0.0   # 第 190 轮：主体推到画面一侧、透视不变
     pos = look + dist * Vector((math.cos(el) * math.sin(az), -math.cos(el) * math.cos(az), math.sin(el)))
     cam.location = pos
     cam.rotation_euler = (look - pos).to_track_quat("-Z", "Y").to_euler()
@@ -729,7 +787,7 @@ def pose_at(t):
         if isinstance(o, Arm6) and mid in PATHS:
             p, g = PATHS[mid](t)
             o.set(p, g)
-        if isinstance(o, (Conveyor, Seam)):
+        if isinstance(o, (Conveyor, Seam, WQRobot)):
             o.update(t)
     bpy.context.view_layer.update()
     for mid, o in OBJ.items():
