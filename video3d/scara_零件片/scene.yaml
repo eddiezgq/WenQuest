@@ -33,7 +33,7 @@ models:
   - 62
   - 0
   - 0
-  spin: 10
+  spin: 0
   look: alu
 camera:
 - t: 0.0
@@ -41,7 +41,7 @@ camera:
   - 0.0
   - 0.0
   - 0.07
-  az: 62
+  az: 28
   el: 12
   dist: 1.1
   lens: 50
@@ -52,9 +52,9 @@ camera:
   - 0.0
   - 0.0
   - 0.07
-  az: 30
+  az: 18
   el: 16
-  dist: 0.85
+  dist: 1.1475
   lens: 50
   fstop: 4.0
   shift: -0.16
@@ -63,9 +63,9 @@ camera:
   - 0.0
   - 0.0
   - 0.07
-  az: -20
+  az: -14
   el: 20
-  dist: 0.8
+  dist: 1.08
   lens: 50
   fstop: 4.0
   shift: -0.16
@@ -74,17 +74,17 @@ camera:
   - -0.05
   - 0.0
   - 0.09
-  az: -40
+  az: -18
   el: 14
-  dist: 0.55
+  dist: 0.8
   lens: 85
   fstop: 2.0
   shift: -0.12
-- t: 10.4
+- t: 10.2
   look: *id001
-  az: -58
+  az: -28
   el: 12
-  dist: 0.5115000000000001
+  dist: 0.7440000000000001
   lens: 85
   fstop: 2.0
   shift: -0.12
@@ -93,12 +93,12 @@ camera:
   - 0.0
   - 0.0
   - 0.07
-  az: -30
+  az: -8
   el: 18
-  dist: 0.95
+  dist: 1.2825
   lens: 50
   fstop: 5.6
-  shift: -0.16
+  shift: -0.25
 titles:
 - t:
   - 0.4

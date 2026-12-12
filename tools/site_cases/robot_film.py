@@ -113,8 +113,8 @@ PART_LAYOUT = {
         "stage": [0.0, 0.04, 0.06], "size": 0.55,
         "macro": [[-0.10, 0.02, 0.07], [0.07, -0.06, 0.08]]},
     "scara": {"no": "02", "parts": {
-        "SC-ARM1": ([0.0, 0.0, 0.07], [62, 0, 0], 10, "alu")},
-        "stage": [0.0, 0.0, 0.07], "size": 0.45, "macro_dist": 0.55,   # 拓扑优化板是体素台阶边：不贴近拍
+        "SC-ARM1": ([0.0, 0.0, 0.07], [62, 0, 0], 0, "alu")},   # 单块板：不转，镜头始终在板面前方移动
+        "stage": [0.0, 0.0, 0.07], "size": 0.45, "macro_dist": 0.8, "wide": 1.35, "az": [28, 18, -14, -18, -28, -8],   # 拓扑优化板是体素台阶边：不贴近拍
         "macro": [[0.04, 0.0, 0.08], [-0.05, 0.0, 0.09]]},
     "lockstitch": {"no": "03", "parts": {
         "LS-101": ([-0.15, -0.05, 0.009], [0, 90, 0], 0, "steel"),
@@ -133,6 +133,8 @@ def parts_film(slug: str) -> tuple[str, dict]:
     cx, cy, cz = L["stage"]
     m1, m2 = L["macro"]
     md = L.get("macro_dist", 0.30)
+    wd = L.get("wide", 1.0)   # 中远景距离倍数
+    az = L.get("az", [62, 30, -20, -40, -58, -30])   # 六个镜头的方位角
     scene = {
         "name": f"{slug}_零件片", "slug": f"{slug}-parts-film", "lang": "en",
         "title": {"zh": c["name"][0], "en": c["name"][1]},
@@ -143,12 +145,12 @@ def parts_film(slug: str) -> tuple[str, dict]:
                    for pid, (at, rot, spin, look) in L["parts"].items()],
         "camera": [
             # 片头：中景慢推（不一上来贴近零件：微距在片头字下面会是一片糊的亮斑）
-            {"t": 0.0, "look": [cx, cy, cz], "az": 62, "el": 12, "dist": 1.1, "lens": 50, "fstop": 4.0, "shift": -0.27},
-            {"t": 3.2, "look": [cx, cy, cz], "az": 30, "el": 16, "dist": 0.85, "lens": 50, "fstop": 4.0, "shift": -0.16},
-            {"t": 7.4, "look": [cx, cy, cz], "az": -20, "el": 20, "dist": 0.80, "lens": 50, "fstop": 4.0, "shift": -0.16},
-            {"t": 8.0, "look": m2, "az": -40, "el": 14, "dist": md, "lens": 85, "fstop": 2.0, "shift": -0.12},
-            {"t": 10.4, "look": m2, "az": -58, "el": 12, "dist": md * 0.93, "lens": 85, "fstop": 2.0, "shift": -0.12},
-            {"t": 12.0, "look": [cx, cy, cz], "az": -30, "el": 18, "dist": 0.95, "lens": 50, "fstop": 5.6, "shift": -0.16},
+            {"t": 0.0, "look": [cx, cy, cz], "az": az[0], "el": 12, "dist": 1.1, "lens": 50, "fstop": 4.0, "shift": -0.27},
+            {"t": 3.2, "look": [cx, cy, cz], "az": az[1], "el": 16, "dist": 0.85 * wd, "lens": 50, "fstop": 4.0, "shift": -0.16},
+            {"t": 7.4, "look": [cx, cy, cz], "az": az[2], "el": 20, "dist": 0.80 * wd, "lens": 50, "fstop": 4.0, "shift": -0.16},
+            {"t": 8.0, "look": m2, "az": az[3], "el": 14, "dist": md, "lens": 85, "fstop": 2.0, "shift": -0.12},
+            {"t": 10.2, "look": m2, "az": az[4], "el": 12, "dist": md * 0.93, "lens": 85, "fstop": 2.0, "shift": -0.12},
+            {"t": 12.0, "look": [cx, cy, cz], "az": az[5], "el": 18, "dist": 0.95 * wd, "lens": 50, "fstop": 5.6, "shift": -0.25},
         ],
         "titles": [
             {"t": [0.4, 3.0], "kicker": f"Digital factory · case {L['no']}", "en": c["name"][1], "y": 0.46, "size": 80,
