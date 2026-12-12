@@ -70,7 +70,8 @@ STORY_JS = (HERE / "story.js").read_text(encoding="utf-8")
 def head(title_zh, title_en, three_src, preview):
     t = f"{title_zh} · 问渠典型应用"
     shell = "" if preview else (
-        '<!doctype html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n'
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<script>try{if(localStorage.getItem("wq-site-lang2")==="zh")document.documentElement.lang="zh-CN"}catch(e){}</script>\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
         '<link rel="icon" href="../favicon.svg" type="image/svg+xml">\n'
         f'<meta name="description" content="{html.escape(title_en)} — WenQuest digital factory case.">\n')

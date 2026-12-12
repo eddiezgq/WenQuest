@@ -34,34 +34,44 @@
       b.replaceWith(f);
     });
   }
+  // 第 190 轮：中英各一套卡片——英文模式只放英文播放列表（pop_en、sew_en），不再露出中文标题；切换语言不用重画
+  function sets(zh, en) {
+    return '<div class="vset" data-zh>' + zh + '</div><div class="vset" data-en>' + en + '</div>';
+  }
+  function byDate(a, b) { return a.date < b.date ? 1 : -1; }
+  function sewPick(pool, pinned, latest, all, en) {
+    var pub = {}; pool.forEach(function (v) { pub[v.id] = v; });
+    if (all) return pool.slice().sort(byDate);
+    var shown = [], used = {};
+    (pinned || []).forEach(function (p) {
+      var ids = (en ? [p.yt_en, p.yt] : [p.yt, p.yt_zh, p.yt_en]).filter(Boolean);
+      for (var i = 0; i < ids.length; i++) {
+        if (pub[ids[i]]) { shown.push(Object.assign({}, pub[ids[i]], { bv: en ? '' : p.bv })); used[ids[i]] = 1; return; }
+      }
+    });
+    pool.slice().sort(byDate).filter(function (v) { return !used[v.id]; })
+      .slice(0, Math.max(latest || 1, 3 - shown.length)).forEach(function (v) { shown.push(v); });
+    return shown;
+  }
+  function cards(list, ch) { return list.length ? list.map(function (v) { return card(v); }).join('') : empty(ch); }
   function render(o) {
+    if (!document.getElementById('wq-vset-css')) {
+      var st = document.createElement('style'); st.id = 'wq-vset-css'; st.textContent = '.vset{display:contents}';
+      document.head.appendChild(st);
+    }
     fetch('/data/videos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; }).then(function (d) {
       var L = (d && d.lists) || {}, ch = (d && d.channel) || '';
       var pz = L.pop_zh || [], pe = L.pop_en || [], sz = L.sew_zh || [], se = L.sew_en || [];
       if (o.pop) {
-        var n = o.popN || 0, list = [];
-        if (n) { list = pz.slice(0, n).concat(pe.slice(0, n)); }
-        else { list = pz.concat(pe).sort(function (a, b) { return a.date < b.date ? 1 : -1; }); }
-        o.pop.innerHTML = list.length ? list.map(function (v) { return card(v); }).join('') : empty(ch);
+        var n = o.popN || 0;
+        var zl = n ? pz.slice(0, n).concat(pe.slice(0, n)) : pz.concat(pe).sort(byDate);
+        var el = n ? pe.slice(0, 2 * n) : pe.slice().sort(byDate);
+        o.pop.innerHTML = sets(cards(zl, ch), cards(el, ch));
         wire(o.pop);
       }
       if (o.sew) {
-        var pub = {}; sz.concat(se).forEach(function (v) { pub[v.id] = v; });
-        var shown = [], used = {};
-        if (!o.all) {
-          (o.pinned || []).forEach(function (p) {
-            var ids = [p.yt, EN() ? p.yt_en : p.yt_zh, p.yt_zh, p.yt_en].filter(Boolean);
-            for (var i = 0; i < ids.length; i++) {
-              if (pub[ids[i]]) { shown.push(Object.assign({}, pub[ids[i]], { bv: p.bv })); used[ids[i]] = 1; return; }
-            }
-          });
-          sz.concat(se).sort(function (a, b) { return a.date < b.date ? 1 : -1; })
-            .filter(function (v) { return !used[v.id]; }).slice(0, Math.max(o.sewLatest || 1, 3 - shown.length))
-            .forEach(function (v) { shown.push(v); });
-        } else {
-          shown = sz.concat(se).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-        }
-        o.sew.innerHTML = shown.length ? shown.map(function (v) { return card(v); }).join('') : empty(ch);
+        o.sew.innerHTML = sets(cards(sewPick(sz.concat(se), o.pinned, o.sewLatest, o.all, false), ch),
+                               cards(sewPick(se, o.pinned, o.sewLatest, o.all, true), ch));
         wire(o.sew);
       }
     });

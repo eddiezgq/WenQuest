@@ -91,3 +91,72 @@ def test_non_ascii_links_are_encoded_before_fetching():
     assert lc.iri_to_uri("https://github.com/x/y/blob/main/docs/对标-Adams.md") == \
         "https://github.com/x/y/blob/main/docs/%E5%AF%B9%E6%A0%87-Adams.md"
     assert lc.iri_to_uri("https://a.test/p?q=1&r=2") == "https://a.test/p?q=1&r=2"
+
+
+# ---- 第 190 轮：美国站默认英文；英文模式下看不到中文 ----
+import re as _re
+from html.parser import HTMLParser as _HP
+
+_VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+class _EnText(_HP):
+    """收集英文模式下看得见的文字：data-zh 元素（连同子元素）、script、style、template 里的都不算。"""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.hide, self.out = [], 0, []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in _VOID:
+            return
+        a = dict(attrs)
+        hidden = "data-zh" in a or tag in ("script", "style", "template", "noscript")
+        self.stack.append(hidden)
+        self.hide += hidden
+
+    def handle_endtag(self, tag):
+        if tag in _VOID or not self.stack:
+            return
+        self.hide -= self.stack.pop()
+
+    def handle_data(self, data):
+        if not self.hide:
+            self.out.append(data)
+
+
+def _cjk_in_english(path: Path) -> list[str]:
+    p = _EnText()
+    p.feed(path.read_text(encoding="utf-8"))
+    return _re.findall(r"[一-鿿]+", "".join(p.out))
+
+
+# 品牌字样英文模式下照样显示：名字、校训诗句（旁边有英文）、切换按钮
+_BRAND = {"问渠", "问渠教育", "问渠那得清如许", "为有源头活水来", "中文", "中"}
+
+US_PAGES = ["index.html", "education/index.html", "videos.html"] + [
+    f"cases/{n}.html" for n in ("index", "teaching-arm", "sewing-loader", "scara", "cobot-joint", "lockstitch",
+                                "bearing", "cam", "digital-thread", "video3d")]
+
+
+def test_us_pages_default_to_english_round_190():
+    site = ROOT / "site"
+    for rel in US_PAGES:
+        f = site / rel
+        txt = f.read_text(encoding="utf-8")
+        assert '<html lang="en">' in txt, f"{rel}: 美国站页面源码要写 lang=\"en\"（打开先显示英文）"
+        cjk = [w for w in _cjk_in_english(f) if w not in _BRAND]
+        assert sum(map(len, cjk)) <= 20, f"{rel}: 英文模式下还看得见中文：{cjk[:12]}"
+
+
+def test_robot_report_translations_keep_every_number_round_190():
+    """英文译本不许丢数、改数（多出的只能是 3D、5-axis、step 1 这类把中文数字写成阿拉伯数字的）。"""
+    import collections
+    num = _re.compile(r"-?\d+(?:\.\d+)?(?:e-?\d+)?")
+    for slug in ("teaching-arm", "sewing-loader"):
+        d = ROOT / "tools" / "site_cases" / "robots" / slug
+        zh, en = (d / "report.md").read_text(encoding="utf-8"), (d / "report.en.md").read_text(encoding="utf-8")
+        a, b = collections.Counter(num.findall(zh)), collections.Counter(num.findall(en))
+        assert not (a - b), f"{slug}: 译本少了这些数：{dict(a - b)}"
+        assert set(b - a) <= {"1", "3", "5"}, f"{slug}: 译本多出这些数：{dict(b - a)}"
+        assert zh.count("\n") == en.count("\n"), f"{slug}: 译本行数与原文不同"
