@@ -1,0 +1,142 @@
+# 第 190 轮：由 tools/site_cases/robot_film.py lockstitch 生成（数从报告快照读），不要手改
+name: lockstitch_零件片
+slug: lockstitch-parts-film
+lang: en
+title:
+  zh: 直驱平缝机
+  en: Direct-Drive Lockstitch
+duration: 12
+fps: 30
+style: cinematic
+samples: 64
+background:
+- 0.003
+- 0.004
+- 0.006
+floor_color: stage
+light_gain: 0.22
+softbox: 1.0
+stage:
+  center:
+  - 0.0
+  - 0.02
+  - 0.04
+  size: 0.45
+models:
+- id: LS-101
+  use: wqpart:lockstitch/LS-101
+  at:
+  - -0.15
+  - -0.05
+  - 0.009
+  rot:
+  - 0
+  - 90
+  - 0
+  spin: 0
+  look: steel
+- id: LS-HS
+  use: wqpart:lockstitch/LS-HS
+  at:
+  - 0.1
+  - 0.09
+  - 0.0
+  rot:
+  - 0
+  - 0
+  - 0
+  spin: 10
+  look: alu
+camera:
+- t: 0.0
+  look:
+  - -0.05
+  - -0.05
+  - 0.01
+  az: 58
+  el: 10
+  dist: 0.3
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 3.2
+  look:
+  - 0.0
+  - 0.02
+  - 0.04
+  az: 30
+  el: 16
+  dist: 0.85
+  lens: 50
+  fstop: 4.0
+  shift: -0.16
+- t: 7.4
+  look:
+  - 0.0
+  - 0.02
+  - 0.04
+  az: -20
+  el: 20
+  dist: 0.8
+  lens: 50
+  fstop: 4.0
+  shift: -0.16
+- t: 8.0
+  look: &id001
+  - 0.1
+  - 0.09
+  - 0.03
+  az: -40
+  el: 14
+  dist: 0.3
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 10.4
+  look: *id001
+  az: -58
+  el: 12
+  dist: 0.279
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 12.0
+  look:
+  - 0.0
+  - 0.02
+  - 0.04
+  az: -30
+  el: 18
+  dist: 0.95
+  lens: 50
+  fstop: 5.6
+  shift: -0.16
+titles:
+- t:
+  - 0.4
+  - 3.0
+  kicker: Digital factory · case 03
+  en: Direct-Drive Lockstitch
+  y: 0.46
+  size: 80
+  sub: At 5,000 stitches a minute, how big a motor does the main shaft need?
+- t:
+  - 10.6
+  - 12.0
+  en: From requirement to finished parts.
+  y: 0.44
+  size: 64
+  sub: Built with WenQuest.
+pops:
+- t:
+  - 3.6
+  - 6.6
+  text: 2.82 N·m
+  y: 0.3
+  sub: Peak inertia torque
+- t:
+  - 8.2
+  - 10.4
+  text: 400 W
+  y: 0.3
+  sub: Motor selected

@@ -1,0 +1,154 @@
+# 第 190 轮：由 tools/site_cases/robot_film.py cobot-joint 生成（数从报告快照读），不要手改
+name: cobot-joint_零件片
+slug: cobot-joint-parts-film
+lang: en
+title:
+  zh: 协作机器人关节
+  en: Collaborative Robot Joint
+duration: 12
+fps: 30
+style: cinematic
+samples: 64
+background:
+- 0.003
+- 0.004
+- 0.006
+floor_color: stage
+light_gain: 0.22
+softbox: 1.0
+stage:
+  center:
+  - 0.0
+  - 0.04
+  - 0.06
+  size: 0.55
+models:
+- id: J2-HSG
+  use: wqpart:cobot-joint/J2-HSG
+  at:
+  - -0.1
+  - 0.02
+  - 0.0
+  rot:
+  - 0
+  - 0
+  - 0
+  spin: 9
+  look: alu
+- id: RJ-201
+  use: wqpart:cobot-joint/RJ-201
+  at:
+  - 0.07
+  - -0.06
+  - 0.0
+  rot:
+  - 0
+  - 0
+  - 0
+  spin: -12
+  look: steel
+- id: upper-arm-plate
+  use: wqpart:cobot-joint/upper-arm-plate
+  at:
+  - 0.0
+  - 0.17
+  - 0.085
+  rot:
+  - 90
+  - 0
+  - 0
+  spin: 0
+  look: alu
+camera:
+- t: 0.0
+  look:
+  - -0.1
+  - 0.02
+  - 0.07
+  az: 58
+  el: 10
+  dist: 0.3
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 3.2
+  look:
+  - 0.0
+  - 0.04
+  - 0.06
+  az: 30
+  el: 16
+  dist: 0.85
+  lens: 50
+  fstop: 4.0
+  shift: -0.16
+- t: 7.4
+  look:
+  - 0.0
+  - 0.04
+  - 0.06
+  az: -20
+  el: 20
+  dist: 0.8
+  lens: 50
+  fstop: 4.0
+  shift: -0.16
+- t: 8.0
+  look: &id001
+  - 0.07
+  - -0.06
+  - 0.08
+  az: -40
+  el: 14
+  dist: 0.3
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 10.4
+  look: *id001
+  az: -58
+  el: 12
+  dist: 0.279
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 12.0
+  look:
+  - 0.0
+  - 0.04
+  - 0.06
+  az: -30
+  el: 18
+  dist: 0.95
+  lens: 50
+  fstop: 5.6
+  shift: -0.16
+titles:
+- t:
+  - 0.4
+  - 3.0
+  kicker: Digital factory · case 01
+  en: Collaborative Robot Joint
+  y: 0.46
+  size: 80
+  sub: Can a cobot shoulder joint be built from off-the-shelf parts alone?
+- t:
+  - 10.6
+  - 12.0
+  en: From requirement to finished parts.
+  y: 0.44
+  size: 64
+  sub: Built with WenQuest.
+pops:
+- t:
+  - 3.6
+  - 6.6
+  text: 92.5 N·m
+  y: 0.3
+  sub: Shoulder peak torque
+- t:
+  - 8.2
+  - 10.4
+  text: '12.8'
+  y: 0.3
+  sub: Hollow shaft safety factor

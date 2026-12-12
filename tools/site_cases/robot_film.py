@@ -103,9 +103,72 @@ def sewing_loader() -> tuple[str, dict]:
     return "缝纫上下料龙门_产品片", scene
 
 
+# 数字工厂三个典型应用：它们自己的自制件（零件库演练产出的 STEP），转台展示 + 微距推近；数字取 cases.py 的 facts（第 27 轮起已按
+# freecad-ai-parts examples/apps/out/<应用>/README.md 核对）。layout：零件 id → (位置 米, 初始转角 °, 转速 °/s, 外观)
+PART_LAYOUT = {
+    "cobot-joint": {"no": "01", "parts": {
+        "J2-HSG": ([-0.10, 0.02, 0.0], [0, 0, 0], 9, "alu"),
+        "RJ-201": ([0.07, -0.06, 0.0], [0, 0, 0], -12, "steel"),
+        "upper-arm-plate": ([0.0, 0.17, 0.085], [90, 0, 0], 0, "alu")},
+        "stage": [0.0, 0.04, 0.06], "size": 0.55,
+        "macro": [[-0.10, 0.02, 0.07], [0.07, -0.06, 0.08]]},
+    "scara": {"no": "02", "parts": {
+        "SC-ARM1": ([0.0, 0.0, 0.07], [62, 0, 0], 10, "alu")},
+        "stage": [0.0, 0.0, 0.07], "size": 0.45, "macro_dist": 0.55,   # 拓扑优化板是体素台阶边：不贴近拍
+        "macro": [[0.04, 0.0, 0.08], [-0.05, 0.0, 0.09]]},
+    "lockstitch": {"no": "03", "parts": {
+        "LS-101": ([-0.15, -0.05, 0.009], [0, 90, 0], 0, "steel"),
+        "LS-HS": ([0.10, 0.09, 0.0], [0, 0, 0], 10, "alu")},
+        "stage": [0.0, 0.02, 0.04], "size": 0.45,
+        "macro": [[-0.05, -0.05, 0.01], [0.10, 0.09, 0.03]]},
+}
+
+
+def parts_film(slug: str) -> tuple[str, dict]:
+    import cases
+    c = next(x for x in cases.CASES if x["slug"] == slug)
+    L = PART_LAYOUT[slug]
+    f1, f2 = c["facts"][0], c["facts"][1]
+    unit = lambda f: (" " + (f[2][1] if isinstance(f[2], tuple) else f[2])).rstrip()  # noqa: E731
+    cx, cy, cz = L["stage"]
+    m1, m2 = L["macro"]
+    md = L.get("macro_dist", 0.30)
+    scene = {
+        "name": f"{slug}_零件片", "slug": f"{slug}-parts-film", "lang": "en",
+        "title": {"zh": c["name"][0], "en": c["name"][1]},
+        "duration": 12, "fps": 30, "style": "cinematic", "samples": 64,
+        "background": [0.003, 0.004, 0.006], "floor_color": "stage", "light_gain": 0.22, "softbox": 1.0,
+        "stage": {"center": L["stage"], "size": L["size"]},
+        "models": [{"id": pid, "use": f"wqpart:{slug}/{pid}", "at": at, "rot": rot, "spin": spin, "look": look}
+                   for pid, (at, rot, spin, look) in L["parts"].items()],
+        "camera": [
+            {"t": 0.0, "look": m1, "az": 58, "el": 10, "dist": md, "lens": 85, "fstop": 2.0, "shift": -0.12},
+            {"t": 3.2, "look": [cx, cy, cz], "az": 30, "el": 16, "dist": 0.85, "lens": 50, "fstop": 4.0, "shift": -0.16},
+            {"t": 7.4, "look": [cx, cy, cz], "az": -20, "el": 20, "dist": 0.80, "lens": 50, "fstop": 4.0, "shift": -0.16},
+            {"t": 8.0, "look": m2, "az": -40, "el": 14, "dist": md, "lens": 85, "fstop": 2.0, "shift": -0.12},
+            {"t": 10.4, "look": m2, "az": -58, "el": 12, "dist": md * 0.93, "lens": 85, "fstop": 2.0, "shift": -0.12},
+            {"t": 12.0, "look": [cx, cy, cz], "az": -30, "el": 18, "dist": 0.95, "lens": 50, "fstop": 5.6, "shift": -0.16},
+        ],
+        "titles": [
+            {"t": [0.4, 3.0], "kicker": f"Digital factory · case {L['no']}", "en": c["name"][1], "y": 0.46, "size": 80,
+             "sub": c["title"][1]},
+            {"t": [10.6, 12.0], "en": "From requirement to finished parts.", "y": 0.44, "size": 64, "sub": "Built with WenQuest."},
+        ],
+        "pops": [
+            {"t": [3.6, 6.6], "text": f"{f1[1]}{unit(f1)}", "y": 0.30, "sub": f1[0][1]},
+            {"t": [8.2, 10.4], "text": f"{f2[1]}{unit(f2)}", "y": 0.30, "sub": f2[0][1]},
+        ],
+    }
+    return f"{slug}_零件片", scene
+
+
 def main():
     slug = sys.argv[1]
-    name, scene = {"teaching-arm": teaching_arm, "sewing-loader": sewing_loader}[slug]()
+    if slug in PART_LAYOUT:
+        sys.path.insert(0, str(HERE))
+        name, scene = parts_film(slug)
+    else:
+        name, scene = {"teaching-arm": teaching_arm, "sewing-loader": sewing_loader}[slug]()
     d = ROOT / "video3d" / name
     d.mkdir(parents=True, exist_ok=True)
     head = f"# 第 190 轮：由 tools/site_cases/robot_film.py {slug} 生成（数从报告快照读），不要手改\n"

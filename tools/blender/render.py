@@ -58,7 +58,7 @@ PALETTE = {"body": (0.80, 0.84, 0.88), "joint": (0.22, 0.25, 0.29), "accent": (0
            "wood": (0.62, 0.50, 0.38), "thread": (0.16, 0.45, 0.92), "bobbin": (0.90, 0.40, 0.18), "dark": (0.30, 0.33, 0.37),
            "alu": (0.85, 0.86, 0.87), "alubrushed": (0.72, 0.73, 0.74), "blackplastic": (0.08, 0.08, 0.09),
            "anodblue": (0.30, 0.38, 0.46), "amber": (0.95, 0.60, 0.10), "stage": (0.02, 0.02, 0.025),
-           "glowamber": (1.0, 0.62, 0.10), "glowblue": (0.25, 0.62, 1.0)}
+           "glowamber": (1.0, 0.62, 0.10), "glowblue": (0.25, 0.62, 1.0), "steelpart": (0.75, 0.76, 0.78)}
 MATS = {}
 
 
@@ -183,6 +183,39 @@ class WQRobot:
                 e.rotation_axis_angle = (math.radians(x), *j["axis"])
             else:
                 e.location = home + Vector(j["axis"]) * (x * 0.001)
+
+
+
+class WQPart:
+    """wqpart:<案例>/<零件> —— 零件库演练产出的单个零件（STEP 三角化，tools/site_cases/assets/<案例>.parts.fine.json.gz；第 190 轮）。
+    at：位置（米，零件底面中心）；rot：初始转角（度，x y z）；spin：绕竖直轴慢转（度/秒，转台展示，不是机构运动）。"""
+
+    def __init__(self, mid, ref, m):
+        import gzip
+        case, pid = ref.split("/")
+        src = Path(__file__).resolve().parents[2] / "tools" / "site_cases" / "assets" / f"{case}.parts.fine.json.gz"
+        d = json.loads(gzip.decompress(src.read_bytes()))
+        p = next(x for x in d["parts"] if x["n"] == pid)
+        k = d["scale"] * 0.001
+        v = p["v"]
+        me = bpy.data.meshes.new(pid)
+        me.from_pydata([(v[i] * k, v[i + 1] * k, v[i + 2] * k) for i in range(0, len(v), 3)], [],
+                       [tuple(p["i"][i:i + 3]) for i in range(0, len(p["i"]), 3)])
+        me.update()
+        for poly in me.polygons:
+            poly.use_smooth = True
+        if hasattr(me, "set_sharp_from_angle"):
+            me.set_sharp_from_angle(angle=math.radians(32))
+        self.turn = empty(mid, tuple(m.get("at", (0, 0, 0))))
+        ob = bpy.data.objects.new(pid, me)
+        sc.collection.objects.link(ob)
+        ob.parent = self.turn
+        ob.rotation_euler = tuple(math.radians(a) for a in m.get("rot", (0, 0, 0)))
+        ob.data.materials.append(mat(m.get("look", p["look"])))
+        self.spin, self.yaw0 = m.get("spin", 0.0), math.radians(m.get("yaw", 0.0))
+
+    def update(self, t):
+        self.turn.rotation_euler = (0, 0, self.yaw0 + math.radians(self.spin * t))
 
 Y90, X90 = (math.pi / 2, 0, 0), (0, math.pi / 2, 0)
 
@@ -519,6 +552,8 @@ for m in SPEC["models"]:
     elif use == "gen:sewdesign":                  # 第 56 轮：缝纫机设计软件里这一台设计的零件（尺寸、运动由计算核心给）
         from sewdesign import SewDesign
         OBJ[mid] = SewDesign(mid, m, bpy, mat, add_group, Matrix, Vector)
+    elif use.startswith("wqpart:"):              # 第 190 轮：零件库演练产出的单个零件
+        OBJ[mid] = WQPart(mid, use[7:], m)
     elif use.startswith("wqrobot:"):             # 第 190 轮：零件库重跑出来的整机（问渠 CAD 的 STEP）
         OBJ[mid] = WQRobot(mid, use[8:], m)
     elif use == "item":
@@ -599,7 +634,7 @@ def camera(t):
     look = Vector(keyed(keys, t, "look"))
     if any("follow" in k for k in keys):          # 第 190 轮：跟拍——look 往某个 wqrobot 的末端靠（follow 0–1 的权重）
         w = keyed(keys, t, "follow")
-        rob = next(o for o in OBJ.values() if isinstance(o, WQRobot))
+        rob = next(o for o in OBJ.values() if isinstance(o, WQRobot))   # noqa: F841
         if w > 0:
             look = look.lerp(rob.head(), w)
     az, el, dist = (math.radians(keyed(keys, t, "az")), math.radians(keyed(keys, t, "el")), keyed(keys, t, "dist"))
@@ -797,7 +832,7 @@ def pose_at(t):
         if isinstance(o, Arm6) and mid in PATHS:
             p, g = PATHS[mid](t)
             o.set(p, g)
-        if isinstance(o, (Conveyor, Seam, WQRobot)):
+        if isinstance(o, (Conveyor, Seam, WQRobot, WQPart)):
             o.update(t)
     bpy.context.view_layer.update()
     for mid, o in OBJ.items():

@@ -1,0 +1,130 @@
+# 第 190 轮：由 tools/site_cases/robot_film.py scara 生成（数从报告快照读），不要手改
+name: scara_零件片
+slug: scara-parts-film
+lang: en
+title:
+  zh: SCARA 机器人
+  en: SCARA Robot
+duration: 12
+fps: 30
+style: cinematic
+samples: 64
+background:
+- 0.003
+- 0.004
+- 0.006
+floor_color: stage
+light_gain: 0.22
+softbox: 1.0
+stage:
+  center:
+  - 0.0
+  - 0.0
+  - 0.07
+  size: 0.45
+models:
+- id: SC-ARM1
+  use: wqpart:scara/SC-ARM1
+  at:
+  - 0.0
+  - 0.0
+  - 0.07
+  rot:
+  - 62
+  - 0
+  - 0
+  spin: 10
+  look: alu
+camera:
+- t: 0.0
+  look:
+  - 0.04
+  - 0.0
+  - 0.08
+  az: 58
+  el: 10
+  dist: 0.55
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 3.2
+  look:
+  - 0.0
+  - 0.0
+  - 0.07
+  az: 30
+  el: 16
+  dist: 0.85
+  lens: 50
+  fstop: 4.0
+  shift: -0.16
+- t: 7.4
+  look:
+  - 0.0
+  - 0.0
+  - 0.07
+  az: -20
+  el: 20
+  dist: 0.8
+  lens: 50
+  fstop: 4.0
+  shift: -0.16
+- t: 8.0
+  look: &id001
+  - -0.05
+  - 0.0
+  - 0.09
+  az: -40
+  el: 14
+  dist: 0.55
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 10.4
+  look: *id001
+  az: -58
+  el: 12
+  dist: 0.5115000000000001
+  lens: 85
+  fstop: 2.0
+  shift: -0.12
+- t: 12.0
+  look:
+  - 0.0
+  - 0.0
+  - 0.07
+  az: -30
+  el: 18
+  dist: 0.95
+  lens: 50
+  fstop: 5.6
+  shift: -0.16
+titles:
+- t:
+  - 0.4
+  - 3.0
+  kicker: Digital factory · case 02
+  en: SCARA Robot
+  y: 0.46
+  size: 80
+  sub: The cycle time is set at 0.4 s. Can the parts library deliver it?
+- t:
+  - 10.6
+  - 12.0
+  en: From requirement to finished parts.
+  y: 0.44
+  size: 64
+  sub: Built with WenQuest.
+pops:
+- t:
+  - 3.6
+  - 6.6
+  text: 184 N·m
+  y: 0.3
+  sub: Fast-cycle arm peak
+- t:
+  - 8.2
+  - 10.4
+  text: 46.8 N·m
+  y: 0.3
+  sub: Slow-cycle arm peak
