@@ -160,3 +160,28 @@ def test_robot_report_translations_keep_every_number_round_190():
         assert not (a - b), f"{slug}: 译本少了这些数：{dict(a - b)}"
         assert set(b - a) <= {"1", "3", "5"}, f"{slug}: 译本多出这些数：{dict(b - a)}"
         assert zh.count("\n") == en.count("\n"), f"{slug}: 译本行数与原文不同"
+
+
+def test_case_pages_have_video_and_pictures_round_190():
+    """第二版素材（问渠 CAD 渲染、三维仿真视频电影片、软件演示片）：每个案例页 ≥ 1 段视频、≥ 2 张图；每段视频 ≤ 2 MB、
+    每页素材 ≤ 2.5 MB，这一轮合计 ≤ 20 MB；不再嵌 /bearing/、/cam/（已改下载）。数字主线页的片子要等数字工厂现场录，暂不查。"""
+    site = ROOT / "site"
+    media = site / "media" / "cases"
+    total = 0
+    for slug in ("teaching-arm", "sewing-loader", "scara", "cobot-joint", "lockstitch", "bearing", "cam", "video3d"):
+        page = (site / "cases" / f"{slug}.html").read_text(encoding="utf-8")
+        assert page.count("<video") >= 1, f"{slug}: 没有视频"
+        assert len(_re.findall(r'<img [^>]*src="/media/cases/' + slug, page)) >= 2, f"{slug}: 图片少于 2 张"
+        assert "<iframe" not in page, f"{slug}: 还在嵌应用页面"
+        m = json.loads((media / slug / "media.json").read_text(encoding="utf-8"))
+        files = {m["video"], m["poster"], "media.json"} | {s["src"] for s in m["stills"]}
+        assert {f.name for f in (media / slug).iterdir()} == files, f"{slug}: 目录里的文件与 media.json 对不上"
+        assert (media / slug / m["video"]).stat().st_size <= 2 * 1024 * 1024, f"{slug}: 视频超过 2 MB"
+        size = sum(f.stat().st_size for f in (media / slug).iterdir())
+        assert size <= 2.5 * 1024 * 1024, f"{slug}: 素材 {size // 1024} KB 超过 2.5 MB"
+        total += size
+    for f in (site / "cases" / "models").iterdir():
+        total += f.stat().st_size
+    assert total <= 20 * 1024 * 1024, f"这一轮素材合计 {total // 1024} KB 超过 20 MB"
+    idx = (site / "cases" / "index.html").read_text(encoding="utf-8")
+    assert "teaching-arm.html" in idx and "sewing-loader.html" in idx, "案例总览要列出两台原创机器人"

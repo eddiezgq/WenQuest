@@ -1,0 +1,20 @@
+{
+ "video": "loop.mp4",
+ "poster": "poster.jpg",
+ "caption": {
+  "zh": "SCARA 大臂板：拓扑优化后按 0.4 s 节拍校核",
+  "en": "SCARA arm plate: topology-optimized, checked at the 0.4 s cycle"
+ },
+ "stills": [
+  {
+   "src": "s1.jpg",
+   "zh": "问渠 CAD 光线追踪渲染：SC-ARM1 拓扑优化大臂板",
+   "en": "Rendered in WenQuest CAD: SC-ARM1 topology-optimized arm plate"
+  },
+  {
+   "src": "f1.jpg",
+   "zh": "快节拍大臂峰值扭矩 184 N·m",
+   "en": "Fast-cycle arm peak torque: 184 N·m"
+  }
+ ]
+}

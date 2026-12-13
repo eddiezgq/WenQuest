@@ -1,0 +1,20 @@
+{
+ "video": "loop.mp4",
+ "poster": "poster.jpg",
+ "caption": {
+  "zh": "直驱平缝机的两件自制件：LS-101 上轴、LS-HS 散热器",
+  "en": "The direct-drive lockstitch's two made parts: LS-101 main shaft, LS-HS heat sink"
+ },
+ "stills": [
+  {
+   "src": "s1.jpg",
+   "zh": "问渠 CAD 光线追踪渲染：LS-101 上轴、LS-HS 散热器",
+   "en": "Rendered in WenQuest CAD: LS-101 main shaft, LS-HS heat sink"
+  },
+  {
+   "src": "f1.jpg",
+   "zh": "LS-HS 散热器：散热 23 W",
+   "en": "LS-HS heat sink: rejects 23 W"
+  }
+ ]
+}

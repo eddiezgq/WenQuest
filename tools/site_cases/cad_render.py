@@ -27,6 +27,7 @@ import robot_motion  # noqa: E402
 V = FreeCAD.Vector
 DENSITY = {"6061-T6": 2.70e-6, "7075-T6": 2.81e-6}
 # 零件种类 → 问渠外观库的键和颜色
+LOOK_PART = {"alu": ("aluminium", None), "steel": ("stainless_brushed", (0.66, 0.67, 0.69))}
 LOOK = {
     "actuator": ("plastic_matte", (0.018, 0.019, 0.021)),      # 模组外壳：黑色哑光
     "bracket": ("aluminium", None), "made": ("aluminium", None), "link": ("aluminium", None),
@@ -146,8 +147,11 @@ def render(R, items, bb, cam, w, h, seconds, c):
 
 def main():
     ap = argparse.ArgumentParser()
-    for k in ("wqcad", "slug", "step", "cad", "concept", "out"):
+    for k in ("wqcad", "out"):
         ap.add_argument("--" + k, required=True)
+    for k in ("slug", "step", "cad", "concept"):
+        ap.add_argument("--" + k)
+    ap.add_argument("--parts", help="单个零件模式：'文件=外观=x,y,z=rx,ry,rz;…'（mm、度；零件底面中心放到 x,y,z）")
     ap.add_argument("--t", type=float, default=0.0)
     ap.add_argument("--cam", default="{}")
     ap.add_argument("--w", type=int, default=1920)
@@ -157,6 +161,26 @@ def main():
     sys.path.insert(0, str(Path(a.wqcad) / "mod" / "WenQuest"))
     from wenquest import render as R   # 问渠 CAD 的渲染模块
 
+    if a.parts:   # 单个零件：不要关节、不要运动
+        import Part
+        doc = FreeCAD.newDocument("scene")
+        items = []
+        for k, spec in enumerate(a.parts.split(";")):
+            path, look, at, rot = spec.split("=")
+            s = Part.read(path)
+            b = s.BoundBox
+            s.translate(V(-b.Center.x, -b.Center.y, -b.ZMin))
+            rx, ry, rz = (float(x) for x in rot.split(","))
+            s.rotate(V(), V(1, 0, 0), rx)
+            s.rotate(V(), V(0, 1, 0), ry)
+            s.rotate(V(), V(0, 0, 1), rz)
+            s.translate(V(*(float(x) for x in at.split(","))))
+            o = doc.addObject("Part::Feature", f"p{k}")
+            o.Shape = s
+            key, col = LOOK_PART[look]
+            R.set_appearance(o, key, col)
+            items.append(R.Item(Path(path).stem, s, o))
+        return finish(R, a, items, {})
     cad = json.loads(Path(a.cad).read_text(encoding="utf-8"))
     parts = cad["parts"] if "parts" in cad else cad["cad"]["parts"]
     joints = json.loads(Path(a.concept).read_text(encoding="utf-8"))["chosen"]["joints"]
@@ -181,6 +205,10 @@ def main():
         key, col = LOOK.get(p.get("kind") or p.get("group"), ("aluminium", None))
         R.set_appearance(o, key, col)
         items.append(R.Item(p["name"], s, o))
+    return finish(R, a, items, vals)
+
+
+def finish(R, a, items, vals):
     bb = R.bbox(items)
     # 相机：围着整机，方位 az、仰角 el（度），距离 dist（倍整机对角线），看向 look（相对包围盒，0–1）
     c = json.loads(a.cam)

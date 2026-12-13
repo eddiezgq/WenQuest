@@ -1,0 +1,20 @@
+{
+ "video": "loop.mp4",
+ "poster": "poster.jpg",
+ "caption": {
+  "zh": "问渠凸轮现场运行：凸轮转动，压力角和运动曲线跟着走",
+  "en": "WenQuest Cam running live: the cam turns, pressure angle and motion curves follow"
+ },
+ "stills": [
+  {
+   "src": "f1.jpg",
+   "zh": "凸轮廓线与滚子，压力角实时显示",
+   "en": "Cam profile and roller, with live pressure angle"
+  },
+  {
+   "src": "f2.jpg",
+   "zh": "逐条校核，每条都写着限值",
+   "en": "Every check, each with its limit"
+  }
+ ]
+}

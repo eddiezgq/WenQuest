@@ -1,0 +1,20 @@
+{
+ "video": "loop.mp4",
+ "poster": "poster.jpg",
+ "caption": {
+  "zh": "问渠轴承在浏览器里现场计算：每个滚动体的载荷、逐条校核",
+  "en": "WenQuest Bearing running live: the load on every ball, every check listed"
+ },
+ "stills": [
+  {
+   "src": "f1.jpg",
+   "zh": "每个滚动体的载荷，现场算出",
+   "en": "The load on each ball, solved live"
+  },
+  {
+   "src": "f2.jpg",
+   "zh": "逐条校核：通过，缺数据就标“未知”",
+   "en": "Every check: pass, or unknown when data is missing"
+  }
+ ]
+}

@@ -54,7 +54,7 @@
   .viewer .tabs { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
   .viewer .tabs button { font: 500 13px/1 var(--body); color: var(--night-muted); background: rgba(10,18,22,.75); border: 1px solid var(--night-line); border-radius: 999px; padding: 7px 11px; cursor: pointer; }
   .viewer .tabs button[aria-pressed="true"] { color: var(--night); background: var(--accent); border-color: var(--accent); }
-  .viewer .cap { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 400 12.5px/1.5 var(--mono); color: var(--night-muted); }
+  .viewer .cap { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 400 12.5px/1.5 var(--mono); color: var(--night-muted); background: rgba(10,18,22,.78); border-radius: 4px; padding: 6px 9px; pointer-events: none; }   /* 第 190 轮：手机上模型会伸到说明字下面，垫底色 */
   .viewer .cap b { color: var(--night-ink); font-weight: 500; }
 
   /* sections */
@@ -173,6 +173,8 @@ nav.cases .mono { font-size: 12px; color: var(--accent); margin-right: 4px; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .card { display: flex; flex-direction: column; gap: 10px; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px 20px; min-width: 0; }
 .card:hover { border-color: var(--accent); }
+.card .thumb { margin: -22px -22px 4px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px 6px 0 0; background: #0b1317; }
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card .mono { font-size: 12px; color: var(--accent-ink); letter-spacing: .1em; }
 .card b { font: 700 22px/1.3 var(--serif-zh); }
 html[lang="en"] .card b { font-family: var(--serif); font-weight: 600; }

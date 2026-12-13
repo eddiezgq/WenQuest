@@ -1,0 +1,20 @@
+{
+ "video": "loop.mp4",
+ "poster": "poster.jpg",
+ "caption": {
+  "zh": "整机三维装配在做校核用的那段动作：五个关节用同一种模组",
+  "en": "The full 3D assembly running its verification move: five joints, one module type"
+ },
+ "stills": [
+  {
+   "src": "s1.jpg",
+   "zh": "问渠 CAD 光线追踪渲染：伸出取料的姿态",
+   "en": "Rendered in WenQuest CAD: reaching out"
+  },
+  {
+   "src": "s2.jpg",
+   "zh": "同一台机械臂，动作终点的姿态",
+   "en": "The same arm at the end of the move"
+  }
+ ]
+}

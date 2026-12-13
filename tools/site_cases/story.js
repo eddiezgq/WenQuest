@@ -13,7 +13,7 @@ function drawChain() {
   });
   const n = STORY.chain[cur];
   document.getElementById("nodeDetail").innerHTML =
-    `<p>${n.d[LL()]}</p><p class="how"><span>${LL() ? "Link from" : "链接依据"}</span> <code>${n.how}</code></p>`;
+    `<p>${n.d[LL()]}</p><p class="how"><span>${LL() ? "Link from" : "链接依据"}</span> <code>${Array.isArray(n.how) ? n.how[LL()] : n.how}</code></p>`;
 }
 drawChain();
 onLang.push(drawChain);

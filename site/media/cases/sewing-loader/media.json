@@ -1,0 +1,20 @@
+{
+ "video": "loop.mp4",
+ "poster": "poster.jpg",
+ "caption": {
+  "zh": "双侧支撑龙门跑一个节拍：从取料区取裁片、转 90°、放到送料台",
+  "en": "The double-sided gantry running one cycle: pick, turn 90°, place on the feed table"
+ },
+ "stills": [
+  {
+   "src": "s1.jpg",
+   "zh": "问渠 CAD 光线追踪渲染：取料区（琥珀）与放料区（蓝）",
+   "en": "Rendered in WenQuest CAD: pick area (amber), place area (blue)"
+  },
+  {
+   "src": "s2.jpg",
+   "zh": "Z 轴与吸盘在取料位",
+   "en": "Z axis and suction cup at the pick position"
+  }
+ ]
+}

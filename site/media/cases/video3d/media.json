@@ -1,0 +1,20 @@
+{
+ "video": "loop.mp4",
+ "poster": "poster.jpg",
+ "caption": {
+  "zh": "一句话出的三维仿真视频：平缝机一针，放慢两千倍",
+  "en": "A 3D simulation video from one sentence: one lockstitch, slowed 2,000 times"
+ },
+ "stills": [
+  {
+   "src": "f1.jpg",
+   "zh": "梭尖钩线：0.3 毫秒的时间窗口",
+   "en": "The hook catches the loop: a 0.3 ms window"
+  },
+  {
+   "src": "f2.jpg",
+   "zh": "整机：模型和运动来自 WQ-LS 虚拟样机",
+   "en": "The full machine: model and motion from the WQ-LS virtual prototype"
+  }
+ ]
+}

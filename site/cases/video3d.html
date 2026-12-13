@@ -67,7 +67,7 @@
   .viewer .tabs { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
   .viewer .tabs button { font: 500 13px/1 var(--body); color: var(--night-muted); background: rgba(10,18,22,.75); border: 1px solid var(--night-line); border-radius: 999px; padding: 7px 11px; cursor: pointer; }
   .viewer .tabs button[aria-pressed="true"] { color: var(--night); background: var(--accent); border-color: var(--accent); }
-  .viewer .cap { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 400 12.5px/1.5 var(--mono); color: var(--night-muted); }
+  .viewer .cap { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 400 12.5px/1.5 var(--mono); color: var(--night-muted); background: rgba(10,18,22,.78); border-radius: 4px; padding: 6px 9px; pointer-events: none; }   /* 第 190 轮：手机上模型会伸到说明字下面，垫底色 */
   .viewer .cap b { color: var(--night-ink); font-weight: 500; }
 
   /* sections */
@@ -186,6 +186,8 @@ nav.cases .mono { font-size: 12px; color: var(--accent); margin-right: 4px; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .card { display: flex; flex-direction: column; gap: 10px; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px 20px; min-width: 0; }
 .card:hover { border-color: var(--accent); }
+.card .thumb { margin: -22px -22px 4px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px 6px 0 0; background: #0b1317; }
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card .mono { font-size: 12px; color: var(--accent-ink); letter-spacing: .1em; }
 .card b { font: 700 22px/1.3 var(--serif-zh); }
 html[lang="en"] .card b { font-family: var(--serif); font-weight: 600; }
@@ -282,9 +284,24 @@ html[lang="en"] .group-h { font-family: var(--serif); font-weight: 600; }
       <div><dt><span data-zh>标注</span><span data-en>Labels</span></dt><dd><span data-zh>中英</span><span data-en>ZH·EN</span></dd></div>
     </dl>
   </div>
-  <div><video preload="auto" autoplay muted loop playsinline poster="video3d/hook-loop-machine.jpg"><source src="video3d/hook-loop-machine.mp4" type="video/mp4"></video></div>
+  <div><video class="v3hero-film" data-auto data-src="/media/cases/video3d/loop.mp4" poster="/media/cases/video3d/poster.jpg" muted loop playsinline preload="none" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:6px" aria-label="A 3D simulation video from one sentence: one lockstitch, slowed 2,000 times"></video></div>
 </div></div>
 
+<style>
+  .cmedia { padding-block: 34px 10px; }
+  .cmedia .row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .cmedia figure { margin: 0; min-width: 0; }
+  .cmedia .pic { display: block; border-radius: 6px; overflow: hidden; background: #0b1317; aspect-ratio: 16 / 9; }
+  .cmedia video, .cmedia img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cmedia .side { display: grid; gap: 18px; }
+  .cmedia figcaption { margin-top: 7px; font: 13.5px/1.45 "IBM Plex Sans", "Inter", system-ui, sans-serif; color: #55626a; }
+  .cmedia .more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+  @media (max-width: 900px) { .cmedia .row, .cmedia .more { grid-template-columns: 1fr; } }
+</style>
+<section class="cmedia"><div class="wrap"><div class="more"><figure><a class="pic" href="/media/cases/video3d/f1.jpg" target="_blank" rel="noopener"><img src="/media/cases/video3d/f1.jpg" alt="The hook catches the loop: a 0.3 ms window" loading="lazy"></a><figcaption><span data-zh>梭尖钩线：0.3 毫秒的时间窗口</span><span data-en>The hook catches the loop: a 0.3 ms window</span></figcaption></figure><figure><a class="pic" href="/media/cases/video3d/f2.jpg" target="_blank" rel="noopener"><img src="/media/cases/video3d/f2.jpg" alt="The full machine: model and motion from the WQ-LS virtual prototype" loading="lazy"></a><figcaption><span data-zh>整机：模型和运动来自 WQ-LS 虚拟样机</span><span data-en>The full machine: model and motion from the WQ-LS virtual prototype</span></figcaption></figure></div></div></section>
+<script>(function(){var v=document.querySelectorAll('video[data-auto]');var save=(navigator.connection||{}).saveData,
+red=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;v.forEach(function(x){if(save||red){x.controls=true;return;}
+var io=new IntersectionObserver(function(e){e.forEach(function(k){if(k.isIntersecting){if(!x.src)x.src=x.dataset.src;x.play().catch(function(){x.controls=true;});}else x.pause();});},{threshold:.25});io.observe(x);});})();</script>
 <section><div class="wrap">
   <h2><span data-zh>样片</span><span data-en>Samples</span></h2>
   <p class="sub"><span data-zh>全部由平台按场景文件自动渲染，没有手工剪辑。</span><span data-en>All rendered automatically from scene files; no manual editing.</span></p>

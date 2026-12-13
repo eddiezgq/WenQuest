@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- 第 190 轮：软件演示短片的“舞台”（网页版 PPT + 真页面录屏）：真实应用（iframe）或真实录屏（video）放进一块悬浮、微倾的屏幕，
+     镜头推近关键数字，黄框标出、配英文说明；片头片尾与机器人短片同一套字体和配色。由 app_film.py 逐帧推进时钟截图出片。 -->
+<style>
+  @font-face { font-family: "InterD"; src: local("Inter Display SemiBold"), local("InterDisplay-SemiBold"); font-weight: 600; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #05080b; }
+  body { font-family: "Inter", "Inter Display", system-ui, sans-serif; color: #fff; }
+  #bg { position: absolute; inset: 0; background:
+        radial-gradient(1200px 700px at 68% 42%, rgba(70, 110, 140, .22), transparent 70%),
+        radial-gradient(900px 500px at 15% 90%, rgba(242, 183, 5, .07), transparent 70%), #05080b; }
+  #grid { position: absolute; inset: -20%; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 64px 64px;
+          transform: perspective(900px) rotateX(62deg) translateY(380px); transform-origin: 50% 100%; opacity: .7; }
+  #cam { position: absolute; inset: 0; perspective: 2400px; }
+  #rig { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #screen { position: absolute; border-radius: 14px; overflow: hidden; background: #0e1418;
+            box-shadow: 0 40px 120px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.08), 0 0 80px rgba(80,140,180,.12); }
+  #screen iframe, #screen video { border: 0; display: block; }
+  #bar { height: 34px; background: #141b20; display: flex; align-items: center; gap: 8px; padding: 0 14px; }
+  #bar i { width: 11px; height: 11px; border-radius: 50%; background: #2a343b; display: block; }
+  #bar span { margin-left: 14px; font: 500 14px/1 "Inter", sans-serif; color: #8b9aa5; }
+  .call { position: absolute; border: 3px solid #f2b705; border-radius: 10px; box-shadow: 0 0 0 9999px rgba(0,0,0,0);
+          opacity: 0; transition: none; }
+  .call b { position: absolute; left: -3px; top: -46px; white-space: nowrap; background: #f2b705; color: #111;
+            font: 600 20px/1 "Inter", sans-serif; padding: 9px 12px; border-radius: 8px; }
+  #hud { position: absolute; inset: 0; pointer-events: none; }
+  .ttl { position: absolute; left: 134px; opacity: 0; }
+  .ttl .k { font: 500 22px/1 "Inter", sans-serif; letter-spacing: .32em; color: #f2b705; margin-bottom: 22px; }
+  .ttl .h { font: 600 72px/1.04 "InterD", "Inter Display", "Inter", sans-serif; letter-spacing: -.01em; max-width: 860px; }
+  .ttl .s { display: inline-block; margin-top: 22px; font: 300 32px/1.3 "Inter", sans-serif; color: #dde4ea;
+            background: rgba(6,9,12,.62); padding: 8px 14px; border-radius: 6px; }
+  .pop { position: absolute; left: 134px; opacity: 0; }
+  .pop .n { font: 600 112px/1 "InterD", "Inter Display", "Inter", sans-serif; color: #f2b705; }
+  .pop .s { display: inline-block; margin-top: 16px; font: 400 30px/1.3 "Inter", sans-serif; color: #e2e8ee;
+            background: rgba(6,9,12,.62); padding: 8px 14px; border-radius: 6px; }
+  #wm { position: absolute; right: 40px; top: 36px; font: 400 24px/1 "Inter", sans-serif; color: rgba(255,255,255,.47); }
+  #shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,0) 55%); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="grid"></div>
+<div id="cam"><div id="rig"><div id="screen"><div id="bar"><i></i><i></i><i></i><span id="url"></span></div><div id="content"></div></div></div></div>
+<div id="hud"><div id="shade"></div><div id="wm">WenQuest</div></div>
+<script>
+// 片子的数据：app_film.py 写进 window.FILM 后再载入本页（只有数据，不执行别的代码）
+const F = window.FILM;
+const ease = u => (u = Math.max(0, Math.min(1, u)), u * u * u * (u * (6 * u - 15) + 10));
+const W = F.w, H = F.h + 34;
+const scr = document.getElementById("screen"), rig = document.getElementById("rig"), content = document.getElementById("content");
+scr.style.width = W + "px"; scr.style.height = H + "px";
+document.getElementById("url").textContent = F.url_label || "";
+if (F.kind === "video") {
+  const v = document.createElement("video"); v.src = F.src; v.muted = true; v.width = F.w; v.height = F.h;
+  v.style.objectFit = "cover"; v.preload = "auto"; content.appendChild(v); window.WQ_VIDEO = v;
+} else {
+  const f = document.createElement("iframe"); f.src = F.src; f.width = F.w; f.height = F.h; content.appendChild(f);
+}
+for (const c of F.callouts || []) {
+  const d = document.createElement("div"); d.className = "call";
+  Object.assign(d.style, { left: c.rect[0] + "px", top: (c.rect[1] + 34) + "px", width: c.rect[2] + "px", height: c.rect[3] + "px" });
+  d.innerHTML = `<b>${c.label}</b>`; scr.appendChild(d); c.el = d;
+}
+const hud = document.getElementById("hud");
+for (const p of F.titles || []) {
+  const d = document.createElement("div"); d.className = "ttl"; d.style.top = (p.y * 1080) + "px";
+  d.innerHTML = (p.kicker ? `<div class="k">${p.kicker.toUpperCase()}</div>` : "") + `<div class="h">${p.en}</div>` + (p.sub ? `<div class="s">${p.sub}</div>` : "");
+  hud.appendChild(d); p.el = d;
+}
+for (const p of F.pops || []) {
+  const d = document.createElement("div"); d.className = "pop"; d.style.top = (p.y * 1080) + "px";
+  d.innerHTML = `<div class="n">${p.text}</div><div class="s">${p.sub}</div>`; hud.appendChild(d); p.el = d;
+}
+function key(t) {   // 镜头关键帧之间平滑过渡：屏幕上看的点 (fx, fy)、缩放 z、绕 y / x 倾斜（度）
+  const K = F.shots; if (t <= K[0].t) return K[0];
+  for (let i = 0; i < K.length - 1; i++) {
+    const a = K[i], b = K[i + 1];
+    if (t <= b.t) { const u = ease((t - a.t) / (b.t - a.t)); const o = {}; for (const k of ["fx", "fy", "z", "ry", "rx", "sx"]) o[k] = (a[k] ?? 0) + ((b[k] ?? 0) - (a[k] ?? 0)) * u; return o; }
+  }
+  return K[K.length - 1];
+}
+const fade = (t, a, b, r = 0.35) => Math.min(ease((t - a) / r), ease((b - t) / r));
+window.WQ_FRAME = function (t) {
+  const k = key(t), sx = (k.sx ?? 0.62) * 1920;
+  rig.style.transform = `translate(${sx}px, 540px) rotateY(${k.ry}deg) rotateX(${k.rx}deg) scale(${k.z}) translate(${-k.fx}px, ${-(k.fy + 34)}px)`;
+  for (const c of F.callouts || []) c.el.style.opacity = (t >= c.t[0] && t < c.t[1]) ? fade(t, c.t[0], c.t[1], 0.25) : 0;
+  let anyText = 0;
+  for (const p of (F.titles || []).concat(F.pops || [])) {
+    const on = t >= p.t[0] && t < p.t[1], o = on ? fade(t, p.t[0], p.t[1], 0.4) : 0;
+    p.el.style.opacity = o; p.el.style.transform = `translateY(${(1 - ease((t - p.t[0]) / 0.6)) * 24}px)`; anyText = Math.max(anyText, o);
+  }
+  document.getElementById("shade").style.opacity = anyText;
+  if (window.WQ_VIDEO) { const v = window.WQ_VIDEO; const vt = (F.video_t0 || 0) + t * (F.video_rate || 1); if (Math.abs(v.currentTime - vt) > 0.02) v.currentTime = vt; }
+};
+window.WQ_FRAME(0);
+</script>
+</body>
+</html>

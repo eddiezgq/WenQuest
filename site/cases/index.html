@@ -67,7 +67,7 @@
   .viewer .tabs { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
   .viewer .tabs button { font: 500 13px/1 var(--body); color: var(--night-muted); background: rgba(10,18,22,.75); border: 1px solid var(--night-line); border-radius: 999px; padding: 7px 11px; cursor: pointer; }
   .viewer .tabs button[aria-pressed="true"] { color: var(--night); background: var(--accent); border-color: var(--accent); }
-  .viewer .cap { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 400 12.5px/1.5 var(--mono); color: var(--night-muted); }
+  .viewer .cap { position: absolute; left: 12px; right: 12px; bottom: 10px; font: 400 12.5px/1.5 var(--mono); color: var(--night-muted); background: rgba(10,18,22,.78); border-radius: 4px; padding: 6px 9px; pointer-events: none; }   /* 第 190 轮：手机上模型会伸到说明字下面，垫底色 */
   .viewer .cap b { color: var(--night-ink); font-weight: 500; }
 
   /* sections */
@@ -186,6 +186,8 @@ nav.cases .mono { font-size: 12px; color: var(--accent); margin-right: 4px; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .card { display: flex; flex-direction: column; gap: 10px; text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 22px 22px 20px; min-width: 0; }
 .card:hover { border-color: var(--accent); }
+.card .thumb { margin: -22px -22px 4px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px 6px 0 0; background: #0b1317; }
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .card .mono { font-size: 12px; color: var(--accent-ink); letter-spacing: .1em; }
 .card b { font: 700 22px/1.3 var(--serif-zh); }
 html[lang="en"] .card b { font-family: var(--serif); font-weight: 600; }
@@ -251,21 +253,31 @@ html[lang="en"] .group-h { font-family: var(--serif); font-weight: 600; }
   <h1><span data-zh>三个产品，从需求一路走到车间完工</span><span data-en>Three products, from requirement to finished parts</span></h1>
   <p class="lede"><span data-zh>全部用零件库里有出处的零件。设计院做动力学、选型、强度、优化和数控编程，数字工厂接着走 ERP、工艺、MRP、采购、MES 和厂情中枢。从空库开始一次跑完约 10 分钟，34 步全部完成。</span><span data-en>Every part comes from a sourced entry in the parts library. The design office does dynamics, selection, strength, optimization and CNC; the digital factory takes over with ERP, process plans, MRP, purchasing, MES and the command center. From an empty database the whole run takes about 10 minutes, all 34 steps passing.</span></p>
 </div></div>
-<section><div class="wrap"><div class="cards"><a class="card" href="cobot-joint.html">
+<section><div class="wrap"><div class="cards"><a class="card" href="cobot-joint.html"><span class="thumb"><img src="/media/cases/cobot-joint/s1.jpg" alt="" loading="lazy"></span>
   <span class="mono"><span data-zh>典型应用 01</span><span data-en>Case 01</span></span>
   <b><span data-zh>协作机器人关节</span><span data-en>Collaborative Robot Joint</span></b>
   <span class="q"><span data-zh>一台协作机器人的肩关节，能不能只用现成零件做出来？</span><span data-en>Can a cobot shoulder joint be built from off-the-shelf parts alone?</span></span>
   <span class="f mono">92.5 N·m · 12.8</span>
-</a><a class="card" href="scara.html">
+</a><a class="card" href="scara.html"><span class="thumb"><img src="/media/cases/scara/s1.jpg" alt="" loading="lazy"></span>
   <span class="mono"><span data-zh>典型应用 02</span><span data-en>Case 02</span></span>
   <b><span data-zh>SCARA 机器人</span><span data-en>SCARA Robot</span></b>
   <span class="q"><span data-zh>节拍定了 0.4 秒，零件库能不能供得上？</span><span data-en>The cycle time is set at 0.4 s. Can the parts library deliver it?</span></span>
   <span class="f mono">184 N·m · 46.8 N·m</span>
-</a><a class="card" href="lockstitch.html">
+</a><a class="card" href="lockstitch.html"><span class="thumb"><img src="/media/cases/lockstitch/s1.jpg" alt="" loading="lazy"></span>
   <span class="mono"><span data-zh>典型应用 03</span><span data-en>Case 03</span></span>
   <b><span data-zh>直驱平缝机</span><span data-en>Direct-Drive Lockstitch</span></b>
   <span class="q"><span data-zh>每分钟 5000 针，主轴电机该选多大？</span><span data-en>At 5,000 stitches a minute, how big a motor does the main shaft need?</span></span>
   <span class="f mono">2.82 N·m · 400 W</span>
+</a></div>
+<h2 class="group-h"><span data-zh>原创机器人案例</span><span data-en>Original robot cases</span></h2>
+<div class="cards"><a class="card" href="teaching-arm.html"><span class="thumb"><img src="/media/cases/teaching-arm/s1.jpg" alt="" loading="lazy"></span>
+  <span class="mono"><span data-zh>原创案例 A</span><span data-en>Original case A</span></span>
+  <b><span data-zh>教学用桌面五轴机械臂</span><span data-en>Desktop five-axis teaching arm</span></b>
+  <span class="q"><span data-zh>一段需求原话，AI 提方案、代码校核，到三维装配、有限元和 BOM</span><span data-en>From one brief to a checked design, 3D assembly, FEA and BOM</span></span>
+</a><a class="card" href="sewing-loader.html"><span class="thumb"><img src="/media/cases/sewing-loader/s1.jpg" alt="" loading="lazy"></span>
+  <span class="mono"><span data-zh>原创案例 B</span><span data-en>Original case B</span></span>
+  <b><span data-zh>缝纫车间裁片上下料机器人</span><span data-en>Cut-piece loader for a sewing shop</span></b>
+  <span class="q"><span data-zh>AI 推荐的悬臂龙门被程序否决，改双侧支撑后重算</span><span data-en>The AI's cantilever gantry was rejected by code; the double-sided one was recomputed</span></span>
 </a></div>
 <h2 class="group-h"><span data-zh>减速器厂专题案例</span><span data-en>Gearbox plant topic cases</span></h2>
 <div class="cards"><a class="card" href="digital-thread.html">

@@ -78,7 +78,7 @@
     function resize() {
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
       renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-      var dist = R / Math.sin(cam.fov * Math.PI / 360) * (w < h ? 1.25 : 0.95) * (opt.zoom || 1);
+      var dist = R / Math.sin(cam.fov * Math.PI / 360) * (w < h ? 1.25 : 0.95) * (opt.zoom || 1) * (window.WQ_ZOOM || 1);
       cam.position.set(0, dist * 0.18, dist); cam.lookAt(0, 0, 0);
     }
     function draw() { turn.rotation.set(rx, ry, 0); pose(at(clock)); renderer.render(scene, cam); }

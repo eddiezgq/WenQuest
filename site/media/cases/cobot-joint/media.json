@@ -1,0 +1,20 @@
+{
+ "video": "loop.mp4",
+ "poster": "poster.jpg",
+ "caption": {
+  "zh": "协作臂肩关节的三件自制件：关节壳体、空心输出轴、拓扑优化侧板",
+  "en": "The cobot shoulder joint's three made parts: housing, hollow output shaft, topology-optimized plate"
+ },
+ "stills": [
+  {
+   "src": "s1.jpg",
+   "zh": "问渠 CAD 光线追踪渲染：J2-HSG 壳体、RJ-201 空心轴、大臂侧板",
+   "en": "Rendered in WenQuest CAD: J2-HSG housing, RJ-201 hollow shaft, arm plate"
+  },
+  {
+   "src": "f1.jpg",
+   "zh": "RJ-201 空心输出轴：峰值扭矩下安全系数 12.8",
+   "en": "RJ-201 hollow output shaft: safety factor 12.8 at peak torque"
+  }
+ ]
+}
