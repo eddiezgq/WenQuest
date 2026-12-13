@@ -214,6 +214,7 @@ document.querySelectorAll('figure.vid').forEach(function (f) {{
   }});
 }});
 </script>
+<script src="/assist.js" defer></script>
 </body>
 </html>
 """
