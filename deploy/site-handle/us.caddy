@@ -7,6 +7,11 @@ handle /cn-preview/* {
 	respond 404
 }
 handle {
+	# 网页、脚本、样式每次回服务器问一下有没有新版（没改就回 304，几乎不费流量）：
+	# 原来不发 Cache-Control，浏览器按“最后修改时间”自己猜能缓存多久，上线后老访客好几天看到旧页（2026-12-13 Eddie“美国网站没看到更新”）。
+	# 视频、图片不在此列，照常缓存。
+	@pages path / *.html *.js *.css */
+	header @pages Cache-Control "no-cache"
 	root * /srv/site
 	try_files {path} {path}/ {path}.html
 	file_server
