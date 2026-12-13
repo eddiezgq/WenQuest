@@ -92,7 +92,7 @@ camera:
   lens: 85
   fstop: 2.0
   shift: -0.12
-- t: 10.4
+- t: 9.4
   look: *id001
   az: -58
   el: 12
@@ -121,7 +121,7 @@ titles:
   size: 80
   sub: At 5,000 stitches a minute, how big a motor does the main shaft need?
 - t:
-  - 10.6
+  - 11.0
   - 12.0
   en: From requirement to finished parts.
   y: 0.44

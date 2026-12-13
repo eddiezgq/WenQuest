@@ -119,7 +119,7 @@ PART_LAYOUT = {
     "lockstitch": {"no": "03", "parts": {
         "LS-101": ([-0.15, -0.05, 0.009], [0, 90, 0], 0, "steel"),
         "LS-HS": ([0.10, 0.09, 0.0], [0, 0, 0], 10, "alu")},
-        "stage": [0.0, 0.02, 0.04], "size": 0.45, "end_shift": -0.25,
+        "stage": [0.0, 0.02, 0.04], "size": 0.45, "end_shift": -0.25, "macro2_t": 9.4, "end_t": 11.0,   # 片尾早拉远、字晚出：散热器特写时不出片尾字
         "facts": [0, 3],   # 第二个数配散热器特写：用“散热器散热 23 W”，不用电机功率（画面和数要对得上）
         "macro": [[-0.05, -0.05, 0.01], [0.10, 0.09, 0.03]]},
 }
@@ -157,7 +157,7 @@ def parts_film(slug: str) -> tuple[str, dict]:
         "titles": [
             {"t": [0.4, 3.0], "kicker": f"Digital factory · case {L['no']}", "en": c["name"][1], "y": 0.46, "size": 80,
              "sub": c["title"][1]},
-            {"t": [10.6, 12.0], "en": "From requirement to finished parts.", "y": 0.44, "size": 64, "sub": "Built with WenQuest."},
+            {"t": [L.get("end_t", 10.6), 12.0], "en": "From requirement to finished parts.", "y": 0.44, "size": 64, "sub": "Built with WenQuest."},
         ],
         "pops": [
             {"t": [3.6, 6.6], "text": f"{f1[1]}{unit(f1)}", "y": 0.30, "sub": f1[0][1]},
