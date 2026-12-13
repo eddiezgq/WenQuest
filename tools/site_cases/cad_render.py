@@ -239,4 +239,5 @@ def finish(R, a, items, vals):
     print("saved", a.out, info, {k: round(v, 2) for k, v in vals.items()})
 
 
-main()
+if __name__ == "__main__":
+    main()

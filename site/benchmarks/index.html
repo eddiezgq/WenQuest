@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{if(localStorage.getItem("wq-site-lang2")==="zh")document.documentElement.lang="zh-CN"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Benchmarks · WenQuest 对标</title>
+<meta name="description" content="WenQuest CAD benchmarked feature by feature against SolidWorks 2026, and WenQuest multibody dynamics against Adams.">
+<link rel="stylesheet" href="/vendor/fonts/source-serif-4.css"><link rel="stylesheet" href="/vendor/fonts/ibm-plex-sans.css"><link rel="stylesheet" href="/vendor/fonts/ibm-plex-mono.css"><link rel="stylesheet" href="/vendor/fonts/noto-sans-sc.css">
+<style>
+:root{--paper:#f4f2ec;--surface:#fbfaf6;--ink:#121c21;--muted:#56656b;--line:#d6d2c6;--accent:#f2b705;--accent-ink:#7a5a00;--night:#0a1216;--night-ink:#e9eef0;--night-muted:#8fa1a8;--night-line:#22323a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans","Noto Sans SC",system-ui,sans-serif}
+html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important}
+a{color:inherit}.wrap{max-width:1080px;margin:0 auto;padding-inline:16px}
+.top{background:var(--night);color:var(--night-ink)}.top .wrap{display:flex;align-items:center;gap:16px;height:56px}.top a{text-decoration:none}
+.lang{margin-left:auto;background:none;border:1px solid var(--night-line);color:var(--night-ink);border-radius:999px;padding:4px 12px;font:500 13px/1.4 inherit;cursor:pointer}
+.hero{background:var(--night);color:var(--night-ink);padding:44px 0 40px}h1{margin:0;font:600 clamp(30px,4vw,44px)/1.15 "Source Serif 4",Georgia,serif}
+.lede{color:var(--night-muted);max-width:44em;margin:14px 0 0}.big{display:flex;gap:40px;flex-wrap:wrap;margin-top:26px}.big b{font:600 40px/1 "Source Serif 4",serif;display:block}.big span{color:var(--night-muted);font-size:14px}
+section{padding:40px 0}h2{font:600 26px/1.3 "Source Serif 4",serif;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 18px}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line)}td,th{padding:8px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+tr.sec th{background:#ebe7dc;font-weight:600}td.no{font:500 13px/1.6 "IBM Plex Mono",monospace;color:var(--muted);width:56px}
+.st{display:inline-block;padding:1px 9px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}.ok{background:#dcefe4;color:#155f3b}.half{background:#fbefc6;color:#7a5a00}.no{}b.no{background:#f6dcd8;color:#8c2a20}.na{background:#e6e6e6;color:#555}
+.src{margin-top:12px;font-size:14px;color:var(--muted)}.src a{color:var(--accent-ink)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="/">问渠 WenQuest</a><button class="lang" id="langBtn" type="button">中文</button></div></header>
+<div class="hero"><div class="wrap">
+<h1><span data-zh>对标：逐项实测，不靠宣称</span><span data-en>Benchmarks: measured, not claimed</span></h1>
+<p class="lede"><span data-zh>问渠 CAD 对 SolidWorks 2026 逐项列出它能做的，每一项装上安装包实测后才改状态；多体动力学对 Adams 逐项核对，结果与手算、公开算例比对。</span><span data-en>Every SolidWorks 2026 capability is listed and changed to “Have” only after it is tested on an installed WenQuest CAD build; every Adams capability is checked against hand calculation and published examples.</span></p>
+<div class="big"><div><b>81 / 95</b><span><span data-zh>对标 SolidWorks 2026：有</span><span data-en>SolidWorks 2026 features: have</span></span></div><div><b>48 / 48</b><span><span data-zh>对标 Adams：有</span><span data-en>Adams features: have</span></span></div></div>
+</div></div>
+<main>
+<section><div class="wrap"><h2><span data-zh>问渠 CAD 对 SolidWorks 2026</span><span data-en>WenQuest CAD vs SolidWorks 2026</span></h2>
+<p class="sub"><span data-zh>有 = 实测能做；半 = 能做一部分；无 = 还没有。</span><span data-en>Have = tested and works; Partial = part of it works; Missing = not yet.</span></p>
+<table><tr class="sec"><th colspan="3"><span data-zh>一、界面（SolidWorks 的整体操作方式）</span><span data-en>1. Interface (how SolidWorks is operated)</span></th></tr>
+<tr><td class="no">1.1</td><td><span data-zh>命令管理器：一个界面、按“草图 / 特征 / 装配 / 工程图 / 钣金 / 评估”分页放下全部命令</span><span data-en>CommandManager: one interface, all commands on Sketch / Features / Assembly / Drawing / Sheet Metal / Evaluate tabs</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr><td class="no">1.2</td><td><span data-zh>特征管理器设计树：特征按顺序列出，可拖回退棒、压缩、重排、改名、加文件夹</span><span data-en>FeatureManager design tree: features in order; rollback bar, suppress, reorder, rename, folders</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.3</td><td><span data-zh>属性管理器：每个命令在左边同一个位置、同一种样式填参数，✓ ✗ 确认</span><span data-en>PropertyManager: every command fills parameters in the same place and style, ✓ ✗ to confirm</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.4</td><td><span data-zh>关联工具栏：选中面 / 边 / 特征，旁边弹出常用命令</span><span data-en>Context toolbar: select a face / edge / feature and common commands pop up beside it</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.5</td><td><span data-zh>S 键快捷栏（可自定义）、鼠标笔势</span><span data-en>S-key shortcut bar (customizable), mouse gestures</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr><td class="no">1.6</td><td><span data-zh>Instant3D：在 3D 里拖箭头改拉伸深度、圆角半径，直接改尺寸</span><span data-en>Instant3D: drag arrows in 3D to change extrude depth or fillet radius</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.7</td><td><span data-zh>鼠标操作方式（中键旋转、Ctrl+中键平移、滚轮缩放）、视图方向立方</span><span data-en>Mouse navigation (middle-button rotate, Ctrl+middle pan, wheel zoom), view cube</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.8</td><td><span data-zh>命令搜索（输入中文名找命令）</span><span data-en>Command search (type a command name to find it)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.9</td><td><span data-zh>中文界面，术语与 SolidWorks 中文版一致（拉伸凸台/基体、拉伸切除、配合……）</span><span data-en>Chinese interface with SolidWorks Chinese-edition terms (Extruded Boss/Base, Extruded Cut, Mate …)</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr><td class="no">1.10</td><td><span data-zh>文档模板：零件、装配、工程图模板，国标单位（mm、g、s）、国标图纸默认</span><span data-en>Document templates for parts, assemblies and drawings; GB units (mm, g, s) and GB sheets by default</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr><td class="no">1.11</td><td><span data-zh>选择过滤器（只选面 / 边 / 点）</span><span data-en>Selection filter (faces / edges / vertices only)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.12</td><td><span data-zh>外观、贴图、场景</span><span data-en>Appearances, decals, scenes</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>二、草图</span><span data-en>2. Sketch</span></th></tr>
+<tr><td class="no">2.1</td><td><span data-zh>直线、圆、圆弧、矩形、多边形、槽口、样条、椭圆</span><span data-en>Line, circle, arc, rectangle, polygon, slot, spline, ellipse</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.2</td><td><span data-zh>几何关系、智能尺寸、完全定义变黑、过定义提示</span><span data-en>Relations, Smart Dimension, fully defined turns black, over-defined warning</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.3</td><td><span data-zh>转换实体引用、等距实体、交叉曲线</span><span data-en>Convert Entities, Offset Entities, Intersection Curve</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.4</td><td><span data-zh>剪裁、延伸、镜像、阵列、移动、旋转、缩放</span><span data-en>Trim, extend, mirror, pattern, move, rotate, scale</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.5</td><td><span data-zh>草图文字</span><span data-en>Sketch text</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.6</td><td><span data-zh>修复草图、检查草图是否适合特征</span><span data-en>Repair Sketch, check sketch for feature</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.7</td><td><span data-zh>3D 草图</span><span data-en>3D sketch</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.8</td><td><span data-zh>草图块（块里的几何当一个整体用）</span><span data-en>Sketch blocks (geometry in a block used as one unit)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.9</td><td><span data-zh>插入图片描图</span><span data-en>Sketch picture for tracing</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>三、零件特征</span><span data-en>3. Part features</span></th></tr>
+<tr><td class="no">3.1</td><td><span data-zh>拉伸凸台 / 切除（多种终止条件、薄壁）</span><span data-en>Extruded boss / cut (end conditions, thin feature)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.2</td><td><span data-zh>旋转凸台 / 切除</span><span data-en>Revolved boss / cut</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.3</td><td><span data-zh>扫描、放样（引导线、中心线）</span><span data-en>Sweep, loft (guide curves, centerline)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.4</td><td><span data-zh>边界凸台</span><span data-en>Boundary boss</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.5</td><td><span data-zh>圆角：等半径、变半径、面圆角、完整圆角、圆角专家</span><span data-en>Fillets: constant, variable, face, full round, FilletXpert</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.6</td><td><span data-zh>倒角</span><span data-en>Chamfer</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.7</td><td><span data-zh>抽壳（多厚度）</span><span data-en>Shell (multi-thickness)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.8</td><td><span data-zh>筋</span><span data-en>Rib</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.9</td><td><span data-zh>拔模</span><span data-en>Draft</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.10</td><td><span data-zh>异型孔向导（国标 GB 沉头孔、螺纹孔、管螺纹规格表）、装饰螺纹线</span><span data-en>Hole Wizard (GB counterbore, tapped and pipe-thread tables), cosmetic threads</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr><td class="no">3.11</td><td><span data-zh>线性、圆周、曲线驱动、草图驱动、填充阵列</span><span data-en>Linear, circular, curve-driven, sketch-driven and fill patterns</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.12</td><td><span data-zh>镜像</span><span data-en>Mirror</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.13</td><td><span data-zh>螺旋线 / 涡状线、螺纹特征</span><span data-en>Helix / spiral, thread feature</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.14</td><td><span data-zh>包覆、圆顶、弯曲、变形</span><span data-en>Wrap, dome, flex, deform</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.15</td><td><span data-zh>多实体：组合、相交、分割、移动 / 复制实体</span><span data-en>Multibody: combine, intersect, split, move / copy bodies</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.16</td><td><span data-zh>直接编辑：删除面、移动面、替换面</span><span data-en>Direct editing: delete, move, replace face</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.17</td><td><span data-zh>参考几何：基准面、基准轴、坐标系、点</span><span data-en>Reference geometry: planes, axes, coordinate systems, points</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.18</td><td><span data-zh>齿轮、链轮、轴（设计库或插件）</span><span data-en>Gears, sprockets, shafts (design library or add-in)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>四、配置与参数</span><span data-en>4. Configurations and parameters</span></th></tr>
+<tr><td class="no">4.1</td><td><span data-zh>配置：同一个零件 / 装配存多套尺寸、压缩状态</span><span data-en>Configurations: several sets of dimensions and suppression states in one part / assembly</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">4.2</td><td><span data-zh>设计表（Excel 驱动多个配置）</span><span data-en>Design tables (Excel-driven configurations)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">4.3</td><td><span data-zh>方程式、全局变量</span><span data-en>Equations, global variables</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">4.4</td><td><span data-zh>自定义属性（零件号、材料、重量……，带进工程图标题栏和 BOM）</span><span data-en>Custom properties (part number, material, weight …) carried into the title block and BOM</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">4.5</td><td><span data-zh>材料库、质量属性对话框（质量、质心、惯量）</span><span data-en>Material library, Mass Properties (mass, center of mass, inertia)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">4.6</td><td><span data-zh>测量（距离、角度、面积、半径）</span><span data-en>Measure (distance, angle, area, radius)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>五、装配</span><span data-en>5. Assembly</span></th></tr>
+<tr><td class="no">5.1</td><td><span data-zh>插入零部件、固定 / 浮动</span><span data-en>Insert components, fixed / floating</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.2</td><td><span data-zh>标准配合：重合、平行、垂直、相切、同轴、距离、角度</span><span data-en>Standard mates: coincident, parallel, perpendicular, tangent, concentric, distance, angle</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.3</td><td><span data-zh>高级配合：限制距离 / 角度、宽度、对称、路径、线性耦合</span><span data-en>Advanced mates: limit distance / angle, width, symmetric, path, linear coupler</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.4</td><td><span data-zh>机械配合：齿轮、齿条小齿轮、螺旋、凸轮、铰链、槽口</span><span data-en>Mechanical mates: gear, rack and pinion, screw, cam, hinge, slot</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.5</td><td><span data-zh>智能配合（Alt 拖到另一零件自动配合）</span><span data-en>SmartMates (Alt-drag onto another part to mate)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.6</td><td><span data-zh>干涉检查、间隙验证</span><span data-en>Interference detection, clearance verification</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.7</td><td><span data-zh>拖动零件看运动、碰撞检测</span><span data-en>Drag parts to see motion, collision detection</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.8</td><td><span data-zh>爆炸视图（带步骤、爆炸线）</span><span data-en>Exploded views (steps, explode lines)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.9</td><td><span data-zh>子装配、柔性子装配</span><span data-en>Subassemblies, flexible subassemblies</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.10</td><td><span data-zh>零部件阵列、镜像零部件、替换零部件</span><span data-en>Component pattern, mirror components, replace components</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.11</td><td><span data-zh>装配体 BOM</span><span data-en>Assembly BOM</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.12</td><td><span data-zh>大装配：轻化、选择性打开、简化</span><span data-en>Large assemblies: lightweight, selective open, simplify</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.13</td><td><span data-zh>Toolbox 标准件（GB 螺栓、螺母、垫圈、销、轴承）</span><span data-en>Toolbox standard parts (GB bolts, nuts, washers, pins, bearings)</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr><td class="no">5.14</td><td><span data-zh>自动认紧固件并装上（2026 新）</span><span data-en>Recognize fasteners and insert them automatically (new in 2026)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.15</td><td><span data-zh>装配特征（装配后打孔、切除）</span><span data-en>Assembly features (holes and cuts after assembly)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>六、工程图</span><span data-en>6. Drawings</span></th></tr>
+<tr><td class="no">6.1</td><td><span data-zh>标准三视图、投影视图、轴测图（第一角 / 第三角）</span><span data-en>Standard 3 views, projected views, isometric (first / third angle)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.2</td><td><span data-zh>剖视、半剖、阶梯剖、局部视图、断开视图、断裂剖视</span><span data-en>Section, half, aligned, detail, broken-out and break views</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.3</td><td><span data-zh>模型项目：把零件尺寸自动带进工程图</span><span data-en>Model items: bring part dimensions into the drawing</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.4</td><td><span data-zh>智能尺寸、链式 / 基准尺寸、孔标注、倒角尺寸</span><span data-en>Smart dimensions, chain / baseline dimensions, hole callouts, chamfer dimensions</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.5</td><td><span data-zh>尺寸公差、配合公差</span><span data-en>Dimension tolerances, fit tolerances</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.6</td><td><span data-zh>形位公差（基准、公差框）</span><span data-en>Geometric tolerances (datums, feature control frames)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.7</td><td><span data-zh>表面粗糙度、焊接符号</span><span data-en>Surface finish and weld symbols</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.8</td><td><span data-zh>中心线、中心符号、螺纹线</span><span data-en>Centerlines, center marks, cosmetic threads</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.9</td><td><span data-zh>材料明细表（BOM）+ 零件序号，序号和明细表联动</span><span data-en>Bill of materials with balloons, linked to each other</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.10</td><td><span data-zh>国标图框、标题栏自动填（零件号、材料、重量、日期）</span><span data-en>GB sheet formats, title block filled automatically (part number, material, weight, date)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.11</td><td><span data-zh>修订表、孔表、焊件切割清单</span><span data-en>Revision table, hole table, weldment cut list</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.12</td><td><span data-zh>自动生成工程图（2026 测试版，AI）</span><span data-en>Automatic drawing generation (2026 beta, AI)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.13</td><td><span data-zh>导出 PDF、DWG / DXF</span><span data-en>Export PDF, DWG / DXF</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>七、钣金</span><span data-en>7. Sheet metal</span></th></tr>
+<tr><td class="no">7.1</td><td><span data-zh>基体法兰、边线法兰、斜接法兰、褶边、转折、绘制折弯</span><span data-en>Base flange, edge flange, miter flange, hem, jog, sketched bend</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">7.2</td><td><span data-zh>展开、平板型式、折弯线进工程图</span><span data-en>Flatten, flat pattern, bend lines into the drawing</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">7.3</td><td><span data-zh>K 因子、折弯表、折弯扣除</span><span data-en>K-factor, bend tables, bend deduction</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">7.4</td><td><span data-zh>成形工具（百叶窗、凸台、加强筋）</span><span data-en>Forming tools (louvers, embosses, ribs)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">7.5</td><td><span data-zh>转换到钣金（实体转钣金）</span><span data-en>Convert to sheet metal (solid to sheet metal)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>八、焊件与结构件</span><span data-en>8. Weldments and structural members</span></th></tr>
+<tr><td class="no">8.1</td><td><span data-zh>结构构件（选型材沿草图线生成）、剪裁 / 延伸</span><span data-en>Structural members (profiles along sketch lines), trim / extend</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">8.2</td><td><span data-zh>切割清单、焊缝</span><span data-en>Cut list, weld beads</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">8.3</td><td><span data-zh>国标型材库（角钢、槽钢、工字钢、方管）</span><span data-en>GB profile library (angle, channel, I-beam, square tube)</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>九、曲面</span><span data-en>9. Surfaces</span></th></tr>
+<tr><td class="no">9.1</td><td><span data-zh>拉伸、旋转、扫描、放样曲面</span><span data-en>Extruded, revolved, swept and lofted surfaces</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">9.2</td><td><span data-zh>填充、等距、延伸、剪裁、缝合、加厚</span><span data-en>Fill, offset, extend, trim, knit, thicken</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">9.3</td><td><span data-zh>曲率、斑马纹分析</span><span data-en>Curvature and zebra-stripe analysis</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>十、评估、互通、仿真、数据</span><span data-en>10. Evaluation, interoperability, simulation, data</span></th></tr>
+<tr><td class="no">10.1</td><td><span data-zh>检查几何（不合法、自相交、间隙）</span><span data-en>Check geometry (invalid, self-intersecting, gaps)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">10.2</td><td><span data-zh>拔模分析、厚度分析、底切分析、对称检查</span><span data-en>Draft, thickness and undercut analysis, symmetry check</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">10.3</td><td><span data-zh>读写 STEP、IGES、STL、3MF</span><span data-en>Read and write STEP, IGES, STL, 3MF</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">10.4</td><td><span data-zh>读 SolidWorks 原生、Parasolid、Creo、NX 文件</span><span data-en>Read native SolidWorks, Parasolid, Creo, NX files</span></td><td><b class="st no"><span data-zh>无</span><span data-en>Missing</span></b></td></tr>
+<tr><td class="no">10.5</td><td><span data-zh>读写 DWG</span><span data-en>Read and write DWG</span></td><td><b class="st half"><span data-zh>半</span><span data-en>Partial</span></b></td></tr>
+<tr><td class="no">10.6</td><td><span data-zh>有限元：静力、模态、热（Simulation）</span><span data-en>FEA: static, modal, thermal (Simulation)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">10.7</td><td><span data-zh>运动分析（Motion）</span><span data-en>Motion analysis (Motion)</span></td><td><b class="st na"><span data-zh>—</span><span data-en>Covered by the Adams table</span></b></td></tr>
+<tr><td class="no">10.8</td><td><span data-zh>PDM：版本、审批、检入检出</span><span data-en>PDM: revisions, approval, check-in / check-out</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">10.9</td><td><span data-zh>渲染（Visualize）</span><span data-en>Rendering (Visualize)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">10.10</td><td><span data-zh>电气、管路、模具专用模块</span><span data-en>Electrical, piping and mold modules</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">10.11</td><td><span data-zh>几何内核换成 Parasolid</span><span data-en>Switch the geometry kernel to Parasolid</span></td><td><b class="st no"><span data-zh>无</span><span data-en>Missing</span></b></td></tr>
+<tr><td class="no">10.12</td><td><span data-zh>塑料填充分析（Plastics）</span><span data-en>Plastic flow analysis (Plastics)</span></td><td><b class="st no"><span data-zh>无</span><span data-en>Missing</span></b></td></tr></table>
+<p class="src"><span data-zh>原始记录（含每项的实测说明）：</span><span data-en>Source record with the test notes for each row (in Chinese): </span><a href="https://github.com/eddiezgq/wenquest-cad/blob/main/docs/%E5%AF%B9%E6%A0%87-SolidWorks.md">wenquest-cad / docs / 对标-SolidWorks.md</a></p>
+</div></section>
+<section><div class="wrap"><h2><span data-zh>问渠多体动力学对 Adams</span><span data-en>WenQuest multibody dynamics vs Adams</span></h2>
+<table><tr class="sec"><th colspan="3"><span data-zh>一、建模（Adams/View 的 Build）</span><span data-en>1. Modeling (Adams/View Build)</span></th></tr>
+<tr><td class="no">1.1</td><td><span data-zh>导入 CAD 装配（Parasolid / STEP），零件按几何和材料自动算质量、惯量</span><span data-en>Import CAD assemblies (Parasolid / STEP); mass and inertia from geometry and material</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.2</td><td><span data-zh>零件属性对话框：改质量、惯量、质心，看质量特性</span><span data-en>Part properties: edit mass, inertia, center of mass; view mass properties</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.3</td><td><span data-zh>标记点（Marker）：在零件上放点、坐标系，供运动副、力、测量用</span><span data-en>Markers: points and frames on parts for joints, forces and measures</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.4</td><td><span data-zh>运动副：固定、转动、移动、圆柱、球、万向、平面、恒速、螺旋</span><span data-en>Joints: fixed, revolute, translational, cylindrical, spherical, universal, planar, constant-velocity, screw</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.5</td><td><span data-zh>基本副（共线、共面、方向、平行、垂直）</span><span data-en>Joint primitives (inline, in-plane, orientation, parallel, perpendicular)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.6</td><td><span data-zh>耦合副：齿轮副、齿轮齿条、耦合（Coupler）</span><span data-en>Couplers: gear pair, rack and pinion, coupler</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.7</td><td><span data-zh>运动副摩擦（静 / 动摩擦、销半径、预载）</span><span data-en>Joint friction (static / dynamic, pin radius, preload)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.8</td><td><span data-zh>运动副间隙</span><span data-en>Joint clearance</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.9</td><td><span data-zh>驱动（Motion）：位移 / 速度 / 加速度，函数（STEP 等）</span><span data-en>Motions: displacement / velocity / acceleration, functions (STEP etc.)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.10</td><td><span data-zh>力：单分量、矢量力 / 力矩，作用点任意</span><span data-en>Forces: single-component, vector force / torque, any point of application</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.11</td><td><span data-zh>弹簧阻尼、扭簧（带图形）</span><span data-en>Spring-dampers, torsion springs (with graphics)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.12</td><td><span data-zh>衬套（Bushing）、场力、梁</span><span data-en>Bushings, field forces, beams</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.13</td><td><span data-zh>接触：实体对实体，Impact / 恢复系数，带摩擦</span><span data-en>Contact: solid to solid, impact / restitution, with friction</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.14</td><td><span data-zh>重力设置（方向、大小）</span><span data-en>Gravity (direction, magnitude)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.15</td><td><span data-zh>函数编辑器（STEP、IMPACT、IF、样条……，带画图预览）</span><span data-en>Function builder (STEP, IMPACT, IF, splines …, with plot preview)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.16</td><td><span data-zh>样条、数据表（导入曲线做输入）</span><span data-en>Splines and data tables (imported curves as inputs)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.17</td><td><span data-zh>测量（Measure）：点到点距离、速度、角度、运动副量，计算时实时画</span><span data-en>Measures: point-to-point distance, velocity, angle, joint quantities, plotted live while solving</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.18</td><td><span data-zh>模型检查（Model Verify）：自由度、冗余约束、未连接零件</span><span data-en>Model Verify: degrees of freedom, redundant constraints, unconnected parts</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.19</td><td><span data-zh>模型树（零件、运动副、力、测量分组，可选中、编辑、隐藏）</span><span data-en>Model tree (parts, joints, forces, measures grouped; select, edit, hide)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">1.20</td><td><span data-zh>参数化：设计变量驱动尺寸、位置</span><span data-en>Parametrics: design variables drive dimensions and positions</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>二、仿真（Simulate）</span><span data-en>2. Simulation (Simulate)</span></th></tr>
+<tr><td class="no">2.1</td><td><span data-zh>交互仿真：结束时间、步数 / 步长，运动学 / 动力学 / 静平衡</span><span data-en>Interactive simulation: end time, steps / step size; kinematic / dynamic / static equilibrium</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.2</td><td><span data-zh>计算中实时动画、测量曲线实时画，可暂停、停止</span><span data-en>Live animation and live measure plots while solving; pause, stop</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.3</td><td><span data-zh>求解器设置（积分器、误差、最大步长）</span><span data-en>Solver settings (integrator, error, max step)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.4</td><td><span data-zh>仿真脚本（多段：先静平衡、再动力学、中途改参数）</span><span data-en>Simulation scripts (static equilibrium, then dynamics, change parameters mid-run)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.5</td><td><span data-zh>静平衡、线性化（模态）</span><span data-en>Static equilibrium, linearization (modes)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">2.6</td><td><span data-zh>出错时的诊断（哪个约束冲突、哪个时刻失败）</span><span data-en>Diagnostics on failure (which constraint conflicts, at what time)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>三、动画与后处理（Animation / PostProcessor）</span><span data-en>3. Animation and post-processing</span></th></tr>
+<tr><td class="no">3.1</td><td><span data-zh>动画播放：播放、暂停、单步、循环、调速、跳到某帧</span><span data-en>Animation: play, pause, single step, loop, speed, jump to frame</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.2</td><td><span data-zh>相机：跟随某个零件、固定视角、缩放到机构</span><span data-en>Camera: follow a part, fixed view, zoom to mechanism</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.3</td><td><span data-zh>力矢量、力矩矢量随动画画出</span><span data-en>Force and torque vectors drawn with the animation</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.4</td><td><span data-zh>轨迹线（某点走过的路径）</span><span data-en>Trace lines (path of a point)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.5</td><td><span data-zh>叠加多帧（频闪图）</span><span data-en>Superimposed frames (strobe view)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.6</td><td><span data-zh>柔性体应力 / 变形云图动画</span><span data-en>Flexible-body stress / deformation contour animation</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.7</td><td><span data-zh>曲线：多条曲线同图、多页、多个窗口</span><span data-en>Plots: several curves, pages and windows</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.8</td><td><span data-zh>曲线游标与动画同步（动画走到哪，曲线竖线到哪）</span><span data-en>Plot cursor synced with the animation</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.9</td><td><span data-zh>多次计算结果对比（叠在一张图上）</span><span data-en>Compare several runs on one plot</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.10</td><td><span data-zh>曲线运算：微分、积分、FFT、滤波</span><span data-en>Curve math: differentiate, integrate, FFT, filter</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.11</td><td><span data-zh>导出数据（CSV、表格）、导出动画视频</span><span data-en>Export data (CSV, tables) and animation video</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">3.12</td><td><span data-zh>报告</span><span data-en>Reports</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>四、设计研究（Design Exploration）</span><span data-en>4. Design exploration</span></th></tr>
+<tr><td class="no">4.1</td><td><span data-zh>设计变量、参数扫描</span><span data-en>Design variables, parameter sweeps</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">4.2</td><td><span data-zh>试验设计（DOE）</span><span data-en>Design of experiments (DOE)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">4.3</td><td><span data-zh>优化</span><span data-en>Optimization</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>五、扩展模块（Adams Flex / Controls / Machinery）</span><span data-en>5. Add-on modules (Flex / Controls / Machinery)</span></th></tr>
+<tr><td class="no">5.1</td><td><span data-zh>柔性体（Flex，模态缩减）</span><span data-en>Flexible bodies (Flex, modal reduction)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.2</td><td><span data-zh>控制联合仿真（Adams Controls ↔ Simulink）</span><span data-en>Controls co-simulation (Adams Controls ↔ Simulink)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">5.3</td><td><span data-zh>Machinery：齿轮（含啮合刚度）、皮带、链、轴承、电机、绳索</span><span data-en>Machinery: gears (with mesh stiffness), belts, chains, bearings, motors, cables</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr class="sec"><th colspan="3"><span data-zh>六、结果对比基准</span><span data-en>6. Reference results</span></th></tr>
+<tr><td class="no">6.1</td><td><span data-zh>教材解析解（单摆、曲柄滑块、齿轮比……）</span><span data-en>Textbook closed-form solutions (pendulum, slider-crank, gear ratio …)</span></td><td><b class="st ok"><span data-zh>有（测试里）</span><span data-en>Have (in tests)</span></b></td></tr>
+<tr><td class="no">6.2</td><td><span data-zh>IFToMM 多体基准题库</span><span data-en>IFToMM multibody benchmark problems</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.3</td><td><span data-zh>Adams 公开算例（教程、验证报告里公布的数）</span><span data-en>Published Adams examples (numbers from tutorials and validation reports)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr>
+<tr><td class="no">6.4</td><td><span data-zh>另一个工业级开源求解器（Project Chrono）算同一模型</span><span data-en>Same model solved by another industrial open-source solver (Project Chrono)</span></td><td><b class="st ok"><span data-zh>有</span><span data-en>Have</span></b></td></tr></table>
+<p class="src"><span data-zh>原始记录：</span><span data-en>Source record (in Chinese): </span><a href="https://github.com/eddiezgq/wenquest-cad/blob/main/docs/%E5%AF%B9%E6%A0%87-Adams.md">wenquest-cad / docs / 对标-Adams.md</a></p>
+</div></section>
+</main>
+<script>
+(function () {
+  var r = document.documentElement, b = document.getElementById("langBtn"), l;
+  try { l = localStorage.getItem("wq-site-lang2"); } catch (e) {}
+  function set(x) { l = x; r.lang = x === "zh" ? "zh-CN" : "en"; b.textContent = x === "zh" ? "EN" : "中文"; try { localStorage.setItem("wq-site-lang2", x); } catch (e) {} }
+  b.addEventListener("click", function () { set(l === "zh" ? "en" : "zh"); });
+  set(l === "zh" ? "zh" : "en");
+})();
+</script>
+<script src="/assist.js" defer></script>
+</body>
+</html>

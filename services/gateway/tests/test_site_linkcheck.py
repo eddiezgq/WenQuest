@@ -149,6 +149,55 @@ def test_us_pages_default_to_english_round_190():
         assert sum(map(len, cjk)) <= 20, f"{rel}: 英文模式下还看得见中文：{cjk[:12]}"
 
 
+def _home_links(rel="index.html") -> list[str]:
+    txt = (ROOT / "site" / rel).read_text(encoding="utf-8")
+    out = []
+    for h in _re.findall(r'href="(/[^"#?]*)', txt):
+        if h.startswith(("/vendor/", "/media/")) or h.endswith((".css", ".svg", ".js", ".json", ".xml")):
+            continue
+        out.append(h)
+    return sorted(set(out))
+
+
+# 首页上明写“（中文）”的帮助、条款与隐私（英文版另有）以外，英文访客从首页点进去的每一页都要是英文
+_HOME_EXEMPT = {"/help/", "/bearing/", "/cam/"}   # 后两个是工具页（deploy/tools-handle，不在 site/ 里），12-13 线上核对为英文
+
+
+def test_every_page_linked_from_the_english_home_is_english_round_190b():
+    """第 190 轮补（Eddie 12-13“明明没有好”）：只查 /cases/ 漏了首页上的 Sewing machines、Digital factory 等入口。"""
+    site = ROOT / "site"
+    bad = []
+    for h in _home_links():
+        if h in _HOME_EXEMPT:
+            continue
+        f = site / h.lstrip("/")
+        if h.endswith("/") or f.is_dir():
+            f = f / "index.html"
+        elif not f.suffix:
+            f = f.with_suffix(".html")
+        assert f.is_file(), f"首页链接 {h} 找不到文件 {f}"
+        txt = f.read_text(encoding="utf-8")
+        if '<html lang="en"' not in txt:
+            bad.append(f"{h}: 不是默认英文")
+            continue
+        cjk = [w for w in _cjk_in_english(f) if w not in _BRAND]
+        if sum(map(len, cjk)) > 20:
+            bad.append(f"{h}: 英文模式下还看得见中文 {cjk[:8]}")
+    assert not bad, "\n".join(bad)
+
+
+def test_home_case_cards_have_pictures_round_190b():
+    txt = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
+    block = txt[txt.index('<div class="ccards">'):]
+    block = block[:block.index("</div>")]
+    cards = _re.findall(r"<a [^>]*>(.*?)</a>", block, flags=_re.S)
+    assert len(cards) >= 6
+    for c in cards:
+        m = _re.search(r'<img src="(/media/[^"]+)"', c)
+        assert m, f"首页案例卡片没有图：{c[:80]}"
+        assert (ROOT / "site" / m.group(1).lstrip("/")).is_file(), m.group(1)
+
+
 def test_robot_report_translations_keep_every_number_round_190():
     """英文译本不许丢数、改数（多出的只能是 3D、5-axis、step 1 这类把中文数字写成阿拉伯数字的）。"""
     import collections

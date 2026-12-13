@@ -404,8 +404,9 @@
   @media (max-width: 980px) { .pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .pcards { grid-template-columns: 1fr; } }
   .ccards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-  .ccards a { display: flex; flex-direction: column; gap: 8px; padding: 20px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); text-decoration: none; color: inherit; }
+  .ccards a { display: flex; flex-direction: column; gap: 8px; padding: 0 20px 20px; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); text-decoration: none; color: inherit; }
   .ccards a:hover { border-color: var(--accent-ink); }
+  .ccards img { display: block; width: calc(100% + 40px); margin: 0 -20px 6px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0c1418; }   /* 第 190 轮补：卡片配问渠 CAD 渲染图 */
   .ccards b { font: 500 18px/1.3 var(--body); }
   .ccards span { color: var(--muted); font-size: 15px; }
   @media (max-width: 900px) { .ccards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -546,12 +547,12 @@
     <div class="wrap">
       <h2><span data-zh>实测，不是口号</span><span data-en>Measured, not claimed</span></h2>
       <div class="pcards">
-        <a class="pcard" href="https://github.com/eddiezgq/wenquest-cad/blob/main/docs/%E5%AF%B9%E6%A0%87-SolidWorks.md"><b>81 / 95</b><span><span data-zh>对标 SolidWorks 2026：95 项里 81 项“有”、11 项“半”、3 项“无”，逐项装上安装包实测。</span><span data-en>Benchmarked against SolidWorks 2026: of 95 features, 81 have, 11 partial, 3 missing — each tested on an installed build.</span></span></a>
-        <a class="pcard" href="https://github.com/eddiezgq/wenquest-cad/blob/main/docs/%E5%AF%B9%E6%A0%87-Adams.md"><b>47 / 48</b><span><span data-zh>多体动力学对标 Adams：48 项里 47 项“有”，结果在服务器上与手算逐项核对。</span><span data-en>Multibody dynamics benchmarked against Adams: 47 of 48 features, each result checked against hand calculation on a server.</span></span></a>
+        <a class="pcard" href="/benchmarks/"><b>81 / 95</b><span><span data-zh>对标 SolidWorks 2026：95 项里 81 项“有”、11 项“半”、3 项“无”，逐项装上安装包实测。</span><span data-en>Benchmarked against SolidWorks 2026: of 95 features, 81 have, 11 partial, 3 missing — each tested on an installed build.</span></span></a>
+        <a class="pcard" href="/benchmarks/"><b>48 / 48</b><span><span data-zh>多体动力学对标 Adams：48 项里 48 项“有”，结果在服务器上与手算逐项核对。</span><span data-en>Multibody dynamics benchmarked against Adams: 48 of 48 features, each result checked against hand calculation on a server.</span></span></a>
         <div class="pcard"><b>0.04%</b><span><span data-zh>六轴协作臂肩关节扭转：问渠算 3.64′，另用独立实现的公式复算 3.638′，相差 0.04%。</span><span data-en>Six-axis cobot shoulder twist: WenQuest 3.64′, recomputed with an independent implementation 3.638′ — 0.04% apart.</span></span></div>
-        <a class="pcard" href="https://github.com/eddiezgq/freecad-ai-parts/blob/main/examples/robots/sewing-loader-xyz/out/report.md"><b>2.59 mm</b><span><span data-zh>AI 推荐的悬臂龙门被程序判不通过：放料误差 2.59 mm，要求 ±1 mm。AI 起草，程序把关。</span><span data-en>The cantilever gantry the AI proposed was rejected by code: placement error 2.59 mm against ±1 mm. AI drafts; code checks.</span></span></a>
+        <a class="pcard" href="/cases/sewing-loader.html"><b>2.59 mm</b><span><span data-zh>AI 推荐的悬臂龙门被程序判不通过：放料误差 2.59 mm，要求 ±1 mm。AI 起草，程序把关。</span><span data-en>The cantilever gantry the AI proposed was rejected by code: placement error 2.59 mm against ±1 mm. AI drafts; code checks.</span></span></a>
       </div>
-      <p class="pnote"><span data-zh>数字截至 2026-12-11，由程序从对标表和结果文件读出。</span><span data-en>Figures as of 2026-12-11, read by code from the benchmark tables and result files.</span></p>
+      <p class="pnote"><span data-zh>数字截至 2026-12-13，由程序从对标表和结果文件读出。</span><span data-en>Figures as of 2026-12-13, read by code from the benchmark tables and result files.</span></p>
     </div>
   </section>
 
@@ -566,12 +567,12 @@
         </div>
       </div>
       <div class="ccards">
-        <a href="https://factory.wenquestrobotics.com/wqls/"><b>WQ-LS</b><span><span data-zh>自己设计的工业直驱平缝机：十道关口，网页上能转、能透视、能缝</span><span data-en>Our own industrial direct-drive lockstitch machine: ten gates, a virtual prototype you can turn, see through and run in the browser</span></span></a>
-        <a href="/cases/teaching-arm.html"><b><span data-zh>原创 A · 桌面教学五轴臂</span><span data-en>Original A · desktop teaching arm</span></b><span><span data-zh>一段需求，AI 提构型、程序核；多体动力学用真实装配体复核，10 个支架做有限元</span><span data-en>From one brief: the AI proposes, code checks; dynamics re-checked on the real assembly, FEA on ten brackets</span></span></a>
-        <a href="/cases/sewing-loader.html"><b><span data-zh>原创 B · 裁片上下料机器人</span><span data-en>Original B · cut-piece loading robot</span></b><span><span data-zh>AI 推荐的悬臂龙门被程序判不通过，改双侧支撑龙门再算</span><span data-en>The cantilever gantry the AI proposed failed the code's check; recomputed as a double-sided gantry</span></span></a>
-        <a href="/cases/cobot-joint.html"><b><span data-zh>协作机器人关节与整臂</span><span data-en>Cobot joints and full arm</span></b><span><span data-zh>UR5e 一类：关节力矩、选型、空心轴应力、整臂下垂与模态</span><span data-en>UR5e class: joint torques, selection, hollow-shaft stress, arm sag and modes</span></span></a>
-        <a href="/cases/scara.html"><b>SCARA</b><span><span data-zh>600 mm 一类：快慢两种节拍的力矩，大臂拓扑优化</span><span data-en>600 mm class: torques at two cycle times, topology-optimized inner arm</span></span></a>
-        <a href="/cases/"><b><span data-zh>全部案例</span><span data-en>All cases</span> →</b><span><span data-zh>还有轴承、凸轮、数字主线追溯</span><span data-en>Also bearings, cams and digital-thread tracing</span></span></a>
+        <a href="https://factory.wenquestrobotics.com/wqls/"><img src="/media/home/wqls-hero.jpg" alt="" loading="lazy" width="640" height="360"><b>WQ-LS</b><span><span data-zh>自己设计的工业直驱平缝机：十道关口，网页上能转、能透视、能缝</span><span data-en>Our own industrial direct-drive lockstitch machine: ten gates, a virtual prototype you can turn, see through and run in the browser</span></span></a>
+        <a href="/cases/teaching-arm.html"><img src="/media/cases/teaching-arm/s1.jpg" alt="" loading="lazy" width="640" height="360"><b><span data-zh>原创 A · 桌面教学五轴臂</span><span data-en>Original A · desktop teaching arm</span></b><span><span data-zh>一段需求，AI 提构型、程序核；多体动力学用真实装配体复核，10 个支架做有限元</span><span data-en>From one brief: the AI proposes, code checks; dynamics re-checked on the real assembly, FEA on ten brackets</span></span></a>
+        <a href="/cases/sewing-loader.html"><img src="/media/cases/sewing-loader/s1.jpg" alt="" loading="lazy" width="640" height="360"><b><span data-zh>原创 B · 裁片上下料机器人</span><span data-en>Original B · cut-piece loading robot</span></b><span><span data-zh>AI 推荐的悬臂龙门被程序判不通过，改双侧支撑龙门再算</span><span data-en>The cantilever gantry the AI proposed failed the code's check; recomputed as a double-sided gantry</span></span></a>
+        <a href="/cases/cobot-joint.html"><img src="/media/cases/cobot-joint/s1.jpg" alt="" loading="lazy" width="640" height="360"><b><span data-zh>协作机器人关节与整臂</span><span data-en>Cobot joints and full arm</span></b><span><span data-zh>UR5e 一类：关节力矩、选型、空心轴应力、整臂下垂与模态</span><span data-en>UR5e class: joint torques, selection, hollow-shaft stress, arm sag and modes</span></span></a>
+        <a href="/cases/scara.html"><img src="/media/cases/scara/s1.jpg" alt="" loading="lazy" width="640" height="360"><b>SCARA</b><span><span data-zh>600 mm 一类：快慢两种节拍的力矩，大臂拓扑优化</span><span data-en>600 mm class: torques at two cycle times, topology-optimized inner arm</span></span></a>
+        <a href="/cases/"><img src="/media/cases/lockstitch/s1.jpg" alt="" loading="lazy" width="640" height="360"><b><span data-zh>全部案例</span><span data-en>All cases</span> →</b><span><span data-zh>还有轴承、凸轮、数字主线追溯</span><span data-en>Also bearings, cams and digital-thread tracing</span></span></a>
       </div>
     </div>
   </section>

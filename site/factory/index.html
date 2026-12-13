@@ -1,9 +1,15 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
-<div id="wq-home" style="background:#0a1216;padding:9px 20px;font:500 13px/1.2 system-ui,'Noto Sans SC',sans-serif"><a href="/" style="color:#e9eef0;text-decoration:none">← WenQuest Robotics · 问渠机器人学院</a></div>
-<script>if(window.top!==window.self){var e=document.getElementById("wq-home");if(e)e.remove();}</script>
+<html lang="en"><head><script>try{if(localStorage.getItem("wq-site-lang2")==="zh")location.replace("zh.html")}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<div id="wq-home" style="background:#0a1216;padding:9px 20px;font:500 13px/1.2 system-ui,'Noto Sans SC',sans-serif;display:flex;align-items:center;gap:12px"><a href="/" style="color:#e9eef0;text-decoration:none">← WenQuest</a><a href="zh.html" id="wqLang" style="margin-left:auto;color:#e9eef0;text-decoration:none;border:1px solid #2a3a42;border-radius:999px;padding:3px 11px">中文</a></div>
+<script>if(window.top!==window.self){var e=document.getElementById("wq-home");if(e)e.remove();}document.getElementById("wqLang")&&document.getElementById("wqLang").addEventListener("click",function(){try{localStorage.setItem("wq-site-lang2","zh")}catch(e){}});</script>
 
-<title>问渠虚拟工厂</title>
+
+
+
+
+
+<title>WenQuest virtual factory · live shop-floor demo</title>
 <link rel="stylesheet" href="/vendor/fonts/archivo.css"><link rel="stylesheet" href="/vendor/fonts/ibm-plex-mono.css"><link rel="stylesheet" href="/vendor/fonts/ibm-plex-sans.css"><link rel="stylesheet" href="/vendor/fonts/noto-sans-sc.css">
 <style>
   :root {
@@ -99,74 +105,74 @@
 <div class="wrap">
   <header>
     <div>
-      <h1>问渠虚拟工厂 · 车间实时演示</h1>
-      <p class="sub">二级圆柱齿轮减速器 WQR-105 · 11 台设备 · 8 种自制零件 → 4 个部件 → 总装出厂</p>
+      <h1>WenQuest virtual factory · live shop-floor demo</h1>
+      <p class="sub">Two-stage helical gear reducer WQR-105 · 11 machines · 8 made parts → 4 subassemblies → final assembly and shipping</p>
     </div>
-    <div class="clock">虚拟车间时间<b id="clock">第 1 天 08:00</b></div>
+    <div class="clock">Factory time<b id="clock">Day 1 08:00</b></div>
     <span data-wq-auth></span>
   </header>
 
   <section class="story" aria-live="polite">
-    <span class="step-no" id="stepNo">第 1 / 6 步</span>
+    <span class="step-no" id="stepNo">Step 1 / 6</span>
     <p class="caption" id="caption"></p>
     <div class="btns">
-      <button id="prev" type="button">上一步</button>
-      <button id="next" type="button" class="primary">下一步</button>
+      <button id="prev" type="button">Back</button>
+      <button id="next" type="button" class="primary">Next</button>
     </div>
   </section>
 
   <div class="main">
     <section class="panel">
-      <h2>车间平面 <span class="r" id="floorNote">点设备可看详情</span></h2>
-      <svg id="floor" viewBox="0 0 900 420" role="img" aria-label="虚拟车间平面图，设备按状态着色"></svg>
+      <h2>Shop floor <span class="r" id="floorNote">Click a machine for details</span></h2>
+      <svg id="floor" viewBox="0 0 900 420" role="img" aria-label="Virtual shop floor, machines colored by state"></svg>
       <div class="legend">
-        <span><i style="background:var(--run)"></i>加工中</span>
-        <span><i style="background:var(--idle)"></i>空闲</span>
-        <span><i style="background:var(--setup)"></i>修整 / 换型</span>
-        <span><i style="background:var(--down)"></i>故障</span>
-        <span><i class="dot" style="background:var(--t-shaft)"></i>轴</span>
-        <span><i class="dot" style="background:var(--t-gear)"></i>齿轮</span>
-        <span><i class="dot" style="background:var(--t-house)"></i>箱体</span>
-        <span><i class="dot" style="background:var(--t-asm)"></i>部件 / 整机</span>
+        <span><i style="background:var(--run)"></i>Running</span>
+        <span><i style="background:var(--idle)"></i>Idle</span>
+        <span><i style="background:var(--setup)"></i>Dressing / changeover</span>
+        <span><i style="background:var(--down)"></i>Down</span>
+        <span><i class="dot" style="background:var(--t-shaft)"></i>Shafts</span>
+        <span><i class="dot" style="background:var(--t-gear)"></i>Gears</span>
+        <span><i class="dot" style="background:var(--t-house)"></i>Housings</span>
+        <span><i class="dot" style="background:var(--t-asm)"></i>Subassemblies / reducers</span>
       </div>
       <div class="controls">
-        <label for="speed">速度
+        <label for="speed">Speed
           <select id="speed">
-            <option value="30">慢</option>
-            <option value="80" selected>中</option>
-            <option value="200">快</option>
+            <option value="30">Slow</option>
+            <option value="80" selected>Medium</option>
+            <option value="200">Fast</option>
           </select>
         </label>
-        <button id="pause" type="button" aria-pressed="false">暂停</button>
-        <button id="fault" type="button">注入故障：滚齿机停机 90 分钟</button>
-        <button id="spcBtn" type="button" aria-pressed="true">SPC 预警：开</button>
-        <button id="dressBtn" type="button" aria-pressed="false">每 3 件预防修整：关</button>
-        <label for="hob">滚刀
+        <button id="pause" type="button" aria-pressed="false">Pause</button>
+        <button id="fault" type="button">Inject a fault: hobber down 90 min</button>
+        <button id="spcBtn" type="button" aria-pressed="true">SPC alarm: on</button>
+        <button id="dressBtn" type="button" aria-pressed="false">Dress every 3 parts: off</button>
+        <label for="hob">Hob
           <select id="hob">
-            <option value="1" selected>单头</option>
-            <option value="2">双头（滚齿时间减半）</option>
+            <option value="1" selected>Single-start</option>
+            <option value="2">Two-start (half the hobbing time)</option>
           </select>
         </label>
-        <button id="reset" type="button">重新开始</button>
+        <button id="reset" type="button">Restart</button>
       </div>
     </section>
 
     <div class="side">
       <div class="kpis">
-        <div class="kpi"><span>完工出厂</span><b id="kDone">0</b><small>台</small></div>
-        <div class="kpi"><span>实测日产能</span><b id="kRate">–</b><small>台 / 班</small></div>
-        <div class="kpi"><span>在制品</span><b id="kWip">0</b><small>台份</small></div>
-        <div class="kpi"><span>滚齿机利用率</span><b id="kHob">–</b><small>瓶颈设备</small></div>
-        <div class="kpi" id="kCpkBox"><span>磨削过程能力 Cpk</span><b id="kCpk">–</b><small>近 20 件</small></div>
-        <div class="kpi" id="kScrapBox"><span>磨削废品</span><b id="kScrap">0</b><small>件（超出公差）</small></div>
+        <div class="kpi"><span>Shipped</span><b id="kDone">0</b><small>reducers</small></div>
+        <div class="kpi"><span>Measured output</span><b id="kRate">–</b><small>per shift</small></div>
+        <div class="kpi"><span>Work in process</span><b id="kWip">0</b><small>sets</small></div>
+        <div class="kpi"><span>Hobber utilization</span><b id="kHob">–</b><small>Bottleneck</small></div>
+        <div class="kpi" id="kCpkBox"><span>Grinding capability Cpk</span><b id="kCpk">–</b><small>last 20 parts</small></div>
+        <div class="kpi" id="kScrapBox"><span>Grinding scrap</span><b id="kScrap">0</b><small>parts (out of tolerance)</small></div>
       </div>
       <section class="panel">
-        <h2>SPC · 磨外圆 轴承位直径偏差 <span class="r">μm</span></h2>
-        <svg id="spc" viewBox="0 0 440 200" role="img" aria-label="轴承位直径偏差控制图"></svg>
-        <p class="note">Ø25 / Ø30 k6，公差 +2 ~ +15 μm。控制限来自过程能力研究（均值 ±3σ）；超出控制限或连续 6 点上升即报警。</p>
+        <h2>SPC · OD grinding, bearing-seat diameter deviation <span class="r">μm</span></h2>
+        <svg id="spc" viewBox="0 0 440 200" role="img" aria-label="Control chart of bearing-seat diameter deviation"></svg>
+        <p class="note">Ø25 / Ø30 k6, tolerance +2 to +15 μm. Control limits come from the capability study (mean ±3σ); a point outside the limits or 6 rising in a row raises the alarm.</p>
       </section>
       <section class="panel">
-        <h2>安灯与事件</h2>
+        <h2>Andon and events</h2>
         <ul class="andon" id="andon"></ul>
       </section>
     </div>
@@ -174,19 +180,19 @@
 
   <div class="bottom">
     <section class="panel">
-      <h2>各设备单班产能（按工艺路线计算） <span class="r">台 / 班</span></h2>
-      <svg id="cap" viewBox="0 0 760 300" role="img" aria-label="各设备单班产能，最短的一条是瓶颈"></svg>
+      <h2>Capacity per shift by machine (from the routings) <span class="r">reducers / shift</span></h2>
+      <svg id="cap" viewBox="0 0 760 300" role="img" aria-label="Capacity per shift by machine; the shortest bar is the bottleneck"></svg>
     </section>
     <section class="panel erp">
-      <h2>实时回写 ERPNext</h2>
+      <h2>Written back to ERPNext live</h2>
       <dl>
-        <dt>工序卡实绩</dt><dd id="eJob">0 张</dd>
-        <dt>质量检验单</dt><dd id="eQi">0 张</dd>
-        <dt>不合格记录</dt><dd id="eNc">0 条</dd>
-        <dt>完工入库</dt><dd id="eFg">0 台</dd>
-        <dt>累计实际工时</dt><dd id="eHrs">0 小时</dd>
+        <dt>Job cards</dt><dd id="eJob">0</dd>
+        <dt>Quality inspections</dt><dd id="eQi">0</dd>
+        <dt>Nonconformances</dt><dd id="eNc">0</dd>
+        <dt>Finished-goods receipts</dt><dd id="eFg">0</dd>
+        <dt>Actual labor hours</dt><dd id="eHrs">0 h</dd>
       </dl>
-      <p class="note">演示中数据写在页面里；接入后由虚拟车间通过 ERPNext 接口写入对应单据，实际成本由 ERPNext 核算。</p>
+      <p class="note">In this demo the data stays in the page; connected, the virtual shop writes the same documents through the ERPNext API and ERPNext computes actual cost.</p>
     </section>
   </div>
 </div>
@@ -196,17 +202,17 @@
   'use strict';
   /* ================= 工厂数据（与 factory/data.py 一致） ================= */
   var ST = {
-    SAW: { name: '带锯床', code: 'SAW-01', n: 1, x: 150, y: 16 },
-    CNC: { name: '数控车床', code: 'CNC-L01 ×2', n: 2, x: 300, y: 16 },
-    HT:  { name: '热处理炉', code: 'HT-01 装炉 20', n: 20, x: 450, y: 16 },
-    KEY: { name: '键槽铣床', code: 'KEY-01', n: 1, x: 600, y: 16 },
-    HOB: { name: '滚齿机', code: 'HOB-01', n: 1, x: 750, y: 16 },
-    VMC: { name: '立式加工中心', code: 'VMC-01', n: 1, x: 150, y: 160 },
-    HMC: { name: '卧式加工中心', code: 'HMC-01', n: 1, x: 300, y: 160 },
-    GRD: { name: '外圆磨床', code: 'GRD-01', n: 1, x: 450, y: 160 },
-    QC:  { name: '检验站', code: 'QC-01', n: 1, x: 600, y: 160 },
-    ASM: { name: '装配工位', code: 'ASM-01 ×2', n: 2, x: 300, y: 304 },
-    TEST:{ name: '跑合试验台', code: 'TEST-01', n: 1, x: 450, y: 304 }
+    SAW: { name: 'Band saw', code: 'SAW-01', n: 1, x: 150, y: 16 },
+    CNC: { name: 'CNC lathe', code: 'CNC-L01 ×2', n: 2, x: 300, y: 16 },
+    HT:  { name: 'Heat treat', code: 'HT-01 load 20', n: 20, x: 450, y: 16 },
+    KEY: { name: 'Keyseat mill', code: 'KEY-01', n: 1, x: 600, y: 16 },
+    HOB: { name: 'Gear hobber', code: 'HOB-01', n: 1, x: 750, y: 16 },
+    VMC: { name: 'Vertical MC', code: 'VMC-01', n: 1, x: 150, y: 160 },
+    HMC: { name: 'Horizontal MC', code: 'HMC-01', n: 1, x: 300, y: 160 },
+    GRD: { name: 'OD grinder', code: 'GRD-01', n: 1, x: 450, y: 160 },
+    QC:  { name: 'Inspection', code: 'QC-01', n: 1, x: 600, y: 160 },
+    ASM: { name: 'Assembly', code: 'ASM-01 ×2', n: 2, x: 300, y: 304 },
+    TEST:{ name: 'Run-in test', code: 'TEST-01', n: 1, x: 450, y: 304 }
   };
   var SRC = { x: 40, y: 142 }, SINK = { x: 750, y: 304 };
   var R = {
@@ -220,19 +226,19 @@
     final:   [['ASM',45],['TEST',30],['QC',10],['ASM',10]]
   };
   var PARTS = {
-    'SH-101': { r: 'pinion', t: 'shaft', measure: true, name: '输入齿轮轴' },
-    'SH-201': { r: 'shaft', t: 'shaft', measure: true, name: '中间轴' },
-    'SH-301': { r: 'shaft', t: 'shaft', name: '输出轴' },
-    'GR-202': { r: 'forged', t: 'gear', name: '大齿轮 z72' },
-    'GR-203': { r: 'barpin', t: 'gear', name: '小齿轮 z20' },
-    'GR-302': { r: 'forged', t: 'gear', name: '大齿轮 z70' },
-    'HSG-001': { r: 'housing', t: 'house', name: '箱座' },
-    'HSG-002': { r: 'housing', t: 'house', name: '箱盖' },
-    'SA-000': { r: 'bore', t: 'house', deps: ['HSG-001', 'HSG-002'], name: '箱体组件' },
-    'SA-100': { r: 'sub', t: 'asm', deps: ['SH-101'], name: '输入轴组件' },
-    'SA-200': { r: 'sub', t: 'asm', deps: ['SH-201', 'GR-202', 'GR-203'], name: '中间轴组件' },
-    'SA-300': { r: 'sub', t: 'asm', deps: ['SH-301', 'GR-302'], name: '输出轴组件' },
-    'WQR-105': { r: 'final', t: 'asm', deps: ['SA-000', 'SA-100', 'SA-200', 'SA-300'], name: '减速器' }
+    'SH-101': { r: 'pinion', t: 'shaft', measure: true, name: 'Input pinion shaft' },
+    'SH-201': { r: 'shaft', t: 'shaft', measure: true, name: 'Intermediate shaft' },
+    'SH-301': { r: 'shaft', t: 'shaft', name: 'Output shaft' },
+    'GR-202': { r: 'forged', t: 'gear', name: 'Gear z72' },
+    'GR-203': { r: 'barpin', t: 'gear', name: 'Pinion z20' },
+    'GR-302': { r: 'forged', t: 'gear', name: 'Gear z70' },
+    'HSG-001': { r: 'housing', t: 'house', name: 'Housing base' },
+    'HSG-002': { r: 'housing', t: 'house', name: 'Housing cover' },
+    'SA-000': { r: 'bore', t: 'house', deps: ['HSG-001', 'HSG-002'], name: 'Housing assembly' },
+    'SA-100': { r: 'sub', t: 'asm', deps: ['SH-101'], name: 'Input shaft assembly' },
+    'SA-200': { r: 'sub', t: 'asm', deps: ['SH-201', 'GR-202', 'GR-203'], name: 'Intermediate shaft assembly' },
+    'SA-300': { r: 'sub', t: 'asm', deps: ['SH-301', 'GR-302'], name: 'Output shaft assembly' },
+    'WQR-105': { r: 'final', t: 'asm', deps: ['SA-000', 'SA-100', 'SA-200', 'SA-300'], name: 'Reducer' }
   };
   var DAY = 480, WIP_CAP = 8;
   var LSL = 2, USL = 15, MU0 = 8.5, SIGMA = 1.3, WEAR = 0.5, DRESS_N = 3;
@@ -280,7 +286,7 @@
     if (key === 'GRD') grindMeasure(job);
     if (job.scrapped) {
       S.scrap++; S.nc++;
-      log('down', ST.GRD.code + ' ' + PARTS[job.part].name + '尺寸超差报废，补投一件');
+      log('down', ST.GRD.code + ' ' + PARTS[job.part].name + ' out of tolerance, scrapped; one more released');
       release(job.order, job.part);
       return;
     }
@@ -323,16 +329,16 @@
       var last = S.spc.slice(-6), rising = last.length === 6 && last.every(function (p, i) { return i === 0 || p.v > last[i - 1].v; });
       if (v > S.limits.ucl || v < S.limits.lcl || rising) {
         pt.alarm = true; S.alarmCooldown = 3;
-        log('warn', 'SPC 预警：磨外圆尺寸' + (rising ? '连续 6 点上升' : '超出控制限') + '，安灯亮起，停机修整砂轮');
-        dress('SPC 报警后');
+        log('warn', 'SPC alarm on OD grinding size: ' + (rising ? '6 points rising in a row' : 'outside the control limits') + '; andon on, stopping to dress the wheel');
+        dress('After the SPC alarm: ');
       }
     }
     if (S.alarmCooldown > 0) S.alarmCooldown--;
-    if (S.dressEvery && S.sinceDress >= S.dressEvery) dress('按工艺规定预防');
+    if (S.dressEvery && S.sinceDress >= S.dressEvery) dress('Preventive, per the process plan: ');
   }
   function dress(why) {
     ST.GRD.setup = 10; S.wear = 0; S.sinceDress = 0; S.jobCards++;
-    log('setup', ST.GRD.code + ' ' + why + '修整砂轮 10 分钟');
+    log('setup', ST.GRD.code + ' ' + why + 'dressing the wheel, 10 minutes');
   }
 
   /* 每一分钟推进一次 */
@@ -342,11 +348,11 @@
     Object.keys(ST).forEach(function (k) {
       var st = ST[k];
       if (st.flash > 0) st.flash--;
-      if (st.down > 0) { st.down--; if (st.down === 0) log('run', st.code + ' 修复，恢复生产'); return; }
+      if (st.down > 0) { st.down--; if (st.down === 0) log('run', st.code + ' repaired, back in production'); return; }
       if (st.setup > 0) { st.setup--; return; }
       if (k !== 'HT' && rnd() < 1 / 2400) {
         st.down = 15 + Math.round(rnd() * 25);
-        log('down', st.code + ' ' + st.name + '故障停机，预计 ' + st.down + ' 分钟');
+        log('down', st.code + ' ' + st.name + ' down, about ' + st.down + ' minutes');
         return;
       }
       st.busy = st.busy.filter(function (slot) {
@@ -368,12 +374,12 @@
   function clockText(t) {
     var day = Math.floor(t / DAY) + 1, m = t % DAY;
     var h = m < 240 ? 8 * 60 + m : 13 * 60 + (m - 240);
-    return '第 ' + day + ' 天 ' + String(Math.floor(h / 60)).padStart(2, '0') + ':' + String(h % 60).padStart(2, '0');
+    return 'Day ' + day + ' ' + String(Math.floor(h / 60)).padStart(2, '0') + ':' + String(h % 60).padStart(2, '0');
   }
   function log(kind, text) {
     S.events.unshift({ kind: kind, text: text, t: S.t });
     if (S.events.length > 40) S.events.pop();
-    if (kind === 'down' || kind === 'warn') { var k = text.indexOf('HOB') >= 0 ? 'HOB' : text.indexOf('GRD') >= 0 || text.indexOf('磨') >= 0 ? 'GRD' : null; if (k) ST[k].flash = 30; }
+    if (kind === 'down' || kind === 'warn') { var k = text.indexOf('HOB') >= 0 ? 'HOB' : text.indexOf('GRD') >= 0 || text.indexOf('grind') >= 0 ? 'GRD' : null; if (k) ST[k].flash = 30; }
     renderLog();
   }
 
@@ -412,7 +418,7 @@
     floor.innerHTML = '';
     var g0 = el('g', {}, floor);
     // 毛坯库、成品库
-    [['毛坯库', SRC, '钢材 · 锻坯 · 铸件'], ['成品库', SINK, '序列号 WQR105-']].forEach(function (s) {
+    [['Stock', SRC, 'Blanks'], ['Shipped', SINK, 'WQR105-']].forEach(function (s) {
       var g = el('g', {}, g0);
       el('rect', { x: s[1].x - 32, y: s[1].y - 4, width: 64, height: 64, rx: 8, fill: 'none', stroke: 'var(--line)', 'stroke-dasharray': '4 4' }, g);
       var tx = el('text', { x: s[1].x, y: s[1].y + 26, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, fill: 'var(--ink)' }, g); tx.textContent = s[0];
@@ -437,8 +443,8 @@
   }
   function showStation(k) {
     var s = ST[k];
-    document.getElementById('floorNote').textContent = s.name + '：加工中 ' + s.busy.length + '/' + s.n + '，排队 ' + s.queue.length + ' 件' +
-      (s.busy[0] ? '，当前 ' + PARTS[s.busy[0].job.part].name : '');
+    document.getElementById('floorNote').textContent = s.name + ': running ' + s.busy.length + '/' + s.n + ', queue ' + s.queue.length +
+      (s.busy[0] ? ', now: ' + PARTS[s.busy[0].job.part].name : '');
   }
   function highlight(k) {
     var hl = boxes._hl;
@@ -450,12 +456,12 @@
     Object.keys(ST).forEach(function (k) {
       var s = ST[k], b = boxes[k];
       var state = s.down ? 'down' : s.setup ? 'setup' : s.busy.length ? 'run' : 'idle';
-      var label = { down: '故障 ' + s.down + ' 分', setup: '修整 ' + s.setup + ' 分', run: '加工 ' + s.busy.length + '/' + s.n, idle: '空闲' }[state];
+      var label = { down: 'Down ' + s.down + 'm', setup: 'Dress ' + s.setup + 'm', run: 'Run ' + s.busy.length + '/' + s.n, idle: 'Idle' }[state];
       b.bar.setAttribute('fill', 'var(--' + state + ')');
       b.rect.setAttribute('stroke', state === 'down' ? 'var(--down)' : 'var(--line)');
       b.rect.setAttribute('stroke-width', state === 'down' ? 2 : 1.25);
       b.st.textContent = label;
-      b.q.textContent = s.queue.length ? '排队 ' + s.queue.length : '';
+      b.q.textContent = s.queue.length ? 'Q ' + s.queue.length : '';
       // 排队的小圆点
       var dots = s.queue.slice(0, 12);
       if (b.qdots.childNodes.length !== dots.length || true) {
@@ -487,11 +493,11 @@
     }
     $('kScrap').textContent = S.scrap;
     $('kScrapBox').classList.toggle('warn', S.scrap > 0);
-    $('eJob').textContent = S.jobCards + ' 张';
-    $('eQi').textContent = S.qi + ' 张';
-    $('eNc').textContent = S.nc + ' 条';
-    $('eFg').textContent = S.done + ' 台';
-    $('eHrs').textContent = (S.labour / 60).toFixed(1) + ' 小时';
+    $('eJob').textContent = S.jobCards + '';
+    $('eQi').textContent = S.qi + '';
+    $('eNc').textContent = S.nc + '';
+    $('eFg').textContent = S.done + '';
+    $('eHrs').textContent = (S.labour / 60).toFixed(1) + ' h';
   }
   var spcSvg = $('spc');
   function renderSpc() {
@@ -501,8 +507,8 @@
     var x = function (i) { return L + i * (W - L - Rt) / 39; };
     var h = '';
     [0, 5, 10, 15].forEach(function (v) { h += '<line x1="' + L + '" x2="' + (W - Rt) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">' + v + '</text>'; });
-    h += '<line x1="' + L + '" x2="' + (W - Rt) + '" y1="' + y(USL) + '" y2="' + y(USL) + '" stroke="var(--tol)" stroke-dasharray="5 4"/><text x="' + (W - Rt) + '" y="' + (y(USL) - 4) + '" text-anchor="end" font-size="10.5" fill="var(--tol)">上公差 +15</text>';
-    h += '<line x1="' + L + '" x2="' + (W - Rt) + '" y1="' + y(LSL) + '" y2="' + y(LSL) + '" stroke="var(--tol)" stroke-dasharray="5 4"/><text x="' + (W - Rt) + '" y="' + (y(LSL) + 13) + '" text-anchor="end" font-size="10.5" fill="var(--tol)">下公差 +2</text>';
+    h += '<line x1="' + L + '" x2="' + (W - Rt) + '" y1="' + y(USL) + '" y2="' + y(USL) + '" stroke="var(--tol)" stroke-dasharray="5 4"/><text x="' + (W - Rt) + '" y="' + (y(USL) - 4) + '" text-anchor="end" font-size="10.5" fill="var(--tol)">USL +15</text>';
+    h += '<line x1="' + L + '" x2="' + (W - Rt) + '" y1="' + y(LSL) + '" y2="' + y(LSL) + '" stroke="var(--tol)" stroke-dasharray="5 4"/><text x="' + (W - Rt) + '" y="' + (y(LSL) + 13) + '" text-anchor="end" font-size="10.5" fill="var(--tol)">LSL +2</text>';
     if (S.limits) {
       ['ucl', 'lcl'].forEach(function (k) { h += '<line x1="' + L + '" x2="' + (W - Rt) + '" y1="' + y(S.limits[k]) + '" y2="' + y(S.limits[k]) + '" stroke="var(--muted)" stroke-dasharray="2 3"/>'; });
       h += '<text x="' + (L + 4) + '" y="' + (y(S.limits.ucl) - 4) + '" font-size="10.5" fill="var(--muted)">UCL ' + S.limits.ucl.toFixed(1) + '</text>';
@@ -517,7 +523,7 @@
   function renderLog() {
     var colors = { down: 'var(--down)', warn: 'var(--accent)', setup: 'var(--setup)', run: 'var(--run)', info: 'var(--muted)' };
     $('andon').innerHTML = S.events.slice(0, 14).map(function (e) {
-      return '<li><time>' + clockText(e.t).replace('第 ', 'D').replace(' 天 ', ' ') + '</time><i style="background:' + colors[e.kind] + '"></i><span>' + e.text + '</span></li>';
+      return '<li><time>' + clockText(e.t).replace('Day ', 'D') + '</time><i style="background:' + colors[e.kind] + '"></i><span>' + e.text + '</span></li>';
     }).join('');
   }
   /* 产能：每台减速器在各设备占用的分钟数（按 BOM 展开） */
@@ -541,7 +547,7 @@
       var yy = T + i * rowH, first = i === 0;
       h += '<text x="' + (L - 10) + '" y="' + (yy + 16) + '" text-anchor="end" font-size="12.5" fill="var(--ink)" font-weight="' + (first ? 600 : 400) + '">' + ST[r.k].name + '</text>';
       h += '<rect x="' + L + '" y="' + (yy + 5) + '" width="' + (x(r.perDay) - L) + '" height="14" rx="3" fill="' + (first ? 'var(--accent)' : 'var(--idle)') + '" opacity="' + (first ? 1 : .55) + '"/>';
-      h += '<text x="' + (x(r.perDay) + 6) + '" y="' + (yy + 16) + '" font-size="11.5" font-family="var(--mono)" fill="var(--ink)">' + (r.perDay > max ? r.perDay.toFixed(0) : r.perDay.toFixed(1)) + (first ? '  ← 瓶颈' : '') + '</text>';
+      h += '<text x="' + (x(r.perDay) + 6) + '" y="' + (yy + 16) + '" font-size="11.5" font-family="var(--mono)" fill="var(--ink)">' + (r.perDay > max ? r.perDay.toFixed(0) : r.perDay.toFixed(1)) + (first ? '  ← bottleneck' : '') + '</text>';
     });
     $('cap').setAttribute('viewBox', '0 0 ' + W + ' ' + (T + rows.length * rowH + 24));
     $('cap').innerHTML = h;
@@ -549,38 +555,38 @@
 
   /* ================= 讲解步骤 ================= */
   var STEPS = [
-    { text: '一座虚拟工厂，只做一种产品：<strong>二级圆柱齿轮减速器</strong>。8 种零件按各自的工艺路线在 11 台设备间流转，装成 4 个部件，再总装、跑合、检验出厂。每个数字都来自工厂的设计与工艺数据。',
+    { text: 'A virtual factory that makes one product: a <strong>two-stage helical gear reducer</strong>. Eight made parts flow through 11 machines along their own routings, build into 4 subassemblies, then final assembly, run-in and inspection. Every number comes from the factory’s design and process data.',
       act: function () { highlight(null); } },
-    { text: '<strong>瓶颈</strong>：看滚齿机前越排越长的队。每台减速器要占用滚齿机 115 分钟，单班最多约 4.2 台；其他设备再快，产量也被它卡住。底部的产能图是按工艺路线算出来的。',
+    { text: '<strong>Bottleneck</strong>: watch the queue grow in front of the hobbing machine. Each reducer needs 115 minutes on it, so one shift makes at most about 4.2; however fast the other machines are, output is capped here. The capacity chart at the bottom is computed from the routings.',
       act: function () { highlight('HOB'); } },
-    { text: '<strong>质量</strong>：磨床砂轮在逐渐磨损，轴承位尺寸慢慢变大。SPC 在大多数零件超差<strong>之前</strong>就发现异常，安灯亮起，停机修整砂轮。试试关掉“SPC 预警”，看废品怎样成批出现。',
+    { text: '<strong>Quality</strong>: the grinding wheel wears, and the bearing-seat diameter slowly grows. SPC flags the drift <strong>before</strong> most parts go out of tolerance; the andon lights and the wheel is dressed. Try switching “SPC alarm” off and watch scrap arrive in batches.',
       act: function () { highlight('GRD'); S.spcOn = true; syncBtns(); } },
-    { text: '<strong>改进</strong>：SPC 能及时报警，但过程能力仍不足（Cpk 低于 1.0）。工艺变更为“每 3 件预防修整一次”，报警消失，Cpk 稳定在 1.33 以上。这就是一次完整的纠正预防：发现 → 分析 → 变更 → 验证。',
-      act: function () { highlight('GRD'); S.dressEvery = DRESS_N; syncBtns(); log('info', '工艺变更生效：磨外圆每 3 件预防修整砂轮'); } },
-    { text: '<strong>一个参数改变全厂</strong>：换成双头滚刀，滚齿时间减半。可日产能只从 4.2 提高到 4.8 台，因为瓶颈转移到了数控车床。学生在这里学到的是系统思维，而不是单点优化。',
-      act: function () { highlight('CNC'); S.hobK = 2; $('hob').value = '2'; renderCap(); log('info', '工艺变更：滚齿改用双头滚刀，瓶颈转移到数控车床'); } },
-    { text: '每一道工序完成，<strong>实绩自动回写 ERPNext</strong>：工序卡工时、检验单、不合格记录、完工入库，实际成本随之核算。设计、工艺、计划、车间、质量，一条数据链贯通。',
+    { text: '<strong>Improvement</strong>: SPC catches the drift in time, but capability is still short (Cpk below 1.0). The process changes to “dress every 3 parts”; the alarms stop and Cpk holds above 1.33. That is one full corrective and preventive action: detect → analyse → change → verify.',
+      act: function () { highlight('GRD'); S.dressEvery = DRESS_N; syncBtns(); log('info', 'Process change in effect: dress the OD grinding wheel every 3 parts'); } },
+    { text: '<strong>One parameter changes the whole plant</strong>: a two-start hob halves hobbing time. Yet daily output only rises from 4.2 to 4.8, because the bottleneck moves to the CNC lathes. The lesson is systems thinking, not optimizing one spot.',
+      act: function () { highlight('CNC'); S.hobK = 2; $('hob').value = '2'; renderCap(); log('info', 'Process change: two-start hob for hobbing; the bottleneck moves to the CNC lathes'); } },
+    { text: 'As each operation finishes, <strong>actuals are written back to ERPNext</strong>: job-card hours, inspections, nonconformances and finished-goods receipts, with actual cost computed from them. Design, process, planning, shop floor and quality on one chain of data.',
       act: function () { highlight(null); } }
   ];
   var step = 0;
   function showStep(i) {
     step = Math.max(0, Math.min(STEPS.length - 1, i));
-    $('stepNo').textContent = '第 ' + (step + 1) + ' / ' + STEPS.length + ' 步';
+    $('stepNo').textContent = 'Step ' + (step + 1) + ' / ' + STEPS.length;
     $('caption').innerHTML = STEPS[step].text;
     STEPS[step].act();
     $('prev').disabled = step === 0;
-    $('next').textContent = step === STEPS.length - 1 ? '从头再看' : '下一步';
+    $('next').textContent = step === STEPS.length - 1 ? 'Start over' : 'Next';
   }
   function syncBtns() {
-    $('spcBtn').setAttribute('aria-pressed', S.spcOn); $('spcBtn').textContent = 'SPC 预警：' + (S.spcOn ? '开' : '关');
-    $('dressBtn').setAttribute('aria-pressed', !!S.dressEvery); $('dressBtn').textContent = '每 ' + DRESS_N + ' 件预防修整：' + (S.dressEvery ? '开' : '关');
+    $('spcBtn').setAttribute('aria-pressed', S.spcOn); $('spcBtn').textContent = 'SPC alarm: ' + (S.spcOn ? 'on' : 'off');
+    $('dressBtn').setAttribute('aria-pressed', !!S.dressEvery); $('dressBtn').textContent = 'Dress every ' + DRESS_N + ' parts: ' + (S.dressEvery ? 'on' : 'off');
   }
 
   /* ================= 控件 ================= */
   var speed = 80, paused = false;
   $('speed').addEventListener('change', function () { speed = +this.value; });
-  $('pause').addEventListener('click', function () { paused = !paused; this.setAttribute('aria-pressed', paused); this.textContent = paused ? '继续' : '暂停'; });
-  $('fault').addEventListener('click', function () { ST.HOB.down = 90; ST.HOB.flash = 30; log('down', 'HOB-01 滚齿机故障停机（教师注入），预计 90 分钟'); });
+  $('pause').addEventListener('click', function () { paused = !paused; this.setAttribute('aria-pressed', paused); this.textContent = paused ? 'Resume' : 'Pause'; });
+  $('fault').addEventListener('click', function () { ST.HOB.down = 90; ST.HOB.flash = 30; log('down', 'HOB-01 hobbing machine down (injected by the instructor), about 90 minutes'); });
   $('spcBtn').addEventListener('click', function () { S.spcOn = !S.spcOn; syncBtns(); });
   $('dressBtn').addEventListener('click', function () { S.dressEvery = S.dressEvery ? 0 : DRESS_N; syncBtns(); });
   $('hob').addEventListener('change', function () { S.hobK = +this.value; renderCap(); });
@@ -607,7 +613,7 @@
     if (tokenLayer) tokenLayer.innerHTML = '';
     $('hob').value = '1';
     syncBtns();
-    log('info', '开班：按在制品上限 ' + WIP_CAP + ' 台份投料');
+    log('info', 'Shift start: releasing work up to the WIP cap of ' + WIP_CAP + ' sets');
     // 先快进约三个班，越过开工时的投料冲击，让画面一打开就是稳定的生产状态
     for (var i = 0; i < 1500; i++) tick();
     S.tokens.forEach(function (k) { k.el.remove(); }); S.tokens = [];
@@ -618,7 +624,7 @@
   start();
   showStep(0);
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    paused = true; $('pause').setAttribute('aria-pressed', 'true'); $('pause').textContent = '继续';
+    paused = true; $('pause').setAttribute('aria-pressed', 'true'); $('pause').textContent = 'Resume';
   }
   requestAnimationFrame(frame);
 })();

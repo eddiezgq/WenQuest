@@ -52,7 +52,7 @@ def cards(a) -> list[dict]:
         out.append({"key": "sw", "big": f"{c['有']} / {n}",
                     "zh": f"对标 SolidWorks 2026：{n} 项里 {c['有']} 项“有”、{c['半']} 项“半”、{c['无']} 项“无”，逐项装上安装包实测。",
                     "en": f"Benchmarked against SolidWorks 2026: of {n} features, {c['有']} have, {c['半']} partial, {c['无']} missing — each tested on an installed build.",
-                    "src": repo_url.format("wenquest-cad", "docs/对标-SolidWorks.md"), "sha": sha})
+                    "src": "/benchmarks/", "sha": sha})   # 第 190 轮补：英文逐行表（bench_page.py 从同一张表生成）
 
     md, sha = show(a.cad, "docs/对标-Adams.md")
     c = table_status(md)
@@ -61,7 +61,7 @@ def cards(a) -> list[dict]:
         out.append({"key": "adams", "big": f"{c['有']} / {n}",
                     "zh": f"多体动力学对标 Adams：{n} 项里 {c['有']} 项“有”，结果在服务器上与手算逐项核对。",
                     "en": f"Multibody dynamics benchmarked against Adams: {c['有']} of {n} features, each result checked against hand calculation on a server.",
-                    "src": repo_url.format("wenquest-cad", "docs/对标-Adams.md"), "sha": sha})
+                    "src": "/benchmarks/", "sha": sha})
 
     js, sha = show(a.mbd, "results/ch42/ex42_3_arm.json")
     rows = json.loads(js)["values"]["rows"]
@@ -78,7 +78,7 @@ def cards(a) -> list[dict]:
         out.append({"key": "gate", "big": f"{m.group(1)} mm",
                     "zh": f"AI 推荐的悬臂龙门被程序判不通过：放料误差 {m.group(1)} mm，要求 ±{m.group(2)} mm。AI 起草，程序把关。",
                     "en": f"The cantilever gantry the AI proposed was rejected by code: placement error {m.group(1)} mm against ±{m.group(2)} mm. AI drafts; code checks.",
-                    "src": repo_url.format("freecad-ai-parts", "examples/robots/sewing-loader-xyz/out/report.md"), "sha": sha})
+                    "src": "/cases/sewing-loader.html", "sha": sha})   # 英文案例页（原中文报告在案例页里另有链接）
     for c in out:
         if c.get("src"):
             c["src"] = urllib.parse.quote(c["src"], safe=":/%")
