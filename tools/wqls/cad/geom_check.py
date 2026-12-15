@@ -119,8 +119,8 @@ def mesh_one(path: str, size: float) -> dict:
                     b = gmsh.model.getBoundingBox(2, tag)
                     where.append({"surface": tag, "center": [round((b[0] + b[3]) / 2, 1), round((b[1] + b[4]) / 2, 1),
                                                               round((b[2] + b[5]) / 2, 1)]})
-                except Exception:  # noqa: BLE001
-                    pass
+                except Exception:  # noqa: BLE001 - 面号读不到位置就不写这一条
+                    continue
             if not err and n3 == 0:
                 err = "no tetrahedra"
             out = {"ok": not err and n3 > 0, "tets": n3, "algo3d": algo, "error": err, "where": where[:5]}
@@ -140,7 +140,7 @@ def mesh_report(paths: list[str], timeout: int = 900) -> dict:
         for k, size in SIZES.items():
             try:
                 cp = subprocess.run([sys.executable, __file__, "mesh1", p, str(size)], capture_output=True, text=True,
-                                    timeout=timeout)
+                                    timeout=timeout, check=False)
                 line = [ln for ln in cp.stdout.splitlines() if ln.startswith("{")]
                 r[k] = json.loads(line[-1]) if line else {"ok": False, "tets": 0, "algo3d": None,
                                                            "error": f"crashed (exit {cp.returncode})", "where": []}

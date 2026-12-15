@@ -64,7 +64,7 @@ _tkj = os.path.join(_CAD_DIR, "..", "..", "..", "docs", "设计", "WQ-LS", "G4",
 TK_JSON = json.load(open(_tkj)) if os.path.exists(_tkj) else None
 # 第 193 轮：几何检查（geom_check.py 与本文件同目录）；WQ_STAGE_CHECK=1 时逐阶段查一遍，坏面数写进 stats.json 的 stages（查来源用）
 sys.path.insert(0, _CAD_DIR)
-import geom_check  # noqa: E402
+import geom_check
 STAGE_CHECK = os.environ.get("WQ_STAGE_CHECK") == "1"
 STAGES = {}
 
