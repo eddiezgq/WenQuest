@@ -250,8 +250,9 @@ function threads(A,x){
   const below=eyeY<t;
   if(cur&&f>=PHC&&f<=off){            // the hook has the loop: from the needle eye down to the beak, round the hook, back up to the hole
     const lp=K.takeup.loopPts(Math.min(f,bot),t,Math.round(PHC)),u=f>bot?K.takeup.smooth((f-bot)/(off-bot)):0;
-    const F=[XL,MT.YH+lp.F[1],0],H=[XL,MT.YH+lp.H[1],lp.H[0]];
-    const arc=lp.pts.slice(2).filter(q=>Math.abs(q[0])>1e-9||q[1]<lp.F[1]-0.5).map(q=>[XL,MT.YH+q[1],q[0]]).reverse();
+    // 计算核心的线环在它自己的平面里画（梭尖往 +横向 走）；样机旋梭与上轴反向、梭尖往 −z 走，所以横向取负（第 191 轮）
+    const F=[XL,MT.YH+lp.F[1],0],H=[XL,MT.YH+lp.H[1],-lp.H[0]];
+    const arc=lp.pts.slice(2).filter(q=>Math.abs(q[0])>1e-9||q[1]<lp.F[1]-0.5).map(q=>[XL,MT.YH+q[1],-q[0]]).reverse();
     const lerp=(q)=>[q[0],q[1]+(F[1]-q[1])*u,q[2]*(1-u)];
     if(!below)P.push([MT.XN+0.2,Math.max(yT+0.6,eyeY-1),0.2]);
     P.push([MT.XN+0.5,Math.min(eyeY,yT)-0.6,0.2],[XL,Math.min(eyeY,0)-1.5,0.3],lerp(H),...arc.map(lerp),lerp([XL,MT.YH+RH_TOP-1.2,0]),[XL,-1.5,-0.2],[MT.XN+0.3,0.4,-0.2],[MT.XN,yT,0],[MT.XN,yT,zLast]);
@@ -275,7 +276,7 @@ const RH_TOP=MT.RH;
 let A=0;                                   // accumulated shaft angle (stitches = A / 360)
 function pose(f){
   upper.position.set(0,MT.HS,0);lowG.position.set(0,MT.YL,0);hookG.position.set(0,MT.YH,0);bcG.position.set(0,MT.YH,0);
-  upper.rotation.x=f*DEG; lowG.rotation.x=f*DEG; hookG.rotation.x=2*(f-PHC)*DEG;
+  upper.rotation.x=f*DEG; lowG.rotation.x=f*DEG; hookG.rotation.x=-2*(f-PHC)*DEG;   // 外啮合齿轮：旋梭与上、下轴反向（第 191 轮）
   const Cy=MT.HS+K.needle.RN*Math.cos(f*DEG), Cz=K.needle.RN*Math.sin(f*DEG), x=K.needle.xN(f), Ly=Y_L0-x;
   rodG.position.set(0,Cy,Cz); rodG.rotation.x=Math.atan2(Cz,-(Ly-Cy));   // local (y = −l, z = 0) → from C to L
   nbG.position.set(0,Y_L0-x+cfg.dz,0);                                  // needle-bar height setting moves the bar in its clamp

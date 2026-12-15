@@ -40,6 +40,11 @@ YL = YH - 31.0                # 下轴中心（齿轮中心距 31，2:1）
 RH = 13.5
 X_TK = -34.0                  # 挑线杆所在平面的 x
 X_ROD = XN                    # 连杆与针杆同一平面
+# 下轴大齿轮 36 齿、旋梭小齿轮 18 齿，外啮合，中心距 YH − YL = 31（第 191 轮按齿数改准）
+Z_GL, Z_GH = 36, 18
+R_GL = 31.0 * Z_GL / (Z_GL + Z_GH)     # 20.667
+R_GH = 31.0 * Z_GH / (Z_GL + Z_GH)     # 10.333
+M_G = 2 * R_GL / Z_GL                  # 模数 ≈ 1.148
 LK = dict(r=20.7, d=-6.8, Qz=21.5, Qy=-45.5, a=43.4, b=40.9, c=65.7, al=2.8)
 
 
@@ -291,33 +296,37 @@ def takeup_link():
 def lower_shaft():
     """下轴组件（局部原点在下轴轴线上；绕 x 转 φ）：下轴、大齿轮（驱动旋梭轴）、同步带轮。"""
     s = cyl_x(20, 322, 6)
-    gear = cyl_x(30, 40, 20.7)
+    # 36 齿，与旋梭小齿轮 18 齿外啮合，中心距 31：节圆 31×36/54 = 20.667，模数 m = 2×20.667/36 ≈ 1.148
+    # （第 191 轮：原写 20.7 / 10.3，比 2.0097，旋梭每转差 3.5°；wenquest-cad 细则-0.7.6 第十五节查出）
+    gear = cyl_x(30, 40, R_GL - 1.25 * M_G)
     for k in range(36):
-        gear = gear + box(30, 40, 20.2, 22.4, -1.1, 1.1).rotate(bd.Axis.X, k * 10)
+        gear = gear + box(30, 40, R_GL - 1.3 * M_G, R_GL + M_G, -1.1, 1.1).rotate(bd.Axis.X, k * 10)
     pulley = cyl_x(296, 316, 22) - cyl_x(299, 313, 24.5) + cyl_x(299, 313, 21)
     return s + gear + pulley
 
 
 def hook():
-    """旋梭组件（局部原点在旋梭轴线上；绕 x 转 2φ）：旋梭体、梭尖、梭轴、小齿轮。φ = 钩线时刻时梭尖在最上面（+y）。"""
+    """旋梭组件（局部原点在旋梭轴线上；绕 x 转 −2(φ − φc)）：旋梭体、梭尖、梭轴、小齿轮。φ = φc（钩线时刻）时梭尖在最上面（+y）。
+
+    下轴与旋梭轴是一对外啮合直齿轮，所以旋梭与下轴（也就与上轴）反向转（第 191 轮改；原模型同向转，按真实齿轮算钩线时刻梭尖在 256°）。"""
     body_ = cyl_x(XN + 3.5, XN + 16, RH) - cyl_x(XN + 2.5, XN + 13, RH - 1.6)
     # 梭尖：一段沿外圆的楔形（梭尖在 +y，向“来”的方向伸出）
     tip = bd.Pos(XN + 2.2, 0, 0) * slab_tip()
     shaft = cyl_x(XN + 16, 40, 4)
-    gear = cyl_x(30, 38, 10.3)
+    gear = cyl_x(30, 38, R_GH - 1.25 * M_G)
     for k in range(18):
-        gear = gear + box(30, 38, 9.8, 11.9, -1.0, 1.0).rotate(bd.Axis.X, k * 20)
+        gear = gear + box(30, 38, R_GH - 1.3 * M_G, R_GH + M_G, -1.0, 1.0).rotate(bd.Axis.X, k * 20)
     return body_ + tip + shaft + gear
 
 
 def slab_tip():
-    """梭尖：沿外圆的一段楔形，尖端在角度 90°（+y），楔体在尖端后面（角度 > 90°）；旋梭顺时针转（从左端看），尖端在前。"""
+    """梭尖：沿外圆的一段楔形，尖端在角度 90°（+y），楔体在尖端后面（角度 < 90°）；旋梭逆时针转（从左端看，与上轴反向），尖端在前。"""
     pts = [(0.0, RH + 0.25)]
     for k in range(2, 45):
-        a = (90 + k) * DEG
+        a = (90 - k) * DEG
         pts.append((RH * math.cos(a), RH * math.sin(a)))
     for k in range(44, 5, -1):
-        a = (90 + k) * DEG
+        a = (90 - k) * DEG
         r = RH - 2.4 + max(0, 6 - k) * 0.3
         pts.append((r * math.cos(a), r * math.sin(a)))
     return prism(pts, 0, 1.6)
