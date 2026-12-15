@@ -41,5 +41,13 @@ function xmldb_local_wenquest_upgrade($oldversion) {
         set_config('categorybinexpiry', 0, 'tool_recyclebin');
         upgrade_plugin_savepoint(true, 2026093000, 'local', 'wenquest');
     }
+    if ($oldversion < 2026121500) {
+        // Round 191: completed courses for the quality ERP.
+        $table = new xmldb_table('local_wenquest_trainq');
+        if (!$dbman->table_exists($table)) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_wenquest_trainq');
+        }
+        upgrade_plugin_savepoint(true, 2026121500, 'local', 'wenquest');
+    }
     return true;
 }

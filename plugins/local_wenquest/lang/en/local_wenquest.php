@@ -17,7 +17,17 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname'] = 'WenQuest services';
-$string['privacy:metadata'] = 'The WenQuest services plugin does not store personal data.';
+$string['privacy:metadata'] = 'The WenQuest services plugin stores personal data only while a completed course waits to be sent to a quality ERP.';
+$string['privacy:metadata:trainq'] = 'Completed courses waiting to be sent as training records to the quality ERP of the person\'s company (only while one is connected).';
+$string['privacy:metadata:trainq:userid'] = 'The person who completed the course.';
+$string['privacy:metadata:trainq:courseid'] = 'The course.';
+$string['privacy:metadata:trainq:timecompleted'] = 'When the course was completed.';
+$string['privacy:metadata:qualityerp'] = 'The quality ERP of the person\'s company receives a training record for each completed course (the company connects it; a person there must accept each record).';
+$string['privacy:metadata:qualityerp:email'] = 'Login email, to match the employee.';
+$string['privacy:metadata:qualityerp:fullname'] = 'Full name.';
+$string['privacy:metadata:qualityerp:course'] = 'Course name and short name.';
+$string['privacy:metadata:qualityerp:timecompleted'] = 'Date of completion.';
+$string['privacy:metadata:qualityerp:grade'] = 'Course total, if there is one.';
 $string['emptycourse'] = 'A course needs at least one section.';
 $string['sectionnotempty'] = 'This section still has activities; delete them too or move them first.';
 $string['wenquest:manageaccounts'] = 'Manage WenQuest accounts (sign-up, teacher approval)';

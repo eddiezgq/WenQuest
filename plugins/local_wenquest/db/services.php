@@ -149,6 +149,27 @@ $functions = [
         'type'         => 'write',
         'capabilities' => 'local/wenquest:manageaccounts',
     ],
+    'local_wenquest_training_pending' => [
+        'classname'    => \local_wenquest\external\training::class,
+        'methodname'   => 'pending',
+        'description'  => 'Completed courses waiting to be sent to a quality ERP (round 191).',
+        'type'         => 'read',
+        'capabilities' => 'local/wenquest:manageaccounts',
+    ],
+    'local_wenquest_training_ack' => [
+        'classname'    => \local_wenquest\external\training::class,
+        'methodname'   => 'ack',
+        'description'  => 'The gateway has stored these completions; forget them here (round 191).',
+        'type'         => 'write',
+        'capabilities' => 'local/wenquest:manageaccounts',
+    ],
+    'local_wenquest_training_sync' => [
+        'classname'    => \local_wenquest\external\training::class,
+        'methodname'   => 'sync',
+        'description'  => 'Switch noting completed courses on or off (round 191).',
+        'type'         => 'write',
+        'capabilities' => 'local/wenquest:manageaccounts',
+    ],
 ];
 
 // Accounts: a separate service, used only by the gateway's wqservice account (see moodle/setup_wenquest.php).
@@ -163,6 +184,9 @@ $services = [
             'local_wenquest_account_enrol',
             'local_wenquest_account_courses',
             'local_wenquest_account_signin_token',
+            'local_wenquest_training_pending',
+            'local_wenquest_training_ack',
+            'local_wenquest_training_sync',
         ],
         'restrictedusers' => 1,
         'enabled' => 1,

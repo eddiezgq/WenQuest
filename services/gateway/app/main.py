@@ -31,6 +31,7 @@ from . import course_pack
 from . import kit_interest
 from . import demo_request
 from . import assist
+from . import training_sync
 from . import orgs
 from . import pilots
 from . import phone
@@ -114,7 +115,9 @@ async def lifespan(app: FastAPI):
     gpus = asyncio.create_task(gpulab.reap_loop(sys.modules[__name__]))
     v3d = asyncio.create_task(video3d_api.loop(sys.modules[__name__]))
     pilot = asyncio.create_task(sys.modules[__name__].pilots_loop())
+    trainq = asyncio.create_task(sys.modules[__name__].training_loop())   # 第 191 轮：课程完成 → 质量 ERP
     yield
+    trainq.cancel()
     v3d.cancel()
     pilot.cancel()
     pace.cancel()
@@ -160,6 +163,7 @@ def create_app() -> FastAPI:
     assist.register(app, sys.modules[__name__])
     orgs.register(app, sys.modules[__name__])
     pilots.register(app, sys.modules[__name__])
+    training_sync.register(app, sys.modules[__name__])   # 第 191 轮
     phone.register(app, sys.modules[__name__])
     sewing.register(app, sys.modules[__name__])
     sewing_cae.register(app, sys.modules[__name__])
