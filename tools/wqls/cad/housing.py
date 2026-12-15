@@ -14,6 +14,7 @@
 import json
 import math
 import os
+import sys
 
 import FreeCAD as App
 import MeshPart
@@ -58,9 +59,22 @@ X_TAKEUP = 21.5                            # 挑线杆平面（G4.1 起与针杆
 TK_SLOT = (152.0, 214.0)                   # 前盖板上挑线杆竖槽的上下端；G4.1 起按挑线机构的线眼轨迹自动定（下面 TK_JSON）
 TK_POSE = [(-2.5, 20.6), (31.9, -5.9), (51.5, -17.0)]   # 外观件里的示意挑线杆（没有 G4 零件时用）：P、M、线眼，端视坐标 mm
 BOSSES = os.environ.get("WQ_BOSSES", "0" if os.environ.get("WQ_NOEDGE") else "1") == "1"   # 机头内的凸台（针杆导套、前轴承座、摇杆销座）；优化试算（不倒圆）默认不带，要带就 WQ_BOSSES=1
-_tkj = os.path.join(os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.path.join(os.getcwd(), "tools", "wqls", "cad"),
-                    "..", "..", "..", "docs", "设计", "WQ-LS", "G4", "挑线机构.json")
+_CAD_DIR = os.path.dirname(os.path.abspath(__file__)) if "__file__" in dir() else os.path.join(os.getcwd(), "tools", "wqls", "cad")
+_tkj = os.path.join(_CAD_DIR, "..", "..", "..", "docs", "设计", "WQ-LS", "G4", "挑线机构.json")
 TK_JSON = json.load(open(_tkj)) if os.path.exists(_tkj) else None
+# 第 193 轮：几何检查（geom_check.py 与本文件同目录）；WQ_STAGE_CHECK=1 时逐阶段查一遍，坏面数写进 stats.json 的 stages（查来源用）
+sys.path.insert(0, _CAD_DIR)
+import geom_check  # noqa: E402
+STAGE_CHECK = os.environ.get("WQ_STAGE_CHECK") == "1"
+STAGES = {}
+
+
+def stage(name, shape):
+    """记一个中间阶段的检查结果（只记计数；WQ_STAGE_CHECK=1 才查，平时不花时间）。"""
+    if STAGE_CHECK:
+        r = geom_check.summary(shape, keep_faces=0)
+        STAGES[name] = {k: r[k] for k in ("valid", "n_faces", "bad_faces", "face_kinds", "max_vertex_tol_mm", "zero_len_edges")}
+        print("stage", name, STAGES[name], flush=True)
 
 
 OIL_PAD_FILL = None
@@ -828,6 +842,7 @@ def casting():
             continue
     else:
         info["edge"] = 0
+    stage("1_body", body)
     # 机座
     bed = Part.makeBox(BED["x1"] - BED["x0"], BED["y1"] - BED["y0"], -BED["z0"], V(BED["x0"], BED["y0"], BED["z0"]))
     vert = [e for e in bed.Edges if abs(e.BoundBox.ZLength - (-BED["z0"])) < 1e-6]
@@ -843,6 +858,7 @@ def casting():
     if not BOSSES:
         boss = boss.fuse(Part.makeCylinder(9, 8, V(0, 0, HEAD["z0"] - 8), V(0, 0, 1)))
     solid = body.fuse(bed).fuse(ped).fuse(boss).removeSplitter()
+    stage("2_solid", solid)
     # 空心：内腔 = 两个内轮廓相交；机座底面敞开
     cf = Part.Face(outline(WALL)).extrude(V(0, 300, 0))
     cf.translate(V(0, -150, 0))
@@ -867,7 +883,9 @@ def casting():
                         V(BED["x0"] + bw, BED["y0"] + bw, BED["z0"] - 1))
     if DETAIL and not FEA_SIMPLE:
         bcav, info["bed_inner_fillet"] = try_fillet(bcav, [e for e in bcav.Edges if e.BoundBox.ZMin > BED["z0"] + 0.5], (5.0, 4.0))
+    stage("3_cav", cav)
     hollow = solid.cut(cav).cut(bcav)
+    stage("4_hollow", hollow)
     # 机头壁薄一些（机头在悬臂端，越轻固有频率越高）：机头区域按 HEADWALL 再挖一次
     if HEADWALL < WALL:
         hf = Part.Face(outline(HEADWALL)).extrude(V(0, 300, 0))
@@ -928,9 +946,11 @@ def casting():
         for x in (PIL["x0"], PIL["x1"] - RIB_T):
             sl = Part.makeBox(RIB_T, BED["y1"] - BED["y0"], -BED["z0"], V(x, BED["y0"], BED["z0"]))
             rb.append(sl.common(bcav))
+        stage("5_headwall", hollow)
         for r_ in rb:
             hollow = fuse_fillet(hollow, r_)
         hollow = hollow.removeSplitter()
+        stage("6_ribs", hollow)
     # 机头内的凸台（G4.1）：针杆上、下导套座，前轴承座（整块隔板），挑线摇杆销座。与刺布、挑线零件的间隙在 G4.1 的干涉检查里核对
     if BOSSES:
         hw = HEADWALL
@@ -983,8 +1003,10 @@ def casting():
         hollow = hollow.cut(Part.makeCylinder(10, 14, V(0, 0, 36), V(0, 0, 1)))       # 底下沉孔 Ø20 到 z 50：上止点时针夹（连紧针螺钉头、线钩）进来 3.5 mm（G8.0 第 7 步，原 Ø14）
         hollow = hollow.removeSplitter()
         info["bosses"] = len(bs)
+        stage("7_bosses", hollow)
     if DETAIL:
         hollow = details(solid, hollow, info)
+        stage("8_details", hollow)
     # 机头前盖板窗口（Eddie 11-10 14:08）：机头前面开窗，调针杆高度、挑线机构、加油都从这里；窗口四周留 8 mm 法兰装前盖板
     if FRONT_COVER and not DETAIL:
         win = Part.makeBox(FC_WIN[1] - FC_WIN[0], WALL + 4, FC_WIN[3] - FC_WIN[2], V(FC_WIN[0], HEAD["y0"] - 2, FC_WIN[2]))
@@ -996,6 +1018,8 @@ def casting():
     if SPLIT and DETAIL:
         up, lo = split(hollow)
         SPLIT_PARTS["upper"], SPLIT_PARTS["lower"] = up, lo
+        stage("9_upper", up)
+        stage("9_lower", lo)
         info["mass_upper_kg"] = round(up.Volume * 7.2e-6, 2)
         info["mass_lower_kg"] = round(lo.Volume * 7.2e-6, 2)
     return solid, hollow, info
@@ -1235,12 +1259,16 @@ def parts_visible(cast, hollow=None, info=None):
 
 
 def main():
+    # 第 193 轮：STEP 写出时把各零件实际的最大公差写进文件的精度（uncertainty）。默认写平均公差，读回来时
+    # 边、顶点公差被压到 1e-6 量级，原来 0.01 mm 以内接上的边就判“曲线不在曲面上”（上件 5 个坏面读回来变 247 个）
+    Part.setStaticValue("write.precision.mode", 1)
     cast, hollow, info = casting()
     hollow.exportStep(os.path.join(OUT, "housing.step"))
     if OIL_PAD_FILL is not None:
         OIL_PAD_FILL.exportStep(os.path.join(OUT, "oil_pad_fill.step"))
     for k_, s_ in SPLIT_PARTS.items():
         s_.exportStep(os.path.join(OUT, f"housing_{k_}.step"))
+        s_.exportBrep(os.path.join(OUT, f"housing_{k_}.brep"))   # 第 193 轮：OpenCascade 原生格式，读回来与内存里完全一样（分析用）
     g = parts_visible(cast, hollow, info)
     stats = {"variant": VAR, "info": info, "volume_cm3": round(hollow.Volume / 1000, 1), "mass_kg_ht250": round(hollow.Volume * 7.2e-6, 1)}
     # 第 191 轮：给精度分析用的实测点——上件夹具辅助支承第 4 点（机头顶面，往下撑）取 (−20, −28) 处顶面的实际高度
@@ -1248,6 +1276,8 @@ def main():
     hit = Part.LineSegment(V(-20, -28, 400), V(-20, -28, 150)).toShape().common(up_)
     stats["head_top_z_at_m20_m28"] = round(max(v.Point.z for v in hit.Vertexes), 2) if hit.Vertexes else None
     stats["max_tol_mm"] = {k_: round(max_tol(s_), 4) for k_, s_ in SPLIT_PARTS.items()}
+    if STAGES:
+        stats["stages"] = STAGES
     for mat, shapes in g.items():
         if not shapes:
             continue
