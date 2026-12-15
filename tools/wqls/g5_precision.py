@@ -89,6 +89,11 @@ def scheme_III():
 
 
 # ---------------------------------------------------------------- 二、上件卧加夹具 FX-HSG-U-20
+# 第 191 轮：机头顶面带斜度（外观 B），原写 z 258 在现上件模型外 14.15 mm（M50 12-14，ADR-0218 S16）。
+# 取 cad/housing.py 生成上件时在 (−20, −28) 处求出的顶面高度（stats.json 的 head_top_z_at_m20_m28，12-15 外观 B）
+HEAD_TOP_Z = 243.83
+
+
 def fixture_upper():
     """上件立在卧加托盘上：接合面 C 朝下贴在夹具的立柱垫块上（垫高 160 mm，机头下面留出直角铣头的空间），
     两个工艺孔 Ø9 H7 套液压涨销（圆柱涨销＋削边涨销，零间隙）。立柱脚的 4 个凸台在立柱里面，外面压不到，所以用 4 个液压拉缸：
@@ -117,7 +122,7 @@ def fixture_upper():
     k_sup = 60.0                                        # 液压浮动支承锁紧后的刚度（柱塞 Ø16，产品样本量级 50–80 N/μm）
     k_top = 1 / (1 / k_sup + 1 / 40.0)                  # 顶部支承顶在 4.5 mm 顶壁上，顶壁局部刚度按 40 N/μm 串联
     aux = dict(supports=[dict(where="机头底面，往上撑", at=(-25, 52, 46)), dict(where="机头底面，往上撑", at=(25, 52, 46)),
-                         dict(where="机头后侧面，往前撑", at=(-20, 70, 190)), dict(where="机头顶面，往下撑（后立柱的回转臂上）", at=(-20, -28, 258))],
+                         dict(where="机头后侧面，往前撑", at=(-20, 70, 190)), dict(where="机头顶面，往下撑（后立柱的回转臂上）", at=(-20, -28, HEAD_TOP_Z))],
                k_head_lat_N_um=round(k_lat, 1), k_head_ver_N_um=round(k_ver, 1), k_support_N_um=k_sup, k_top_eff_N_um=round(k_top, 1),
                face_mill_N=round(Fc_face), drill_thrust_up_N=round(Ff_drill),
                deflect_face_um=dict(without=round(Fc_face / k_lat), with_=round(Fc_face / (k_lat + k_sup), 1)),

@@ -292,6 +292,13 @@ characteristics:
   name: 调压螺钉孔
   spec: M18 × 1.5-6H 螺纹深 15（机头顶，压脚杆轴线上）
   kind: other
+- id: P30
+  name: 前窗口盖板法兰面
+  spec: 平面度 0.1，Ra 3.2；比铸面低 0.2 铣出（第 191 轮，G5 原设计“盖板法兰面 平面度 0.1”，前盖无油封）
+  nominal: 0.0
+  es: 0.1
+  ei: 0.0
+  kind: geo
 tool_list:
 - id: T01
   name: 直角铣头
@@ -891,7 +898,7 @@ operations:
   operation: 钻攻螺纹孔 Drilling & tapping
   workstation: 卧式加工中心 HMC-01
   shop: 机加
-  content: 同工序 70 的夹具。B 180° 钻攻电机座 4 × M5（PCD 40）；B 0° 钻攻面板口 4 × M4；B 270° 钻攻前窗口 6 × M4；直角铣头从上面钻攻顶盖 4 × M4；G4.7 压脚与操纵件的轴孔、销孔（B 270°、B 90°、直角铣头从上面、机座底下、机臂下面）
+  content: 同工序 70 的夹具。B 180° 钻攻电机座 4 × M5（PCD 40）；B 0° 钻攻面板口 4 × M4；B 270° 铣前窗口盖板法兰面（深 0.2，P30）、钻攻前窗口 6 × M4；直角铣头从上面钻攻顶盖 4 × M4；G4.7 压脚与操纵件的轴孔、销孔（B 270°、B 90°、直角铣头从上面、机座底下、机臂下面）
   datum: 下件底面 A、两工艺孔（一面两销）
   clamping: 同工序 70
   fixture: 专用夹具 FX-HSG-P-70

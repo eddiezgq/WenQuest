@@ -39,6 +39,7 @@ X_BRG_REAR = 380.0                         # 后轴承 6201 中心（spec.X_BRG[
 S_X_BRG0 = 45.0                            # 前轴承 6203 中心（spec.X_BRG[0]；G8.0 由 37.5 外移，F 版改 6203）
 X_MID_BUSH, MID_BUSH_D, MID_BUSH_L = 175.0, 35.0, 25.0   # 中间含油轴套（spec.X_MID_BUSH、MID_BUSH；F 版；孔径 35 见 spec）
 LIP_W_F = 14.0                             # 面板口法兰宽（端面外圆角 R14 占掉约 10 mm，法兰要宽些面板才有贴合面）
+WIN_LAND = 0.2                             # 第 191 轮：前盖板法兰面铣深（mm，在铸件加工余量里）
 LIP_W, LIP_T, WIN_LIP_D = 8.0, 8.0, 8.0          # G4.3 面板口法兰宽、厚（沿 x），前窗口法兰宽、深（沿 y）（加宽加厚试过：频率不升反降，只是加了机头质量）
 MOTOR_SEAT_X = 408.0                       # G4.3 电机座端面（后轴承座伸出立柱右壁 12 mm）
 FEA_SIMPLE = os.environ.get("WQ_FEA_SIMPLE") == "1"   # 有限元模型的特征简化：不倒内圆角、根部圆角，不打小螺孔（网格划分才稳）
@@ -107,6 +108,8 @@ ARMB = float(os.environ.get("WQ_ARMB", 120.0))                   # 机臂下沿�
 ZU = 200.0
 BED = dict(x0=-105.0, x1=412.0, y0=-62.0, y1=116.0, z0=-62.0)
 BED_PROC_HOLES = ((-94.4, -30.0), (401.4, 80.0))      # G5.1 下件工艺孔（底边法兰中线上）
+BOSS_INTO_WALL = 3.0                                    # 第 191 轮：接合面凸台并进内壁的量（mm）
+PROC_PAD_R = 9.0                                        # 第 191 轮：工艺孔周的凸台半径（孔 Ø10，壁厚 4）
 # 立柱深 178（G4 优化定 168；G4.3 机头开面板口、加法兰和凸台后，前后摆一阶由 125 降到 122.7 Hz，立柱加深 10 回到 126 Hz）
 # G4.4 分上下两件：立柱脚整个落在机座上，立柱前后与机座前后壁齐平（y −62…116，深 178，与机座同深）
 PIL = dict(x0=300.0, x1=396.0, y0=float(os.environ.get("WQ_PY0", -62.0)), y1=float(os.environ.get("WQ_PY1", 116.0)))
@@ -150,11 +153,21 @@ def loft(wires):
     return Part.makeLoft(wires, True, False)
 
 
+FILLET_TOL = 0.01      # 第 191 轮：倒圆后棱、顶点公差上限（mm）。isValid 照样过、但几条边差 0.7–3.8 mm 靠顶点公差接上的圆角不要（M50，12-13）
+
+
+def max_tol(shape):
+    """形体上棱、顶点的最大公差（mm）"""
+    return max([e.Tolerance for e in shape.Edges] + [v.Tolerance for v in shape.Vertexes] + [0.0])
+
+
 def try_fillet(shape, edges, radii):
+    """依次试几个半径；结果须 isValid，且最大公差不超过倒圆前与 FILLET_TOL 的较大者，否则换半径，都不行就不倒"""
+    lim = max(FILLET_TOL, max_tol(shape))
     for r in radii:
         try:
             s = shape.makeFillet(r, edges)
-            if s.isValid():
+            if s.isValid() and max_tol(s) <= lim:
                 return s, r
         except Exception:  # noqa: BLE001
             pass
@@ -252,8 +265,13 @@ def details(solid, hollow, info):
     zm = (fz0 + fz1) / 2 - 8
     wpts = [(fx0 - 4, y0, fz0 + 12), (fx0 - 4, y0, zm), (fx0 - 4, y0, 220.0),
             (fx1 + 4, y0, fz0 + 12), (fx1 + 4, y0, zm), (fx1 + 4, y0, 220.0)]       # 左右两边各 3 个（上边是圆角，不打孔）
-    hollow = tap_holes(hollow, wpts, M4_TAP, 10, V(0, 1, 0))
+    # 第 191 轮：前盖板法兰面。机头前面几何上是平的（y = y0），但曲面类型是“拉伸曲面”，按面类型找平面的程序认不出（M50 12-04、12-07）。
+    # 窗口四周铣 WIN_LAND 深（铸件加工余量里），得到一块真平面做盖板贴合面、平面度 0.1 的基准；左下角在机头大圆弧上的一段铣不到，不深铣（那里壁只有 0.5–3 mm）
+    land = Part.makeBox(fx1 - fx0 + 2 * LIP_W, 20, fz1 - fz0 + LIP_W - 6, V(fx0 - LIP_W, y0 - 20 + WIN_LAND, fz0 - LIP_W))   # 上沿低 6：不碰机头顶圆角起点（否则留 1 mm² 碎面）
+    hollow = hollow.cut(land)
+    hollow = tap_holes(hollow, [(x_, y0 + WIN_LAND, z_) for x_, _, z_ in wpts], M4_TAP, 10, V(0, 1, 0))
     info["front_window"] = FC_WIN
+    info["front_land_y"] = y0 + WIN_LAND
     info["window_holes"] = wpts
     # ③ 后轴承座与电机座：Ø52 的筒从立柱里 x 372 伸到立柱外 x 408；里面四条筋接立柱四壁
     xr0, xr1 = 372.0, MOTOR_SEAT_X
@@ -299,6 +317,10 @@ def details(solid, hollow, info):
     inn = inn.makeFillet(6, [e for e in inn.Edges if e.BoundBox.ZLength > 7])
     hollow = fuse_fillet(hollow, outer.cut(inn).common(solid))
     if SPLIT:                                            # G5.1：底边法兰上两个工艺孔 Ø10 H7（对角，相距约 500）：下件加工、检测、装配找正共用的基准
+        # 第 191 轮：Ø10 孔打在宽 10 的法兰上，孔壁贴着法兰内侧边（壁厚为零，M50 12-12 查出 F234/F299、F305/F298）。
+        # 孔位不动（中心距 507.86 不变），孔周加 R9 凸台并进法兰，孔四周至少 4 mm 壁厚
+        for xp_, yp_ in BED_PROC_HOLES:
+            hollow = fuse_fillet(hollow, Part.makeCylinder(PROC_PAD_R, 6, V(xp_, yp_, BED["z0"]), V(0, 0, 1)).common(solid))
         for xp_, yp_ in BED_PROC_HOLES:
             hollow = hollow.cut(Part.makeCylinder(5.0, 10, V(xp_, yp_, BED["z0"] - 1), V(0, 0, 1)))
     for xh in (20.0, 300.0):
@@ -554,14 +576,16 @@ def joint(hollow, solid, info):
     bolts = [(ix0 + r, iy0 + r), (ix1 - r, iy0 + r), (ix0 + r, iy1 - r), (ix1 - r, iy1 - r)]
     pins = [(ix0 + 10, (iy0 + iy1) / 2 - 20), (ix1 - 10, (iy0 + iy1) / 2 + 39)]   # G5.2：第二个销由 y 47 移到 66——锥销孔要从机座底下往上钻，原位置被下轴右轴承座挡住
     feats_u, feats_l = None, None
+    # 第 191 轮：凸台圆心离内壁正好等于半径，圆柱面与内壁相切、壁厚为零（M50 12-12 查出，网格划不出）。
+    # 圆心不动（螺孔、销孔位置都不变），凸台半径加 BOSS_INTO_WALL，并进壁里
     for x_, y_ in bolts:
-        u = Part.makeCylinder(r, 32, V(x_, y_, 0), V(0, 0, 1))
-        l_ = Part.makeCylinder(r, 24, V(x_, y_, -24), V(0, 0, 1))
+        u = Part.makeCylinder(r + BOSS_INTO_WALL, 32, V(x_, y_, 0), V(0, 0, 1))
+        l_ = Part.makeCylinder(r + BOSS_INTO_WALL, 24, V(x_, y_, -24), V(0, 0, 1))
         feats_u = u if feats_u is None else feats_u.fuse(u)
         feats_l = l_ if feats_l is None else feats_l.fuse(l_)
     for x_, y_ in pins:
-        u = Part.makeCylinder(10, 26, V(x_, y_, 0), V(0, 0, 1))
-        l_ = Part.makeCylinder(10, 16, V(x_, y_, -16), V(0, 0, 1))
+        u = Part.makeCylinder(10 + BOSS_INTO_WALL, 26, V(x_, y_, 0), V(0, 0, 1))
+        l_ = Part.makeCylinder(10 + BOSS_INTO_WALL, 16, V(x_, y_, -16), V(0, 0, 1))
         feats_u, feats_l = feats_u.fuse(u), feats_l.fuse(l_)
     hollow = fuse_fillet(hollow, feats_u.common(solid))
     hollow = fuse_fillet(hollow, feats_l.common(Part.makeBox(600, 400, 30, V(-200, -200, -30))))
@@ -615,7 +639,7 @@ def machined_faces(shape):
         if name == "Plane":
             if abs(c.x - x0) < 0.05 and abs(n.x) > 0.99:
                 out.append(f)
-            elif abs(c.y - y0) < 0.05 and abs(n.y) > 0.99 and FC_PLATE[0] - 1 < c.x < FC_PLATE[1] + 1:
+            elif abs(c.y - (y0 + WIN_LAND)) < 0.05 and abs(n.y) > 0.99 and FC_PLATE[0] - 1 < c.x < FC_PLATE[1] + 1:
                 out.append(f)
             elif abs(c.x - MOTOR_SEAT_X) < 0.05 and abs(n.x) > 0.99:
                 out.append(f)
@@ -1219,6 +1243,11 @@ def main():
         s_.exportStep(os.path.join(OUT, f"housing_{k_}.step"))
     g = parts_visible(cast, hollow, info)
     stats = {"variant": VAR, "info": info, "volume_cm3": round(hollow.Volume / 1000, 1), "mass_kg_ht250": round(hollow.Volume * 7.2e-6, 1)}
+    # 第 191 轮：给精度分析用的实测点——上件夹具辅助支承第 4 点（机头顶面，往下撑）取 (−20, −28) 处顶面的实际高度
+    up_ = SPLIT_PARTS.get("upper", hollow)
+    hit = Part.LineSegment(V(-20, -28, 400), V(-20, -28, 150)).toShape().common(up_)
+    stats["head_top_z_at_m20_m28"] = round(max(v.Point.z for v in hit.Vertexes), 2) if hit.Vertexes else None
+    stats["max_tol_mm"] = {k_: round(max_tol(s_), 4) for k_, s_ in SPLIT_PARTS.items()}
     for mat, shapes in g.items():
         if not shapes:
             continue
