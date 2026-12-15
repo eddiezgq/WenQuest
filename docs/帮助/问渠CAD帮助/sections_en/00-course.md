@@ -11,7 +11,7 @@ WenQuest CAD is built on the open-source FreeCAD 1.1: the geometry kernel carrie
 ::video{src=wqcad-intro-en title="Overview: a piece of lessons 1 to 21 — the window, sketch constraints, patterns, surfaces, multibody dynamics, drawings, FEA, AI part design (about 3.5 minutes, subtitles only; recorded before the ribbon existed)"}
 
 <ul>
-<li><b>9 modules, 29 lessons + appendix</b>: Getting started, Sketching, Part modelling, Curves and surfaces, Assembly, Drawings, Advanced, AI, Specialist modules. About 35–40 hours.</li>
+<li><b>10 modules, 30 lessons + appendix</b>: Getting started, Sketching, Part modelling, Curves and surfaces, Assembly, Drawings, Advanced, AI, Specialist modules, Quality. About 36–41 hours.</li>
 <li><b>One running project</b>: each lesson makes a real part of the WQ-LS lockstitch machine, with dimensions taken from the WQ-LS design, so your result can be checked against the real one; every lesson comes with an answer model.</li>
 <li><b>Each lesson</b>: what you will be able to do → explanation → in the WenQuest ribbon (which tab and button each command is on) → follow along → on your own → 3 quiz questions.</li>
 <li><b>Two ways to use it</b>: work through it in order, or search (top left) by feature — it is also the help for WenQuest CAD.</li>
@@ -25,7 +25,7 @@ The text writes 〔Features → Fillet → Variable Size Fillet〕, meaning: cli
 
 {{table}}
 
-Lessons 22–29 (Specialist modules) were added in December 2026, each with two recordings (real clicks on the ribbon; every number checked against a hand calculation); the models from “Follow along” can be downloaded to compare.
+Lessons 22–29 (Specialist modules) and 30 (Quality) were added in December 2026, each with two recordings (real clicks on the ribbon; every number checked against a hand calculation); the models from “Follow along” can be downloaded to compare.
 
 ### How the recordings are made
 
