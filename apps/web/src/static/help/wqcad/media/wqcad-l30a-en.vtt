@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.666 --> 00:00:06.761
+Locating pin WQ-PIN-8, revision A: 8 toleranced annotations, plus a boxed basic dimension 10
+
+00:00:06.761 --> 00:00:14.257
+Annotation → Inspection → Inspection Balloons
+
+00:00:14.257 --> 00:00:23.835
+8 inspection balloons: 1–6 in the front view top to bottom, 7 and 8 in the side view. The basic dimension 10 is not inspected and gets no number
+
+00:00:23.835 --> 00:00:31.465
+Change the drawing: delete 40 ±0.1
+
+00:00:31.465 --> 00:00:35.865
+and add the cross-hole diameter ⌀3 +0.1/0 (dimensioning: lesson 17)
+
+00:00:35.865 --> 00:00:41.360
+Inspection Balloons again
+
+00:00:41.360 --> 00:00:46.112
+No old number moved; the new one is 9; number 1 stays unused
+
+00:00:46.112 --> 00:00:58.112
+Export Characteristics: pick a folder
+
+00:00:58.461 --> 00:01:08.280
+Three files: the JSON list (read by the quality server), QIF 3.0 (for the CMM), and the PDF with balloons (for the inspector)

@@ -2017,6 +2017,31 @@
      "label": "材料明细表"
     },
     {
+     "label": "检验特性",
+     "items": [
+      {
+       "cmd": "WQ_InspectionBalloons",
+       "label": "检验气泡"
+      },
+      {
+       "cmd": "WQ_ExportCharacteristics",
+       "label": "导出特性清单"
+      },
+      {
+       "cmd": "WQ_SendCharacteristics",
+       "label": "推送到质量服务器"
+      },
+      {
+       "cmd": "WQ_InspectionResults",
+       "label": "取回检验结果"
+      },
+      {
+       "cmd": "WQ_QualityServer",
+       "label": "质量服务器"
+      }
+     ]
+    },
+    {
      "label": "表格",
      "items": [
       {

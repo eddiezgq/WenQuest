@@ -2017,6 +2017,31 @@
      "label": "Bill of Materials"
     },
     {
+     "label": "Inspection",
+     "items": [
+      {
+       "cmd": "WQ_InspectionBalloons",
+       "label": "Inspection Balloons"
+      },
+      {
+       "cmd": "WQ_ExportCharacteristics",
+       "label": "Export Characteristics"
+      },
+      {
+       "cmd": "WQ_SendCharacteristics",
+       "label": "Send to Quality"
+      },
+      {
+       "cmd": "WQ_InspectionResults",
+       "label": "Inspection Results"
+      },
+      {
+       "cmd": "WQ_QualityServer",
+       "label": "Quality Server"
+      }
+     ]
+    },
+    {
      "label": "Tables",
      "items": [
       {

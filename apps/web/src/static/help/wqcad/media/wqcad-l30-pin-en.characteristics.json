@@ -1,0 +1,89 @@
+{
+ "format": "wqo-characteristics/1",
+ "part": {
+  "code": "WQ-PIN-8",
+  "name": "定位销",
+  "drawing_no": "WQ-PIN-8",
+  "drawing_rev": "A",
+  "general_tolerance": "ISO 2768-m"
+ },
+ "characteristics": [
+  {
+   "no": "2",
+   "kind": "distance",
+   "nominal": 12,
+   "unit": "mm",
+   "upper_dev": 0,
+   "lower_dev": -0.05,
+   "source": "drawing",
+   "view": "Front"
+  },
+  {
+   "no": "3",
+   "kind": "angle",
+   "nominal": 45,
+   "unit": "deg",
+   "upper_dev": 0.5,
+   "lower_dev": -0.5,
+   "source": "drawing",
+   "view": "Front"
+  },
+  {
+   "no": "4",
+   "kind": "roughness",
+   "tolerance": 0.8,
+   "unit": "um",
+   "note": "Ra",
+   "source": "drawing",
+   "view": "Front"
+  },
+  {
+   "no": "5",
+   "kind": "position",
+   "tolerance": 0.05,
+   "unit": "mm",
+   "datums": [
+    "A",
+    "B"
+   ],
+   "note": "ØⓂ",
+   "source": "drawing",
+   "view": "Front"
+  },
+  {
+   "no": "6",
+   "kind": "flatness",
+   "tolerance": 0.02,
+   "unit": "mm",
+   "source": "drawing",
+   "view": "Front"
+  },
+  {
+   "no": "7",
+   "kind": "diameter",
+   "nominal": 8,
+   "unit": "mm",
+   "fit": "h7",
+   "source": "drawing",
+   "view": "Right"
+  },
+  {
+   "no": "8",
+   "kind": "diameter",
+   "nominal": 12,
+   "unit": "mm",
+   "source": "drawing",
+   "view": "Right"
+  },
+  {
+   "no": "9",
+   "kind": "diameter",
+   "nominal": 3.0,
+   "unit": "mm",
+   "upper_dev": 0.1,
+   "lower_dev": 0,
+   "source": "drawing",
+   "view": "Front"
+  }
+ ]
+}

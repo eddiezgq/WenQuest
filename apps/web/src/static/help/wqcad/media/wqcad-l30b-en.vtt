@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.729 --> 00:00:12.729
+The pin drawing with its balloons. First tell WenQuest CAD where the quality server is: Annotation → Inspection → Quality Server
+
+00:00:15.370 --> 00:00:25.979
+Then the token made in the quality server's Integration centre (allowed only to send characteristic lists); it shows as dots
+
+00:00:25.979 --> 00:00:34.474
+Send to Quality
+
+00:00:34.474 --> 00:00:45.360
+A draft list with 8 items is now on the quality platform; what CAD sends does not take effect until a quality engineer checks and accepts it
+
+00:00:47.432 --> 00:00:56.032
+Over to the quality platform (a demo company on this computer): Quality → Characteristic lists; the WQ-PIN-8 just sent is a draft
+
+00:00:56.032 --> 00:01:04.832
+8 items numbered like the balloons; the limits come from the platform's program: ⌀8 h7 → 7.985–8.000, ⌀12 per ISO 2768-m → 11.8–12.2
+
+00:01:04.832 --> 00:01:08.965
+Checked: Accept the list. From now on every inspection uses it
+
+00:01:14.121 --> 00:01:22.521
+The inspection specification and the first article were done off camera. Form 3 of the report: each item judged by the program
+
+00:01:22.521 --> 00:01:26.987
+Number 7, ⌀8 h7, measured 8.004, over 8.000: fail; the other 7 pass
+
+00:01:28.363 --> 00:01:32.962
+The quality engineer signs with a password; the report is then frozen
+
+00:01:37.866 --> 00:01:49.866
+Back in WenQuest CAD: Annotation → Inspection → Inspection Results
+
+00:01:51.367 --> 00:01:59.040
+Number 7, ⌀8 h7, failed: red; the other 7 passed: green
