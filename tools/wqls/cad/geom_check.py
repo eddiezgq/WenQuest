@@ -119,7 +119,7 @@ def mesh_one(path: str, size: float) -> dict:
                     b = gmsh.model.getBoundingBox(2, tag)
                     where.append({"surface": tag, "center": [round((b[0] + b[3]) / 2, 1), round((b[1] + b[4]) / 2, 1),
                                                               round((b[2] + b[5]) / 2, 1)]})
-                except Exception:  # noqa: BLE001 - 面号读不到位置就不写这一条
+                except Exception:  # noqa: BLE001, S112 - 面号读不到位置就不写这一条
                     continue
             if not err and n3 == 0:
                 err = "no tetrahedra"
