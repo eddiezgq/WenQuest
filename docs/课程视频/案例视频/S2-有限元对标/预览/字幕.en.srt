@@ -1,0 +1,71 @@
+1
+00:00:00,500 --> 00:00:03,617
+In simulation, the dangerous failure is not a crash.
+
+2
+00:00:03,637 --> 00:00:05,971
+It is a plausible-looking wrong number.
+
+3
+00:00:07,191 --> 00:00:09,852
+So we track WenQuest FEA row by row against ANSYS Mechanical,
+
+4
+00:00:10,322 --> 00:00:13,039
+and a row counts only when it works from the interface,
+
+5
+00:00:13,059 --> 00:00:16,621
+matches published benchmarks, and was re-run from the release installer.
+
+6
+00:00:17,841 --> 00:00:20,332
+Sixty-eight verification problems pass,
+
+7
+00:00:20,802 --> 00:00:24,279
+and a model of over a million elements solves from the interface in about
+
+8
+00:00:24,299 --> 00:00:24,998
+twenty minutes.
+
+9
+00:00:26,218 --> 00:00:27,306
+Here is a real run:
+
+10
+00:00:27,326 --> 00:00:31,679
+a robot shoulder shaft under ninety-two and a half newton-metres of torque.
+
+11
+00:00:31,849 --> 00:00:34,103
+The peak stress sits at a sharp shoulder,
+
+12
+00:00:34,123 --> 00:00:36,487
+and it keeps rising as the mesh is refined.
+
+13
+00:00:37,407 --> 00:00:41,358
+So the program rules mesh convergence failed, withholds the safety factor,
+
+14
+00:00:41,828 --> 00:00:43,925
+and writes down why, and what to change.
+
+15
+00:00:45,145 --> 00:00:49,252
+AI drafts the study from one sentence; code checks every item;
+
+16
+00:00:49,272 --> 00:00:50,650
+an engineer confirms.
+
+17
+00:00:51,120 --> 00:00:54,344
+Every number in the report traces back to the result file.
+
+18
+00:00:55,564 --> 00:00:59,437
+WenQuest engineering analysis: right answers, and honest about the rest.
