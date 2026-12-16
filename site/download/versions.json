@@ -78,5 +78,49 @@
   "date": "2026-11-22",
   "url_cn": "https://wenquest-download.oss-cn-hangzhou.aliyuncs.com/wqmbd/WenQuest-MBD-Setup-0.0.1.exe",
   "url_cn_backup": "/download/files/WenQuest-MBD-Setup-0.0.1.exe"
+ },
+ "wqo-quality": {
+  "version": "2026.12.0-beta",
+  "url": "https://github.com/eddiezgq/wenquest-ops/releases/download/quality-v2026.12.0-beta/wenquest-ops-quality-2026.12.0-beta.tar.gz",
+  "size": 46073,
+  "sha256": "0c8ca783aa6da99811a3c61848106c1b313ef248f044cd20679b7e6bd89d597f",
+  "name": [
+   "问渠质量",
+   "WenQuest Quality"
+  ],
+  "date": "2026-12-16"
+ },
+ "wqo-erp": {
+  "version": "2026.12.0-beta",
+  "url": "https://github.com/eddiezgq/wenquest-ops/releases/download/erp-v2026.12.0-beta/wenquest-ops-erp-2026.12.0-beta.tar.gz",
+  "size": 46107,
+  "sha256": "20ad804ecffe98398bf3da966369cfb5971d755444ae8b61c0c90ff4e03308f7",
+  "name": [
+   "问渠 ERP",
+   "WenQuest ERP"
+  ],
+  "date": "2026-12-16"
+ },
+ "wqo-quality-erp": {
+  "version": "2026.12.0-beta",
+  "url": "https://github.com/eddiezgq/wenquest-ops/releases/download/quality-erp-v2026.12.0-beta/wenquest-ops-quality-erp-2026.12.0-beta.tar.gz",
+  "size": 46101,
+  "sha256": "dad2cba834e9b458271effde63f47bfae38057d5785444a9a7abb29674ae11da",
+  "name": [
+   "质量 + ERP",
+   "Quality + ERP"
+  ],
+  "date": "2026-12-16"
+ },
+ "wqo-quality-cad": {
+  "version": "2026.12.0-beta",
+  "url": "https://github.com/eddiezgq/wenquest-ops/releases/download/quality-cad-v2026.12.0-beta/wenquest-ops-quality-cad-2026.12.0-beta.tar.gz",
+  "size": 46376,
+  "sha256": "4ca11806ba6c771d269b779b1e8ec71486e9c223f6ecb0bcb182234f5273e958",
+  "name": [
+   "质量 + CAD",
+   "Quality + CAD"
+  ],
+  "date": "2026-12-16"
  }
 }

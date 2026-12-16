@@ -176,7 +176,7 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
   const set = (x) => { l = x; root.lang = x === "en" ? "en" : "zh-CN"; btn.textContent = x === "en" ? "中文" : "EN"; try { localStorage.setItem("wq-site-lang2", x); } catch (e) {} };
   set(l); btn.onclick = () => set(l === "en" ? "zh" : "en");
   const CN = true;
-  const mb = (n) => (n / 1048576).toFixed(n > 104857600 ? 0 : 1) + " MB";
+  const mb = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(n > 104857600 ? 0 : 1) + " MB";
   fetch("/download/versions.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : {}).then((v) => {
     document.querySelectorAll(".card[data-key]").forEach((c) => {
       let it = v[c.dataset.key]; if (!it) return;

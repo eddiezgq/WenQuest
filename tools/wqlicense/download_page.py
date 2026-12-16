@@ -46,6 +46,57 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
 """
 
 
+# 第 194 轮：问渠质量、问渠 ERP 与两个组合包（wenquest-ops 发 GitHub 测试版；只在美国站，国内页不出）
+def _ops_card(key: str, zh: str, en: str, tzh: str, ten: str) -> str:
+    return (f'<div class="card" data-key="{key}"><h3>{T(zh, en)} <span class="tag">'
+            f'{T("服务器或一台电脑", "Server or one PC")}</span></h3>\n<p>{T(tzh, ten)}</p>\n'
+            f'<div class="meta" data-meta></div><div class="sha" data-sha></div>\n<div class="row"><a class="btn pri" data-dl hidden>'
+            f'{T("下载", "Download")}</a><a class="btn" href="#tut-ops">{T("安装教程", "Install guide")}</a></div></div>\n')
+
+
+OPS_CARDS = (
+    f'<h3 style="grid-column:1/-1;margin:18px 0 0">{T("质量与 ERP：装在企业自己的服务器或电脑上，数据留在企业自己那里", "Quality and ERP: installed on your own server or PC; your data stays with you")}</h3>\n'
+    + _ops_card("wqo-quality", "问渠质量", "WenQuest Quality",
+                "不合格品、8D、纠正预防；来料、过程、最终检验与抽样；SPC；ISO 9001 / 13485 体系文件、培训、校准、变更、风险、内审；检验规程与首件检验；流程管理与 OA（表单、审批、待办）；接口中心；问渠 CAM 程序受控与机床前核对。自带简单主数据，不装 ERP 也能用。",
+                "Nonconformances, 8D, CAPA; incoming, in-process and final inspection with sampling; SPC; ISO 9001 / 13485 documents, training, calibration, changes, risk, audits; inspection plans and first articles; workflows and office approvals (forms, approvals, to-dos); an integration centre; WenQuest CAM programs controlled and checked at the machine. Has its own simple master data: works without the ERP.")
+    + _ops_card("wqo-erp", "问渠 ERP", "WenQuest ERP",
+                "基于 ERPNext：物料、BOM、销售、采购、库存、生产、成本；问渠运营中枢与仪表盘；老系统数据导入；含问渠 PLM（零件编码、BOM 版本、设计变更）。",
+                "Built on ERPNext: items, BOMs, sales, purchasing, stock, production, costing; the WenQuest operations hub and dashboard; import from an old system; includes WenQuest PLM (part numbers, BOM revisions, design changes).")
+    + _ops_card("wqo-quality-erp", "质量 + ERP", "Quality + ERP",
+                "问渠质量、问渠 ERP、问渠 PLM 一次装在同一台服务器，质量直接读写 ERP 的物料、批次、供应商与订单。给要过 ISO 9001 / 13485、想换掉表格和老 ERP 的工厂。",
+                "WenQuest Quality, ERP and PLM on one server in one go; quality reads and writes the ERP’s items, lots, suppliers and orders. For plants going for ISO 9001 / 13485 that want to replace spreadsheets and an old ERP.")
+    + _ops_card("wqo-quality-cad", "质量 + CAD", "Quality + CAD",
+                "质量服务器（问渠质量 + PLM）加每个设计人员电脑上的问渠 CAD：图纸上的检验特性一键推给质量，首件结果回到图纸上变色。问渠 CAM 推送程序、工序与在机测量在后续版本。",
+                "The quality server (WenQuest Quality + PLM) plus WenQuest CAD on each designer’s PC: the drawing’s inspection characteristics go to quality in one click, and first-article results colour the balloons. Sending CAM programs, operations and probe results comes in a later version.")
+)
+
+OPS_TUT = f"""
+<h2 id="tut-ops">{T("安装教程 · 问渠质量、问渠 ERP 与组合包（服务器或一台电脑）", "Install guide · WenQuest Quality, ERP and packages (server or one PC)")}</h2>
+<div class="tut">
+<h3>{T("电脑要求", "Requirements")}</h3>
+<p>{T("Linux 服务器（Ubuntu 22.04 / 24.04）或 Windows 10 / 11 电脑；只装质量：2 GB 内存、10 GB 硬盘；带 ERP：8 GB 内存（建议 16 GB）、40 GB 硬盘。安装时要联网下载运行环境（Docker 镜像）。",
+      "A Linux server (Ubuntu 22.04 / 24.04) or a Windows 10 / 11 PC; quality only: 2 GB memory, 10 GB disk; with the ERP: 8 GB memory (16 GB better), 40 GB disk. The install downloads its runtime (Docker images), so it needs the internet.")}</p>
+<h3>{T("Linux 服务器", "Linux server")}</h3>
+<ol>
+<li>{T("下载上面的包，解压：<kbd>tar xzf wenquest-ops-*.tar.gz</kbd>，进入解压出的文件夹。", "Download the package above and unpack it: <kbd>tar xzf wenquest-ops-*.tar.gz</kbd>, then go into the folder.")}</li>
+<li>{T("照包里 <b>MANUAL.zh.md</b> 第 1 节填企业清单 <kbd>company.yaml</kbd>（公司名、管理员邮箱等）。", "Fill in the company file <kbd>company.yaml</kbd> as in section 1 of <b>MANUAL.md</b> in the package (company name, administrator email…).")}</li>
+<li>{T("运行一条命令（模块按包：问渠质量和质量 + CAD 写 <kbd>quality</kbd>，问渠 ERP 写 <kbd>erp</kbd>，质量 + ERP 写 <kbd>quality,erp</kbd>）：", "Run one command (modules by package: <kbd>quality</kbd> for Quality and Quality + CAD, <kbd>erp</kbd> for ERP, <kbd>quality,erp</kbd> for Quality + ERP):")}<br><kbd>./install.sh --modules quality --company company.yaml --domain 你的域名 --email 你的邮箱</kbd></li>
+<li>{T("装好后用浏览器打开显示的网址，用管理员账号登录；软件里的“帮助”有每个功能的说明和“演示给我看”。", "Open the address it shows in a browser and sign in as the administrator; “Help” in the software explains every feature and has “Show me”.")}</li>
+</ol>
+<h3>{T("Windows 电脑", "Windows PC")}</h3>
+<ol>
+<li>{T("解压后在文件夹里打开 PowerShell，先运行 <kbd>.\\install.ps1 -CheckOnly</kbd>：它检查并引导打开 WSL2 和 Docker Desktop。", "Unpack, open PowerShell in the folder and run <kbd>.\\install.ps1 -CheckOnly</kbd> first: it checks and guides you to turn on WSL2 and Docker Desktop.")}</li>
+<li>{T("再运行 <kbd>.\\install.ps1 -Modules quality -Company company.yaml</kbd>（模块同上）。", "Then run <kbd>.\\install.ps1 -Modules quality -Company company.yaml</kbd> (modules as above).")}</li>
+</ol>
+<p class="note">{T("每天自动备份；按日期恢复、一键升级、升级失败自动回滚，步骤都在包里的 MANUAL.zh.md。质量 + CAD：每个设计人员的电脑另装上面的问渠 CAD，在问渠 CAD 的“质量服务器”里填地址和接口令牌（在质量服务器“接口中心”建，范围 chars:send）。",
+   "Backups run every day; restoring by date, one-step upgrades and automatic rollback of a failed upgrade are in MANUAL.md in the package. Quality + CAD: install WenQuest CAD above on each designer’s PC and enter the address and an access token (made in the quality server’s Integration centre, scope chars:send) under “Quality server”.")}</p>
+</div>
+"""
+
+OPS_FAQ = (f'<p><b>{T("质量和 ERP 为什么不在线用？", "Why are Quality and ERP not online?")}</b> '
+           f'{T("这些软件每天都产生企业的生产和质量数据，装在企业自己的服务器或电脑上，数据只留在企业自己那里。", "They hold a company’s production and quality data every day, so they run on the company’s own server or PC and the data stays there.")}</p>\n')
+
+
 def tutorials(region: str) -> str:
     cn = region == "cn"
     ai_key = (T("AI 功能在国内用 DeepSeek：在 Windows 设置环境变量 <kbd>DEEPSEEK_API_KEY</kbd>（自己的密钥，不要发给别人）。",
@@ -113,13 +164,13 @@ def tutorials(region: str) -> str:
 <p class="note">{T("工作台里的问渠程序是编译过的（不含源代码），要用 FreeCAD 1.1 自带的 Python 3.11。", "WenQuest code inside is compiled (no source) and needs FreeCAD 1.1’s Python 3.11.")}</p>
 </div>
 
-<h2 id="faq">{T("常见问题", "FAQ")}</h2>
+{"" if cn else OPS_TUT}<h2 id="faq">{T("常见问题", "FAQ")}</h2>
 <div class="tut">
 <p><b>{T("测试授权收费吗？", "Is the beta licence free?")}</b> {T("不收费。注册用户每人一个，一年有效，到期可以续。", "Yes: one per registered user, valid one year, renewable.")}</p>
 <p><b>{T("换电脑了怎么办？", "New computer?")}</b> {T("在本页再点一次“领取”，会显示同一个授权码，粘贴到新电脑即可。", "Click “Get” again here: it shows the same code; paste it on the new computer.")}</p>
 <p><b>{T("问渠 CAD 和 FreeCAD 什么关系？", "WenQuest CAD and FreeCAD?")}</b> {T("问渠 CAD 基于开源的 FreeCAD 1.1.4，带上 41 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。",
    "WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 41 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.")}</p>
-</div>
+{"" if cn else OPS_FAQ}</div>
 """
 
 
@@ -169,7 +220,7 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
       "FreeCAD 1.1.4 + 41 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.")}</p>
 <div class="meta" data-meta>{T("安装包准备中", "Installer being built")} {cad_note}</div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-cad">{T("安装教程", "Install guide")}</a>{course_btn}</div></div>
-<div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
+{"" if cn else OPS_CARDS}<div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
 <p>{T("平缝、包缝、绷缝、花样、刺绣、横机的机构设计与校核，出三维零件、计算书；和网页版同一份计算核心。", "Mechanism design and checks for lockstitch, overlock, coverstitch, pattern, embroidery and flat-knitting machines; 3-D parts and reports; same core as the web app.")}</p>
 <div class="meta" data-meta></div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-wb">{T("安装教程", "Install guide")}</a></div></div>
@@ -212,7 +263,7 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
   const set = (x) => {{ l = x; root.lang = x === "en" ? "en" : "zh-CN"; btn.textContent = x === "en" ? "中文" : "EN"; try {{ localStorage.setItem("wq-site-lang2", x); }} catch (e) {{}} }};
   set(l); btn.onclick = () => set(l === "en" ? "zh" : "en");
   const CN = {str(cn).lower()};
-  const mb = (n) => (n / 1048576).toFixed(n > 104857600 ? 0 : 1) + " MB";
+  const mb = (n) => n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : (n / 1048576).toFixed(n > 104857600 ? 0 : 1) + " MB";
   fetch("/download/versions.json", {{ cache: "no-store" }}).then((r) => r.ok ? r.json() : {{}}).then((v) => {{
     document.querySelectorAll(".card[data-key]").forEach((c) => {{
       let it = v[c.dataset.key]; if (!it) return;
