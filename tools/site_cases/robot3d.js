@@ -1,4 +1,4 @@
-/* 第 190 轮：原创机器人案例页的整机三维模型（assets/<slug>.robot.json，由 robot_mesh.py 从零件库重跑的 STEP 三角化）。
+/* 第 190 轮（第 195 轮加：零件可带颜色 c、金属度 m、粗糙度 r、逐点颜色 vc（云图）、noEdges）：原创机器人案例页的整机三维模型（assets/<slug>.robot.json，由 robot_mesh.py 从零件库重跑的 STEP 三角化）。
    每个运动体一层，关节按方案里的轴线转动 / 移动；自动播放一段取放动作，拖动可转视角。
    用法：WQRobot3D(canvas, url, {poses: [[关节值…], …], seconds: 每段秒数, onReady})；window.WQ_STEP(ms) 供录像逐帧推进。 */
 (function () {
@@ -39,11 +39,13 @@
         g.setAttribute("position", new THREE.BufferAttribute(v, 3)); g.setIndex(p.i); g.computeVertexNormals();
         var o = at[p.b] || [0, 0, 0];
         g.translate(-o[0], -o[1], -o[2]);
-        var mat = new THREE.MeshStandardMaterial({ color: COLORS[p.k] || 0xc9d1d5, metalness: p.k === "actuator" ? 0.2 : 0.55,
-                                                   roughness: p.k === "actuator" ? 0.6 : 0.36, side: THREE.DoubleSide });
+        if (p.vc) g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(p.vc.map(function (x) { return x / 255; })), 3));
+        var mat = new THREE.MeshStandardMaterial({ color: p.vc ? 0xffffff : (p.c ? parseInt(p.c, 16) : (COLORS[p.k] || 0xc9d1d5)),
+                                                   vertexColors: !!p.vc, metalness: p.vc ? 0.05 : (p.m != null ? p.m : (p.k === "actuator" ? 0.2 : 0.55)),
+                                                   roughness: p.vc ? 0.7 : (p.r != null ? p.r : (p.k === "actuator" ? 0.6 : 0.36)), side: THREE.DoubleSide });
         var m = new THREE.Mesh(g, mat);
         var host = group[p.b] || group.base; host.add(m);
-        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 30),
+        if (!p.noEdges) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 30),
               new THREE.LineBasicMaterial({ color: 0x0a1216, transparent: true, opacity: 0.35 })));
       });
       (opt.areas || []).forEach(function (a) {   // 台面上的区域（取料区、放料点）：半透明面 + 轮廓线，单位 mm、z = 台面

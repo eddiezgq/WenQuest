@@ -22,6 +22,7 @@ from stories import STORIES  # noqa: E402
 import video3d_page  # noqa: E402
 import cam_page  # noqa: E402
 import bearing_page  # noqa: E402
+import consult_pages  # noqa: E402
 import media_block as MB  # noqa: E402
 
 CDN_THREE = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"
@@ -314,6 +315,9 @@ def index(preview):
 <section><div class="wrap"><div class="cards">{''.join(cards)}</div>
 <h2 class="group-h">{bi(("原创机器人案例", "Original robot cases"))}</h2>
 <div class="cards">{''.join(rcards)}</div>
+<h2 class="group-h">{bi(("工程分析样板（内部样板，不是客户项目）", "Engineering analysis showcases (internal, not client work)"))}</h2>
+<div class="cards">{consult_pages.index_cards(bi)}</div>
+<p class="sub" style="margin-top:14px"><a href="/consulting/">{bi(("工程分析与仿真支持：服务与流程 →", "Engineering analysis support: services and process →"))}</a></p>
 <h2 class="group-h">{bi(("减速器厂专题案例", "Gearbox plant topic cases"))}</h2>
 <div class="cards">{''.join(scards)}</div>
 <p class="sub" style="margin-top:20px">{bi(("隐患牵动交付、数字孪生、一根轴的数字化一生等专题案例随后上线。", "More topic cases follow: safety and delivery, digital twins, the digital life of a shaft."))}</p>
@@ -347,6 +351,11 @@ def main():
         (OUT / f"{slug}.html").write_text(mb(slug, html_, video=False), encoding="utf-8")
     for c in CASES:
         (OUT / f"{c['slug']}.html").write_text(mb(c["slug"], page(c, False)), encoding="utf-8")
+    for c in consult_pages.CASES:   # 第 195 轮：美国站工程分析样板与咨询页
+        (OUT / f"{c['slug']}.html").write_text(consult_pages.case_page(c, head, topbar, bi, SCRIPT), encoding="utf-8")
+    (OUT.parent / "consulting").mkdir(exist_ok=True)
+    (OUT.parent / "consulting" / "index.html").write_text(consult_pages.consulting_page(head, topbar, bi, SCRIPT), encoding="utf-8")
+    shutil.copy(HERE / "robot3d.js", OUT / "robot3d.js")
     for st in STORIES:
         (OUT / f"{st['slug']}.html").write_text(mb(st["slug"], story_page(st)), encoding="utf-8")
         if preview_dir:
