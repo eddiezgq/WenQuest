@@ -55,7 +55,7 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
 <h2><span data-zh>下载</span><span data-en>Downloads</span></h2>
 <div class="cards">
 <div class="card" data-key="wqcad"><h3><span data-zh>问渠 CAD</span><span data-en>WenQuest CAD</span> <span class="tag">Windows 10/11 64 位</span></h3>
-<p><span data-zh>基于 FreeCAD 1.1.4 + 29 处内核修正 + 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件）。一个安装包，装完就能用，不用装别的。</span><span data-en>FreeCAD 1.1.4 + 29 kernel fixes + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design). One installer, nothing else to install.</span></p>
+<p><span data-zh>基于 FreeCAD 1.1.4 + 41 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。</span><span data-en>FreeCAD 1.1.4 + 41 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.</span></p>
 <div class="meta" data-meta><span data-zh>安装包准备中</span><span data-en>Installer being built</span> </div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden><span data-zh>下载</span><span data-en>Download</span></a><a class="btn" href="#tut-cad"><span data-zh>安装教程</span><span data-en>Install guide</span></a><a class="btn" href="https://learn.{{env "SITE_DOMAIN"}}/static/help/wqcad/">培训课程</a></div></div>
 <div class="card" data-key="sewing-freecad"><h3><span data-zh>问渠缝纫机</span><span data-en>WenQuest Sewing</span> <span class="tag"><span data-zh>FreeCAD 工作台</span><span data-en>FreeCAD workbench</span></span></h3>
@@ -139,7 +139,7 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
 <div class="tut">
 <p><b><span data-zh>测试授权收费吗？</span><span data-en>Is the beta licence free?</span></b> <span data-zh>不收费。注册用户每人一个，一年有效，到期可以续。</span><span data-en>Yes: one per registered user, valid one year, renewable.</span></p>
 <p><b><span data-zh>换电脑了怎么办？</span><span data-en>New computer?</span></b> <span data-zh>在本页再点一次“领取”，会显示同一个授权码，粘贴到新电脑即可。</span><span data-en>Click “Get” again here: it shows the same code; paste it on the new computer.</span></p>
-<p><b><span data-zh>问渠 CAD 和 FreeCAD 什么关系？</span><span data-en>WenQuest CAD and FreeCAD?</span></b> <span data-zh>问渠 CAD 基于开源的 FreeCAD 1.1.4，带上我们在《FreeCAD 内核解密、验证与修正》里验证过的 27 处修正和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些修正的源代码随安装包说明提供。</span><span data-en>WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 27 fixes verified in our FreeCAD kernel book and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these fixes is provided as stated in the installer.</span></p>
+<p><b><span data-zh>问渠 CAD 和 FreeCAD 什么关系？</span><span data-en>WenQuest CAD and FreeCAD?</span></b> <span data-zh>问渠 CAD 基于开源的 FreeCAD 1.1.4，带上 41 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。</span><span data-en>WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 41 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.</span></p>
 </div>
 
 </main>
@@ -179,7 +179,9 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
   const mb = (n) => (n / 1048576).toFixed(n > 104857600 ? 0 : 1) + " MB";
   fetch("/download/versions.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : {}).then((v) => {
     document.querySelectorAll(".card[data-key]").forEach((c) => {
-      const it = v[c.dataset.key]; if (!it) return;
+      let it = v[c.dataset.key]; if (!it) return;
+      // "cn": the China site keeps an older build until its file is on the China mirror (cn-oss.yml drops it)
+      if (CN && it.cn) it = Object.assign({}, it, it.cn);
       if (CN && /^https?:/.test(it.url) && !it.url_cn) return;
       const url = CN && it.url_cn ? it.url_cn : (/^https?:/.test(it.url) ? it.url : "/download/" + it.url);
       const a = c.querySelector("[data-dl]"); a.href = url; a.hidden = false;

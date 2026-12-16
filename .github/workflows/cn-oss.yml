@@ -75,6 +75,7 @@ jobs:
           import json
           p = "site/download/versions.json"; v = json.load(open(p, encoding="utf-8"))
           v["${{ inputs.product }}"]["url_cn"] = open("cn_url.txt").read().strip()
+          v["${{ inputs.product }}"].pop("cn", None)   # China now has this build: drop the older-build hold-back
           open(p, "w", encoding="utf-8").write(json.dumps(v, ensure_ascii=False, indent=1) + "\n")
           EOF
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

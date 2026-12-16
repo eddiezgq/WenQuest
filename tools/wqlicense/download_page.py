@@ -117,8 +117,8 @@ def tutorials(region: str) -> str:
 <div class="tut">
 <p><b>{T("测试授权收费吗？", "Is the beta licence free?")}</b> {T("不收费。注册用户每人一个，一年有效，到期可以续。", "Yes: one per registered user, valid one year, renewable.")}</p>
 <p><b>{T("换电脑了怎么办？", "New computer?")}</b> {T("在本页再点一次“领取”，会显示同一个授权码，粘贴到新电脑即可。", "Click “Get” again here: it shows the same code; paste it on the new computer.")}</p>
-<p><b>{T("问渠 CAD 和 FreeCAD 什么关系？", "WenQuest CAD and FreeCAD?")}</b> {T("问渠 CAD 基于开源的 FreeCAD 1.1.4，带上我们在《FreeCAD 内核解密、验证与修正》里验证过的 27 处修正和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些修正的源代码随安装包说明提供。",
-   "WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 27 fixes verified in our FreeCAD kernel book and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these fixes is provided as stated in the installer.")}</p>
+<p><b>{T("问渠 CAD 和 FreeCAD 什么关系？", "WenQuest CAD and FreeCAD?")}</b> {T("问渠 CAD 基于开源的 FreeCAD 1.1.4，带上 41 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。",
+   "WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 41 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.")}</p>
 </div>
 """
 
@@ -165,8 +165,8 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
 <h2>{T("下载", "Downloads")}</h2>
 <div class="cards">
 <div class="card" data-key="wqcad"><h3>{T("问渠 CAD", "WenQuest CAD")} <span class="tag">Windows 10/11 64 位</span></h3>
-<p>{T("基于 FreeCAD 1.1.4 + 29 处内核修正 + 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件）。一个安装包，装完就能用，不用装别的。",
-      "FreeCAD 1.1.4 + 29 kernel fixes + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design). One installer, nothing else to install.")}</p>
+<p>{T("基于 FreeCAD 1.1.4 + 41 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。",
+      "FreeCAD 1.1.4 + 41 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.")}</p>
 <div class="meta" data-meta>{T("安装包准备中", "Installer being built")} {cad_note}</div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-cad">{T("安装教程", "Install guide")}</a>{course_btn}</div></div>
 <div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
@@ -215,7 +215,9 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
   const mb = (n) => (n / 1048576).toFixed(n > 104857600 ? 0 : 1) + " MB";
   fetch("/download/versions.json", {{ cache: "no-store" }}).then((r) => r.ok ? r.json() : {{}}).then((v) => {{
     document.querySelectorAll(".card[data-key]").forEach((c) => {{
-      const it = v[c.dataset.key]; if (!it) return;
+      let it = v[c.dataset.key]; if (!it) return;
+      // "cn": the China site keeps an older build until its file is on the China mirror (cn-oss.yml drops it)
+      if (CN && it.cn) it = Object.assign({{}}, it, it.cn);
       if (CN && /^https?:/.test(it.url) && !it.url_cn) return;
       const url = CN && it.url_cn ? it.url_cn : (/^https?:/.test(it.url) ? it.url : "/download/" + it.url);
       const a = c.querySelector("[data-dl]"); a.href = url; a.hidden = false;

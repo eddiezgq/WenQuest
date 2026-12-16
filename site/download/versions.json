@@ -36,16 +36,22 @@
   "pyc": 26
  },
  "wqcad": {
-  "version": "0.3.8-beta",
-  "url": "https://github.com/eddiezgq/wenquest-cad/releases/download/v0.3.8-beta/WenQuestCAD-0.3.8-beta-Setup.exe",
-  "size": 1439110670,
-  "sha256": "85edb2d889b10eaf0e83f4db938ed690e9764f753ba2d071017a5959d2e4f7b1",
+  "version": "0.20.0-beta",
+  "url": "https://github.com/eddiezgq/wenquest-cad/releases/download/v0.20.0-beta/WenQuestCAD-0.20.0-beta-Setup.exe",
+  "size": 1633400499,
+  "sha256": "eb821b8dc5e663707c101eb1e0379ee6226471be8f9e3e680d4423a9dce4c635",
   "name": [
    "问渠 CAD",
    "WenQuest CAD"
   ],
-  "date": "2026-11-26",
-  "url_cn": "https://wenquest-download.oss-cn-hangzhou.aliyuncs.com/wqcad/WenQuestCAD-0.3.8-beta-Setup.exe"
+  "date": "2026-12-16",
+  "cn": {
+   "version": "0.3.8-beta",
+   "size": 1439110670,
+   "sha256": "85edb2d889b10eaf0e83f4db938ed690e9764f753ba2d071017a5959d2e4f7b1",
+   "date": "2026-11-26",
+   "url_cn": "https://wenquest-download.oss-cn-hangzhou.aliyuncs.com/wqcad/WenQuestCAD-0.3.8-beta-Setup.exe"
+  }
  },
  "wqfea": {
   "version": "0.0.1-beta",
