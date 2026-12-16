@@ -130,6 +130,20 @@ class Seeder:
         self.created += 1
         return res["name"]
 
+    def ensure_item(self, code, doc):
+        """物料全站共用（第 196 轮：各厂共用一个 ERPNext 站点）：别的厂已经建了这个物料，就只给本公司补一行默认仓库、默认供应商。"""
+        have = self.c.get("Item", code)
+        if not have:
+            return self.ensure("Item", code, doc)
+        rows = have.get("item_defaults") or []
+        if not any(r.get("company") == self.company for r in rows):
+            keep = [{k: r[k] for k in ("company", "default_warehouse", "default_supplier") if r.get(k)} for r in rows]
+            self.c.update("Item", code, {"item_defaults": keep + doc["item_defaults"]})
+            self.created += 1
+        else:
+            self.skipped += 1
+        return code
+
     def root(self, doctype, parent_field, extra=None):
         filters = [[parent_field, "is", "not set"], ["is_group", "=", 1]] + (extra or [])
         found = self.c.find(doctype, filters)
@@ -237,7 +251,7 @@ class Seeder:
         for code, (name, kind, uom, price, sup, qit, note) in D.ITEMS.items():
             doc = item_doc(code, name, kind, uom, price, qit, note, self.company, self.wh(D.KIND_WAREHOUSE[kind]),
                            self.supplier_names.get(sup), D.SUPPLIERS.get(sup, {}).get("lead"))
-            self.ensure("Item", code, doc)
+            self.ensure_item(code, doc)
             if price is not None:
                 self.ensure("Item Price", None,
                             {"item_code": code, "uom": uom, "price_list": buying, "price_list_rate": price},
@@ -253,8 +267,8 @@ class Seeder:
     def case_items(self):
         self.log("教材案例件")
         for code, (name, kind, uom, price, sup, qit, note) in D.CASE_ITEMS.items():
-            self.ensure("Item", code, item_doc(code, name, kind, uom, price, qit, note, self.company,
-                                               self.wh(D.KIND_WAREHOUSE[kind]), None, None))
+            self.ensure_item(code, item_doc(code, name, kind, uom, price, qit, note, self.company,
+                                            self.wh(D.KIND_WAREHOUSE[kind]), None, None))
 
     # ---- 5 工位、工序、工艺路线
     def routing(self):
@@ -282,12 +296,14 @@ class Seeder:
     def boms(self):
         self.log("物料清单（从零件到成品）")
         for parent, (routing, lines) in D.BOMS.items():
-            existing = self.c.find("BOM", [["item", "=", parent], ["is_default", "=", 1], ["docstatus", "=", 1]])
+            mine = [["item", "=", parent], ["company", "=", self.company]]          # 第 196 轮：BOM 按公司，各厂各一份
+            existing = self.c.find("BOM", mine + [["is_default", "=", 1], ["docstatus", "=", 1]])
             if existing:
                 self.bom_names[parent] = existing[0]["name"]
                 self.skipped += 1
                 continue
-            draft = self.c.find("BOM", [["item", "=", parent], ["docstatus", "=", 0]])
+            draft = [d for d in self.c.find("BOM", [["item", "=", parent], ["docstatus", "=", 0]], ["name", "company"])
+                     if d.get("company") in (None, "", self.company)]
             if draft:   # 上次导入时建好但没提交成功的草稿，直接提交
                 self.c.update("BOM", draft[0]["name"], {"docstatus": 1})
                 self.bom_names[parent] = draft[0]["name"]
@@ -322,7 +338,7 @@ class Seeder:
     def opening_stock(self):
         self.log("期初库存：小五金与油品")
         tag = "WQ 虚拟工厂期初库存 opening stock"
-        if self.c.find("Stock Entry", [["remarks", "=", tag], ["docstatus", "=", 1]]):
+        if self.c.find("Stock Entry", [["remarks", "=", tag], ["docstatus", "=", 1], ["company", "=", self.company]]):
             self.skipped += 1
             return
         types = self.c.find("Stock Entry Type", [["purpose", "=", "Material Receipt"]])
@@ -346,7 +362,7 @@ class Seeder:
         if not D.TEACH_STOCK:                   # 清单第 2 版的工厂（第 45 轮）：只允许负库存，情景库存就是期初库存
             return
         tag = "WQ 教学情景库存 teaching scenario stock"
-        if self.c.find("Stock Entry", [["remarks", "=", tag], ["docstatus", "=", 1]]):
+        if self.c.find("Stock Entry", [["remarks", "=", tag], ["docstatus", "=", 1], ["company", "=", self.company]]):
             self.skipped += 1
             return
         types = self.c.find("Stock Entry Type", [["purpose", "=", "Material Receipt"]])

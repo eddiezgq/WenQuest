@@ -8,6 +8,11 @@ const wq = require('./wq');
 
 const TZ = process.env.WQ_TZ || 'America/New_York';
 const ABBR = process.env.WQ_ERP_ABBR || 'WQ';
+const SHARED = process.env.WQ_ERP_SHARED === '1';       // 第 196 轮：各厂共用一个 ERPNext 站点
+// 第 196 轮：轮询时按公司筛的单据（ERPNext v16 里带 company 字段的；Contract、Asset Maintenance Log、Designation 没有）
+const COMPANY_DOCTYPES = new Set(['Sales Order', 'Work Order', 'Material Request', 'Purchase Order', 'Lead', 'Opportunity', 'Quotation',
+  'Issue', 'Asset', 'Asset Maintenance', 'Asset Repair', 'Employee', 'Department', 'Purchase Receipt', 'Sales Invoice',
+  'Purchase Invoice', 'Payment Entry']);
 const WH = {
   raw: `原材料库 Raw - ${ABBR}`,
   purchased: `外购件库 Purchased - ${ABBR}`,
@@ -353,6 +358,7 @@ class ERP {
       ['Contract', 'wq_amount', { label: '合同金额 Amount', fieldtype: 'Currency', insert_after: 'wq_warranty_months' }],
       ['Contract', 'wq_quotation', { label: '报价单 Quotation', fieldtype: 'Data', insert_after: 'wq_amount' }],
       ['Contract', 'wq_sales_order', { label: '销售订单 Sales order', fieldtype: 'Data', insert_after: 'wq_quotation', allow_on_submit: 1 }],
+      ['Contract', 'wq_company', { label: '公司 Company', fieldtype: 'Link', options: 'Company', insert_after: 'wq_sales_order', read_only: 1 }],
       ['Issue', 'wq_serial', { label: '设备序列号 Serial', fieldtype: 'Data', insert_after: 'subject' }],
       ['Issue', 'wq_kind', { label: '类别 Kind', fieldtype: 'Data', insert_after: 'wq_serial' }],
       ['Issue', 'wq_engineer', { label: '服务工程师 Engineer', fieldtype: 'Data', insert_after: 'wq_kind' }],
@@ -398,7 +404,7 @@ class ERP {
         start_date: pv.start, end_date: pv.end, is_signed: 1, signee: pv.signee || cust,
         ...(pv.quotation ? { document_type: 'Quotation', document_name: pv.quotation } : {}),
         wq_penalty_per_day: pv.penalty_per_day || 0, wq_response_h: pv.response_h || 24, wq_warranty_months: pv.warranty_months || 12,
-        wq_amount: pv.amount || 0, wq_quotation: pv.quotation || '', docstatus: 1 });
+        wq_amount: pv.amount || 0, wq_quotation: pv.quotation || '', wq_company: await this.getCompany(), docstatus: 1 });
       out.push(['Contract', c, 'submitted']);
     } else if (action === 'crm_contract_order') {
       out.push(['Contract', await this.update('Contract', pv.contract, { wq_sales_order: pv.sales_order }), 'updated']);
@@ -429,10 +435,18 @@ class ERP {
     const loc = '问渠车间 Workshop';
     if (!(await this.list('Location', [['name', '=', loc]])).length) await this.insert('Location', { location_name: loc });
     const cat = '生产设备 Production machinery';
-    if (!(await this.list('Asset Category', [['name', '=', cat]])).length) {
+    const fixedAcc = async () => {
       const acc = await this.list('Account', [['account_type', '=', 'Fixed Asset'], ['is_group', '=', 0], ['company', '=', company]], ['name']);
       if (!acc.length) throw new Error('ERPNext 里找不到“固定资产”类型的科目，建不了资产分类');
-      await this.insert('Asset Category', { asset_category_name: cat, accounts: [{ company_name: company, fixed_asset_account: acc[0].name }] });
+      return acc[0].name;
+    };
+    if (!(await this.list('Asset Category', [['name', '=', cat]])).length) {
+      await this.insert('Asset Category', { asset_category_name: cat, accounts: [{ company_name: company, fixed_asset_account: await fixedAcc() }] });
+    } else {                                   // 第 196 轮：分类全站共用，每家公司各要一行科目
+      const c = await this.get('Asset Category', cat);
+      if (!(c.accounts || []).some((a) => a.company_name === company)) {
+        await this.update('Asset Category', cat, { accounts: [...(c.accounts || []), { company_name: company, fixed_asset_account: await fixedAcc() }] });
+      }
     }
     const item = 'AST-MACHINE';
     if (!(await this.list('Item', [['name', '=', item]])).length) {
@@ -452,7 +466,7 @@ class ERP {
         if (!(await this.list('User', [['name', '=', user]])).length) throw e;
       }
     }
-    const team = '设备组 Maintenance team';
+    const team = SHARED ? `设备组 Maintenance team - ${ABBR}` : '设备组 Maintenance team';     // 第 196 轮：共用站点里维护组按公司分
     const members = [{ team_member: 'Administrator', maintenance_role: role }, { team_member: user, maintenance_role: role }];
     if (!(await this.list('Asset Maintenance Team', [['name', '=', team]])).length) {
       await this.insert('Asset Maintenance Team', { maintenance_team_name: team, company, maintenance_manager: user, maintenance_team_members: members });
@@ -629,7 +643,7 @@ class ERP {
     }
     for (const e of pv.employees || []) {
       // 可以重发：工号（employee_number）已有的不再建
-      const had = (await this.list('Employee', [['employee_number', '=', e.id]], ['name']))[0];
+      const had = (await this.list('Employee', [['employee_number', '=', e.id], ['company', '=', company]], ['name']))[0];
       const doc = had ? await this.get('Employee', had.name) : await this.insert('Employee', { naming_series: 'HR-EMP-', first_name: e.name,
         employee_number: e.id, company, status: 'Active', gender: e.gender, date_of_birth: e.born, date_of_joining: e.hired,
         ...(deptName[e.dept] ? { department: deptName[e.dept] } : {}), designation: e.post, cell_number: e.phone });
@@ -645,7 +659,7 @@ class ERP {
     if (action === 'maint_setup') {
       for (const a of pv.assets) {
         // 可以重发：已经建过的资产、维护计划不再建（上一次提议可能在 ERPNext 还没就绪时丢了、或执行到一半）
-        const had = (await this.list('Asset', [['asset_name', '=', a.asset_name], ['docstatus', '!=', 2]], ['name']))[0];
+        const had = (await this.list('Asset', [['asset_name', '=', a.asset_name], ['docstatus', '!=', 2], ['company', '=', S.company]], ['name']))[0];
         const asset = had ? await this.get('Asset', had.name) : await this.insert('Asset', { asset_name: a.asset_name, item_code: S.item,
           asset_category: S.cat, company: S.company, location: S.loc, asset_type: 'Existing Asset', purchase_date: a.purchase_date,
           available_for_use_date: a.purchase_date, net_purchase_amount: a.value, calculate_depreciation: 0, maintenance_required: 1, docstatus: 1 });
@@ -713,8 +727,14 @@ class ERP {
   }
 
   async defaultBom(item) {
-    const rows = await this.list('BOM', [['item', '=', item], ['is_default', '=', 1], ['docstatus', '=', 1]], ['name']);
-    if (!rows.length) throw new Error(`物料 ${item} 没有生效的默认 BOM`);
+    // 第 196 轮：共用站点里同一物料各厂各有 BOM，按本厂公司找；本厂没有标默认的就取本厂最新生效的一份
+    const company = await this.getCompany();
+    let rows = await this.list('BOM', [['item', '=', item], ['is_default', '=', 1], ['docstatus', '=', 1], ['company', '=', company]], ['name']);
+    if (!rows.length) {
+      rows = await this.list('BOM', [['item', '=', item], ['is_active', '=', 1], ['docstatus', '=', 1], ['company', '=', company]], ['name'],
+        { order_by: 'modified desc', limit: 1 });
+    }
+    if (!rows.length) throw new Error(`物料 ${item} 在本厂（${company}）没有生效的 BOM`);
     return rows[0].name;
   }
 
@@ -983,6 +1003,16 @@ class ERP {
       'Sales Invoice', 'Purchase Invoice', 'Payment Entry']) {
       const since = this.lastModified[dt];
       const filters = since ? [['modified', '>', since]] : [];
+      // 第 196 轮：各厂共用一个 ERPNext 站点，每座厂只看自己公司的单据（有公司字段的按公司；合同按自加的 wq_company；
+      // 保养记录按本厂的维护计划；职位是全站共用的主数据，不筛）
+      const company = await this.getCompany();
+      if (COMPANY_DOCTYPES.has(dt)) filters.push(['company', '=', company]);
+      else if (dt === 'Contract' && SHARED) filters.push(['wq_company', '=', company]);
+      else if (dt === 'Asset Maintenance Log' && SHARED) {
+        const mts = (await this.list('Asset Maintenance', [['company', '=', company]], ['name'], { limit: 1000 })).map((r) => r.name);
+        if (!mts.length) continue;
+        filters.push(['asset_maintenance', 'in', mts]);
+      }
       const rows = await this.list(dt, filters, ['name', 'modified'], { order_by: 'modified asc', limit: 200 });
       for (const r of rows) {
         if (!this.lastModified[dt] || r.modified > this.lastModified[dt]) this.lastModified[dt] = r.modified;
@@ -995,7 +1025,7 @@ class ERP {
   }
 
   async bins() {
-    const rows = await this.list('Bin', [], ['item_code', 'warehouse', 'actual_qty', 'ordered_qty', 'reserved_qty',
+    const rows = await this.list('Bin', [['company', '=', await this.getCompany()]], ['item_code', 'warehouse', 'actual_qty', 'ordered_qty', 'reserved_qty',
       'projected_qty', 'stock_uom'], { limit: 2000 });
     const out = [];
     for (const b of rows) {

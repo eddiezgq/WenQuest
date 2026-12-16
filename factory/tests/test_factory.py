@@ -289,3 +289,33 @@ def test_seed_robot_plant():
     assert out["gates"]["JS-L"] == ["零件检验 Part inspection"] and out["inspect"]["JS-L"]
     assert out["wh"]["WQR-105"].startswith("外购件库") and out["wh"]["RM-40CR-D60"].startswith("原材料库")
     assert out["wh"]["WQR-105"].endswith(" - WQRB")
+
+
+def test_two_plants_share_one_erpnext_site():
+    """第 196 轮（Eddie 12-16“工厂共用 erp”）：同一个站点里两家公司各导一遍：物料、价格不重复建，每家公司补一行默认仓库；
+    BOM、期初库存按公司各一份；第二家导完再导一遍什么都不新建。"""
+    mock = MockERPNext()
+    mock.db["Company"]["问渠减速器厂（试点班） Pilot"] = {
+        "name": "问渠减速器厂（试点班） Pilot", "company_name": "问渠减速器厂（试点班） Pilot", "abbr": "WQP",
+        "default_currency": "USD", "country": "United States",
+        "expenses_included_in_valuation": "Expenses Included In Valuation - WQP"}
+    mock.db["Warehouse"]["All Warehouses - WQP"] = {"name": "All Warehouses - WQP", "is_group": 1, "parent_warehouse": "",
+                                                    "company": "问渠减速器厂（试点班） Pilot"}
+    client = seed.Client.__new__(seed.Client)
+    client.base, client.s = "http://mock", mock
+    a = seed.Seeder(client, company="问渠减速器厂 WenQuest Gearbox (Demo)", log=lambda *x: None)
+    a.run(opening_stock=True)
+    items, prices = len(mock.db["Item"]), len(mock.db["Item Price"])
+    b = seed.Seeder(client, company="问渠减速器厂（试点班） Pilot", log=lambda *x: None)
+    b.run(opening_stock=True)
+    assert mock.errors == [], "\n".join(mock.errors)
+    assert len(mock.db["Item"]) == items and len(mock.db["Item Price"]) == prices
+    sh = mock.db["Item"]["SH-101"]
+    assert {r["company"] for r in sh["item_defaults"]} == {a.company, b.company}
+    assert any(r["company"] == b.company and r["default_warehouse"].endswith(" - WQP") for r in sh["item_defaults"])
+    for co in (a.company, b.company):
+        assert len([x for x in mock.db["BOM"].values() if x["company"] == co and x["docstatus"] == 1]) == len(D.BOMS)
+    assert len([x for x in mock.db["Stock Entry"].values() if x["docstatus"] == 1]) == 2
+    before = {k: len(v) for k, v in mock.db.items()}
+    seed.Seeder(client, company=b.company, log=lambda *x: None).run(opening_stock=True)
+    assert {k: len(v) for k, v in mock.db.items()} == before

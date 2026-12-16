@@ -118,7 +118,8 @@ class MockERPNext:
     def _name_for(self, doctype, doc):
         auto = (self.schemas[doctype].get("autoname") or "").strip()
         if doctype == "Warehouse":
-            return "{} - {}".format(doc["warehouse_name"], self.abbr)
+            co = self.db.get("Company", {}).get(doc.get("company") or "")      # 和真 ERPNext 一样按仓库所属公司的缩写
+            return "{} - {}".format(doc["warehouse_name"], co["abbr"] if co else self.abbr)
         if doctype == "BOM":
             n = sum(1 for d in self.db.get("BOM", {}).values() if d.get("item") == doc["item"]) + 1
             return "BOM-{}-{:03d}".format(doc["item"], n)
