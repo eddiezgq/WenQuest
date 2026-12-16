@@ -1,0 +1,206 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>S2-有限元对标</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#07131f}
+body{font-family:"Noto Sans CJK SC","Source Han Sans SC","PingFang SC",Inter,Arial,sans-serif;color:#eaf1fb}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(1200px 700px at 85% -10%,#1d3f7a 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#0f4a4a 0%,transparent 60%),#07131f}
+section.pg{position:absolute;inset:0;display:none}
+section.pg.on{display:block}
+.brand{position:absolute;left:56px;top:40px;font:600 24px/1 Inter,"Noto Sans CJK SC",sans-serif;letter-spacing:.18em;color:#7fb6ff}
+.brand b{color:#f5c344;letter-spacing:.05em;margin-right:14px}
+.kick{position:absolute;left:56px;top:84px;font-size:26px;color:#f5c344;font-weight:600}
+.title{position:absolute;left:56px;top:122px;width:1800px;font-size:56px;font-weight:800;line-height:1.2;color:#fff}
+.sub:not(svg *){font:500 34px/1.3 Inter,"Noto Sans CJK SC",sans-serif;color:#8fb3dd;display:block;margin-top:6px}
+svg .sub{font-family:Inter,"Noto Sans CJK SC",sans-serif}   /* SVG 里的英文小字：字号按 font-size 属性 */
+svg text{font-family:"Noto Sans CJK SC",Inter,sans-serif}
+.code{position:absolute;border-radius:16px;background:#0b1d30;border:1px solid #23415f;padding:26px 28px;
+  font:500 21px/1.6 "JetBrains Mono","DejaVu Sans Mono",monospace;color:#cfe2ff;white-space:pre;overflow:hidden}
+.code .k{color:#f5c344}.code .c{color:#6f8db0}.code .n{color:#7fe0c0}
+.cap{position:absolute;font-size:30px;font-weight:700;color:#fff}.cap .sub{font-size:21px;margin-top:4px}
+.tag{position:absolute;left:56px;bottom:118px;font-size:30px;color:#bcd0ea}.tag b{color:#f5c344}
+.card{position:absolute;border-radius:22px;background:linear-gradient(#14304f,#0c2038);border:2px solid #2f5d8a}
+.card.hot{border:3px solid #f5c344}
+.big{position:absolute;font-size:84px;font-weight:800;color:#fff;line-height:1.15}
+.url{position:absolute;font:600 46px/1.2 Inter,"Noto Sans CJK SC",sans-serif;color:#f5c344}
+html[lang=en] .sub,html[lang=en] .zh-only{display:none!important}
+html[lang=zh-CN] .en-only{display:none!important}
+html[lang=en] .title{font-family:Inter,"Noto Sans CJK SC",sans-serif}
+</style></head><body><div id="stage"><!-- S2 有限元对标 ANSYS · 网页版 PPT（第 195 轮补充）。tools/video/intro_ppt.py 套上样式写出 index.zh.html / index.html。
+     图都是示意（不是系统界面）；真实结果用录屏（录屏.yaml）。数字出处：第 195 轮细则附表。 -->
+<svg width="0" height="0" style="position:absolute"><defs>
+ <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f5c344"/></marker>
+ <linearGradient id="cardg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14304f"/><stop offset="1" stop-color="#0c2038"/></linearGradient>
+ <linearGradient id="jet" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00007f"/><stop offset=".15" stop-color="#0000ff"/><stop offset=".4" stop-color="#00ffff"/><stop offset=".6" stop-color="#7fff7f"/><stop offset=".75" stop-color="#ffff00"/><stop offset=".9" stop-color="#ff0000"/><stop offset="1" stop-color="#7f0000"/></linearGradient>
+</defs></svg>
+<style>.pill{font-size:32px;font-weight:700;color:#eaf1fb;padding:14px 28px;border-radius:40px;border:2px solid #2f5d8a;background:linear-gradient(#14304f,#0c2038)}
+ .pill.hot{border-color:#f5c344;color:#f5c344}html[lang=en] .pill,html[lang=en] svg text{font-family:Inter,"Noto Sans CJK SC",sans-serif}</style>
+
+<!-- p1 开场：崩了不可怕，看起来合理的错数才可怕 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FEA</div>
+ <div class="kick" data-en="Engineering analysis support">工程分析与仿真支持</div>
+ <div class="title"><span data-en="The dangerous failure is a plausible-looking wrong number">最危险的，是看起来合理的错数</span><span class="sub">The dangerous failure is a plausible-looking wrong number</span></div>
+ <svg width="1920" height="1080" style="position:absolute;left:0;top:0">
+  <g data-k="1" data-d="0">
+   <rect x="160" y="400" width="680" height="440" rx="26" fill="url(#cardg)" stroke="#2f5d8a" stroke-width="2"/>
+   <g transform="translate(410,470)" stroke="#6f8db0" stroke-width="14" stroke-linecap="round"><line x1="0" y1="0" x2="180" y2="180"/><line x1="180" y1="0" x2="0" y2="180"/></g>
+   <text x="500" y="730" text-anchor="middle" font-size="48" font-weight="800" fill="#bcd0ea" data-en="It crashes">算不出来</text>
+   <text x="500" y="790" text-anchor="middle" font-size="30" fill="#8fb3dd" data-en="you see it, you fix it">一眼就看到，改就是了</text>
+  </g>
+  <g data-k="1" data-d="1200">
+   <rect x="1080" y="400" width="680" height="440" rx="26" fill="url(#cardg)" stroke="#f5c344" stroke-width="3"/>
+   <text x="1420" y="580" text-anchor="middle" font-size="92" font-weight="800" fill="#fff">σ = 30.0 MPa</text>
+   <text x="1420" y="660" text-anchor="middle" font-size="40" font-weight="800" fill="#f5c344" data-en="SF = 11.8 ?">安全系数 11.8 ?</text>
+   <text x="1420" y="730" text-anchor="middle" font-size="48" font-weight="800" fill="#fff" data-en="It looks fine">看起来没问题</text>
+   <text x="1420" y="790" text-anchor="middle" font-size="30" fill="#8fb3dd" data-en="but is it right?">可它对吗？</text>
+  </g>
+ </svg>
+ <div class="tag"><span data-en="Internal showcase, not client work · illustration">内部样板，不是客户项目 · 示意图</span></div>
+</section>
+
+<!-- p2 差距表：逐行对照，四条都满足才标“有”（行与状态照 对标-ANSYS.md 2.1、6.4、2.6、4.1） -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FEA</div>
+ <div class="kick" data-en="Gap table">差距表</div>
+ <div class="title"><span data-en="Row by row against ANSYS Mechanical">逐行对照 ANSYS Mechanical</span><span class="sub">Row by row against ANSYS Mechanical</span></div>
+ <svg width="1920" height="1080" style="position:absolute;left:0;top:0">
+  <g data-k="1">
+   <rect x="120" y="320" width="1680" height="76" rx="14" fill="#0b1d30" stroke="#23415f"/>
+   <text x="160" y="370" font-size="28" fill="#8fb3dd" data-en="ANSYS capability">ANSYS 能做的</text>
+   <text x="900" y="370" font-size="28" fill="#8fb3dd" data-en="Status">状态</text>
+   <text x="1120" y="370" font-size="28" fill="#8fb3dd" data-en="Why">依据</text>
+  </g>
+  <g data-k="1" data-d="400"><rect x="120" y="408" width="1680" height="92" rx="14" fill="url(#cardg)" stroke="#2f5d8a"/>
+   <text x="160" y="466" fill="#fff" font-size="34" data-en="Automatic tetrahedral mesh">自动四面体网格</text><text x="900" y="468" font-size="34" font-weight="800" fill="#7fe0c0" data-en="Done">有</text>
+   <text x="1120" y="466" font-size="26" fill="#bcd0ea" data-en="curved quadratic elements">二次曲边单元</text></g>
+  <g data-k="1" data-d="700"><rect x="120" y="512" width="1680" height="92" rx="14" fill="url(#cardg)" stroke="#2f5d8a"/>
+   <text x="160" y="570" fill="#fff" font-size="34" data-en="Bearings, bushings, joints">轴承、衬套、关节连接</text><text x="900" y="572" font-size="34" font-weight="800" fill="#7fe0c0" data-en="Done">有</text>
+   <text x="1120" y="570" font-size="26" fill="#bcd0ea" data-en="8 analytical problems; server UI test">8 道解析解题；服务器界面实测</text></g>
+  <g data-k="1" data-d="1000"><rect x="120" y="616" width="1680" height="92" rx="14" fill="url(#cardg)" stroke="#2f5d8a"/>
+   <text x="160" y="674" fill="#fff" font-size="34" data-en="Million-element models">百万单元规模</text><text x="900" y="676" font-size="34" font-weight="800" fill="#f5c344" data-en="Partial">半</text>
+   <text x="1120" y="674" font-size="26" fill="#bcd0ea" data-en="linear static done; nonlinear at this scale not yet verified">线性静力已算完；这个规模的非线性还没验</text></g>
+  <g data-k="1" data-d="1300"><rect x="120" y="720" width="1680" height="92" rx="14" fill="url(#cardg)" stroke="#2f5d8a"/>
+   <text x="160" y="778" fill="#fff" font-size="34" data-en="Rubber, composites">橡胶、复合材料</text><text x="900" y="780" font-size="34" font-weight="800" fill="#6f8db0" data-en="Not yet">无</text>
+   <text x="1120" y="778" font-size="26" fill="#bcd0ea" data-en="not in the material library">材料库里还没有</text></g>
+  <text x="120" y="900" font-size="30" fill="#f5c344" data-k="2" data-en="Done means: from the UI, result visible, benchmarked, re-run from the installer. Otherwise it says partial.">“有”要四条都满足：界面能做、结果看得见、对过标准题、安装包实测；差一条就照实标“半”。</text>
+ </svg>
+</section>
+
+<!-- p3 验证：68/68，116 万单元约 20 分钟 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FEA</div>
+ <div class="kick" data-en="Verification">验证</div>
+ <div class="title"><span data-en="Benchmarks first, then your part">先过标准题，再算你的零件</span><span class="sub">Benchmarks first, then your part</span></div>
+ <div class="card" style="left:120px;top:360px;width:800px;height:520px" data-k="1"></div>
+ <div class="big" style="left:180px;top:420px" data-k="1">68 / 68</div>
+ <div class="cap" style="left:180px;top:560px;width:700px" data-k="1"><span data-en="verification problems pass">道验证题全过</span><span class="sub">verification problems pass</span></div>
+ <div class="cap" style="left:180px;top:690px;width:700px;font-size:26px;font-weight:500;color:#bcd0ea" data-k="1"><span data-en="vs. analytical solutions and ANSYS VM problems · 92 of 92 compared quantities">对解析解与 ANSYS VM 题 · 92 个比对项全过</span></div>
+ <div class="card hot" style="left:1000px;top:360px;width:800px;height:520px" data-k="2"></div>
+ <div class="big" style="left:1060px;top:420px" data-k="2"><span data-en="1.16 M">116 万</span></div>
+ <div class="cap" style="left:1060px;top:560px;width:700px" data-k="2"><span data-en="elements, solved from the UI">单元，在界面里算完</span><span class="sub">elements, solved from the UI</span></div>
+ <div class="cap" style="left:1060px;top:690px;width:700px;font-size:26px;font-weight:500;color:#bcd0ea" data-k="2"><span data-en="1242 s measured · 1315 s estimated beforehand · 6.0 GB">实测 1242 秒 · 算前估计 1315 秒 · 6.0 GB</span></div>
+</section>
+
+<!-- p4 可信度核查：收敛不通过 → 不给安全系数，写原因和改法 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FEA</div>
+ <div class="kick" data-en="Trust checks">可信度核查</div>
+ <div class="title"><span data-en="No safety factor, and here is why">不给安全系数，并说清为什么</span><span class="sub">No safety factor, and here is why</span></div>
+ <svg width="1920" height="1080" style="position:absolute;left:0;top:0">
+  <g data-k="1" font-size="34">
+   <rect x="120" y="340" width="900" height="96" rx="16" fill="url(#cardg)" stroke="#2f5d8a"/><text x="160" y="400" fill="#fff" data-en="Reaction balance">反力平衡</text><text x="960" y="402" text-anchor="end" font-weight="800" fill="#7fe0c0" data-en="pass">通过</text>
+   <rect x="120" y="456" width="900" height="96" rx="16" fill="url(#cardg)" stroke="#2f5d8a"/><text x="160" y="516" fill="#fff" data-en="Mesh quality">网格质量</text><text x="960" y="518" text-anchor="end" font-weight="800" fill="#7fe0c0" data-en="pass">通过</text>
+   <rect x="120" y="572" width="900" height="96" rx="16" fill="url(#cardg)" stroke="#2f5d8a"/><text x="160" y="632" fill="#fff" data-en="Convergence, displacement">网格收敛（最大位移）</text><text x="960" y="634" text-anchor="end" font-weight="800" fill="#7fe0c0" data-en="pass">通过</text>
+   <rect x="120" y="688" width="900" height="96" rx="16" fill="#2a1414" stroke="#e2321e" stroke-width="3"/><text x="160" y="748" fill="#fff" data-en="Convergence, peak stress">网格收敛（最大应力）</text><text x="960" y="750" text-anchor="end" font-weight="800" fill="#ff7a5e" data-en="fail">不通过</text>
+  </g>
+  <g data-k="1" data-d="800">
+   <text x="1160" y="400" font-size="30" fill="#8fb3dd" data-en="Peak stress as the mesh is refined">网格加密时的最大应力</text>
+   <line x1="1160" y1="760" x2="1760" y2="760" stroke="#6f8db0" stroke-width="3"/><line x1="1160" y1="760" x2="1160" y2="440" stroke="#6f8db0" stroke-width="3"/>
+   <path d="M1220 690 L1460 600 L1700 470" fill="none" stroke="#ff7a5e" stroke-width="6" data-a="draw"/>
+   <g fill="#ff7a5e"><circle cx="1220" cy="690" r="11"/><circle cx="1460" cy="600" r="11"/><circle cx="1700" cy="470" r="11"/></g>
+   <g font-size="26" fill="#bcd0ea" text-anchor="middle"><text x="1220" y="800" data-en="coarse">粗</text><text x="1460" y="800" data-en="medium">中</text><text x="1700" y="800" data-en="fine">细</text></g>
+  </g>
+  <g data-k="2">
+   <rect x="120" y="840" width="1680" height="130" rx="18" fill="#0b1d30" stroke="#f5c344" stroke-width="3"/>
+   <text x="160" y="895" font-size="32" font-weight="800" fill="#f5c344" data-en="Cause: a sharp shoulder corner — a stress singularity.">原因：轴肩是尖角，应力奇异点。</text>
+   <text x="160" y="945" font-size="30" fill="#eaf1fb" data-en="Fix: add the shoulder fillet and re-run, or assess away from the corner.">改法：补上过渡圆角重算，或评定时避开尖角。</text>
+  </g>
+ </svg>
+ <div class="tag"><span data-en="Trend sketch · real verdicts from the RJ-201 run">趋势为示意 · 核查结论来自 RJ-201 真实运行</span></div>
+</section>
+
+<!-- p5 AI 起草 → 程序核对 → 工程师确认；每个数可追溯 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FEA</div>
+ <div class="kick" data-en="AI-native">AI 原生</div>
+ <div class="title"><span data-en="AI drafts, code checks, an engineer confirms">AI 起草，程序核对，工程师确认</span><span class="sub">AI drafts, code checks, an engineer confirms</span></div>
+ <svg width="1920" height="1080" style="position:absolute;left:0;top:0">
+  <g data-k="1" data-d="0"><rect x="120" y="360" width="480" height="300" rx="24" fill="url(#cardg)" stroke="#2f5d8a" stroke-width="2"/>
+   <text x="360" y="450" text-anchor="middle" font-size="44" font-weight="800" fill="#fff" data-en="AI drafts">AI 起草</text>
+   <text x="360" y="520" text-anchor="middle" font-size="26" fill="#bcd0ea" data-en="supports, loads, material">支承、载荷、材料</text>
+   <text x="360" y="560" text-anchor="middle" font-size="26" fill="#bcd0ea" data-en="from one sentence">一句话起草</text></g>
+  <g data-k="1" data-d="700"><rect x="720" y="360" width="480" height="300" rx="24" fill="url(#cardg)" stroke="#2f5d8a" stroke-width="2"/>
+   <text x="960" y="450" text-anchor="middle" font-size="44" font-weight="800" fill="#fff" data-en="Code checks">程序核对</text>
+   <text x="960" y="520" text-anchor="middle" font-size="26" fill="#bcd0ea" data-en="quote, value, direction">引用、数值、方向</text>
+   <text x="960" y="560" text-anchor="middle" font-size="26" fill="#bcd0ea" data-en="asks when unsure">拿不准就追问</text></g>
+  <g data-k="1" data-d="1400"><rect x="1320" y="360" width="480" height="300" rx="24" fill="url(#cardg)" stroke="#f5c344" stroke-width="3"/>
+   <text x="1560" y="450" text-anchor="middle" font-size="44" font-weight="800" fill="#fff" data-en="Engineer confirms">工程师确认</text>
+   <text x="1560" y="520" text-anchor="middle" font-size="26" fill="#bcd0ea" data-en="nothing runs">没确认</text>
+   <text x="1560" y="560" text-anchor="middle" font-size="26" fill="#bcd0ea" data-en="before sign-off">就不算</text></g>
+  <g stroke="#f5c344" stroke-width="6" fill="none" marker-end="url(#ar)"><path d="M610 510 H706" data-k="1" data-d="600" data-a="draw"/><path d="M1210 510 H1306" data-k="1" data-d="1300" data-a="draw"/></g>
+  <g data-k="2">
+   <rect x="120" y="740" width="1680" height="150" rx="18" fill="#0b1d30" stroke="#23415f"/>
+   <text x="160" y="800" font-size="30" fill="#7fb6ff" font-family="monospace">σ_max = 30.0 MPa  ←  rj201.result.json · /data/steps/0/vm_max_mpa</text>
+   <text x="160" y="852" font-size="28" fill="#bcd0ea" data-en="Every number in the report records the file and field it came from.">计算书里每个数都记着来自哪个结果文件、哪一项。</text>
+  </g>
+ </svg>
+</section>
+
+<!-- p6 结尾 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST</div>
+ <div class="big" style="left:56px;top:250px;width:1800px"><span data-en="Right answers, and honest about the rest">算对，并说清楚哪里没算准</span><span class="sub" style="font-size:40px;margin-top:10px">Right answers, and honest about the rest</span></div>
+ <div class="url" style="left:56px;top:560px">wenquestrobotics.com/consulting</div>
+ <div style="position:absolute;left:56px;top:680px;width:1800px;display:flex;flex-wrap:wrap;gap:18px" data-k="1">
+  <span class="pill" data-en="Static">静力</span><span class="pill" data-en="Modal">模态</span><span class="pill" data-en="Buckling">屈曲</span>
+  <span class="pill" data-en="Contact and connectors">接触与连接</span><span class="pill" data-en="Thermal">热</span><span class="pill hot" data-en="Engineering analysis support">工程分析与仿真支持</span>
+ </div>
+</section>
+</div><script>
+(() => {
+  const en = document.documentElement.lang === 'en'
+  if (en) document.querySelectorAll('[data-en]').forEach((e) => { e.textContent = e.dataset.en })
+  const pages = [...document.querySelectorAll('section.pg')]
+  let cur = 0, frag = 0
+  const frags = (i) => [...pages[i].querySelectorAll('[data-k]')].reduce((m, e) => Math.max(m, +e.dataset.k), 0)
+  const prep = (p) => p.querySelectorAll('[data-a="draw"]').forEach((e) => {
+    if (e.dataset.len) return
+    const L = e.getTotalLength ? e.getTotalLength() : 1000
+    e.dataset.len = L; e.style.strokeDasharray = L + ' ' + L
+  })
+  function go(i, s) { pages.forEach((p, k) => p.classList.toggle('on', k === i)); cur = i; frag = 0; prep(pages[i])
+    pages[i].querySelectorAll('[data-k]').forEach((e) => { e.dataset.t = '' }); while (frag < s) next() }
+  function next() { if (frag >= frags(cur)) { if (cur < pages.length - 1) go(cur + 1, 0); return } frag++
+    const now = performance.now()
+    pages[cur].querySelectorAll(`[data-k="${frag}"]`).forEach((e) => { e.dataset.t = now + (+e.dataset.d || 0) }) }
+  const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3)
+  function tick() {
+    const now = performance.now(), p = pages[cur]; if (!p) return
+    p.querySelectorAll('[data-k]').forEach((e) => {
+      const a = e.dataset.t ? ease((now - +e.dataset.t) / 600) : 0, kind = e.dataset.a
+      if (kind === 'draw') { e.style.strokeDashoffset = (+e.dataset.len) * (1 - ease((now - +e.dataset.t) / 900) * (e.dataset.t ? 1 : 0)); e.style.opacity = e.dataset.t && now >= +e.dataset.t ? 1 : 0; return }
+      e.style.opacity = a
+      // 用 CSS 的 translate / scale 属性（不碰 transform）：SVG 分组自己的 transform 属性不被覆盖
+      if (e instanceof SVGElement) { e.style.transformBox = 'fill-box'; e.style.transformOrigin = 'center' }
+      if (kind === 'pop') e.style.scale = 0.85 + 0.15 * a; else e.style.translate = `0 ${(1 - a) * 18}px`
+    })
+    p.querySelectorAll('.flow').forEach((e) => { e.style.strokeDashoffset = -((now / 40) % 1000) })
+  }
+  setInterval(tick, 16)
+  function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); document.getElementById('stage').style.transform = `scale(${k})` }
+  addEventListener('resize', fit); fit()
+  addEventListener('keydown', (e) => { if (['ArrowRight', ' ', 'PageDown'].includes(e.key)) next(); if (e.key === 'ArrowLeft') go(Math.max(0, cur - 1), 0) })
+  const h = +(location.hash.match(/#p(\d+)/) || [])[1]; go(h ? h - 1 : 0, 0)
+  window.__deck = { pages: pages.length, go: (i, s) => go(i, s ?? 0), next, fragments: frags, notes: () => '', state: () => ({ page: cur, frag }) }
+})()
+</script></body></html>

@@ -141,7 +141,7 @@ def act(page, a: dict, lang: str = "zh"):
 def record(b, c: dict, lang: str, site_port: int, out: Path):
     w, h = c.get("viewport") or (1920, 1080)          # 页面按多大的浏览器排版；输出总是 1920×1080（小视口 = 放大倍数 1920/w，文字照样清楚）
     ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1920 / w, locale="zh-CN" if lang == "zh" else "en-US")
-    ctx.add_init_script(f"try{{for (const k of ['wq-site-lang','eda.lang','wq-factory-lang']) localStorage.setItem(k,'{lang}')}}catch(e){{}}")
+    ctx.add_init_script(f"try{{for (const k of ['wq-site-lang','wq-site-lang2','eda.lang','wq-factory-lang']) localStorage.setItem(k,'{lang}')}}catch(e){{}}")
     if c.get("hub"):
         tok = hub_token(c["hub"], c.get("role", "manager"))
         ctx.add_init_script("localStorage.setItem('wq-df-session', " + json.dumps(json.dumps(tok)) + ")")
@@ -266,7 +266,7 @@ def record_clock(b, c: dict, lang: str, site_port: int, out: Path):
     再用 CDP 截图——不管渲染多慢，片子都是平滑的 30 帧/秒。drag 按帧拆开做。"""
     w, h = c.get("viewport") or (1920, 1080)
     ctx = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=1920 / w, locale="zh-CN" if lang == "zh" else "en-US")
-    ctx.add_init_script(f"try{{for (const k of ['wq-site-lang','eda.lang','wq-factory-lang']) localStorage.setItem(k,'{lang}')}}catch(e){{}}")
+    ctx.add_init_script(f"try{{for (const k of ['wq-site-lang','wq-site-lang2','eda.lang','wq-factory-lang']) localStorage.setItem(k,'{lang}')}}catch(e){{}}")
     ctx.add_init_script(VCLOCK)
     base = c["base"].rstrip("/") if c.get("base") else f"http://127.0.0.1:{site_port}"
     page = ctx.new_page()

@@ -1,0 +1,28 @@
+# S3 机壳夹具 · 真页面录屏：美国站案例页 /cases/fixture-housing.html。三维夹具用虚拟时钟逐帧拍；结果表按语言各录一段。
+clips:
+  - name: fixture                   # s03 孔系底板上的组合夹具：拖动转一转，圈出模型和件数
+    site: true
+    url: /cases/fixture-housing.html
+    viewport: [1440, 810]
+    clock: true
+    fps: 15
+    langs: [zh, en]
+    wait: 6000
+    dur: 9
+    do:
+      - {at: 0.4, ring: ".viewer", for: 4}
+      - {at: 0.8, drag: [[1080, 430], [1220, 420]], dur: 3}
+      - {at: 5.0, ring: ".facts > div:nth-child(1)", for: 3.5, pad: 6}
+  - name: table                     # s06 结果表：滚到“结果”，圈夹得住、变形两行，再滚到“照实写”
+    site: true
+    url: /cases/fixture-housing.html
+    viewport: [1440, 810]
+    langs: [zh, en]
+    wait: 4000
+    dur: 13
+    do:
+      - {at: 0.3, scroll: ".results", offset: 140, dur: 1.4}
+      - {at: 2.0, ring: ".results tbody tr:nth-child(2)", for: 3.2, pad: 6}
+      - {at: 4.6, ring: ".results tbody tr:nth-child(3)", for: 3.2, pad: 6}
+      - {at: 8.0, scroll: ".open", offset: 160, dur: 1.4}
+      - {at: 9.6, ring: ".open > div:nth-child(2)", for: 3.2, pad: 6}

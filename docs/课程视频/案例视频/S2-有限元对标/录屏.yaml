@@ -1,0 +1,18 @@
+# S2 有限元对标 · 真页面录屏：美国站案例页 /cases/fea-benchmark.html 首屏的三维云图（真实运行的表面应力），虚拟时钟逐帧拍。
+clips:
+  - name: cloud                     # s04 空心轴云图：拖动转一转，圈出轴肩高应力带和色标
+    site: true
+    url: /cases/fea-benchmark.html
+    viewport: [1440, 810]
+    clock: true
+    fps: 15
+    langs: [zh, en]
+    wait: 6000
+    setup:
+      - {js: "document.querySelector('.hero .wrap').scrollIntoView()"}
+    dur: 11
+    do:
+      - {at: 0.5, ring: ".viewer", for: 4.5}
+      - {at: 1.0, drag: [[1080, 420], [1180, 410]], dur: 2.5}
+      - {at: 5.5, ring: ".legend-bar", for: 2.5, pad: 6}
+      - {at: 7.5, ring: "#lgHi", for: 3, pad: 8}

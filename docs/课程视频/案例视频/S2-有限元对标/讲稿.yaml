@@ -1,0 +1,69 @@
+# 美国站分析样板 S2 · 有限元对标 ANSYS（第 195 轮补充；讲稿 Eddie 12-16 12:56 审定“好”）。做法同首页简介第 127 轮：
+#   kind: page = 网页版 PPT（课件/ppt.html → tools/video/intro_ppt.py），kind: rec = 真页面录屏（录屏.yaml，案例页的三维云图用虚拟时钟逐帧拍）。
+standalone: true
+langs: [zh, en]
+title: [问渠有限元对标 ANSYS：算对，并说清楚哪里没算准, "WenQuest FEA benchmarked against ANSYS: right answers, and honest about the rest"]
+brand: [工程分析与仿真支持, Engineering analysis support]
+deck_html: {en: 课件/index.html, zh: 课件/index.zh.html}
+note: [内部样板，不是客户项目；数字来自真实运行（出处见案例页页脚）；示意图不是系统界面。, 'Internal showcase, not client work; numbers come from real runs (sources at the foot of the case page); diagrams are illustrations.']
+tags:
+  zh: [有限元, 仿真, ANSYS 对标, 验证, 可信度核查, 应力奇异, 网格收敛, AI 起草, 问渠]
+  en: [FEA, simulation, ANSYS benchmark, verification, trust checks, stress singularity, mesh convergence, AI drafting, WenQuest]
+pace: {speed: 1.0, head: 0.5, pause: 0.15, tail: 0.8, hold: 0.3, xfade: 0.4}
+shots:
+- id: s01
+  kind: page
+  page: 1
+  part: [开场, Intro]
+  steps: [{show: 1}]
+  say:
+    zh: ['>仿真最危险的不是算不出来，而是算出一个看起来合理的错数。']
+    en: ['>In simulation, the dangerous failure is not a crash. It is a plausible-looking wrong number.']
+- id: s02
+  kind: page
+  page: 2
+  part: [差距表, Gap table]
+  steps: [{show: 1}, {show: 2}]
+  say:
+    zh: ['>所以我们把问渠有限元逐行对照 ANSYS Mechanical：', '>一行要界面能做、对过标准题、用安装包实测过，才算数。']
+    en: ['>So we track WenQuest FEA row by row against ANSYS Mechanical,', '>and a row counts only when it works from the interface, matches published benchmarks, and was re-run from the release installer.']
+- id: s03
+  kind: page
+  page: 3
+  part: [验证, Verification]
+  steps: [{show: 1}, {show: 2}]
+  say:
+    zh: ['>68 道验证题全过，', '>一百多万单元的模型在界面里约二十分钟算完。']
+    en: ['>Sixty-eight verification problems pass,', '>and a model of over a million elements solves from the interface in about twenty minutes.']
+- id: s04
+  kind: rec
+  clip_zh: 录屏/cloud.zh.mp4
+  clip_en: 录屏/cloud.en.mp4
+  part: [真实运行, A real run]
+  say:
+    zh: ['这是一次真实运行：机器人肩关节空心轴，加 92.5 N·m 扭矩。', '最大应力在轴肩尖角处，网格越细它越大。']
+    en: ['Here is a real run: a robot shoulder shaft under ninety-two and a half newton-metres of torque.', 'The peak stress sits at a sharp shoulder, and it keeps rising as the mesh is refined.']
+- id: s05
+  kind: page
+  page: 4
+  part: [可信度核查, Trust checks]
+  steps: [{show: 1}, {show: 2}]
+  say:
+    zh: ['>程序判“网格收敛不通过”，不给安全系数，', '>写明原因和改法。']
+    en: ['>So the program rules mesh convergence failed, withholds the safety factor,', '>and writes down why, and what to change.']
+- id: s06
+  kind: page
+  page: 5
+  part: [AI 起草, AI drafting]
+  steps: [{show: 1}, {show: 2}]
+  say:
+    zh: ['>AI 一句话起草算例，程序逐项核对，工程师确认；', '>计算书里每个数都能追到结果文件。']
+    en: ['>AI drafts the study from one sentence; code checks every item; an engineer confirms.', '>Every number in the report traces back to the result file.']
+- id: s07
+  kind: page
+  page: 6
+  part: [结尾, Outro]
+  steps: [{show: 1}]
+  say:
+    zh: ['>问渠工程分析：算对，并说清楚哪里没算准。']
+    en: ['>WenQuest engineering analysis: right answers, and honest about the rest.']

@@ -1,0 +1,69 @@
+# 美国站分析样板 S3 · 缝纫机机壳夹具（第 195 轮补充；讲稿 Eddie 12-16 12:56 审定“好”）。做法同首页简介第 127 轮：
+#   kind: page = 网页版 PPT（课件/ppt.html → tools/video/intro_ppt.py），kind: rec = 真页面录屏（录屏.yaml，案例页的三维夹具用虚拟时钟逐帧拍）。
+standalone: true
+langs: [zh, en]
+title: [缝纫机机壳夹具：拼得出，也算得出哪里不够, "Sewing-machine housing fixture: assembled, and honest about what falls short"]
+brand: [工程分析与仿真支持, Engineering analysis support]
+deck_html: {en: 课件/index.html, zh: 课件/index.zh.html}
+note: [内部样板，不是客户项目；数字来自真实运行（出处见案例页页脚），其中顶丝拧紧力矩、切削力比等是方案书里标明的示意值；示意图不是系统界面。, 'Internal showcase, not client work; numbers come from real runs (sources at the foot of the case page); set-screw torque and cutting-force ratios are placeholders labelled in the fixture report; diagrams are illustrations.']
+tags:
+  zh: [夹具, 组合夹具, 定位, 夹紧力, 装夹变形, 有限元, 诺瑞勒, 缝纫机, 问渠]
+  en: [fixture, modular fixture, locating, clamping force, fixture deformation, FEA, norelem, sewing machine, WenQuest]
+pace: {speed: 1.0, head: 0.5, pause: 0.15, tail: 0.8, hold: 0.3, xfade: 0.4}
+shots:
+- id: s01
+  kind: page
+  page: 1
+  part: [开场, Intro]
+  steps: [{show: 1}]
+  say:
+    zh: ['>组合夹具多靠经验拼，问题往往到第一刀才暴露。']
+    en: ['>Modular fixtures are usually built from experience, and problems show up at the first cut.']
+- id: s02
+  kind: page
+  page: 2
+  part: [定位, Locating]
+  steps: [{show: 1}]
+  say:
+    zh: ['>这里程序从零件模型出发：选六个定位点，确认约束全部六个自由度。']
+    en: ['>Here, the program starts from the part model: it picks six locating points and checks that they fix all six degrees of freedom.']
+- id: s03
+  kind: rec
+  clip_zh: 录屏/fixture.zh.mp4
+  clip_en: 录屏/fixture.en.mp4
+  part: [拼装, Assembly]
+  say:
+    zh: ['然后在孔系底板上用目录真实件拼夹具：三个支承钉、六个可调挡块。']
+    en: ['Then it assembles the fixture from real catalog elements on a grid base plate: three rest pads and six adjustable stops.']
+- id: s04
+  kind: page
+  page: 3
+  part: [夹得住吗, "Will it hold?"]
+  steps: [{show: 1}, {show: 2}]
+  say:
+    zh: ['>按 Kienzle 切削力问：夹得住吗？', '>答案是不行：能承受 0.99 倍载荷，要求 3.9 倍。']
+    en: ['>With cutting forces from the Kienzle model, it asks: will the part hold?', '>The answer is no. It resists 0.99 times the load, against a required 3.9.']
+- id: s05
+  kind: page
+  page: 4
+  part: [变形, Distortion]
+  steps: [{show: 1}]
+  say:
+    zh: ['>有限元先夹紧后切削：回弹加让刀 0.78 mm，平面度公差 0.05 mm。']
+    en: ['>Finite elements then clamp and cut the part: springback plus tool deflection is 0.78 millimetres, against a flatness tolerance of 0.05.']
+- id: s06
+  kind: rec
+  clip_zh: 录屏/table.zh.mp4
+  clip_en: 录屏/table.en.mp4
+  part: [照实写, Stated plainly]
+  say:
+    zh: ['结论照实写，反算夹紧力要放大到 3.98 倍，', '并找出两项不通过是同一个原因：侧压顶丝把底面支承抬起。']
+    en: ['The report says so plainly, back-calculates a 3.98-fold clamping force,', 'and traces both failures to one cause: the side screws lift the base supports.']
+- id: s07
+  kind: page
+  page: 5
+  part: [结尾, Outro]
+  steps: [{show: 1}]
+  say:
+    zh: ['>问渠夹具分析：拼得出，也算得出哪里不够。']
+    en: ['>WenQuest fixture analysis: assembled, and honest about what falls short.']

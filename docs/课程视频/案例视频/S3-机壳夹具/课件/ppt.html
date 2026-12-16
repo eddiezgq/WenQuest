@@ -1,0 +1,109 @@
+<!-- S3 机壳夹具 · 网页版 PPT（第 195 轮补充）。tools/video/intro_ppt.py 套上样式写出 index.zh.html / index.html。
+     图都是示意（不是系统界面）；真实的夹具与结果用录屏（录屏.yaml）。数字出处：第 195 轮细则附表（wqls_l_op10_result.md “real” 一节）。 -->
+<svg width="0" height="0" style="position:absolute"><defs>
+ <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f5c344"/></marker>
+ <linearGradient id="cardg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14304f"/><stop offset="1" stop-color="#0c2038"/></linearGradient>
+</defs></svg>
+<style>.pill{font-size:32px;font-weight:700;color:#eaf1fb;padding:14px 28px;border-radius:40px;border:2px solid #2f5d8a;background:linear-gradient(#14304f,#0c2038)}
+ .pill.hot{border-color:#f5c344;color:#f5c344}html[lang=en] .pill,html[lang=en] svg text{font-family:Inter,"Noto Sans CJK SC",sans-serif}</style>
+
+<!-- p1 开场：经验拼，第一刀才知道 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FIXTURES</div>
+ <div class="kick" data-en="Engineering analysis support">工程分析与仿真支持</div>
+ <div class="title"><span data-en="Built from experience, found out at the first cut">凭经验拼，第一刀才知道</span><span class="sub">Built from experience, found out at the first cut</span></div>
+ <svg width="1920" height="1080" style="position:absolute;left:0;top:0">
+  <g data-k="1" data-d="0">
+   <rect x="140" y="380" width="520" height="420" rx="24" fill="url(#cardg)" stroke="#2f5d8a" stroke-width="2"/>
+   <g transform="translate(250,450)" fill="none" stroke="#7fb6ff" stroke-width="6" stroke-linejoin="round"><rect x="0" y="120" width="300" height="40" rx="6"/><rect x="40" y="40" width="200" height="80" rx="8"/><rect x="250" y="70" width="40" height="50"/><rect x="-10" y="70" width="40" height="50"/></g>
+   <text x="400" y="700" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" data-en="Assemble">拼夹具</text>
+  </g>
+  <g data-k="1" data-d="900">
+   <rect x="700" y="380" width="520" height="420" rx="24" fill="url(#cardg)" stroke="#2f5d8a" stroke-width="2"/>
+   <g transform="translate(860,440)" fill="none" stroke="#7fe0c0" stroke-width="6" stroke-linecap="round"><circle cx="100" cy="90" r="70"/><path d="M100 20 V-10 M100 160 V190 M30 90 H0 M170 90 H200"/><path d="M60 90 L140 90" stroke-dasharray="10 10"/></g>
+   <text x="960" y="700" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" data-en="First cut">第一刀</text>
+  </g>
+  <g data-k="1" data-d="1800">
+   <rect x="1260" y="380" width="520" height="420" rx="24" fill="url(#cardg)" stroke="#e2321e" stroke-width="3"/>
+   <text x="1520" y="560" text-anchor="middle" font-size="110" font-weight="800" fill="#ff7a5e">?</text>
+   <text x="1520" y="650" text-anchor="middle" font-size="34" font-weight="800" fill="#fff" data-en="It slips · it distorts">松了 · 变形了</text>
+   <text x="1520" y="700" text-anchor="middle" font-size="26" fill="#bcd0ea" data-en="found out at the machine">在机床上才发现</text>
+  </g>
+  <g stroke="#f5c344" stroke-width="6" fill="none" marker-end="url(#ar)"><path d="M664 590 H690" data-k="1" data-d="800" data-a="draw"/><path d="M1224 590 H1250" data-k="1" data-d="1700" data-a="draw"/></g>
+ </svg>
+ <div class="tag"><span data-en="Internal showcase, not client work · illustration">内部样板，不是客户项目 · 示意图</span></div>
+</section>
+
+<!-- p2 3-2-1 定位：六点约束六个自由度 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FIXTURES</div>
+ <div class="kick" data-en="Locating">定位</div>
+ <div class="title"><span data-en="Six points, all six degrees of freedom">六个点，约束全部六个自由度</span><span class="sub">Six points, all six degrees of freedom</span></div>
+ <svg width="1920" height="1080" style="position:absolute;left:0;top:0">
+  <g transform="translate(110,360)">
+   <path d="M0 300 L700 300 L1000 140 L300 140 Z" fill="#14304f" stroke="#2f5d8a" stroke-width="3" data-k="1"/>
+   <path d="M300 140 L300 -60 L1000 -60 L1000 140" fill="none" stroke="#2f5d8a" stroke-width="3" data-k="1"/>
+   <path d="M0 300 L0 100 L300 -60" fill="none" stroke="#2f5d8a" stroke-width="3" data-k="1"/>
+   <g fill="#f5c344" data-k="1" data-d="500"><circle cx="220" cy="250" r="16"/><circle cx="620" cy="260" r="16"/><circle cx="560" cy="180" r="16"/></g>
+   <g fill="#7fe0c0" data-k="1" data-d="1100"><circle cx="420" cy="40" r="16"/><circle cx="820" cy="40" r="16"/></g>
+   <g fill="#ff9b7a" data-k="1" data-d="1700"><circle cx="150" cy="140" r="16"/></g>
+   <g font-size="30" data-k="1" data-d="2200">
+    <text x="1080" y="230" fill="#f5c344" data-en="3 on the base face: Z, rotations about X and Y">底面 3 点：Z、绕 X、绕 Y</text>
+    <text x="1080" y="80" fill="#7fe0c0" data-en="2 on the side: Y, rotation about Z">侧面 2 点：Y、绕 Z</text>
+    <text x="1080" y="-40" fill="#ff9b7a" data-en="1 on the end: X">端面 1 点：X</text>
+   </g>
+  </g>
+  <text x="260" y="900" font-size="30" fill="#bcd0ea" data-k="1" data-d="2600" data-en="Checked with constraint wrenches: rank 6 means fully located.">用约束旋量检查：秩为 6 才算完全定位。</text>
+ </svg>
+</section>
+
+<!-- p3 夹得住吗：0.99 倍 对 要求 3.9 倍 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FIXTURES</div>
+ <div class="kick" data-en="Will it hold?">夹得住吗</div>
+ <div class="title"><span data-en="Load multiple the setup can resist">能承受几倍的切削载荷</span><span class="sub">Load multiple the setup can resist</span></div>
+ <svg width="1920" height="1080" style="position:absolute;left:0;top:0">
+  <g data-k="1">
+   <text x="140" y="420" font-size="30" fill="#bcd0ea" data-en="Cutting force: Kienzle model · safety factors: fixture handbook">切削力：Kienzle 公式 · 安全系数：夹具手册</text>
+   <text x="140" y="540" font-size="34" fill="#fff" data-en="Required">要求</text>
+   <rect x="380" y="500" width="1300" height="60" rx="10" fill="#2f5d8a"/><text x="1700" y="545" font-size="40" font-weight="800" fill="#fff">3.93×</text>
+  </g>
+  <g data-k="2">
+   <text x="140" y="680" font-size="34" fill="#fff" data-en="Achieved">实际</text>
+   <rect x="380" y="640" width="327" height="60" rx="10" fill="#e2321e"/><text x="727" y="685" font-size="40" font-weight="800" fill="#ff7a5e">0.988×</text>
+   <rect x="140" y="790" width="1640" height="110" rx="18" fill="#0b1d30" stroke="#f5c344" stroke-width="3"/>
+   <text x="180" y="858" font-size="34" font-weight="800" fill="#f5c344" data-en="Fails → clamping force must rise 3.98×">不通过 → 夹紧力要放大到 3.98 倍</text>
+  </g>
+ </svg>
+ <div class="tag"><span data-en="Worst milling load case · set-screw torque is a labelled placeholder">最不利铣削工况 · 顶丝拧紧力矩是标明的示意值</span></div>
+</section>
+
+<!-- p4 变形：0.78 mm 对 公差 0.05 mm -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST FIXTURES</div>
+ <div class="kick" data-en="Distortion">装夹变形</div>
+ <div class="title"><span data-en="Clamp, then cut: how far does face A move?">先夹紧后切削：底面 A 偏多少</span><span class="sub">Clamp, then cut: how far does face A move?</span></div>
+ <svg width="1920" height="1080" style="position:absolute;left:0;top:0">
+  <g data-k="1">
+   <line x1="300" y1="860" x2="1700" y2="860" stroke="#6f8db0" stroke-width="3"/>
+   <rect x="420" y="390" width="260" height="470" rx="8" fill="#5cb8d6"/><text x="550" y="370" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">0.688</text><text x="550" y="910" text-anchor="middle" font-size="30" fill="#bcd0ea" data-en="springback">回弹</text>
+   <rect x="820" y="799" width="260" height="61" rx="8" fill="#7fb6ff"/><text x="950" y="780" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">0.089</text><text x="950" y="910" text-anchor="middle" font-size="30" fill="#bcd0ea" data-en="tool deflection">让刀</text>
+   <rect x="1220" y="826" width="260" height="34" rx="8" fill="#7fe0c0"/><text x="1350" y="806" text-anchor="middle" font-size="40" font-weight="800" fill="#7fe0c0">0.05</text><text x="1350" y="910" text-anchor="middle" font-size="30" fill="#bcd0ea" data-en="flatness tolerance">平面度公差</text>
+   <text x="300" y="360" font-size="28" fill="#8fb3dd">mm</text>
+   <text x="1520" y="520" font-size="44" font-weight="800" fill="#ff7a5e" data-en="0.777 mm">合计 0.777</text>
+   <text x="1520" y="575" font-size="30" fill="#ff7a5e" data-en="15.5× the tolerance">公差的 15.5 倍</text>
+  </g>
+ </svg>
+ <div class="tag"><span data-en="FEA on the lower housing, base face A · meshes 24, 18, 13.5 mm">下件底面 A 有限元 · 网格 24、18、13.5 mm</span></div>
+</section>
+
+<!-- p5 结尾 -->
+<section class="pg">
+ <div class="brand"><b>问渠</b>WENQUEST</div>
+ <div class="big" style="left:56px;top:250px;width:1800px"><span data-en="Assembled, and honest about what falls short">拼得出，也算得出哪里不够</span><span class="sub" style="font-size:40px;margin-top:10px">Assembled, and honest about what falls short</span></div>
+ <div class="url" style="left:56px;top:560px">wenquestrobotics.com/consulting</div>
+ <div style="position:absolute;left:56px;top:680px;width:1800px;display:flex;flex-wrap:wrap;gap:18px" data-k="1">
+  <span class="pill" data-en="Locating">定位</span><span class="pill" data-en="Modular fixture assembly">组合夹具拼装</span><span class="pill" data-en="Clamping force">夹紧力</span>
+  <span class="pill" data-en="Fixture deformation FEA">装夹变形有限元</span><span class="pill" data-en="Cutting direction">走刀方向</span><span class="pill hot" data-en="Engineering analysis support">工程分析与仿真支持</span>
+ </div>
+</section>
