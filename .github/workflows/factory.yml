@@ -331,11 +331,13 @@ jobs:
           python3 factory/deploy/classes.py factory/deploy/classes.yaml "$FACTORY_DIR/docker-compose.classes.yml" --ci-ports
           python3 factory/deploy/classes.py factory/deploy/classes.yaml --ids > "$FACTORY_DIR/classes.ids"
           python3 factory/deploy/classes.py factory/deploy/classes.yaml --plants > "$FACTORY_DIR/classes.plants"
+          # 第 196 轮（Eddie 12-16“工厂共用 erp”）：各厂在主站点里各是一家公司，ERPNext 端口、钥匙都用主站点的
+          python3 factory/deploy/classes.py factory/deploy/classes.yaml --companies > "$FACTORY_DIR/classes.companies"
           # 演练按清单起的那座（机器人厂）：减速器厂的闭环已由教学工厂、演示工厂两步覆盖；没有按清单的班级时演练第一个
           id=$(cut -f1 "$FACTORY_DIR/classes.plants" | head -n 1)
           [ -n "$id" ] || id=$(cut -d' ' -f1 "$FACTORY_DIR/classes.ids")
           n=0; for c in $(cat "$FACTORY_DIR/classes.ids"); do [ "$c" = "$id" ] && break; n=$((n + 1)); done
-          hubp=$((8102 + n)); erpp=$((8093 + n))
+          hubp=$((8102 + n)); erpp=8090
           up=$(echo "$id" | tr '[:lower:]' '[:upper:]')
           export FACTORY_COMPOSE="docker-compose.yml ci.yml docker-compose.classes.yml"
           # 和 deploy/update.sh 一样先给每个班级工厂生成工作台密钥：服务配置里所有班的密钥都是必填（只演练一座也要）
@@ -351,7 +353,7 @@ jobs:
           pcbhubp=""; pcberpp=""
           if [ "$st" = 0 ] && [ -n "$pcb" ]; then
             m=0; for c in $(cat "$FACTORY_DIR/classes.ids"); do [ "$c" = "$pcb" ] && break; m=$((m + 1)); done
-            pcbhubp=$((8102 + m)); pcberpp=$((8093 + m)); pup=$(echo "$pcb" | tr '[:lower:]' '[:upper:]')
+            pcbhubp=$((8102 + m)); pcberpp=8090; pup=$(echo "$pcb" | tr '[:lower:]' '[:upper:]')
             bash -c ". '$FACTORY_DIR/deploy/lib.sh'; class_setup '$pcb'" 2>&1 | tee /tmp/logs/pcb_setup.log
             st=${PIPESTATUS[0]}
           fi
@@ -360,14 +362,14 @@ jobs:
           chiphubp=""
           if [ "$st" = 0 ] && [ -n "$chip" ]; then
             m=0; for c in $(cat "$FACTORY_DIR/classes.ids"); do [ "$c" = "$chip" ] && break; m=$((m + 1)); done
-            chiphubp=$((8102 + m)); chiperpp=$((8093 + m)); cup=$(echo "$chip" | tr '[:lower:]' '[:upper:]')
+            chiphubp=$((8102 + m)); chiperpp=8090; cup=$(echo "$chip" | tr '[:lower:]' '[:upper:]')
             bash -c ". '$FACTORY_DIR/deploy/lib.sh'; class_setup '$chip'" 2>&1 | tee /tmp/logs/chip_setup.log
             st=${PIPESTATUS[0]}
             if [ "$st" = 0 ]; then
               for i in $(seq 1 40); do curl -fsS localhost:$chiphubp/api/health && break; sleep 5; done
               cd factory/digital
               python tests/plant_loop.py --hub http://localhost:$chiphubp --erp http://localhost:$chiperpp --erp-kind real \
-                --erp-key "$(val WQ_C_${cup}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${cup}_ERP_API_SECRET)" --speed 600 --timeout 900 \
+                --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 600 --timeout 900 \
                 --item WQ-ENCIF:2 --reliability 0 --staffing 0 --domains --expect-products WQ-ENCIF,WQ-ENCIF-ES \
                 2>&1 | tee /tmp/logs/chip_loop.log
               st=${PIPESTATUS[0]}
@@ -382,7 +384,7 @@ jobs:
             # 第 159 轮 159e：多接一张平缝机控制器 CTRL-LS 的单（两段线做完到发货；结果只作参考）
             cd factory/digital
             python tests/plant_loop.py --hub http://localhost:$pcbhubp --erp http://localhost:$pcberpp --erp-kind real \
-              --erp-key "$(val WQ_C_${pup}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${pup}_ERP_API_SECRET)" --speed 300 --timeout 900 \
+              --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 300 --timeout 900 \
               --item DRV-JOINT:3 --item ENC-RD:2 --item CTRL-LS:2 $buyb --reliability 0 --staffing 0 --domains --expect-products DRV-JOINT,CTRL-AGV,ENC-RD,DRV-JOINT-B,CTRL-LS \
               2>&1 | tee /tmp/logs/pcb_loop.log
             st=${PIPESTATUS[0]}
@@ -395,7 +397,7 @@ jobs:
           sensorhubp=""
           if [ "$st" = 0 ] && [ -n "$sensor" ]; then
             m=0; for c in $(cat "$FACTORY_DIR/classes.ids"); do [ "$c" = "$sensor" ] && break; m=$((m + 1)); done
-            sensorhubp=$((8102 + m)); sensorerpp=$((8093 + m)); sup=$(echo "$sensor" | tr '[:lower:]' '[:upper:]')
+            sensorhubp=$((8102 + m)); sensorerpp=8090; sup=$(echo "$sensor" | tr '[:lower:]' '[:upper:]')
             bash -c ". '$FACTORY_DIR/deploy/lib.sh'; class_setup '$sensor'" 2>&1 | tee /tmp/logs/sensor_setup.log
             st=${PIPESTATUS[0]}
             if [ "$st" = 0 ]; then
@@ -403,7 +405,7 @@ jobs:
               buyrd=""; [ -z "$pcbhubp" ] || buyrd="--park-buy ENC-RD=http://localhost:$pcbhubp=电路板厂"
               cd factory/digital
               python tests/plant_loop.py --hub http://localhost:$sensorhubp --erp http://localhost:$sensorerpp --erp-kind real \
-                --erp-key "$(val WQ_C_${sup}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${sup}_ERP_API_SECRET)" --speed 300 --timeout 900 \
+                --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 300 --timeout 900 \
                 --item WQ-ENC17:3 --item WQ-TS:1 $buyrd --reliability 0 --staffing 0 --domains --expect-products WQ-ENC17,WQ-TS \
                 2>&1 | tee /tmp/logs/sensor_loop.log
               st=${PIPESTATUS[0]}
@@ -417,14 +419,14 @@ jobs:
           motorhubp=""
           if [ "$st" = 0 ] && [ -n "$motor" ]; then
             m=0; for c in $(cat "$FACTORY_DIR/classes.ids"); do [ "$c" = "$motor" ] && break; m=$((m + 1)); done
-            motorhubp=$((8102 + m)); motorerpp=$((8093 + m)); sup=$(echo "$motor" | tr '[:lower:]' '[:upper:]')
+            motorhubp=$((8102 + m)); motorerpp=8090; sup=$(echo "$motor" | tr '[:lower:]' '[:upper:]')
             bash -c ". '$FACTORY_DIR/deploy/lib.sh'; class_setup '$motor'" 2>&1 | tee /tmp/logs/motor_setup.log
             st=${PIPESTATUS[0]}
             if [ "$st" = 0 ]; then
               for i in $(seq 1 40); do curl -fsS localhost:$motorhubp/api/health && break; sleep 5; done
               cd factory/digital
               python tests/plant_loop.py --hub http://localhost:$motorhubp --erp http://localhost:$motorerpp --erp-kind real \
-                --erp-key "$(val WQ_C_${sup}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${sup}_ERP_API_SECRET)" --speed 300 --timeout 900 \
+                --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 300 --timeout 900 \
                 --item WQ-SM200:2 --item WQ-AM750:1 --reliability 0 --staffing 0 --domains --expect-products WQ-SM200,WQ-AM750 \
                 2>&1 | tee /tmp/logs/motor_loop.log
               st=${PIPESTATUS[0]}
@@ -438,14 +440,14 @@ jobs:
           softhubp=""
           if [ "$st" = 0 ] && [ -n "$software" ]; then
             m=0; for c in $(cat "$FACTORY_DIR/classes.ids"); do [ "$c" = "$software" ] && break; m=$((m + 1)); done
-            softhubp=$((8102 + m)); softerpp=$((8093 + m)); sup=$(echo "$software" | tr '[:lower:]' '[:upper:]')
+            softhubp=$((8102 + m)); softerpp=8090; sup=$(echo "$software" | tr '[:lower:]' '[:upper:]')
             bash -c ". '$FACTORY_DIR/deploy/lib.sh'; class_setup '$software'" 2>&1 | tee /tmp/logs/software_setup.log
             st=${PIPESTATUS[0]}
             if [ "$st" = 0 ]; then
               for i in $(seq 1 40); do curl -fsS localhost:$softhubp/api/health && break; sleep 5; done
               cd factory/digital
               python tests/plant_loop.py --hub http://localhost:$softhubp --erp http://localhost:$softerpp --erp-kind real \
-                --erp-key "$(val WQ_C_${sup}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${sup}_ERP_API_SECRET)" --speed 600 --timeout 1200 \
+                --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 600 --timeout 1200 \
                 --item REL-RTOS:1 --item SUB-CLOUD:1 --reliability 0 --staffing 0 --domains --expect-products REL-RTOS,SUB-CLOUD \
                 2>&1 | tee /tmp/logs/software_loop.log
               st=${PIPESTATUS[0]}
@@ -459,7 +461,7 @@ jobs:
           comphubp=""
           if [ "$st" = 0 ] && [ -n "$computer" ]; then
             m=0; for c in $(cat "$FACTORY_DIR/classes.ids"); do [ "$c" = "$computer" ] && break; m=$((m + 1)); done
-            comphubp=$((8102 + m)); comperpp=$((8093 + m)); sup=$(echo "$computer" | tr '[:lower:]' '[:upper:]')
+            comphubp=$((8102 + m)); comperpp=8090; sup=$(echo "$computer" | tr '[:lower:]' '[:upper:]')
             buyos=""; [ -z "$softhubp" ] || buyos="--park-buy LIC-OS=http://localhost:$softhubp=软件公司"     # 第 167 轮
             bash -c ". '$FACTORY_DIR/deploy/lib.sh'; class_setup '$computer'" 2>&1 | tee /tmp/logs/computer_setup.log
             st=${PIPESTATUS[0]}
@@ -467,7 +469,7 @@ jobs:
               for i in $(seq 1 40); do curl -fsS localhost:$comphubp/api/health && break; sleep 5; done
               cd factory/digital
               python tests/plant_loop.py --hub http://localhost:$comphubp --erp http://localhost:$comperpp --erp-kind real \
-                --erp-key "$(val WQ_C_${sup}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${sup}_ERP_API_SECRET)" --speed 300 --timeout 1200 \
+                --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 300 --timeout 1200 \
                 --item WQ-PC1:2 --item WQ-NB14:1 --reliability 0 --staffing 0 --domains --expect-products WQ-PC1,WQ-NB14 $buyos \
                 2>&1 | tee /tmp/logs/computer_loop.log
               st=${PIPESTATUS[0]}
@@ -480,14 +482,14 @@ jobs:
           sewing=$(awk -F'\t' '$2 ~ /wenquest-sewing\.yaml$/ {print $1; exit}' "$FACTORY_DIR/classes.plants")
           if [ "$st" = 0 ] && [ -n "$sewing" ]; then
             m=0; for c in $(cat "$FACTORY_DIR/classes.ids"); do [ "$c" = "$sewing" ] && break; m=$((m + 1)); done
-            sewhubp=$((8102 + m)); sewerpp=$((8093 + m)); sup=$(echo "$sewing" | tr '[:lower:]' '[:upper:]')
+            sewhubp=$((8102 + m)); sewerpp=8090; sup=$(echo "$sewing" | tr '[:lower:]' '[:upper:]')
             bash -c ". '$FACTORY_DIR/deploy/lib.sh'; class_setup '$sewing'" 2>&1 | tee /tmp/logs/sewing_setup.log
             st=${PIPESTATUS[0]}
             if [ "$st" = 0 ]; then
               for i in $(seq 1 40); do curl -fsS localhost:$sewhubp/api/health && break; sleep 5; done
               cd factory/digital
               python tests/plant_loop.py --hub http://localhost:$sewhubp --erp http://localhost:$sewerpp --erp-kind real \
-                --erp-key "$(val WQ_C_${sup}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${sup}_ERP_API_SECRET)" --speed 600 --timeout 1800 \
+                --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 600 --timeout 1800 \
                 --item WQ-LS:1 --item WQ-OL:1 --reliability 0 --staffing 0 --domains --expect-products WQ-LS,WQ-OL \
                 2>&1 | tee /tmp/logs/sewing_loop.log
               st=${PIPESTATUS[0]}
@@ -537,12 +539,12 @@ jobs:
             cd factory/digital
             if grep -q "^$id	" "$FACTORY_DIR/classes.plants"; then
               python tests/plant_loop.py --hub http://localhost:$hubp --erp http://localhost:$erpp --erp-kind real \
-                --erp-key "$(val WQ_C_${up}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${up}_ERP_API_SECRET)" --speed 300 --timeout 900 \
+                --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 300 --timeout 900 \
                 --item WQ-AGV300:2 --item WQ-CR5 --item WQ-H1:1 --lab24 --reliability 0 --staffing 0 --domains --expect-buy WQR-105 --expect-products WQ-CR5,WQ-AGV300,WQJ-L,WQJ-M,WQJ-S,WQ-H1 $extra $park \
                 2>&1 | tee /tmp/logs/class_loop.log
             else
               python tests/closed_loop.py --hub http://localhost:$hubp --erp http://localhost:$erpp --erp-kind real \
-                --erp-key "$(val WQ_C_${up}_ERP_API_KEY)" --erp-secret "$(val WQ_C_${up}_ERP_API_SECRET)" --speed 300 --timeout 900 \
+                --erp-key "$(val WQ_ERP_API_KEY)" --erp-secret "$(val WQ_ERP_API_SECRET)" --speed 300 --timeout 900 \
                 2>&1 | tee /tmp/logs/class_loop.log
             fi
             st=${PIPESTATUS[0]}
@@ -560,6 +562,22 @@ jobs:
             grep -v "ERPNext 进度" /tmp/logs/class_loop.log 2>/dev/null | grep -E "✗|失败|超时|Traceback|Error|错误" | tail -n 40 > /tmp/logs/class_fail.log
             python3 factory/deploy/ci_annotate.py 班级工厂闭环失败项 /tmp/logs/class_fail.log 40
             python3 factory/deploy/ci_annotate.py 班级工厂诊断 /tmp/logs/class_diag.log 200
+          fi
+          # 第 196 轮（“数据存一天”）：每日清空——机器人厂的销售订单清空、物料还在、期初库存补回
+          if [ "$st" = 0 ] && [ -n "$id" ]; then
+            q() { curl -fsS -H "Authorization: token $(val WQ_ERP_API_KEY):$(val WQ_ERP_API_SECRET)" \
+                    "localhost:8090/api/method/frappe.client.get_count?doctype=$1&filters=$(python3 -c 'import json,sys,urllib.parse; print(urllib.parse.quote(json.dumps(json.loads(sys.argv[1]))))' "$2")" \
+                  | python3 -c 'import json,sys; print(json.load(sys.stdin)["message"])'; }
+            co=$(awk -F'\t' -v id="$id" '$1 == id {print $2}' "$FACTORY_DIR/classes.companies")
+            so0=$(q "Sales Order" "[[\"company\",\"=\",\"$co\"]]"); it0=$(q Item "[]")
+            bash -c ". '$FACTORY_DIR/deploy/lib.sh'; erp_daily_reset" 2>&1 | tee /tmp/logs/erp_reset.log
+            for i in $(seq 1 30); do so1=$(q "Sales Order" "[[\"company\",\"=\",\"$co\"]]"); [ "$so1" = 0 ] && break; sleep 20; done
+            it1=$(q Item "[]"); se1=$(q "Stock Entry" "[[\"company\",\"=\",\"$co\"],[\"docstatus\",\"=\",1]]")
+            echo "每日清空：$co 销售订单 $so0 → $so1；物料 $it0 → $it1；清空后已提交的库存凭证（期初库存）$se1"
+            if [ "$so1" != 0 ] || [ "$it1" != "$it0" ] || [ "$se1" = 0 ]; then
+              echo "::error::每日清空不对：销售订单 $so0 → $so1（应为 0），物料 $it0 → $it1（应不变），期初库存凭证 $se1（应大于 0）"
+              st=1
+            fi
           fi
           exit "$st"
       - name: 出错时的日志
@@ -811,7 +829,7 @@ jobs:
           # 班级工厂（第 10 轮）：按 classes.yaml 生成服务配置和编号表
           python3 -c "import yaml" 2>/dev/null || pip install -q pyyaml || pip install -q --break-system-packages pyyaml \
             || { echo "::error::装不上 pyyaml"; exit 1; }
-          for a in "stage/docker-compose.classes.yml" "--ids" "--names" "--plants"; do
+          for a in "stage/docker-compose.classes.yml" "--ids" "--names" "--plants" "--companies"; do
             case "$a" in --*) out="stage/classes.${a#--}";; *) out=/dev/null;; esac
             python3 factory/deploy/classes.py factory/deploy/classes.yaml $a > "$out" 2> /tmp/classes.err \
               || { echo "::error::classes.py $a 出错：$(tail -c 400 /tmp/classes.err | tr '\n' ' ')"; exit 1; }
@@ -959,7 +977,7 @@ jobs:
           cp factory/deploy/*.sh stage/deploy/
           cp factory/digital/mosquitto/server/* stage/mosquitto/
           python3 -c "import yaml" 2>/dev/null || pip install -q pyyaml || pip install -q --break-system-packages pyyaml
-          for a in "stage/docker-compose.classes.yml" "--ids" "--names" "--plants"; do
+          for a in "stage/docker-compose.classes.yml" "--ids" "--names" "--plants" "--companies"; do
             case "$a" in --*) out="stage/classes.${a#--}";; *) out=/dev/null;; esac
             python3 factory/deploy/classes.py factory/deploy/classes.yaml $a > "$out"
           done

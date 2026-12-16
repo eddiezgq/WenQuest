@@ -127,18 +127,96 @@ demo_setup() {
 }
 
 # 班级（小组）工厂（第 10 轮）：class_setup <编号>
+# 第 196 轮（Eddie 12-16“工厂共用 erp”）：不再各建 ERPNext 站点——在主站点（frontend，erp.<域名>）里建这座厂的公司，
+# 按公司导数据；单点登录、钥匙都用主站点的。公司名、缩写由 classes.py --companies 给（全站不重名）。可重复执行。
 class_setup() {
-    local id=$1 up domain line
+    local id=$1 up line co abbr country cur plant
     up=$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')
-    domain=$(envval SITE_DOMAIN)
-    # 第 45 轮：按清单起的班级工厂（classes.plants 由 classes.py --plants 生成）：ERPNext 公司、导数据都按清单
-    line=$(awk -F'\t' -v id="$id" '$1 == id' classes.plants 2>/dev/null | head -n 1 || true)
-    if [ -n "$line" ]; then
-        SEED_PLANT=$(printf '%s' "$line" | cut -f2)
-        SETUP_COMPANY=$(printf '%s' "$line" | cut -f3)
-        SETUP_ABBR=$(printf '%s' "$line" | cut -f4)
-        export SEED_PLANT SETUP_COMPANY SETUP_ABBR
+    line=$(awk -F'\t' -v id="$id" '$1 == id' classes.companies 2>/dev/null | head -n 1 || true)
+    [ -n "$line" ] || { log "班级工厂 $id：classes.companies 里没有这座厂"; return 1; }
+    co=$(printf '%s' "$line" | cut -f2); abbr=$(printf '%s' "$line" | cut -f3)
+    country=$(printf '%s' "$line" | cut -f4); cur=$(printf '%s' "$line" | cut -f5); plant=$(printf '%s' "$line" | cut -f6)
+    [ -n "$(envval "WQ_C_${up}_SECRET")" ] || envset "WQ_C_${up}_SECRET" "$(tr -dc 'A-Za-z0-9' < /dev/urandom | head -c 32 || true)"
+    dc exec -T db psql -U wq -d wq_factory -tAc "select 1 from pg_database where datname='wq_c_$id'" | grep -q 1 \
+        || { log "班级工厂 $id：新建历史库 wq_c_$id..."; dc exec -T db psql -U wq -d wq_factory -c "create database wq_c_$id" >/dev/null; }
+    erp_company "$co" "$abbr" "$country" "$cur" || return 1
+    local seedargs=(python seed.py --url "http://erp-frontend:8080" --user Administrator --password "$(envval ERP_ADMIN_PASSWORD)"
+                    --company "$co" --factory-url "https://$id.factory.$(envval SITE_DOMAIN)")
+    if [ "$(envval "WQ_C_${up}_SEEDED_SHARED")" != 1 ]; then
+        log "班级工厂 $id：导入工厂数据到公司 $co..."
+        local i ok=0
+        for i in 1 2 3 4 5 6; do
+            # shellcheck disable=SC2086
+            if dc run --rm ${plant:+-e WQ_PLANT_FILE=$plant} seed "${seedargs[@]}" --opening-stock --teach-stock; then ok=1; break; fi
+            log "导入没成功，20 秒后重试（第 $i 次）..."; sleep 20
+        done
+        [ "$ok" = 1 ] || return 1
+        envset "WQ_C_${up}_SEEDED_SHARED" 1
+    elif [ -n "$plant" ]; then          # 清单加了物料：补齐（已有的跳过，不动库存）
+        dc run --rm -e WQ_PLANT_FILE="$plant" seed "${seedargs[@]}" > "/tmp/wq-seedup-c-$id.log" 2>&1 \
+            && log "班级工厂 $id：清单里新加的物料已补进 ERPNext。" || { log "警告：班级工厂 $id 清单物料没补齐（下次部署再试）："; tail -5 "/tmp/wq-seedup-c-$id.log"; }
     fi
-    site_setup "班级工厂 $id" "c-$id" "wq_c_$id" "erp-frontend-c-$id" "http://wqf-hub-c-$id:8100" "https://$id.factory.$domain" \
-        "https://$id.erp.$domain" "WQ_C_$up" "--opening-stock --teach-stock" "hub-c-$id" "sim-c-$id" "bridge-c-$id" "bus-c-$id"
+    dc up -d "hub-c-$id" "sim-c-$id" "bridge-c-$id" "bus-c-$id"
+}
+
+# 第 196 轮：在主站点里建一家公司（ERPNext 建公司时自带科目表、默认仓库、成本中心）。已有就跳过
+erp_company() {
+    local co=$1 abbr=$2 country=$3 cur=$4 has
+    has=$(bench_exec frappe.db.exists --args "['Company', '$co']" 2>/dev/null | tail -n 1 || true)
+    if [ -n "$has" ] && [ "$has" != "None" ]; then return 0; fi
+    log "共用 ERPNext：新建公司 $co（$abbr）..."
+    bench_exec frappe.client.insert --kwargs "{'doc': {'doctype': 'Company', 'company_name': '$co', 'abbr': '$abbr',
+        'default_currency': '$cur', 'country': '$country', 'create_chart_of_accounts_based_on': 'Standard Template',
+        'chart_of_accounts': 'Standard'}}" >/dev/null
+}
+
+# 第 196 轮：旧的“每座班级厂一个 ERPNext 站点”（c-<编号>）删掉，腾出数据库和硬盘；各厂已改连主站点
+erp_drop_class_sites() {
+    local s dropped=0
+    for s in $(dc exec -T erp-backend bash -c 'ls -d sites/c-* 2>/dev/null | xargs -rn1 basename' | tr -d '\r'); do
+        dropped=1
+        log "删旧的班级工厂 ERPNext 站点 $s..."
+        dc exec -T erp-backend bench drop-site "$s" --force --no-backup \
+            --root-login root --root-password "$(envval ERP_DB_ROOT_PASSWORD)" >/dev/null || log "警告：$s 没删掉"
+    done
+    [ "$dropped" = 1 ] || return 0
+    for s in $(class_ids); do
+        local up; up=$(printf '%s' "$s" | tr '[:lower:]' '[:upper:]')
+        envset "WQ_C_${up}_ERP_API_KEY" ""; envset "WQ_C_${up}_ERP_API_SECRET" ""; envset "WQ_C_${up}_SEEDED" 0
+    done
+    # 旧的各厂 ERPNext 前端容器已不在服务配置里，按名字删
+    docker ps -aq --filter "name=wq-factory-erp-frontend-c-" | xargs -r docker rm -f >/dev/null 2>&1 || true
+}
+
+# 第 196 轮（“数据存一天”）：每天把共用 ERPNext 里各公司的单据清空（ERPNext 自带的“交易删除记录”，物料、BOM、
+# 客户、供应商等主数据都在），再按清单补期初库存，最后重启各厂桥接（清掉缓存）。由学习平台每天 03:30 的备份之后调用
+erp_daily_reset() {
+    local id co plant list=/tmp/wq-erp-companies.tsv
+    # 主厂的公司是 install.sh 设置向导建的；班级厂的公司由 classes.py --companies 给
+    { printf 'main\t问渠减速器厂 WenQuest Gearbox\t\t\t\t\n'; cat classes.companies 2>/dev/null; } > "$list"
+    while IFS=$'\t' read -r id co _ _ _ _; do
+        [ -n "$co" ] || continue
+        log "共用 ERPNext：清空 $co 的单据..."
+        # 直接以“已提交”插入：ERPNext 走自己的提交流程，把删除排进后台队列
+        bench_exec frappe.client.insert --kwargs "{'doc': {'doctype': 'Transaction Deletion Record', 'company': '$co', 'docstatus': 1}}" \
+            >/dev/null 2>&1 || log "警告：$co 的单据清空没开始"
+    done < "$list"
+    # 删除在 ERPNext 后台队列里跑：等所有“交易删除记录”都不在排队、运行中（最多 30 分钟），再补期初库存
+    local i left
+    for i in $(seq 1 90); do
+        left=$(bench_exec frappe.db.count --args "['Transaction Deletion Record', {'status': ['in', ['Queued', 'Running']]}]" 2>/dev/null | tail -n 1 || true)
+        [ "$left" = 0 ] && break
+        sleep 20
+    done
+    [ "$left" = 0 ] || log "警告：还有 $left 条单据清空没跑完（30 分钟），照样补期初库存"
+    while IFS=$'\t' read -r id co _ _ _ plant; do
+        [ -n "$co" ] || continue
+        # shellcheck disable=SC2086
+        dc run --rm ${plant:+-e WQ_PLANT_FILE=$plant} seed python seed.py --url "http://erp-frontend:8080" --user Administrator \
+            --password "$(envval ERP_ADMIN_PASSWORD)" --company "$co" --opening-stock --teach-stock > "/tmp/wq-reset-$id.log" 2>&1 \
+            || { log "警告：$co 期初库存没补上："; tail -3 "/tmp/wq-reset-$id.log"; }
+    done < "$list"
+    # shellcheck disable=SC2046
+    dc restart bridge $(dc config --services 2>/dev/null | grep '^bridge-c-' || true) >/dev/null 2>&1 || true
+    log "共用 ERPNext：每日清空完成"
 }

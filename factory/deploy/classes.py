@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """班级（小组）工厂（数字工厂第 10 轮 K1–K3）：按 classes.yaml 生成每个班的服务配置 docker-compose.classes.yml。
 
-每个班一座独立的教学工厂：总线、枢纽、仿真车间、桥接、ERPNext 站点入口；历史库 wq_c_<编号>，ERPNext 站点 c-<编号>。
-网址：<编号>.factory.<域名>（工作台）、<编号>.erp.<域名>（ERPNext），由学习平台的 Caddy 按需申请证书。
+每个班一座独立的教学工厂：总线、枢纽、仿真车间、桥接；历史库 wq_c_<编号>。
+第 196 轮（Eddie 12-16“工厂共用 erp”）：各厂不再各有 ERPNext 站点，都在主站点（erp.<域名>）里，各是一家公司。
+网址：<编号>.factory.<域名>（工作台），由学习平台的 Caddy 按需申请证书；旧的 <编号>.erp.<域名> 转到 erp.<域名>。
 
 第 51 轮：写了 plant 的一行可以再写 park: true，接入工业园：这座厂向公共工厂（问渠减速器厂）下的采购单在那边成为销售订单。
 第 85 轮：接入工业园的班级工厂之间也互相认得（机器人厂向电路板厂买驱动板）。
@@ -13,6 +14,7 @@
 用法：python3 classes.py classes.yaml docker-compose.classes.yml [--ci-ports]
       python3 classes.py classes.yaml --ids        # 只打印编号（空格分隔），部署脚本用
       python3 classes.py classes.yaml --plants     # 用清单的班级：编号<TAB>镜像里的清单路径<TAB>公司名<TAB>缩写<TAB>国家<TAB>币种<TAB>时区
+      python3 classes.py classes.yaml --companies  # 每座班级厂在共用 ERPNext 里的公司：编号<TAB>公司名<TAB>缩写<TAB>国家<TAB>币种<TAB>清单路径（没有清单为空）
 """
 import os
 import re
@@ -64,6 +66,23 @@ def load(path):
     return out
 
 
+MAIN_COMPANY = ("问渠减速器厂 WenQuest Gearbox", "WQ")      # 主厂（factory.<域名>）在共用站点里的公司
+
+
+def company(c, classes):
+    """第 196 轮：这座班级厂在共用 ERPNext 站点里的公司名和缩写——全站不能重名。
+    按清单起的用清单的公司；同一份清单被前面的班用过、或没写清单（问渠减速器厂）时，公司名后加“（班名）”、缩写加编号前 3 位。"""
+    pi = c.get("plant_info")
+    if pi:
+        name, abbr = pi["company"], pi["abbr"]
+        earlier = [d for d in classes if d is not c and d.get("plant") == c["plant"]]
+        if earlier and classes.index(earlier[0]) < classes.index(c):
+            name, abbr = "{}（{}）".format(name, c["name"]), abbr + c["id"][:3].upper()
+        return {"company": name, "abbr": abbr, "country": pi["country"], "currency": pi["currency"], "file": pi["file"]}
+    return {"company": "问渠减速器厂（{}）".format(c["name"]), "abbr": "WQ" + c["id"][:3].upper(),
+            "country": "United States", "currency": "USD", "file": ""}
+
+
 def env_key(cid, what):
     return "WQ_C_{}_{}".format(cid.upper(), what)
 
@@ -83,6 +102,7 @@ def park_peers(c, classes):
 
 def services(c, ci_ports=None, classes=None):
     cid, up = c["id"], c["id"].upper()
+    co = company(c, classes or [c])
     log = {"driver": "json-file", "options": {"max-size": "10m", "max-file": "3"}}
     base_env = {"WQ_DB": "postgresql://wq:${WQ_DB_PASSWORD:?}@db:5432/wq_c_" + cid, "WQ_MQTT_HOST": "bus-c-" + cid,
                 "WQ_MQTT_PORT": "1883", "WQ_MODE": "teach", "WQ_TZ": "${WQ_TZ:-America/New_York}"}
@@ -98,10 +118,10 @@ def services(c, ci_ports=None, classes=None):
         base_env, WQ_MQTT_USER="hub", WQ_MQTT_PASSWORD="${WQ_MQTT_HUB_PASSWORD:?}",
         WQ_SECRET="${%s:?}" % env_key(cid, "SECRET"), WQ_AUTH="${WQ_AUTH:-wenquest}",
         WQ_SSO_URL="https://learn.${SITE_DOMAIN:?}/api/v1/auth/sso", WQ_LOGIN_URL="https://learn.${SITE_DOMAIN}/pages/login/login",
-        WQ_MQTT_WS="wss://%s.factory.${SITE_DOMAIN}/mqtt" % cid, WQ_ERPNEXT_URL="https://%s.erp.${SITE_DOMAIN}" % cid,
-        WQ_NODERED_URL="", WQ_ERPNEXT_API="http://erp-frontend-c-%s:8080" % cid,
-        WQ_ERP_API_KEY="${%s:-}" % env_key(cid, "ERP_API_KEY"), WQ_ERP_API_SECRET="${%s:-}" % env_key(cid, "ERP_API_SECRET"),
-        WQ_ERP_OAUTH_SECRET="${%s:-}" % env_key(cid, "ERP_OAUTH_SECRET"),
+        WQ_MQTT_WS="wss://%s.factory.${SITE_DOMAIN}/mqtt" % cid, WQ_ERPNEXT_URL="https://erp.${SITE_DOMAIN}",
+        WQ_NODERED_URL="", WQ_ERPNEXT_API="http://erp-frontend:8080",          # 第 196 轮：共用主站点
+        WQ_ERP_API_KEY="${WQ_ERP_API_KEY:-}", WQ_ERP_API_SECRET="${WQ_ERP_API_SECRET:-}",
+        WQ_ERP_OAUTH_SECRET="${WQ_ERP_OAUTH_SECRET:-}", WQ_ERP_COMPANY=co["company"],
         WQ_AI_PER_HOUR="${WQ_AI_PER_HOUR:-30}", WQ_HISTORY_DAYS="1", WQ_ONT_EVENT_DAYS="1", WQ_SNAPSHOT_DAYS="1", WQ_AI_RUN_DAYS="1", WQ_LIBRARY_DIR="/library",
         WQ_LIBRARY_ORIGINS="https://%s.factory.${SITE_DOMAIN}" % cid, WQ_PUBLIC_URL="https://%s.factory.${SITE_DOMAIN}" % cid,
         WQ_CLAUDE_KEY="${WQ_CLAUDE_KEY:-}", WQ_CLAUDE_MODEL="${WQ_CLAUDE_MODEL:-claude-sonnet-5}",
@@ -124,24 +144,12 @@ def services(c, ci_ports=None, classes=None):
                             "depends_on": ["bus-c-" + cid], "networks": ["default", "erp"],
                             "environment": {"WQ_MQTT_HOST": "bus-c-" + cid, "WQ_MQTT_PORT": "1883", "WQ_MQTT_USER": "bridge",
                                             "WQ_MQTT_PASSWORD": "${WQ_MQTT_BRIDGE_PASSWORD:?}", "WQ_MODE": "teach",
-                                            "WQ_TZ": "${WQ_TZ:-America/New_York}", "WQ_ERPNEXT_API": "http://erp-frontend-c-%s:8080" % cid,
-                                            "WQ_ERP_API_KEY": "${%s:-}" % env_key(cid, "ERP_API_KEY"),
-                                            "WQ_ERP_API_SECRET": "${%s:-}" % env_key(cid, "ERP_API_SECRET"),
-                                            "WQ_ERP_ABBR": "WQ", "WQ_HUB_PUBLIC_URL": "https://%s.factory.${SITE_DOMAIN}" % cid}}
-    s["erp-frontend-c-" + cid] = {"image": "${FACTORY_ERP_IMAGE:-frappe/erpnext:v16.34.1}", "restart": "unless-stopped", "logging": log,
-                                  "command": ["nginx-entrypoint.sh"],
-                                  "volumes": ["erp-sites:/home/frappe/frappe-bench/sites", "erp-logs:/home/frappe/frappe-bench/logs"],
-                                  "environment": {"BACKEND": "erp-backend:8000", "FRAPPE_SITE_NAME_HEADER": "c-" + cid,
-                                                  "SOCKETIO": "erp-websocket:9000", "UPSTREAM_REAL_IP_ADDRESS": "0.0.0.0/0",
-                                                  "UPSTREAM_REAL_IP_HEADER": "X-Forwarded-For", "UPSTREAM_REAL_IP_RECURSIVE": "off",
-                                                  "PROXY_READ_TIMEOUT": 120, "CLIENT_MAX_BODY_SIZE": "50m"},
-                                  "depends_on": ["erp-backend", "erp-websocket"],
-                                  "networks": {"erp": {}, "edge": {"aliases": ["wqf-erp-c-" + cid]}}}
+                                            "WQ_TZ": "${WQ_TZ:-America/New_York}", "WQ_ERPNEXT_API": "http://erp-frontend:8080",
+                                            "WQ_ERP_API_KEY": "${WQ_ERP_API_KEY:-}", "WQ_ERP_API_SECRET": "${WQ_ERP_API_SECRET:-}",
+                                            "WQ_ERP_SHARED": "1", "WQ_ERP_COMPANY": co["company"], "WQ_ERP_ABBR": co["abbr"],
+                                            "WQ_HUB_PUBLIC_URL": "https://%s.factory.${SITE_DOMAIN}" % cid}}
     if ci_ports:
         s["hub-c-" + cid]["ports"] = ["{}:8100".format(ci_ports[0])]
-        s["erp-frontend-c-" + cid]["ports"] = ["{}:8080".format(ci_ports[1])]
-    if pi:                                   # 桥接：ERPNext 里的公司和仓库后缀按清单
-        s["bridge-c-" + cid]["environment"].update({"WQ_ERP_ABBR": pi["abbr"], "WQ_ERP_COMPANY": pi["company"]})
     if c.get("park"):                        # 第 51 轮：接入工业园——向公共工厂（问渠减速器厂）下单、收它的发货回传
         s["hub-c-" + cid]["environment"].update({"WQ_PARK_KEY": "${WQ_PARK_KEY:-}", "WQ_PARK_ME": cid,
                                                  "WQ_PARK_PEERS": park_peers(c, classes)})
@@ -169,6 +177,11 @@ if __name__ == "__main__":
             if c["plant_info"]:
                 pi = c["plant_info"]
                 print("\t".join([c["id"], pi["file"], pi["company"], pi["abbr"], pi["country"], pi["currency"], pi["timezone"]]))
+        sys.exit(0)
+    if "--companies" in sys.argv:            # 第 196 轮：部署脚本在共用 ERPNext 里建公司、导数据用
+        for c in cls:
+            co = company(c, cls)
+            print("\t".join([c["id"], co["company"], co["abbr"], co["country"], co["currency"], co["file"]]))
         sys.exit(0)
     if "--names" in sys.argv:                 # 学习平台下达任务单时选班级工厂用（第 11 轮 2.7（5））：编号:名称,编号:名称
         print(",".join("{}:{}".format(c["id"], str(c["name"]).replace(",", "，").replace(":", "：")) for c in cls))

@@ -175,15 +175,8 @@ demo.{$SITE_DOMAIN}, demo-erp.{$SITE_DOMAIN} {
 		on_demand
 	}
 	import security_headers
-	encode zstd gzip
-	request_body {
-		max_size 60MB
-	}
-	reverse_proxy wqf-erp-c-{labels.3}:8080 {
-		transport http {
-			read_timeout 300s
-		}
-	}
+	# 第 196 轮（Eddie 12-16“工厂共用 erp”）：各厂不再有自己的 ERPNext，旧网址转到共用的 erp.<域名>
+	redir https://erp.{$SITE_DOMAIN}{uri} 302
 }
 
 # 按部署地区引入的其他站点（第 34 轮）：WQ_REGION 不写 = us（美国服务器上另外的项目，如 QMS 演示）；cn = 没有。

@@ -25,7 +25,10 @@ def test_robot_class_uses_robot_plant():
     assert svc["sim-c-robot"]["environment"]["WQ_PLANT_FILE"] == pi["file"]
     br = svc["bridge-c-robot"]["environment"]
     assert br["WQ_ERP_ABBR"] == "WQRB" and br["WQ_ERP_COMPANY"] == pi["company"]
-    assert "WQ_PLANT_FILE" not in svc["hub-c-pilot"]["environment"] and svc["bridge-c-pilot"]["environment"]["WQ_ERP_ABBR"] == "WQ"
+    # 第 196 轮（各厂共用一个 ERPNext 站点）：试点班不能和主厂同用“WQ”，用自己的公司和缩写
+    assert "WQ_PLANT_FILE" not in svc["hub-c-pilot"]["environment"]
+    assert svc["bridge-c-pilot"]["environment"]["WQ_ERP_ABBR"] == "WQPIL"
+    assert svc["bridge-c-pilot"]["environment"]["WQ_ERP_COMPANY"] == "问渠减速器厂（试点班）"
     assert "robot" in svc["hub"]["environment"]["WQ_CLASS_IDS"].split()
 
 
@@ -88,3 +91,22 @@ def test_sewing_plant_accepted(tmp_path):
     f = tmp_path / "c.yaml"
     f.write_text(yaml.safe_dump({"classes": [{"id": "abc", "name": "x", "plant": "example-sewing-products"}]}, allow_unicode=True), encoding="utf-8")
     assert C.load(str(f))[0]["plant_info"]["abbr"]           # 写了产品的缝纫机厂清单（第 45 轮）能用
+
+
+def test_classes_share_one_erpnext_site():
+    """第 196 轮（Eddie 12-16“工厂共用 erp”）：没有各厂的 ERPNext 前端；枢纽、桥接都连主站点，公司全站不重名"""
+    cls = C.load(os.path.join(DEPLOY, "classes.yaml"))
+    svc = C.compose(cls)["services"]
+    assert not [k for k in svc if k.startswith("erp-frontend-c-")]
+    cos = [C.company(c, cls) for c in cls]
+    assert len({c["company"] for c in cos}) == len(cos) and len({c["abbr"] for c in cos}) == len(cos)
+    assert C.MAIN_COMPANY[0] not in {c["company"] for c in cos} and C.MAIN_COMPANY[1] not in {c["abbr"] for c in cos}
+    for c in cls:
+        hub, br = svc["hub-c-" + c["id"]]["environment"], svc["bridge-c-" + c["id"]]["environment"]
+        assert hub["WQ_ERPNEXT_API"] == br["WQ_ERPNEXT_API"] == "http://erp-frontend:8080"
+        assert hub["WQ_ERPNEXT_URL"] == "https://erp.${SITE_DOMAIN}"
+        assert br["WQ_ERP_SHARED"] == "1" and br["WQ_ERP_COMPANY"] == hub["WQ_ERP_COMPANY"] == C.company(c, cls)["company"]
+    # 同一份清单两个班用：第二个班的公司加班名、缩写加编号
+    two = [dict(cls[1]), dict(cls[1], id="robot2", name="机器人二班")]
+    a, b = C.company(two[0], two), C.company(two[1], two)
+    assert a["company"] != b["company"] and b["abbr"] == a["abbr"] + "ROB"

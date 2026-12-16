@@ -102,17 +102,22 @@ for _ in $(seq 1 40); do
             else
                 log "警告：演示工厂没有配置完成（不影响教学工厂，下次部署再试）"
             fi
-            # 班级（小组）工厂（第 10 轮）：按 classes.yaml 逐个建好；新建的要可用内存够
+            # 班级（小组）工厂（第 10 轮）：按 classes.yaml 逐个建好。第 196 轮：各厂共用主站点（各是一家公司）；
+            # 全部建好以后才删旧的每厂一个 ERPNext 站点（有一座没建好就先留着，下次部署再删）
+            allok=1
             for id in $(class_ids); do
-                avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
-                if [ "$avail" -lt "${CLASS_MIN_MEM_MB:-900}" ] && ! dc exec -T erp-backend test -d "sites/c-$id"; then
-                    log "警告：可用内存只有 ${avail} MB，班级工厂 $id 暂不建（需要约 0.9 GB）。请把服务器升到 16 GB 后重新部署。"
-                elif bash -c ". '$(dirname "$0")/lib.sh'; class_setup '$id'"; then
+                if bash -c ". '$(dirname "$0")/lib.sh'; class_setup '$id'"; then
                     log "班级工厂 $id 已就绪：https://$id.factory.$(envval SITE_DOMAIN)"
                 else
+                    allok=0
                     log "警告：班级工厂 $id 没有配置完成（不影响其他工厂，下次部署再试）"
                 fi
             done
+            if [ "$allok" = 1 ]; then
+                bash -c ". '$(dirname "$0")/lib.sh'; erp_drop_class_sites" || log "警告：旧的班级工厂 ERPNext 站点没删干净（下次部署再试）"
+            else
+                log "有班级工厂没建好，旧的班级工厂 ERPNext 站点先不删"
+            fi
         fi
         docker image prune -f >/dev/null
         "$(dirname "$0")/status.sh" || true

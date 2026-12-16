@@ -146,6 +146,8 @@ fi
 # deploys take their own backups.
 if [ "$MODE" = daily ] && [ -x "$WQ_DIR/factory/deploy/backup.sh" ] && [ -f "$WQ_DIR/factory/.env" ]; then
     "$WQ_DIR/factory/deploy/backup.sh" || log "WARNING: digital factory backup failed (see above)."
+    # Round 196: the shared ERPNext keeps one day of transactions; clear them after the backup
+    [ -x "$WQ_DIR/factory/deploy/erp_reset.sh" ] && { "$WQ_DIR/factory/deploy/erp_reset.sh" || log "WARNING: digital factory ERP reset failed (see above)."; }
 fi
 
 prune
