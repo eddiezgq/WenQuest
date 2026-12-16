@@ -1,55 +1,55 @@
 1
-00:00:00,500 --> 00:00:03,415
+00:00:00,500 --> 00:00:03,416
 Modular fixtures are usually built from experience,
 
 2
-00:00:03,435 --> 00:00:05,602
+00:00:03,436 --> 00:00:05,603
 and problems show up at the first cut.
 
 3
-00:00:06,822 --> 00:00:09,211
+00:00:06,823 --> 00:00:09,211
 Here, the program starts from the part model:
 
 4
-00:00:09,231 --> 00:00:13,547
+00:00:09,231 --> 00:00:13,544
 it picks six locating points and checks that they fix all six degrees of freedom.
 
 5
-00:00:14,767 --> 00:00:19,113
+00:00:14,764 --> 00:00:19,115
 Then it assembles the fixture from real catalog elements on a grid base plate:
 
 6
-00:00:19,133 --> 00:00:21,408
+00:00:19,135 --> 00:00:21,413
 three rest pads and six adjustable stops.
 
 7
-00:00:22,328 --> 00:00:25,937
+00:00:22,333 --> 00:00:25,940
 With cutting forces from the Kienzle model, it asks: will the part hold?
 
 8
-00:00:26,407 --> 00:00:31,823
+00:00:26,410 --> 00:00:31,825
 The answer is no. It resists 0.99 times the load, against a required 3.9.
 
 9
-00:00:33,043 --> 00:00:35,477
+00:00:33,045 --> 00:00:35,480
 Finite elements then clamp and cut the part:
 
 10
-00:00:35,497 --> 00:00:38,377
+00:00:35,500 --> 00:00:38,382
 springback plus tool deflection is 0.78 millimetres,
 
 11
-00:00:38,397 --> 00:00:40,441
+00:00:38,402 --> 00:00:40,447
 against a flatness tolerance of 0.05.
 
 12
-00:00:41,661 --> 00:00:45,933
+00:00:41,667 --> 00:00:45,939
 The report says so plainly, back-calculates a 3.98-fold clamping force,
 
 13
-00:00:46,103 --> 00:00:50,414
+00:00:46,109 --> 00:00:50,411
 and traces both failures to one cause: the side screws lift the base supports.
 
 14
-00:00:51,334 --> 00:00:55,010
+00:00:51,331 --> 00:00:55,007
 WenQuest fixture analysis: assembled, and honest about what falls short.
