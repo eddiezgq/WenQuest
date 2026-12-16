@@ -24,6 +24,11 @@ on:
         type: choice
         options: ["no", "yes"]
         default: "no"
+      drop_factory_db:
+        description: "yes：删数字工厂数据库卷 wq-factory_db-data（12-16 Eddie“删”：美国硬盘满，这个卷 110 GB、没有容器在用；下次部署数字工厂按种子重建）。只在没有容器用它时删，不可恢复"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
       connect_edge:
         description: "yes：把网关接上 factory-edge 网络（第 125 轮：下次部署前先救急，部署后本来就会接上）"
         type: choice
@@ -208,6 +213,19 @@ jobs:
         run: |
           ssh "deploy@$HOST" 'docker image prune -af 2>&1 | tail -1; docker builder prune -af 2>&1 | tail -1; df -h / | tail -1' \
             | sed 's/^/clean: /' | while IFS= read -r l; do echo "::notice::$l"; done
+      - name: 删数字工厂数据库卷（12-16，只在 drop_factory_db=yes 时；不可恢复）
+        if: always() && inputs.drop_factory_db == 'yes'
+        run: |
+          ssh "deploy@$HOST" 'bash -s' <<'SH' 2>&1 | sed 's/^/dropdb: /' | while IFS= read -r l; do echo "::notice::$l"; done
+          set -u
+          v=wq-factory_db-data
+          echo "之前 $(df -h / | tail -1)"
+          if ! docker volume inspect "$v" >/dev/null 2>&1; then echo "没有卷 $v"; exit 0; fi
+          users=$(docker ps -aq --filter volume=$v)
+          if [ -n "$users" ]; then echo "卷 $v 有容器在用（$(docker ps -a --filter volume=$v --format '{{.Names}} {{.Status}}' | tr '\n' ' ')），不删"; exit 0; fi
+          docker volume rm "$v" && echo "删卷 $v"
+          echo "之后 $(df -h / | tail -1)"
+          SH
       - name: 瘦身（第 184 轮，只在 slim=yes 时；不可恢复）
         if: always() && inputs.slim == 'yes'
         env:
