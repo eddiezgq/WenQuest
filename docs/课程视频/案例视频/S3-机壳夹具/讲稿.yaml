@@ -39,7 +39,7 @@ shots:
   kind: page
   page: 3
   part: [夹得住吗, "Will it hold?"]
-  steps: [{show: 1}, {show: 2}]
+  steps: [{show: 0.5}, {show: 1}]
   say:
     zh: ['>按 Kienzle 切削力问：夹得住吗？', '>答案是不行：能承受 0.99 倍载荷，要求 3.9 倍。']
     en: ['>With cutting forces from the Kienzle model, it asks: will the part hold?', '>The answer is no. It resists 0.99 times the load, against a required 3.9.']

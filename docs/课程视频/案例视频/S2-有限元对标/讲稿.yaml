@@ -23,7 +23,7 @@ shots:
   kind: page
   page: 2
   part: [差距表, Gap table]
-  steps: [{show: 1}, {show: 2}]
+  steps: [{show: 0.5}, {show: 1}]
   say:
     zh: ['>所以我们把问渠有限元逐行对照 ANSYS Mechanical：', '>一行要界面能做、对过标准题、用安装包实测过，才算数。']
     en: ['>So we track WenQuest FEA row by row against ANSYS Mechanical,', '>and a row counts only when it works from the interface, matches published benchmarks, and was re-run from the release installer.']
@@ -31,7 +31,7 @@ shots:
   kind: page
   page: 3
   part: [验证, Verification]
-  steps: [{show: 1}, {show: 2}]
+  steps: [{show: 0.5}, {show: 1}]
   say:
     zh: ['>68 道验证题全过，', '>一百多万单元的模型在界面里约二十分钟算完。']
     en: ['>Sixty-eight verification problems pass,', '>and a model of over a million elements solves from the interface in about twenty minutes.']
@@ -47,7 +47,7 @@ shots:
   kind: page
   page: 4
   part: [可信度核查, Trust checks]
-  steps: [{show: 1}, {show: 2}]
+  steps: [{show: 0.5}, {show: 1}]
   say:
     zh: ['>程序判“网格收敛不通过”，不给安全系数，', '>写明原因和改法。']
     en: ['>So the program rules mesh convergence failed, withholds the safety factor,', '>and writes down why, and what to change.']
@@ -55,7 +55,7 @@ shots:
   kind: page
   page: 5
   part: [AI 起草, AI drafting]
-  steps: [{show: 1}, {show: 2}]
+  steps: [{show: 0.5}, {show: 1}]
   say:
     zh: ['>AI 一句话起草算例，程序逐项核对，工程师确认；', '>计算书里每个数都能追到结果文件。']
     en: ['>AI drafts the study from one sentence; code checks every item; an engineer confirms.', '>Every number in the report traces back to the result file.']
