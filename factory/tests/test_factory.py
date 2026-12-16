@@ -319,3 +319,17 @@ def test_two_plants_share_one_erpnext_site():
     before = {k: len(v) for k, v in mock.db.items()}
     seed.Seeder(client, company=b.company, log=lambda *x: None).run(opening_stock=True)
     assert {k: len(v) for k, v in mock.db.items()} == before
+
+
+def test_opening_stock_marks_zero_cost_items_and_turns_on_serial_batch():
+    """第 196 轮（共用站点上线时机器人厂、软件公司没建成）：零成本物料入库行标“允许零成本”；
+    打开“启用物料序列号 / 批次”，别的厂建的带序列号物料（WQR-105）才能入库"""
+    mock = MockERPNext()
+    client = seed.Client.__new__(seed.Client)
+    client.base, client.s = "http://mock", mock
+    s = seed.Seeder(client, log=lambda *a: None)
+    s.run(opening_stock=True)
+    assert mock.db["Stock Settings"]["Stock Settings"]["enable_serial_and_batch_no_for_item"] == 1
+    se = next(x for x in mock.db["Stock Entry"].values() if x["remarks"] == "WQ 虚拟工厂期初库存 opening stock")
+    for row in se["items"]:
+        assert row["allow_zero_valuation_rate"] == (0 if D.ITEMS[row["item_code"]][3] else 1)

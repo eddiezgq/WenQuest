@@ -341,13 +341,18 @@ class Seeder:
         if self.c.find("Stock Entry", [["remarks", "=", tag], ["docstatus", "=", 1], ["company", "=", self.company]]):
             self.skipped += 1
             return
+        # 第 196 轮：各厂共用一个站点，物料全站共用——别的厂建的物料可能带序列号（如减速器厂的 WQR-105），
+        # 入库时要 ERPNext 按物料的序列号规则自动编号：打开“启用物料序列号 / 批次”（全站设置，单厂站点照样适用）
+        self.c.update("Stock Settings", "Stock Settings", {"enable_serial_and_batch_no_for_item": 1})
         types = self.c.find("Stock Entry Type", [["purpose", "=", "Material Receipt"]])
         if not types:
             raise ERPError("找不到“物料入库”类型的库存凭证")
         items = [{"item_code": code, "qty": qty, "uom": D.ITEMS[code][2], "stock_uom": D.ITEMS[code][2],
                   "conversion_factor": 1, "transfer_qty": qty,
                   "t_warehouse": self.wh(D.WAREHOUSES[1] if PLANT.is_demo() else D.KIND_WAREHOUSE[D.ITEMS[code][1]]),
-                  "basic_rate": D.ITEMS[code][3] or 0}
+                  "basic_rate": D.ITEMS[code][3] or 0,
+                  # 第 196 轮：开源软件这类零成本物料（如 OSS-RTOS）入库要标明“允许零成本”，否则 ERPNext 拒收
+                  "allow_zero_valuation_rate": 0 if D.ITEMS[code][3] else 1}
                  for code, qty in D.OPENING_STOCK.items()]
         res = self.c.create("Stock Entry", {"stock_entry_type": types[0]["name"], "purpose": "Material Receipt",
                                             "company": self.company, "remarks": tag, "items": items})
@@ -370,7 +375,8 @@ class Seeder:
             raise ERPError("找不到“物料入库”类型的库存凭证")
         items = [{"item_code": code, "qty": qty, "uom": D.ITEMS[code][2], "stock_uom": D.ITEMS[code][2],
                   "conversion_factor": 1, "transfer_qty": qty,
-                  "t_warehouse": self.wh(D.KIND_WAREHOUSE[D.ITEMS[code][1]]), "basic_rate": D.ITEMS[code][3]}
+                  "t_warehouse": self.wh(D.KIND_WAREHOUSE[D.ITEMS[code][1]]), "basic_rate": D.ITEMS[code][3] or 0,
+                  "allow_zero_valuation_rate": 0 if D.ITEMS[code][3] else 1}
                  for code, qty in D.TEACH_STOCK.items()]
         res = self.c.create("Stock Entry", {"stock_entry_type": types[0]["name"], "purpose": "Material Receipt",
                                             "company": self.company, "remarks": tag, "items": items})
