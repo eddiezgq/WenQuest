@@ -50,6 +50,9 @@ SHOWCASE = ("内部样板 · 不是客户项目", "Internal showcase — not cli
 CASES = [
     {
         "slug": "cabin-filter", "no": "S1", "model": "cabin-filter", "zoom": 0.66,
+        "video": ("demo.mp4", "poster.jpg",
+                  ("整案演示（2 分 44 秒，中文画面、中英字幕）：规格、滤材换算、CFD 标准题、褶数优化、褶间流场、压降—风量曲线、框架强度、三维模型与爆炸视图、BOM、制造工艺、工程图。原片里的市场分析一节在本页略去。",
+                   "Full walk-through (2 min 44 s, Chinese screens with English subtitles): specification, media coefficients, CFD benchmarks, pleat-count optimization, flow between pleats, pressure-drop curve, frame strength, 3D model and exploded view, BOM, manufacturing, drawings. The market-analysis section of the original cut is omitted here.")),
         "name": ("汽车空调滤芯：褶数与压降", "Cabin air filter: pleat count vs. pressure drop"),
         "q": ("三层滤材叠到 1.28 mm，褶打多密压降最低？", "With three media layers stacked to 1.28 mm, how dense should the pleats be?"),
         "lede": ("一片高端座舱滤芯（粗效无纺布 + 椰壳活性炭 + H13 熔喷）：参数化三维模型、多孔介质流体分析、按褶数扫压降。滤材阻力系数只由公开的滤材数据换算，程序里不放任何缺省滤材参数。",
@@ -64,8 +67,8 @@ CASES = [
              "Frame, three-layer pleat pack (one solid per layer, rounded folds), end glue, pleat-spacing beads, upstream seal and a moisture band on the lower edge; the envelope equals the published mounting size (MANN-FILTER FP 25 015 catalog). Change one parameter and the STEP is regenerated."),
             ("多孔介质 CFD", "Porous-media CFD", "滤材用 Darcy-Forchheimer 多孔区（OpenFOAM），阻力系数由滤材数据表的实测点换算；先过标准题再算真件。",
              "Media modeled as Darcy-Forchheimer porous zones (OpenFOAM); resistance coefficients are converted from measured points on media data sheets. Benchmarks first, then the real part."),
-            ("逐褶扫描", "Pleat-by-pleat sweep", "二维褶单元按真实厚度建滤材带，扫褶数出压降与最优褶数；网格按界面误差定（层内至少 20 个单元）。",
-             "A 2D pleat cell with the media at its true thickness sweeps pleat count for pressure drop and the optimum; mesh density is set by the interface error (at least 20 cells through a layer)."),
+            ("逐褶扫描", "Pleat-by-pleat sweep", "二维褶单元按真实厚度建滤材带，扫褶数出压降与最优褶数；设计扫描滤材厚度方向取 10 格，界面误差照实记下（少褶的点最多偏低 2.6 %）。",
+             "A 2D pleat cell with the media at its true thickness sweeps pleat count for pressure drop and the optimum; the design sweep uses 10 cells through the media band, and the interface error is recorded as is (small-pleat points read up to 2.6 % low)."),
         ],
         "results": [
             (("单层滤材 / 两层串联，对解析解", "Single layer / two layers in series vs. analytical"), "−0.35 % / −0.42 %", ("门槛 ±2 %", "gate ±2 %")),
@@ -74,17 +77,23 @@ CASES = [
             (("界面网格：层内 20 / 40 / 80 个单元", "Interface mesh: 20 / 40 / 80 cells through the layer"), "−3.0 / −1.3 / −0.5 %", ("据此定网格要求", "sets the mesh rule")),
             (("褶数 20 → 35，250 m³/h 时整片压降", "20 → 35 pleats, pressure drop at 250 m³/h"), "380 → 261 Pa", ("单调下降；32–35 褶超出验证过的适用范围（≤ 31 褶），单列标注", "falls monotonically; 32–35 pleats lie beyond the validated range (≤ 31) and are flagged")),
             (("滤材总面积（35 褶）", "Total media area (35 pleats)"), "0.285 m²", ("端面积的 8.8 倍，褶距 6.86 mm", "8.8× the face area, pitch 6.86 mm")),
+            (("压降—风量（35 褶，100–350 m³/h）", "Pressure drop vs. airflow (35 pleats, 100–350 m³/h)"), "Δp = 0.862 Q + 7.28×10⁻⁴ Q²", ("Pa，Q 单位 m³/h；线性项占主导，压降主要来自滤材黏性阻力", "Pa with Q in m³/h; the linear term dominates — the drop comes mainly from viscous media resistance")),
+            (("H13 熔喷系数核对：第三个公开数据点", "H13 coefficient check against a third published point"), "123 vs 128 Pa", ("差 4 %", "4 % apart")),
+            (("框架强度（问渠有限元，最终压差 750 Pa）", "Frame strength (WenQuest FEA, 750 Pa final pressure drop)"), "0.06 MPa · 0.005 mm", ("ABS 屈服 45 MPa；反力平衡、网格质量通过，未做网格收敛研究", "ABS yield 45 MPa; reaction balance and mesh quality pass, no mesh-convergence study")),
         ],
         "open": [
             (("还没对实测", "Not yet checked against measurements"), ("整片压降与公开的汽车滤芯实测数据对标（目标 ≤ 15 %）还没做；H13 层厚度是概念值。", "Whole-filter pressure drop has not yet been compared with published measured data (target ≤ 15 %); the H13 thickness is a concept value.")),
             (("尺寸要以实物为准", "Final dimensions from the real part"), ("最终尺寸由代工厂测绘原厂件后改参数；挡水带高度由淋水试验定。", "Final dimensions come from measuring an OE part; the moisture-band height is set by a water-spray test.")),
         ],
-        "deliver": [("参数化 STEP 模型与零件表", "Parametric STEP model and parts list"), ("褶数扫描：250 m³/h 时的压降与最优褶数", "Pleat-count sweep: pressure drop at 250 m³/h and the best pleat count"),
-                    ("标准题对照表与网格研究", "Benchmark table and mesh study"), ("滤材数据出处清单", "Source list for every media value")],
+        "deliver": [("设计说明书：设计输入、滤材换算、CFD 方法与验证、褶数优化、压降曲线、框架强度、制造工艺、测试方案", "Design specification: inputs, media coefficients, CFD method and validation, pleat optimization, pressure curve, frame strength, manufacturing, test plan"),
+                    ("参数化 STEP 模型（总装 + 7 个零件）与 GB 图框工程图 3 张", "Parametric STEP model (assembly + 7 parts) and three engineering drawings"),
+                    ("BOM：7 个零件加工艺材料与包装，每片约 157 g", "BOM: 7 parts plus process materials and packaging, about 157 g per filter"),
+                    ("每个滤材参数的公开出处与示意值清单", "Public source for every media value, and a list of placeholder values")],
         "foryou": ("过滤器、风道、散热器、换热片：压降、流量分配、褶 / 翅片数优化。", "Filters, ducts, heat sinks and fins: pressure drop, flow distribution, pleat or fin count optimization."),
-        "gallery": [("s2.jpg", ("整片滤芯（模型），褶包装在框架里。", "The whole filter (model) with the pleat pack in its frame."))],
-        "src": ("依据：freecad-ai-parts ADR-0259（多孔介质与风道内流，2026-12-15）、examples/cabin-filter/（参数化模型）、PR #1257。",
-                "Source: freecad-ai-parts ADR-0259 (porous media and duct flow, 2026-12-15), examples/cabin-filter/ (parametric model), PR #1257."),
+        "gallery": [("s3.jpg", ("爆炸视图：密封条、粗效层、打褶胶线、炭层、封边胶、H13 层、框架与防潮挡水带，每个零件是独立实体。", "Exploded view: seal, pre-filter, pleat-spacer beads, carbon layer, end seals, H13 layer, frame with moisture band — every part its own solid.")),
+                    ("s2.jpg", ("剖切前的整片滤芯（问渠参数化模型）。", "The whole filter before the cut (WenQuest parametric model)."))],
+        "src": ("依据：freecad-ai-parts ADR-0259（多孔介质与风道内流，2026-12-15）、examples/cabin-filter/（参数化模型）、PR #1257；设计说明书与 BOM（2026-12-15，内部文件）。",
+                "Source: freecad-ai-parts ADR-0259 (porous media and duct flow, 2026-12-15), examples/cabin-filter/ (parametric model), PR #1257; design specification and BOM (2026-12-15, internal documents)."),
     },
     {
         "slug": "fea-benchmark", "no": "S2", "model": "fea-rj201", "zoom": 0.95, "legend": True,
@@ -182,6 +191,12 @@ def case_page(c, head, topbar, bi, script):
         legend = ('<div class="legend-bar"></div><span class="legend-lbl" id="lgHi" style="top:14px"></span>'
                   '<span class="legend-lbl" id="lgLo" style="top:calc(46% + 2px)"></span>')
     crumb = (f'<a href="/consulting/">{bi(("工程分析与仿真支持", "Engineering analysis support"))}</a> › {bi(c["name"])}')
+    video_sec = ""
+    if c.get("video"):
+        v, poster, cap = c["video"]
+        video_sec = (f'<section style="padding-bottom:0"><div class="wrap"><figure class="shot">'
+                     f'<video controls preload="none" playsinline poster="/media/cases/{c["slug"]}/{poster}" style="width:100%;aspect-ratio:16/9;background:#0b1317;border-radius:6px">'
+                     f'<source src="/media/cases/{c["slug"]}/{v}" type="video/mp4"></video><figcaption>{bi(cap)}</figcaption></figure></div></section>\n')
     return f"""{head(c['name'][0], c['name'][1], '', False)}<style>{EXTRA_CSS}</style>
 {topbar(crumb, False)}
 <div class="hero"><div class="wrap">
@@ -194,7 +209,7 @@ def case_page(c, head, topbar, bi, script):
   </div>
   <div class="viewer"><canvas id="r3d" aria-label="3D model"></canvas>{legend}<div class="cap">{bi(c["cap"])}</div></div>
 </div></div>
-<section><div class="wrap grid2">
+{video_sec}<section><div class="wrap grid2">
   <div><h2 class="sec-h">{bi(("问题", "The challenge"))}</h2><p>{bi(c["challenge"])}</p></div>
   <div><h2 class="sec-h">{bi(("交付了什么", "What was delivered"))}</h2><div class="box"><ul>{deliver}</ul></div></div>
 </div></section>
