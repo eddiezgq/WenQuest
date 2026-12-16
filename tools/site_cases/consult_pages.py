@@ -97,6 +97,7 @@ CASES = [
     },
     {
         "slug": "fea-benchmark", "no": "S2", "model": "fea-rj201", "zoom": 0.95, "legend": True,
+        "video": ("video.mp4", "s1.jpg", ("一分钟讲清这个样板（AI 配音，字幕烧在画面里）。", "The showcase in one minute (AI voice-over, captions burned in).")),
         "name": ("有限元对标 ANSYS：算对，并说清楚哪里没算准", "FEA benchmarked against ANSYS: right answers, and honest about the rest"),
         "q": ("一根空心轴的应力，什么时候能信、什么时候不该给安全系数？", "When can you trust the stress in a hollow shaft — and when should no safety factor be issued?"),
         "lede": ("问渠有限元（CalculiX 求解）逐行对照 ANSYS Mechanical 的功能做差距表；每个结论都附可信度核查。下面是一根肩关节空心轴的真实运行：最大应力在轴肩尖角处，网格加密时一直在涨，程序判“网格收敛不通过”，不给安全系数，并写明原因和改法。",
@@ -136,6 +137,7 @@ CASES = [
     },
     {
         "slug": "fixture-housing", "no": "S3", "model": "fixture-housing", "zoom": 0.64,
+        "video": ("video.mp4", "s1.jpg", ("一分钟讲清这个样板（AI 配音，字幕烧在画面里）。", "The showcase in one minute (AI voice-over, captions burned in).")),
         "name": ("缝纫机机壳夹具：拼得出，也算得出哪里不够", "Sewing-machine housing fixture: assembled, and honest about what falls short"),
         "q": ("只用目录里的标准件，机壳第一道工序能不能夹住、夹得准？", "Using only catalog modular elements, can the housing's first operation be held — and held accurately?"),
         "lede": ("机壳下件工序 10（铣底面 A、钻铰工艺孔）。程序从零件模型出发选定位点、在孔系底板上拼组合夹具、算夹紧力和装夹变形，六项可行性逐项给结论。这套用公开目录真实件拼出来了，但算下来夹不住、变形超差——结论照实写，并反算出要改多少。",
