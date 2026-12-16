@@ -73,6 +73,32 @@ services:
       interval: 5s
       retries: 20
 
+  # 第 196 轮：数据库这边的兜底清理——每小时把各厂库（wq_factory、wq_demo、wq_c_*）里 1 天以前的明细删掉，
+  # 中枢挂了也照清（12-16 中枢不健康 10 天、清理停了，历史库涨到 110 GB）。表不存在就跳过。
+  db-prune:
+    image: ${FACTORY_PG_IMAGE:-postgres:16-alpine}
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      PGHOST: db
+      PGUSER: wq
+      PGPASSWORD: ${WQ_DB_PASSWORD:?}
+    depends_on:
+      db: { condition: service_healthy }
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          for d in $$(psql -d wq_factory -Atc "select datname from pg_database where datname = 'wq_factory' or datname = 'wq_demo' or datname like 'wq_c_%'"); do
+            for t in bus_message:ts machine_state_log:ts ont_event:ts sim_snapshot:ts ai_run:created_at; do
+              psql -d "$$d" -qAtc "do \$$\$$ begin if to_regclass('$${t%%:*}') is not null then
+                delete from $${t%%:*} where $${t##*:} < now() - interval '1 day'; end if; end \$$\$$;" || echo "清理 $$d.$${t%%:*} 失败"
+            done
+          done
+          echo "$$(date -u +%FT%TZ) 已清理 1 天以前的明细"
+          sleep 3600
+        done
+
   hub:
     <<: *app
     environment:
@@ -92,8 +118,11 @@ services:
       WQ_ERP_API_SECRET: ${WQ_ERP_API_SECRET:-}
       WQ_ERP_OAUTH_SECRET: ${WQ_ERP_OAUTH_SECRET:-}
       WQ_AI_PER_HOUR: ${WQ_AI_PER_HOUR:-30}
-      WQ_HISTORY_DAYS: ${WQ_HISTORY_DAYS:-30}
-      WQ_ONT_EVENT_DAYS: ${WQ_ONT_EVENT_DAYS:-7}        # 第 187 轮：事件明细只留 7 天（原默认 30 天，各厂 2G+）
+      # 第 196 轮（Eddie 12-16“数据存一天”）：明细只留 1 天，写死不读 .env（12-16 历史库涨到 110 GB 撑满硬盘）
+      WQ_HISTORY_DAYS: "1"
+      WQ_ONT_EVENT_DAYS: "1"
+      WQ_SNAPSHOT_DAYS: "1"
+      WQ_AI_RUN_DAYS: "1"
       WQ_LIBRARY_DIR: /library
       WQ_LIBRARY_ORIGINS: https://learn.${SITE_DOMAIN},https://factory.${SITE_DOMAIN}
       WQ_FACTORY_READ_KEY: ${WQ_FACTORY_READ_KEY:-}      # 课程接口只读钥匙（第 4 轮 C2）
@@ -220,8 +249,11 @@ services:
       WQ_ERP_API_SECRET: ${WQ_DEMO_ERP_API_SECRET:-}
       WQ_ERP_OAUTH_SECRET: ${WQ_DEMO_ERP_OAUTH_SECRET:-}
       WQ_AI_PER_HOUR: ${WQ_AI_PER_HOUR:-30}
-      WQ_HISTORY_DAYS: ${WQ_HISTORY_DAYS:-30}
-      WQ_ONT_EVENT_DAYS: ${WQ_ONT_EVENT_DAYS:-7}        # 第 187 轮：事件明细只留 7 天（原默认 30 天，各厂 2G+）
+      # 第 196 轮（Eddie 12-16“数据存一天”）：明细只留 1 天，写死不读 .env（12-16 历史库涨到 110 GB 撑满硬盘）
+      WQ_HISTORY_DAYS: "1"
+      WQ_ONT_EVENT_DAYS: "1"
+      WQ_SNAPSHOT_DAYS: "1"
+      WQ_AI_RUN_DAYS: "1"
       WQ_LIBRARY_DIR: /library
       WQ_LIBRARY_ORIGINS: https://demo.${SITE_DOMAIN}
       WQ_PUBLIC_URL: https://demo.${SITE_DOMAIN}

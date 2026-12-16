@@ -232,8 +232,9 @@ class Hub:
                 last_cal = now
             if now - last_snap > 900:
                 last_snap = now
-                try:
-                    self.db.x("delete from sim_snapshot where ts < now() - interval '30 days'")
+                try:                              # 第 196 轮：保留天数可配（服务器上 1 天），默认仍 30 天
+                    keep = float(os.environ.get("WQ_SNAPSHOT_DAYS", "30"))
+                    self.db.x("delete from sim_snapshot where ts < now() - make_interval(secs => %s)", (keep * 86400,))
                 except Exception:  # noqa: BLE001
                     pass
 
@@ -414,32 +415,40 @@ class Hub:
                 except Exception:  # noqa: BLE001
                     log.exception("AI 巡检出错（%s）", mode)
 
-    _pruned_day = None
+    _pruned_at = 0.0
 
     def _prune(self):
-        """D9：历史库只保留最近 WQ_HISTORY_DAYS 天（0 = 全部保留），每天清理一次。"""
+        """D9：历史库只保留最近 WQ_HISTORY_DAYS 天（0 = 全部保留，可以是小数）。
+        第 196 轮（Eddie 12-16“数据存一天”）：服务器上 1 天；每小时清一次（原来每天一次），删得少、不卡。"""
         days = float(os.environ.get("WQ_HISTORY_DAYS", "0"))
-        today = dt.date.today()
-        if days <= 0 or self._pruned_day == today:
+        if days <= 0 or time.time() - self._pruned_at < 3600:
             return
-        self._pruned_day = today
+        self._pruned_at = time.time()
         try:
             for table in ("bus_message", "machine_state_log"):
-                self.db.x("delete from {} where ts < now() - make_interval(days => %s)".format(table), (int(days),))
-            log.info("历史库已清理 %s 天以前的记录", int(days))
+                self.db.x("delete from {} where ts < now() - make_interval(secs => %s)".format(table), (days * 86400,))
+            log.info("历史库已清理 %s 天以前的记录", days)
         except Exception:  # noqa: BLE001
             log.exception("清理历史库失败")
 
-    _ont_pruned_day = None
+    _ont_pruned_at = 0.0
 
     def _prune_ont_events(self):
         """第 173 轮：本体事件明细只留 WQ_ONT_EVENT_DAYS 天（默认 30；更早的已汇总在 ont_metric_daily）。
-        每天一次，在 UTC 6–10 点（美东夜里 1–5 点，避开 3:30 的备份）另开线程分批删：按主键找到截止处，每批 2 万条。"""
+        保留超过 1 天时每天一次、在 UTC 6–10 点（美东夜里 1–5 点，避开 3:30 的备份）删；第 196 轮服务器上只留 1 天，
+        改为每小时删一次（每次只有一小时的量）。都另开线程分批删：按主键找到截止处，每批 2 万条。"""
         days = float(os.environ.get("WQ_ONT_EVENT_DAYS", "30"))
         now = dt.datetime.now(dt.timezone.utc)
-        if days <= 0 or self._ont_pruned_day == now.date() or not (6 <= now.hour < 10):
+        if days <= 0:
             return
-        self._ont_pruned_day = now.date()
+        if days > 1:
+            if self._ont_pruned_at and dt.datetime.fromtimestamp(self._ont_pruned_at, dt.timezone.utc).date() == now.date():
+                return
+            if not (6 <= now.hour < 10):
+                return
+        elif time.time() - self._ont_pruned_at < 3600:
+            return
+        self._ont_pruned_at = time.time()
         from hub.db import prune_ont_events
         threading.Thread(target=prune_ont_events, args=(self.db, days), daemon=True, name="ont-prune").start()
 

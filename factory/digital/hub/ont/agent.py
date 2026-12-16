@@ -11,6 +11,7 @@
 - 教学模式：对学生只提示方向、不代做，不起草动作和订单；老师看到的是完整回答。"""
 import datetime as dt
 import json
+import os
 import logging
 import re
 import time
@@ -45,7 +46,7 @@ create table if not exists ai_run (
 );
 create index if not exists ai_run_ts on ai_run (mode, created_at);
 """
-KEEP_DAYS = 180
+KEEP_DAYS = float(os.environ.get("WQ_AI_RUN_DAYS", "180"))      # 第 196 轮：服务器上 1 天
 
 NUM = re.compile(r"(?<![A-Za-z\-\d])\d[\d,]*(?:\.\d+)?")
 REF = re.compile(r"\[(\d{1,3})\]")
@@ -2087,4 +2088,4 @@ def runs(db, mode, user=None, only_bad=False, kind=None, limit=200):
 
 
 def prune(db):
-    db.x("delete from ai_run where created_at < now() - make_interval(days => %s)", (KEEP_DAYS,))
+    db.x("delete from ai_run where created_at < now() - make_interval(secs => %s)", (KEEP_DAYS * 86400,))

@@ -102,7 +102,7 @@ def services(c, ci_ports=None, classes=None):
         WQ_NODERED_URL="", WQ_ERPNEXT_API="http://erp-frontend-c-%s:8080" % cid,
         WQ_ERP_API_KEY="${%s:-}" % env_key(cid, "ERP_API_KEY"), WQ_ERP_API_SECRET="${%s:-}" % env_key(cid, "ERP_API_SECRET"),
         WQ_ERP_OAUTH_SECRET="${%s:-}" % env_key(cid, "ERP_OAUTH_SECRET"),
-        WQ_AI_PER_HOUR="${WQ_AI_PER_HOUR:-30}", WQ_HISTORY_DAYS="${WQ_HISTORY_DAYS:-30}", WQ_ONT_EVENT_DAYS="${WQ_ONT_EVENT_DAYS:-7}", WQ_LIBRARY_DIR="/library",
+        WQ_AI_PER_HOUR="${WQ_AI_PER_HOUR:-30}", WQ_HISTORY_DAYS="1", WQ_ONT_EVENT_DAYS="1", WQ_SNAPSHOT_DAYS="1", WQ_AI_RUN_DAYS="1", WQ_LIBRARY_DIR="/library",
         WQ_LIBRARY_ORIGINS="https://%s.factory.${SITE_DOMAIN}" % cid, WQ_PUBLIC_URL="https://%s.factory.${SITE_DOMAIN}" % cid,
         WQ_CLAUDE_KEY="${WQ_CLAUDE_KEY:-}", WQ_CLAUDE_MODEL="${WQ_CLAUDE_MODEL:-claude-sonnet-5}",
         WQ_DEEPSEEK_KEY="${WQ_DEEPSEEK_KEY:-}", WQ_DEEPSEEK_MODEL="${WQ_DEEPSEEK_MODEL:-deepseek-chat}",
