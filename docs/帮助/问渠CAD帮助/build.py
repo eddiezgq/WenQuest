@@ -59,6 +59,7 @@ LESSONS = [
     ("九 专业模块", 28, "模具：收缩、分型、型芯型腔、侧抽；填充分析（预览）", "方块的型芯型腔（体积守恒）", "l28"),
     ("九 专业模块", 29, "问渠工具：电子、贴片、轴承、凸轮（本机运行）", "深沟球轴承建模；圆柱凸轮建模；CTRL-LS 资料包检查", "l29"),
     ("十 质量", 30, "检验特性：检验气泡、特性清单（JSON / QIF / PDF）、推送质量服务器、取回首件结果", "定位销图编气泡、改图、推送、看结果", "l30"),
+    ("十 质量", 31, "问渠 CAM 推送质量服务器：放行程序、工序表与特性对应、换刀开首件、在机测量结果进 SPC；刀补提议怎么走", "测头检测块（例子 08）推送、换刀、读测头结果", "l31"),
 ]
 
 # 英文课表（美国版中英双语，11-19 Eddie 定；顺序、录屏同 LESSONS）
@@ -93,12 +94,13 @@ LESSONS_EN = [
     ("9 Specialist modules", "Mold tools: shrinkage, parting, core and cavity, side cores; fill analysis (preview)", "Core and cavity of a block (volume conservation)"),
     ("9 Specialist modules", "WenQuest Tools: Electronics, PCBA, Bearing, Cam (running on this computer)", "Model a deep-groove ball bearing; a barrel cam; check the CTRL-LS board pack"),
     ("10 Quality", "Inspection characteristics: inspection balloons, characteristic lists (JSON / QIF / PDF), sending to the quality server, first article results", "Balloon the locating-pin drawing, change it, send it, read the results"),
+    ("10 Quality", "WenQuest CAM to the quality server: released programs, the operations table and characteristic ties, first pieces after a tool change, on-machine probe results into SPC; how offset proposals work", "Probe block (example 08): send, change a tool, read probe results"),
 ]
 
-FILES = ["00-course"] + [f"l{n:02d}" for n in range(1, 31)] + ["appA-install"]
+FILES = ["00-course"] + [f"l{n:02d}" for n in range(1, 32)] + ["appA-install"]
 FILES_EN = FILES   # 第 21 课英文版 11-23 录好（AI 工作台 59aa749）；第 22–29 课中英同一批写（第二版）
-EDITION = dict(title="问渠 CAD · 帮助与培训课程", short="帮助与培训课程（第二版：第 1–30 课）", other=("English", "en/"), files=FILES)
-EDITION_EN = dict(title="WenQuest CAD · Help and training course", short="Help and training course (2nd edition: lessons 1–30)",
+EDITION = dict(title="问渠 CAD · 帮助与培训课程", short="帮助与培训课程（第二版：第 1–31 课）", other=("English", "en/"), files=FILES)
+EDITION_EN = dict(title="WenQuest CAD · Help and training course", short="Help and training course (2nd edition: lessons 1–31)",
                   other=("中文", "../"), files=FILES_EN)
 
 

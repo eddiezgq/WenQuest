@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.783 --> 00:00:11.432
+The new program runs. The probing line is G65 P9814 D20.0 H0.05 W2. — W2. makes the Renishaw print macro print each part's result to the machine's output device
+
+00:00:11.432 --> 00:00:20.557
+The printout (a demo file, three parts; full text and download in the lesson): per part COMPONENT NO, FEATURE NO 1, the measured SIZE D20
+
+00:00:20.557 --> 00:00:32.557
+Double-click the job: Read probe results…, pick the file
+
+00:00:35.614 --> 00:00:47.614
+Lot L-1218 (optional)
+
+00:00:50.013 --> 00:01:02.013
+One message per part goes to quality: the (CHAR 1) before that line says printed feature 1 is drawing characteristic 1. The verdict is made on the quality server
+
+00:01:07.423 --> 00:01:19.956
+On-machine probe results to confirm: three parts, the measured value of characteristic 1, Ø20. The limits 19.95–20.05 and the verdict come from the platform's program and the accepted list
+
+00:01:19.956 --> 00:01:30.023
+No probe uncertainty was given, so it is judged on the limits and says so. Quality confirms each part; only confirmed results count for SPC and offsets
+
+00:01:35.227 --> 00:01:40.560
+Quality → SPC, WQ-PB-1 — 1 (on-machine probe): the three points are on the chart

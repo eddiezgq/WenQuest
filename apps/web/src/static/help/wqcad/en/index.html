@@ -112,7 +112,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <body>
 <button class="hamb" onclick="document.querySelector('aside').classList.toggle('open')">☰ Contents</button>
 <aside>
-  <div class="brand"><b>WenQuest CAD</b><small>Help and training course (2nd edition: lessons 1–30)</small></div>
+  <div class="brand"><b>WenQuest CAD</b><small>Help and training course (2nd edition: lessons 1–31)</small></div>
   <input class="find" placeholder="Search help…" oninput="findIn(this.value)">
   <nav><a href="#course" data-s="course"><span class="n">00</span>How to use this course</a>
 <a class="sub" href="#course-1" data-s="course">This course</a>
@@ -411,6 +411,16 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <a class="sub" href="#l30-server" data-s="l30">Follow along 2: send to the quality server, read the results back</a>
 <a class="sub" href="#l30-self" data-s="l30">On your own</a>
 <a class="sub" href="#l30-quiz" data-s="l30">Quiz</a>
+<a href="#l31" data-s="l31"><span class="n">31</span>Lesson 31 WenQuest CAM to the quality server: programs, operations table, first pieces, on-machine probing</a>
+<a class="sub" href="#l31-goal" data-s="l31">What you will be able to do</a>
+<a class="sub" href="#l31-what" data-s="l31">What is sent, and who decides</a>
+<a class="sub" href="#l31-where" data-s="l31">In WenQuest CAM</a>
+<a class="sub" href="#l31-do" data-s="l31">Follow along 1: send the program and operations table, change a tool</a>
+<a class="sub" href="#l31-probe" data-s="l31">Follow along 2: on-machine probe results into quality and SPC</a>
+<a class="sub" href="#l31-offset" data-s="l31">Offset proposals (not recorded in this lesson)</a>
+<a class="sub" href="#l31-limits" data-s="l31">Limits today</a>
+<a class="sub" href="#l31-self" data-s="l31">Try it yourself</a>
+<a class="sub" href="#l31-quiz" data-s="l31">Quiz</a>
 <a href="#appA" data-s="appA"><span class="n">A</span>Appendix A Installing WenQuest CAD</a>
 <a class="sub" href="#appA-dl" data-s="appA">Download and licence</a>
 <a class="sub" href="#appA-install" data-s="appA">Install</a>
@@ -426,7 +436,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <p>WenQuest CAD is built on the open-source FreeCAD 1.1: the geometry kernel carries 29 fixes, and the interface is the <strong>WenQuest ribbon</strong> — a row of tabs across the top (Features, Sketch, Sheet Metal, Weldments, Surfaces, Evaluate…) whose buttons are named and laid out the SolidWorks way, so SolidWorks users find things where they expect them. All of FreeCAD's menus, toolbars and workbenches are still there, so FreeCAD users can keep working as before.</p>
 <figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-intro-en.jpg"><source src="../media/wqcad-intro-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-intro-en.vtt"></video><figcaption>▶ Overview: a piece of lessons 1 to 21 — the window, sketch constraints, patterns, surfaces, multibody dynamics, drawings, FEA, AI part design (about 3.5 minutes, subtitles only; recorded before the ribbon existed)</figcaption></figure>
 <ul>
-<li><b>10 modules, 30 lessons + appendix</b>: Getting started, Sketching, Part modelling, Curves and surfaces, Assembly, Drawings, Advanced, AI, Specialist modules, Quality. About 36–41 hours.</li>
+<li><b>10 modules, 31 lessons + appendix</b>: Getting started, Sketching, Part modelling, Curves and surfaces, Assembly, Drawings, Advanced, AI, Specialist modules, Quality. About 37–42 hours.</li>
 <li><b>One running project</b>: each lesson makes a real part of the WQ-LS lockstitch machine, with dimensions taken from the WQ-LS design, so your result can be checked against the real one; every lesson comes with an answer model.</li>
 <li><b>Each lesson</b>: what you will be able to do → explanation → in the WenQuest ribbon (which tab and button each command is on) → follow along → on your own → 3 quiz questions.</li>
 <li><b>Two ways to use it</b>: work through it in order, or search (top left) by feature — it is also the help for WenQuest CAD.</li>
@@ -435,9 +445,9 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 <h3 id="course-rb">How ribbon locations are written</h3>
 <p>The text writes <span class="rb">Features › Fillet › Variable Size Fillet</span>, meaning: click the Features tab → find the Fillet button → click the small arrow next to it → choose Variable Size Fillet. The words in these grey labels are exactly what WenQuest CAD shows (a program checks every one of them when the help is built). If you cannot remember the tab, type the name into the search box at the top right of the ribbon (English, Chinese, the SolidWorks name and the FreeCAD name all work).</p>
 <h3 id="course-3">Lessons</h3>
-<table class="plan"><thead><tr><th>Module</th><th>Lesson</th><th>Contents</th><th>What you make (WQ-LS part)</th><th>Status</th></tr></thead><tbody><tr><td>1 Getting started</td><td><a href="#l01">Lesson 1</a></td><td>The window: the WenQuest ribbon (tabs, buttons, command search), design tree, properties, report view; mouse navigation; views, selection and the selection filter; preferences and units</td><td>Open the WQ-LS machine and look around</td><td>Online</td></tr><tr><td>1 Getting started</td><td><a href="#l02">Lesson 2</a></td><td>Files and data: new, save, undo; import/export STEP / STL / DXF; objects and dependencies</td><td>Export a part for someone else</td><td>Online</td></tr><tr><td>2 Sketching</td><td><a href="#l03">Lesson 3</a></td><td>Sketching basics: line, circle, arc, rectangle, polyline; construction geometry</td><td>Presser-bar collar; needle-clamp outline</td><td>Online</td></tr><tr><td>2 Sketching</td><td><a href="#l04">Lesson 4</a></td><td>Constraints: geometric, dimensional, fully constrained, finding over-constraints</td><td>Needle clamp (fully constrained)</td><td>Online</td></tr><tr><td>2 Sketching</td><td><a href="#l05">Lesson 5</a></td><td>Sketch techniques: mirror, array, trim/extend, external geometry, expressions; spreadsheet-driven sizes</td><td>Crank outline (spreadsheet driven)</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l06">Lesson 6</a></td><td>Pad, pocket, revolve, groove, hole (threaded holes)</td><td>Needle bar, crank pin</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l07">Lesson 7</a></td><td>Chamfer, fillet, draft, thickness</td><td>Needle-bar chamfers; bobbin case (thickness)</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l08">Lesson 8</a></td><td>Sweep, loft, helix</td><td>Presser spring (helix), check spring (sweep)</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l09">Lesson 9</a></td><td>Patterns, mirror, multi-transform</td><td>Handwheel (holes, grip grooves); needle-bar groove</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l10">Lesson 10</a></td><td>Datum planes and axes, attachment; parametric design</td><td>Needle-bar link (change one, all follow)</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l11">Lesson 11</a></td><td>Part workbench: primitives, Booleans, offset, sections</td><td>Feed eccentric</td><td>Online</td></tr><tr><td>4 Curves & surfaces</td><td><a href="#l12">Lesson 12</a></td><td>Curves: B-splines, helices, projection, intersections</td><td>Characteristic curves of the head (reverse-engineered from the mesh)</td><td>Online</td></tr><tr><td>4 Curves & surfaces</td><td><a href="#l13">Lesson 13</a></td><td>Surfaces: filling, sweep, loft, extend, trim; G0/G1/G2 continuity</td><td>Trimming and blends on the head</td><td>Online</td></tr><tr><td>4 Curves & surfaces</td><td><a href="#l14">Lesson 14</a></td><td>Surfaces to solids: sew, make solid, thicken; check geometry</td><td>The head shell hollowed into a casting</td><td>Online</td></tr><tr><td>5 Assembly</td><td><a href="#l15">Lesson 15</a></td><td>Assembly workbench: insert parts, ground, joints, degrees of freedom</td><td>Needle-bar mechanism (slider-crank)</td><td>Online</td></tr><tr><td>5 Assembly</td><td><a href="#l16">Lesson 16</a></td><td>Motion and checks: drive joints, measure, interference, exploded views</td><td>Needle-bar mechanism through one turn; stroke</td><td>Online</td></tr><tr><td>6 Drawings</td><td><a href="#l17">Lesson 17</a></td><td>TechDraw: templates, projections, sections, details, dimensions</td><td>Needle-bar part drawing</td><td>Online</td></tr><tr><td>6 Drawings</td><td><a href="#l18">Lesson 18</a></td><td>Tolerances and notes, bill of materials, PDF / DXF export</td><td>Tolerances on the needle-bar drawing; needle-bar mechanism assembly drawing</td><td>Online</td></tr><tr><td>7 Advanced</td><td><a href="#l19">Lesson 19</a></td><td>FEA with WenQuest FEA (hand-built FEM analysis, compute and check, report)</td><td>Needle-bar crank stress at 5000 rpm</td><td>Online</td></tr><tr><td>7 Advanced</td><td><a href="#l20">Lesson 20</a></td><td>What is different in WenQuest CAD: the 29 patches</td><td>Official FreeCAD versus WenQuest CAD</td><td>Online</td></tr><tr><td>8 AI</td><td><a href="#l21">Lesson 21</a></td><td>AI workbench: part selection and checks, company parts library, AI part design</td><td>Joint selection and checks; demo company library; replay the upper-shaft design</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l22">Lesson 22</a></td><td>Sheet metal: flanges, miter flange, jog, convert a solid; K-factor, bend table, flat pattern; flat-pattern drawing and DXF; forming tools</td><td>Unfold an L bracket; a miter-flange box</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l23">Lesson 23</a></td><td>Weldments: structural members, miter / butt corners, trim and extend, weld beads, cut lists</td><td>An RHS frame and its cut list</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l24">Lesson 24</a></td><td>Rendering: appearances, scenes, photo-real images, turntables</td><td>A product shot of the WQ-LS machine</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l25">Lesson 25</a></td><td>PDM: vaults, check-out / check-in, versions, approval, revisions, data cards</td><td>Put the needle bar through approval</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l26">Lesson 26</a></td><td>Electrical: connection points, harness routes, auto-routing from a wire list, bend and clash checks, flattened drawings</td><td>A branched harness between three connectors</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l27">Lesson 27</a></td><td>Piping: rigid pipe (elbows, tees, flanges), bent tube YBC, cut lists, spool drawings</td><td>Cut lengths for an L-shaped spool</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l28">Lesson 28</a></td><td>Mold tools: shrinkage, parting, core and cavity, side cores; fill analysis (preview)</td><td>Core and cavity of a block (volume conservation)</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l29">Lesson 29</a></td><td>WenQuest Tools: Electronics, PCBA, Bearing, Cam (running on this computer)</td><td>Model a deep-groove ball bearing; a barrel cam; check the CTRL-LS board pack</td><td>Online</td></tr><tr><td>10 Quality</td><td><a href="#l30">Lesson 30</a></td><td>Inspection characteristics: inspection balloons, characteristic lists (JSON / QIF / PDF), sending to the quality server, first article results</td><td>Balloon the locating-pin drawing, change it, send it, read the results</td><td>Online</td></tr></tbody></table>
+<table class="plan"><thead><tr><th>Module</th><th>Lesson</th><th>Contents</th><th>What you make (WQ-LS part)</th><th>Status</th></tr></thead><tbody><tr><td>1 Getting started</td><td><a href="#l01">Lesson 1</a></td><td>The window: the WenQuest ribbon (tabs, buttons, command search), design tree, properties, report view; mouse navigation; views, selection and the selection filter; preferences and units</td><td>Open the WQ-LS machine and look around</td><td>Online</td></tr><tr><td>1 Getting started</td><td><a href="#l02">Lesson 2</a></td><td>Files and data: new, save, undo; import/export STEP / STL / DXF; objects and dependencies</td><td>Export a part for someone else</td><td>Online</td></tr><tr><td>2 Sketching</td><td><a href="#l03">Lesson 3</a></td><td>Sketching basics: line, circle, arc, rectangle, polyline; construction geometry</td><td>Presser-bar collar; needle-clamp outline</td><td>Online</td></tr><tr><td>2 Sketching</td><td><a href="#l04">Lesson 4</a></td><td>Constraints: geometric, dimensional, fully constrained, finding over-constraints</td><td>Needle clamp (fully constrained)</td><td>Online</td></tr><tr><td>2 Sketching</td><td><a href="#l05">Lesson 5</a></td><td>Sketch techniques: mirror, array, trim/extend, external geometry, expressions; spreadsheet-driven sizes</td><td>Crank outline (spreadsheet driven)</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l06">Lesson 6</a></td><td>Pad, pocket, revolve, groove, hole (threaded holes)</td><td>Needle bar, crank pin</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l07">Lesson 7</a></td><td>Chamfer, fillet, draft, thickness</td><td>Needle-bar chamfers; bobbin case (thickness)</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l08">Lesson 8</a></td><td>Sweep, loft, helix</td><td>Presser spring (helix), check spring (sweep)</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l09">Lesson 9</a></td><td>Patterns, mirror, multi-transform</td><td>Handwheel (holes, grip grooves); needle-bar groove</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l10">Lesson 10</a></td><td>Datum planes and axes, attachment; parametric design</td><td>Needle-bar link (change one, all follow)</td><td>Online</td></tr><tr><td>3 Part modelling</td><td><a href="#l11">Lesson 11</a></td><td>Part workbench: primitives, Booleans, offset, sections</td><td>Feed eccentric</td><td>Online</td></tr><tr><td>4 Curves & surfaces</td><td><a href="#l12">Lesson 12</a></td><td>Curves: B-splines, helices, projection, intersections</td><td>Characteristic curves of the head (reverse-engineered from the mesh)</td><td>Online</td></tr><tr><td>4 Curves & surfaces</td><td><a href="#l13">Lesson 13</a></td><td>Surfaces: filling, sweep, loft, extend, trim; G0/G1/G2 continuity</td><td>Trimming and blends on the head</td><td>Online</td></tr><tr><td>4 Curves & surfaces</td><td><a href="#l14">Lesson 14</a></td><td>Surfaces to solids: sew, make solid, thicken; check geometry</td><td>The head shell hollowed into a casting</td><td>Online</td></tr><tr><td>5 Assembly</td><td><a href="#l15">Lesson 15</a></td><td>Assembly workbench: insert parts, ground, joints, degrees of freedom</td><td>Needle-bar mechanism (slider-crank)</td><td>Online</td></tr><tr><td>5 Assembly</td><td><a href="#l16">Lesson 16</a></td><td>Motion and checks: drive joints, measure, interference, exploded views</td><td>Needle-bar mechanism through one turn; stroke</td><td>Online</td></tr><tr><td>6 Drawings</td><td><a href="#l17">Lesson 17</a></td><td>TechDraw: templates, projections, sections, details, dimensions</td><td>Needle-bar part drawing</td><td>Online</td></tr><tr><td>6 Drawings</td><td><a href="#l18">Lesson 18</a></td><td>Tolerances and notes, bill of materials, PDF / DXF export</td><td>Tolerances on the needle-bar drawing; needle-bar mechanism assembly drawing</td><td>Online</td></tr><tr><td>7 Advanced</td><td><a href="#l19">Lesson 19</a></td><td>FEA with WenQuest FEA (hand-built FEM analysis, compute and check, report)</td><td>Needle-bar crank stress at 5000 rpm</td><td>Online</td></tr><tr><td>7 Advanced</td><td><a href="#l20">Lesson 20</a></td><td>What is different in WenQuest CAD: the 29 patches</td><td>Official FreeCAD versus WenQuest CAD</td><td>Online</td></tr><tr><td>8 AI</td><td><a href="#l21">Lesson 21</a></td><td>AI workbench: part selection and checks, company parts library, AI part design</td><td>Joint selection and checks; demo company library; replay the upper-shaft design</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l22">Lesson 22</a></td><td>Sheet metal: flanges, miter flange, jog, convert a solid; K-factor, bend table, flat pattern; flat-pattern drawing and DXF; forming tools</td><td>Unfold an L bracket; a miter-flange box</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l23">Lesson 23</a></td><td>Weldments: structural members, miter / butt corners, trim and extend, weld beads, cut lists</td><td>An RHS frame and its cut list</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l24">Lesson 24</a></td><td>Rendering: appearances, scenes, photo-real images, turntables</td><td>A product shot of the WQ-LS machine</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l25">Lesson 25</a></td><td>PDM: vaults, check-out / check-in, versions, approval, revisions, data cards</td><td>Put the needle bar through approval</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l26">Lesson 26</a></td><td>Electrical: connection points, harness routes, auto-routing from a wire list, bend and clash checks, flattened drawings</td><td>A branched harness between three connectors</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l27">Lesson 27</a></td><td>Piping: rigid pipe (elbows, tees, flanges), bent tube YBC, cut lists, spool drawings</td><td>Cut lengths for an L-shaped spool</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l28">Lesson 28</a></td><td>Mold tools: shrinkage, parting, core and cavity, side cores; fill analysis (preview)</td><td>Core and cavity of a block (volume conservation)</td><td>Online</td></tr><tr><td>9 Specialist modules</td><td><a href="#l29">Lesson 29</a></td><td>WenQuest Tools: Electronics, PCBA, Bearing, Cam (running on this computer)</td><td>Model a deep-groove ball bearing; a barrel cam; check the CTRL-LS board pack</td><td>Online</td></tr><tr><td>10 Quality</td><td><a href="#l30">Lesson 30</a></td><td>Inspection characteristics: inspection balloons, characteristic lists (JSON / QIF / PDF), sending to the quality server, first article results</td><td>Balloon the locating-pin drawing, change it, send it, read the results</td><td>Online</td></tr><tr><td>10 Quality</td><td><a href="#l31">Lesson 31</a></td><td>WenQuest CAM to the quality server: released programs, the operations table and characteristic ties, first pieces after a tool change, on-machine probe results into SPC; how offset proposals work</td><td>Probe block (example 08): send, change a tool, read probe results</td><td>Online</td></tr></tbody></table>
 
-<p>Lessons 22–29 (Specialist modules) and 30 (Quality) were added in December 2026, each with two recordings (real clicks on the ribbon; every number checked against a hand calculation); the models from “Follow along” can be downloaded to compare.</p>
+<p>Lessons 22–29 (Specialist modules) and 30–31 (Quality) were added in December 2026, each with two recordings (real clicks on the ribbon; every number checked against a hand calculation); the models from “Follow along” can be downloaded to compare.</p>
 <h3 id="course-4">How the recordings are made</h3>
 <p>Every recording is the real software at work, English interface: where the mouse clicks and what is typed, the software really does — sketches, constraints and pads are all computed by the software itself.</p>
 <p><strong>Note: the recordings of lessons 2–21 were made in November 2026, before the WenQuest ribbon existed</strong> (lesson 1 has been re-recorded with the ribbon), so they show FreeCAD's original menus and toolbars. The steps are the same; where a button is, go by the grey labels in the text. Each “New” section of lessons 2–19 now has a recording made in December 2026 with the ribbon (real clicks on the ribbon; every number in it checked against a hand calculation). Lessons 1–19 were recorded with the official FreeCAD 1.1.4 on a cloud computer, with the WenQuest CAD branding and the same AI workbench; from lesson 20 the recordings use WenQuest CAD with its kernel patches (Linux build).</p>
@@ -4267,6 +4277,157 @@ tube,T12,12.0,1.0,steel,7850,,,,,,24.0,30.0,practice
 <div class="quiz" data-ok="c"><p class="q">Does a boxed basic dimension get an inspection balloon?</p><div class="opts"><button type="button" data-k="a">A. Yes, first</button><button type="button" data-k="b">B. Yes, last</button><button type="button" data-k="c">C. No: it only locates a position tolerance and is not inspected itself</button><button type="button" data-k="d">D. Depends on the view</button></div><p class="why" hidden>A basic dimension has no tolerance and is not inspected on its own; the position tolerance is the characteristic.</p></div>
 <div class="quiz" data-ok="b"><p class="q">The drawing has numbers 1–8. Number 1 is deleted and a dimension added; after numbering again, what is the new one?</p><div class="opts"><button type="button" data-k="a">A. 1</button><button type="button" data-k="b">B. 9</button><button type="button" data-k="c">C. 8</button><button type="button" data-k="d">D. Everything is renumbered</button></div><p class="why" hidden>Numbers once given never change and deleted ones are not reused; the new one follows the largest (8), so it is 9.</p></div>
 <div class="quiz" data-ok="c"><p class="q">Who works out the limits of ⌀8 h7?</p><div class="opts"><button type="button" data-k="a">A. WenQuest CAD</button><button type="button" data-k="b">B. The inspector by hand</button><button type="button" data-k="c">C. The quality server&#x27;s program (per ISO 286)</button><button type="button" data-k="d">D. AI</button></div><p class="why" hidden>WenQuest CAD only reads the annotations and shows results; limits and pass / fail come from the quality server&#x27;s deterministic program: 7.985–8.000.</p></div></section>
+<section id="l31"><h2><span class="n">31</span>Lesson 31 WenQuest CAM to the quality server: programs, operations table, first pieces, on-machine probing</h2><p class="lead">You will be able to send a released program and its operations table from WenQuest CAM to the quality server, where quality approves it as the controlled version; have a first piece opened automatically after a tool or program change; read the results printed by the machine's probe and pass them to quality to confirm and chart in SPC. The lesson also explains how offset proposals work and why this example does not show one. About 1 hour.</p><h3 id="l31-goal">What you will be able to do</h3>
+<ul>
+<li>Say who decides each of the four things sent to the quality server: the program, the operations table and characteristic ties, offset proposals, on-machine probe results.</li>
+<li>In WenQuest CAM, give the item, the shop operation number, the characteristic ties, each operation's features and the probe's balloon numbers, then <b>Send to quality server…</b>.</li>
+<li>Change a tool and send again, see the first piece open, and release it on the quality platform.</li>
+<li><b>Read probe results…</b> from the file printed by the Renishaw print macro, pass them to quality to confirm, and see the points in SPC.</li>
+</ul>
+
+<h3 id="l31-what">What is sent, and who decides</h3>
+<p>WenQuest CAM only <strong>sends</strong>; whether anything counts is decided by people and programs on the quality platform:</p>
+<table>
+<thead>
+<tr>
+<th>Sent</th>
+<th>Written by</th>
+<th>Decided by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The released program (number, hash, full text)</td>
+<td>Worked out by WenQuest CAM</td>
+<td>Becomes the <strong>controlled version</strong> only when a quality person approves it with a password; a program read back from the machine that differs by one character may not run</td>
+</tr>
+<tr>
+<td>Operations table and characteristic ties (which operation and tool make which drawing characteristic)</td>
+<td><strong>A person</strong>: item, operation number, feature names, ties — WenQuest does not guess</td>
+<td>The platform checks them against the accepted characteristic list and flags what does not match</td>
+</tr>
+<tr>
+<td>First pieces (tool, program or fixture change)</td>
+<td>WenQuest CAM, by comparing with the last send</td>
+<td>Until quality releases the first piece, no good parts can be reported for that operation</td>
+</tr>
+<tr>
+<td>On-machine probe results (measured values printed by the probe)</td>
+<td>Printed by the machine; WenQuest CAM ties them to characteristics by the balloon numbers in the program</td>
+<td>Limits and pass / fail are worked out by the quality server's program; only results a quality person confirms count for SPC and as a basis for offsets</td>
+</tr>
+<tr>
+<td>Offset proposals</td>
+<td>Drafted by WenQuest CAM from confirmed measurements, with six checks</td>
+<td>Approved by a quality person (a failed check cannot be approved; unknown ones need a reason); a person changes the machine, WenQuest CAM never writes to it</td>
+</tr>
+</tbody>
+</table>
+<p>The address and token are the “Quality Server” setting from lesson 30 (shared by WenQuest CAD and WenQuest CAM). Make the token in the platform's Integration centre with the permission “问渠 CAM: send released programs for approval, check a program at the machine” (cam:send).</p>
+<h3 id="l31-where">In WenQuest CAM</h3>
+<table>
+<thead>
+<tr>
+<th>To do</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Item</td>
+<td>Job property Item</td>
+</tr>
+<tr>
+<td>Shop operation number (one per program, comma separated)</td>
+<td>Job property Quality Ops</td>
+</tr>
+<tr>
+<td>Characteristic ties, one per line “balloon: feature, feature”</td>
+<td>Job property Quality Chars: click “…” next to the value and type one per line</td>
+</tr>
+<tr>
+<td>Which feature an operation makes</td>
+<td>Operation property Quality Features</td>
+</tr>
+<tr>
+<td>Which characteristic a probe measurement belongs to</td>
+<td>Probing operation panel, Measure tab: Balloon numbers (inspect only)</td>
+</tr>
+<tr>
+<td>Send programs and the operations table, open first pieces</td>
+<td>Job panel <b>Send to quality server…</b></td>
+</tr>
+<tr>
+<td>Read what the probe printed</td>
+<td>Job panel <b>Read probe results…</b></td>
+</tr>
+<tr>
+<td>Offsets</td>
+<td>Job panel <b>Offset proposal…</b><b>Approved offsets…</b></td>
+</tr>
+</tbody>
+</table>
+<h3 id="l31-do">Follow along 1: send the program and operations table, change a tool</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l31a-en.jpg"><source src="../media/wqcad-l31a-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l31a-en.vtt"></video><figcaption>▶ Recording: example 08 gets its item, operation number, ties, feature and balloon → calculate and check → send → the quality platform approves the program and shows the operations table → the pocket switches to a Ø6 end mill T17 and is sent again → the platform approves the new version and releases the first pieces (about 3½ minutes)</figcaption></figure>
+<p>The quality platform in the recording is a WenQuest Ops demo company on the same computer (fictional). The characteristic list of WQ-PB-1 was made and accepted off camera: <b>1</b> bore Ø20 ±0.05, <b>2</b> pocket depth 6 ±0.1. Download to compare: <a href="../media/wqcad-l31-probe-block-en.FCStd" download>the job (wqcad-l31-probe-block-en.FCStd)</a>, <a href="../media/wqcad-l31-O6001-en.nc" download>the released program O6001 after the tool change (.nc)</a>.</p>
+<p>Example 08, probing: an 80 × 60 × 30 block with a Ø20 flat-bottom bore 15 deep (helical-milled with a Ø10 end mill) and a 20 × 30 × 6 pocket beside it; the probe only measures the bore (tolerance 0.05).</p>
+<ol class="steps">
+<li>Open example 08 in WenQuest CAM (menu WenQuest CAM → Open example…). Select the job and in the properties: Item = <code>WQ-PB-1</code>; Quality Ops = <code>30</code>; Quality Chars, click “…”, one line <code>1: bore20</code> (drawing characteristic 1 is made by the feature named bore20).</li>
+<li>Select “Helical hole milling Ø20”: Quality Features = <code>bore20</code>.</li>
+<li>Double-click “Probing”, Measure tab, Balloon numbers (inspect only) = <code>1</code>, OK. In the program this becomes <code>(CHAR 1)</code> followed by <code>G65 P9814 D20.0 H0.05 W2.</code> — W2. makes the print macro print the result.</li>
+<li>Double-click the job, <b>Calculate and check</b>, then <b>Send to quality server…</b>. The box lists what will be sent: <code>WQ-PB-1 O6001 ac66cbb8820d60bc · 1259 lines</code> (the first 16 characters of the hash; every program differs, go by your own box) and <code>WQ-PB-1 operations table: 1 operation(s) · 3 steps · characteristics tied 1 / 1</code>. Yes; the status reads that it was sent and waits for quality.</li>
+<li>On the quality platform, Quality → CAM programs: O6001 is waiting for approval with the same hash. The quality engineer approves it with a password. Further down, “Operations and tools per characteristic”: 1 (bore20) is made in operation 30 by T1; the accepted list also has 2, the pocket depth, which CAM did not tie, so it is flagged “on the list but not sent: 2” — exactly what a person needs to fill in.</li>
+<li>Change the tool: double-click “Pocket milling”, Tool tab, pick EM6 (Ø6 three-flute end mill, example tool library, fictional), tool number 17; Cutting data tab, from this tool's catalogue: vc 120, feed per tooth 0.03; OK.</li>
+<li><b>Calculate and check</b>: the new tool brings 3 unknowns (both tools' widths of cut beyond the catalogue, no tool length for T17). Read each, tick it, <b>Confirm ticked unknowns and recalculate</b>.</li>
+<li><b>Send to quality server…</b>: the box has two more lines — <code>Operation 30 needs a first piece: tool change: added T17 EM6</code> and <code>… program changed: ac66cbb8820d60bc → 51b8f63f71c936b1</code>. Yes.</li>
+<li>On the platform: approve the new program first (51b8f63f71c936b1 · 1302 lines; the old one becomes “Superseded”). Under “First pieces to check” there are two entries; the first piece measured good, so First piece passed releases them (a fail stays open: make another). Until then no good parts can be reported for this operation.</li>
+</ol>
+
+<h3 id="l31-probe">Follow along 2: on-machine probe results into quality and SPC</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l31b-en.jpg"><source src="../media/wqcad-l31b-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l31b-en.vtt"></video><figcaption>▶ Recording: read the probe printout (three parts) → send to quality → the platform confirms each part → the three points in SPC (about 1½ minutes)</figcaption></figure>
+<p>The machine needs Renishaw Inspection Plus with the print macro O9730 and an output device set up. The printout follows appendix G of the Renishaw manual, one block per part. The recording uses this <strong>demo file</strong> (three parts; the numbers were written for the demo, not measured): <a href="../media/wqcad-l31-printout.txt" download>wqcad-l31-printout.txt</a></p>
+<pre>COMPONENT NO 1                      FEATURE NO 1
+SIZE D20.0000  ACTUAL 20.0310  TOL 0.0500  DEV 0.0310
+COMPONENT NO 2                      FEATURE NO 1
+SIZE D20.0000  ACTUAL 20.0290  TOL 0.0500  DEV 0.0290
+COMPONENT NO 3                      FEATURE NO 1
+SIZE D20.0000  ACTUAL 20.0330  TOL 0.0500  DEV 0.0330</pre>
+
+<ol class="steps">
+<li>Double-click the job, <b>Read probe results…</b>, pick the file; lot <code>L-1218</code> (optional).</li>
+<li>The box has one line per part: <code>WQ-PB-1 op 30 part 1 · 1=20.031</code>, part 2 · 1=20.029, part 3 · 1=20.033. “Part” is the print macro's COMPONENT NO, not a serial number. Printed feature 1 belongs to drawing characteristic 1 because of the <code>(CHAR 1)</code> before that line in the program; anything that does not match is not sent, not guessed. Yes: one message per part.</li>
+<li>On the platform, Quality → CAM programs, “On-machine probe results to confirm”: all three show the limits 19.95 … 20.05 and pass. No probe uncertainty was given, so they are judged on the limits and the page says so. Quality looks and confirms each part.</li>
+<li>Quality → SPC, “WQ-PB-1 — 1 (on-machine probe)”: the three points on the chart, centre line 20.031, control limits 20.039 / 20.023; the page says there are only 3 values, so the capability (Cpk 2.38) is a rough guide. Below the chart: this characteristic was last made in operation 30 with T1. That is what the operations table is for: when the chart drifts, look at that tool first.</li>
+</ol>
+
+<h3 id="l31-offset">Offset proposals (not recorded in this lesson)</h3>
+<p>All three parts are about 0.03 oversize, so normally you would offset. <b>Offset proposal…</b> works like this: pick the program, tool number, register (such as D1, H1, T0101), axis, whether the measured value is a diameter or a radius, and the characteristic → <b>Get measured values and draft by rule</b>: it takes the values <b>confirmed</b> on the quality platform, works out the change that brings them to the middle of the band in one go, and rounds it down to the machine's smallest step → it is sent with six checks:</p>
+<ol>
+<li>Basis: the latest machining records of this machine, program and tool;</li>
+<li>The measurement to use is found in those records;</li>
+<li>Is it chasing noise (deviation against the process standard deviation);</li>
+<li>Direction and gain (diameter / radius conversion; too much or the wrong way fails);</li>
+<li>Single-step limit;</li>
+<li>Total limit.</li>
+</ol>
+<p>What the company has not set up (significance factor, step and total limits, the register's current total) is “unknown”, never a default. On the platform a failed check cannot be approved and an unknown one needs a reason; after approval a person changes the machine and reports the machining record in <b>Approved offsets…</b>.</p>
+<p><strong>Why this example does not show it</strong>: example 08's program is a tool-centre path. The helical bore uses no radius compensation (no G41 / D in the program, only the length offset <code>G43 H01</code>), so no register would change the bore size. WenQuest CAM does not yet check whether the register you give is used in the program, so it would still draft and could be approved — this gap is recorded (freecad-ai-parts issue #1294). Once that check is in and an example that really uses wear compensation is ready (an outside profile with wear-mode compensation, or the X wear of a turned diameter), this section gets its recording. Until then, check that the program uses the compensation number before proposing an offset.</p>
+<h3 id="l31-limits">Limits today</h3>
+<ul>
+<li>On-machine probe printing is done for FANUC only (Renishaw Inspection Plus, print macro O9730); Siemens and HEIDENHAIN are not done yet.</li>
+<li>The machine needs a probe, the macros and the print macro, an output device, and a calibrated probe.</li>
+<li>The example machine and tool library are fictional, for demonstration only.</li>
+</ul>
+<h3 id="l31-self">Try it yourself</h3>
+<ol>
+<li>Add a line <code>2: pocket</code> to the job's Quality Chars and give “Pocket milling” Quality Features <code>pocket</code>, then send again: what does the operations table line say? (Answer: characteristics tied 2 / 2; the platform no longer lists 2 as on the list but not sent.)</li>
+<li>Send again without changing anything: is a first piece opened? (Answer: no; program, tools and fixture are as last time, and the program line says the same version is already there.)</li>
+<li>Change the third part's ACTUAL in the demo printout to 20.0560 and read it in: what does the platform say for that part? (Answer: fail, above the upper limit 20.05.)</li>
+</ol>
+<h3 id="l31-quiz">Quiz</h3>
+<div class="quiz" data-ok="b"><p class="q">When does a program sent by WenQuest CAM become the controlled version?</p><div class="opts"><button type="button" data-k="a">A. As soon as it is sent</button><button type="button" data-k="b">B. When a quality person approves it with a password on the quality platform</button><button type="button" data-k="c">C. When the machine reads it back</button><button type="button" data-k="d">D. Automatically after a day</button></div><p class="why" hidden>Sending only hands it in; once quality approves it, it is the controlled version, and a program read back from the machine must match it exactly to run.</p></div>
+<div class="quiz" data-ok="c"><p class="q">Who decides which operation and tool make characteristic 1?</p><div class="opts"><button type="button" data-k="a">A. WenQuest CAM, guessing from the geometry</button><button type="button" data-k="b">B. AI</button><button type="button" data-k="c">C. A person, in the job&#x27;s Quality Chars and the operation&#x27;s Quality Features</button><button type="button" data-k="d">D. The quality platform works it out</button></div><p class="why" hidden>The ties are written by a person and WenQuest does not guess; the platform checks them against the accepted characteristic list and flags mismatches.</p></div>
+<div class="quiz" data-ok="b"><p class="q">When do probe results count for SPC?</p><div class="opts"><button type="button" data-k="a">A. As soon as they arrive</button><button type="button" data-k="b">B. Once a quality person confirms them</button><button type="button" data-k="c">C. Only with a lot number</button><button type="button" data-k="d">D. After 25 parts</button></div><p class="why" hidden>The quality server&#x27;s program judges on-machine results, but they count — for SPC and as a basis for offsets — only once a quality person confirms them.</p></div></section>
 <section id="appA"><h2><span class="n">A</span>Appendix A Installing WenQuest CAD</h2><p class="lead">One installer for Windows 10 / 11 (64-bit); ready to use when it finishes. The beta needs a one-year beta licence code (free for registered users).</p><h3 id="appA-dl">Download and licence</h3>
 <p>On the website's Downloads page (wenquestrobotics.com/download): sign in, click “Get a one-year beta licence” and copy the code; download the WenQuest CAD installer (about 1.4 GB).</p>
 <h3 id="appA-install">Install</h3>

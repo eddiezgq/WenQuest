@@ -1,0 +1,70 @@
+WEBVTT
+
+00:00:00.641 --> 00:00:06.801
+WenQuest CAM example 08, probing: mill a pocket, helical-mill a Ø20 bore, then probe the bore
+
+00:00:06.801 --> 00:00:17.151
+Before sending, a person states three things: the item, the shop operation number, and which drawing characteristic each cut makes. WenQuest does not guess
+
+00:00:17.151 --> 00:00:20.851
+Job properties: Item = WQ-PB-1
+
+00:00:20.851 --> 00:00:23.851
+Quality Ops (shop operation) = 30
+
+00:00:23.851 --> 00:00:34.126
+Quality Chars = “1: bore20”: drawing characteristic 1, the Ø20 bore, is made by the feature named bore20
+
+00:00:34.126 --> 00:00:40.801
+On the helical milling operation, Quality Features = bore20
+
+00:00:40.801 --> 00:00:50.851
+The probing operation: double-click, Measure tab, Balloons (measure only) = 1, so the measured diameter is recorded against characteristic 1
+
+00:00:50.851 --> 00:00:55.383
+Double-click the job: Calculate and check
+
+00:00:55.383 --> 00:01:01.982
+Done: program O6001. The probing cycle is Renishaw G65 P9814 … W2., with (CHAR 1) on the line before
+
+00:01:01.982 --> 00:01:13.482
+Send to quality server…
+
+00:01:13.482 --> 00:01:25.482
+Sent: the program becomes the controlled version only when quality approves it; the operations table tells the platform characteristic 1 is made in operation 30 by T1
+
+00:01:28.431 --> 00:01:38.831
+Over to the quality platform (a demo company on this computer): Quality → CAM programs. O6001 is waiting for approval, with the same hash as in WenQuest CAM
+
+00:01:38.831 --> 00:01:50.364
+The quality engineer checks it and approves with a password. It is now the controlled version: a program read back from the machine that differs by one character may not run
+
+00:01:52.749 --> 00:02:03.615
+The operations table: characteristic 1 (bore20) is made in operation 30 by T1. The accepted list also has 2, the pocket depth; CAM did not tie it, so it is flagged
+
+00:02:04.561 --> 00:02:12.960
+Quality approved the program. Now the shop switches the pocket to a Ø6 end mill: double-click Pocket milling
+
+00:02:12.960 --> 00:02:24.586
+Tool number T17; cutting data from this tool's catalogue: feed per tooth 0.03, vc 120
+
+00:02:24.586 --> 00:02:29.112
+Double-click the job: Calculate and check
+
+00:02:29.112 --> 00:02:34.055
+The new tool brings 3 unknowns (no tool length, width of cut beyond the catalogue…): read each, tick it, Confirm ticked unknowns and recalculate
+
+00:02:34.055 --> 00:02:46.055
+Send to quality server…
+
+00:02:46.995 --> 00:02:58.995
+The tool changed, and with it the program: operation 30 now has a first piece open. Until quality releases it, no good parts can be reported for this operation
+
+00:03:01.457 --> 00:03:05.457
+The new program sent after the tool change: approve it first
+
+00:03:13.497 --> 00:03:26.163
+First pieces to check: one for the tool change and one for the program change on operation 30. The first piece measured good: First piece passed releases it (a fail stays open: make another)
+
+00:03:26.163 --> 00:03:30.230
+Released: good parts can be reported for this operation again
