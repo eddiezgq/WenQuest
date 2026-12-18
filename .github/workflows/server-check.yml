@@ -20,7 +20,7 @@ on:
         options: ["no", "sizes", "truncate-history"]
         default: "no"
       slim:
-        description: "yes：第 184 轮瘦身（删试传残留；us：删无人用的旧质量 ERP 卷与备份目录、部署前备份只留 3 份；cn：镜像仓库每个镜像只留最近 2 个版本；系统日志留 7 天）。不可恢复"
+        description: "yes：第 184 轮瘦身（删试传残留；us：删无人用的旧质量 ERP 卷与备份目录、部署前备份只留 3 份；cn：镜像仓库每个镜像只留最近 2 个版本；系统日志留 1 天（12-18 Eddie））。不可恢复"
         type: choice
         options: ["no", "yes"]
         default: "no"
@@ -249,7 +249,7 @@ jobs:
             find backups -mindepth 1 -maxdepth 1 -type d -name '2*' ! -name '*-daily' | sort | head -n -3 | while read -r d; do rm -rf "$d" && echo "删旧备份 $d"; done
             echo "备份目录 $(du -sh backups | cut -f1)"
           fi
-          sudo -n journalctl --vacuum-time=7d 2>&1 | tail -1 || echo "系统日志：没有 sudo 权限，跳过"
+          sudo -n journalctl --vacuum-time=1d 2>&1 | tail -1 || echo "系统日志：没有 sudo 权限，跳过"
           # 12-03 国内硬盘满（0 可用），数据库清不动：先删教材同步缓存 textbook.sync（下次部署会从 textbook 重新复制一份）
           avail=$(df --output=avail -k / | tail -1)
           if [ "$avail" -lt 3000000 ] && [ -d /opt/wenquest/textbook.sync ]; then rm -rf /opt/wenquest/textbook.sync && echo "硬盘快满，删了教材同步缓存 textbook.sync"; fi
