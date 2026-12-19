@@ -198,13 +198,16 @@ erp_daily_reset() {
         [ -n "$co" ] || continue
         log "共用 ERPNext：清空 $co 的单据..."
         # 直接以“已提交”插入：ERPNext 走自己的提交流程，把删除排进后台队列
+        # </dev/null：docker compose exec / run 会读标准输入，把清单后面几行吃掉（12-17 起每天只清了主厂）
         bench_exec frappe.client.insert --kwargs "{'doc': {'doctype': 'Transaction Deletion Record', 'company': '$co', 'docstatus': 1}}" \
-            >/dev/null 2>&1 || log "警告：$co 的单据清空没开始"
+            </dev/null >/dev/null 2>&1 || log "警告：$co 的单据清空没开始"
     done < "$list"
     # 删除在 ERPNext 后台队列里跑：等所有“交易删除记录”都不在排队、运行中（最多 30 分钟），再补期初库存
     local i left
     for i in $(seq 1 90); do
-        left=$(bench_exec frappe.db.count --args "['Transaction Deletion Record', {'status': ['in', ['Queued', 'Running']]}]" 2>/dev/null | tail -n 1 || true)
+        # bench execute 结果为 0 时什么都不打印，所以空也算 0（12-17 起每天白等 30 分钟）
+        left=$(bench_exec frappe.db.count --args "['Transaction Deletion Record', {'status': ['in', ['Queued', 'Running']]}]" </dev/null 2>/dev/null | tail -n 1 || true)
+        left=${left:-0}
         [ "$left" = 0 ] && break
         sleep 20
     done
@@ -213,7 +216,7 @@ erp_daily_reset() {
         [ -n "$co" ] || continue
         # shellcheck disable=SC2086
         dc run --rm ${plant:+-e WQ_PLANT_FILE=$plant} seed python seed.py --url "http://erp-frontend:8080" --user Administrator \
-            --password "$(envval ERP_ADMIN_PASSWORD)" --company "$co" --opening-stock --teach-stock > "/tmp/wq-reset-$id.log" 2>&1 \
+            --password "$(envval ERP_ADMIN_PASSWORD)" --company "$co" --opening-stock --teach-stock </dev/null > "/tmp/wq-reset-$id.log" 2>&1 \
             || { log "警告：$co 期初库存没补上："; tail -3 "/tmp/wq-reset-$id.log"; }
     done < "$list"
     # shellcheck disable=SC2046
