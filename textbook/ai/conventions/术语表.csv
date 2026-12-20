@@ -604,3 +604,4 @@ M4,梯度裁剪,gradient clipping,
 25,死锁,deadlock,互相堵住、不重规划就走不动
 25,巡检,inspection patrol,沿固定点位拍照、读表、查漏
 25,盘库,stocktaking,飞到垛位上方拍一圈点数
+27,误拒率,false rejection rate,本来不会坏账却被拒的申请人占比
