@@ -848,6 +848,33 @@ def part_html(sec: "Section", pid: str, size: str | None, rep: "Report") -> str:
             f"{html.escape(ref)}</sup></a>")
 
 
+# 中文标点落在加粗里面时，CommonMark 判定收尾的 ** 不能收尾（它既像开头又像结尾，
+# 而前面是标点、后面是汉字），于是 ** 原样印进正文。2026-12-20 第 199 轮发现时，
+# 全书 95 个页面共 767 处中招。这里把紧贴收尾 ** 的中文标点挪到加粗外面——
+# 排版上本来就该在外面，意思一个字不变。
+#
+# 要按**对**来挪，不能用一条正则满篇匹配：正则会把前一处的收尾 ** 当成后一处的开头，
+# 结果把标点挪到别的地方去（12-20 第一版就是这么错的）。
+CJK_PUNCT = "。，、；：！？”’）】》"
+
+
+def cjk_bold(text: str) -> str:
+    """把 ``**……。**`` 写成 ``**……**。``，让加粗在中文里也能渲染出来。"""
+    out = []
+    for line in text.split("\n"):
+        if "`" in line or line.count("**") < 2 or line.count("**") % 2:
+            out.append(line)          # 行内代码、或 ** 不成对：不碰
+            continue
+        parts = line.split("**")
+        for i in range(1, len(parts) - 1, 2):      # 奇数段 = 加粗里面
+            body = parts[i]
+            if body and body[-1] in CJK_PUNCT and body[:-1].strip():
+                parts[i] = body[:-1]
+                parts[i + 1] = body[-1] + parts[i + 1]
+        out.append("**".join(parts))
+    return "\n".join(out)
+
+
 def render_section(sec: Section, text: str, values: dict, rep: Report, formulas: list) -> str:
     store: list = []
     text = protect(text, store, FENCE, lambda m: ("raw", None, m.group(0)))
@@ -856,6 +883,7 @@ def render_section(sec: Section, text: str, values: dict, rep: Report, formulas:
     text = protect(text, store, DISPLAY, lambda m: ("math", True, m.group(1).strip()))
     text = protect(text, store, INLINE, lambda m: ("math", False, m.group(1).strip()))
     md = MarkdownIt("commonmark", {"html": False, "typographer": False}).enable("table")
+    text = cjk_bold(text)
     # raw fences go back before markdown so they render as code blocks
     def unraw(t):
         return re.sub(r"WQTOKEN(\d+)Z", lambda m: store[int(m.group(1))][2] if store[int(m.group(1))][0] == "raw" else m.group(0), t)
