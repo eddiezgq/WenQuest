@@ -325,13 +325,11 @@
 13,预训练,pre-training,在无标注语料上先训练
 13,掩码语言模型,masked language model (MLM),BERT 一脉
 13,自回归语言模型,autoregressive language model,GPT 一脉
-13,对齐,alignment,让模型听指令、说人话、该拒就拒
 13,指令微调,instruction tuning,也称有监督微调（SFT）
 13,奖励模型,reward model (RM),由两两比较拟出的打分器
 13,直接偏好优化,direct preference optimization (DPO),把奖励与策略合成一个目标
 13,检索增强生成,retrieval-augmented generation (RAG),先检索再生成
 13,思维链,chain of thought (CoT),让模型写出中间推理步骤
-13,规模定律,scaling law,损失随规模与数据按幂律下降
 13,拒答,abstention,不确定时回答“没有规定”
 13,推理模型,reasoning model,用强化学习把长思维链训进模型
 M1,向量,vector,
@@ -605,3 +603,54 @@ M4,梯度裁剪,gradient clipping,
 25,巡检,inspection patrol,沿固定点位拍照、读表、查漏
 25,盘库,stocktaking,飞到垛位上方拍一圈点数
 27,误拒率,false rejection rate,本来不会坏账却被拒的申请人占比
+26,阳性预测值,positive predictive value (PPV),
+26,阴性预测值,negative predictive value (NPV),
+26,约登指数,Youden index,
+26,期望校准误差,expected calibration error (ECE),
+26,可靠性曲线,reliability diagram,
+26,温度缩放,temperature scaling,只有一个参数，治拉伸不治平移
+26,区分度,discrimination,与校准是两件事
+26,显著图,saliency map,
+26,清醒检查,sanity check,把权重随机化再看解释变不变
+26,实质等同,substantial equivalence,510(k) 通道的判定标准
+27,坏账率,bad rate,通过的人里后来违约的比例
+27,通过率,approval rate,
+27,评分卡,scorecard,把违约概率折成分数的单调变换
+27,命中率,hit rate,复核的单里真是欺诈的比例
+27,复核预算,review budget,每天人工看得过来多少单
+27,类别不平衡,class imbalance,
+27,前视偏差,look-ahead bias,回测四陷阱之一
+27,幸存者偏差,survivorship bias,回测四陷阱之一
+27,多重比较,multiple comparisons,回测四陷阱之一
+27,回测,backtest,
+27,数据泄漏,data leakage,
+27,图神经网络,graph neural network (GNN),
+27,模型风险,model risk,
+27,有效挑战,effective challenge,监管指引用语
+27,自动化决策,automated decision-making,GDPR 第 22 条、个保法第 24 条
+27,适当性,suitability,产品风险与客户承受能力相匹配
+27,对数几率,log-odds,
+27,不利行动通知,adverse action notice,Regulation B
+27,基点,basis point,万分之一
+28,显式反馈,explicit feedback,用户主动打的星级或评分
+28,隐式反馈,implicit feedback,点击、观看、购买留下的痕迹；日志里的零一半是不喜欢、一半是没曝光
+28,协同过滤,collaborative filtering,不看物品内容，只看谁和谁碰过同样的东西
+28,矩阵分解,matrix factorization,把用户×物品矩阵近似成两个瘦矩阵的乘积
+28,交替最小二乘,alternating least squares (ALS),轮流固定一边解另一边
+28,流行度基线,popularity baseline,推最热门的；无参数、无个性化，本章要求一切新方法先打赢它
+28,双塔模型,two-tower model,用户侧与物品侧各一座塔，物品侧可离线算好
+28,召回,retrieval (candidate generation),推荐三级漏斗的第一级；注意与“召回率 recall”区分
+28,排序,ranking,三级漏斗的第二级
+28,重排,re-ranking,三级漏斗的第三级，条数不变，只动榜内构成与顺序
+28,基尼系数,Gini coefficient,0 = 曝光人人有份，1 = 全被一项占了
+28,榜内多样性,individual diversity,一个用户这一张榜里的花样
+28,目录多样性,aggregate diversity,全平台露出的物品覆盖面；与榜内多样性要用不同的约束去买
+28,类别特征,categorical feature,取值离散，每个取值要占嵌入表的一行
+28,嵌入表,embedding table,推荐模型九成以上参数所在
+28,均匀哈希,uniform hashing,把编号哈希到 B 个桶，撞上的共用一行
+28,频次截断,frequency cut-off,出现次数少于 τ 的编号不给独立行
+28,频次感知哈希,frequency-aware hashing,热门各占一行，长尾共享少数几个桶
+28,生日问题,birthday problem,N 个球扔进 N 个桶，约 1−1/e 的球与别人同桶
+28,千次展示收入,effective cost per mille (eCPM),出价 × 预估点击概率
+28,广义二价拍卖,generalized second-price auction (GSP),赢家付的是刚好压住下一名所需的价
+28,反馈回路,feedback loop,推荐系统自己制造自己的训练数据，离线评测因此天然有偏
