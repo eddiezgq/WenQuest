@@ -1,0 +1,75 @@
+标题: ["GPU 实验 27.1 不平衡、固定预算、按时间划分——三件事一起验收", "GPU Lab 27.1 Imbalance, a fixed review budget and a time-ordered split, accepted together"]
+目的: ["在一份合成的交易流水上训一个小网络，然后做比训练更要紧的三件事：**不报准确率**，改报 PR 曲线下面积与 ROC 曲线下面积两个数，并解释它们为什么给出完全不同的印象；**在固定的人工复核预算下报召回率**，扫七档预算，看三个打分器的排名变不变；**按时间划分与随机划分各报一行**，两行分开写、不许平均。全部数据合成，不联网、不下载任何数据集；**不报任何金额损失、不印任何收益率，也不构成任何投资或风控建议**。",
+      "Train a small network on a synthetic transaction stream, then do the three things that matter more than training: report no accuracy, but the areas under the PR and the ROC curves, and say why they leave opposite impressions; report recall at a fixed manual-review budget across seven budgets and see whether the ranking of three scorers holds; and report a time-ordered split and a random split on two separate rows that may not be averaged. All data is synthetic — no network, no downloads — and no monetary loss, no rate of return and no investment or risk-control advice appears anywhere."]
+显卡: basic
+结果:
+  - {名: n_train, 说明: ["训练样本数（按时间划分）", "training transactions, time-ordered split"], 单位: "笔"}
+  - {名: fraud_rate_pct, 说明: ["全流水的欺诈占比", "fraud rate over the whole stream"], 单位: "%"}
+  - {名: n_fraud_test, 说明: ["测试期里的欺诈笔数", "fraud cases in the test window"], 单位: "笔"}
+  - {名: acc_all_normal, 说明: ["“全判正常”的准确率（它一笔都没抓到）", "accuracy of flagging nothing, which catches none"], 单位: "%"}
+  - {名: roc_auc_time, 说明: ["ROC 曲线下面积（按时间划分）", "area under the ROC curve, time-ordered split"], 单位: ""}
+  - {名: pr_auc_time, 说明: ["PR 曲线下面积（按时间划分）", "area under the PR curve, time-ordered split"], 单位: ""}
+  - {名: auc_ratio, 说明: ["两个面积差几倍", "how many times apart the two areas are"], 单位: "倍"}
+  - {名: rec_b10, 说明: ["每天复核 10 单时小网络的召回率", "recall of the network at ten reviews a day"], 单位: "%"}
+  - {名: rec_b50, 说明: ["每天复核 50 单时小网络的召回率", "recall of the network at fifty reviews a day"], 单位: "%"}
+  - {名: rec_b200, 说明: ["每天复核 200 单时小网络的召回率", "recall of the network at two hundred reviews a day"], 单位: "%"}
+  - {名: n_rank_orders, 说明: ["七档预算里出现了几种排名", "how many different rankings appear across the seven budgets"], 单位: "种"}
+  - {名: roc_auc_rand, 说明: ["ROC 曲线下面积（随机划分）", "area under the ROC curve, random split"], 单位: ""}
+  - {名: pr_auc_rand, 说明: ["PR 曲线下面积（随机划分）", "area under the PR curve, random split"], 单位: ""}
+  - {名: pr_ratio_rs, 说明: ["随机划分的 PR 面积 ÷ 按时间划分的", "random-split PR area over the time-ordered one"], 单位: "倍"}
+  - {名: train_s, 说明: ["训练用时（只能在同一张卡上比）", "training wall time, comparable only on the same card"], 单位: "秒"}
+文件: []
+实际问题:
+  标题: ["模型上线了，复核队伍只有三个人", "The model is live and the review team is three people"]
+  内容: ["风控模型最常见的交付方式是一个分数和一张曲线：“ROC 曲线下面积 0.95”。可是把它装到业务里，第一个问题不是曲线，是**今天这三个人先看哪几单**。复核队伍一天看得过来多少单，这个数一旦定下来，模型的好坏就只剩一件事：在这几十单里抓到了全部欺诈的百分之几。本实验把这件事和另外两件一起做完：不平衡数据上准确率为什么不能用（它会把“什么都不做”评成第一名），以及为什么验收必须按时间划分——欺诈是成团出现的，随机划分测的根本不是“上线以后还准不准”这个问题。",
+         "A risk model is usually delivered as a score and a curve: 'ROC area 0.95'. Installed in a business, though, the first question is not the curve but which few cases these three people should open today. Once the team's daily capacity is fixed, the model's quality reduces to one thing: what share of all fraud is caught inside those few dozen cases. This lab does that together with two others: why accuracy cannot be used on imbalanced data, where it ranks 'do nothing' first, and why acceptance must use a time-ordered split, since fraud arrives in rings and a random split measures a different question altogether."]
+原理:
+  - ["**不平衡数据上不报准确率**（本章口径 a）。欺诈占千分之几时，“全判正常”的准确率就是 1 − 欺诈占比，99% 以上，而它一笔都没抓到。一个真会报警的模型准确率反而更低，因为它要付假阳的账。按准确率选模型，会选中那个什么都不做的。", "No accuracy on imbalanced data. At a fraud rate of a few per thousand, flagging nothing scores one minus that rate, above 99%, and catches none; a model that really raises alarms scores lower because it pays for its false positives. Pick on accuracy and you pick the model that does nothing."]
+  - ["**ROC 与 PR 的差别在分母**：ROC 的横轴分母是正常交易（几十万笔），PR 的横轴分母是欺诈（几百笔）。正常交易一多，假阳率就被稀释得看不见，于是同一个模型、同一批数据，两个面积能差好几倍。**两个都要报**，而且报 PR 面积必须同时报测试集的欺诈占比——那正是“瞎猜”的 PR 基线。", "The two areas differ in their denominators: the ROC horizontal axis is divided by the normal transactions, hundreds of thousands of them, the PR axis by the few hundred frauds. With that many normals the false-positive rate is diluted away, so the same model on the same data can show areas several times apart. Report both, and never report a PR area without the test set's fraud rate, which is the chance-level baseline."]
+  - ["**固定预算下的召回率才是业务要的数**（本章口径 b）：每天看得过来 N 单，就在分数最高的 N 单里数抓到了几笔。同时要报命中率（看的单里有多少是真的）与误扰单数。名单规则在最前面几十单上极准但有天花板，覆盖面宽的模型在大预算上反超——**排名随预算变，所以“哪个模型好”在给定预算之前没有答案**。", "Recall at a fixed budget is the number the business needs: with N reviews a day, count the fraud among the N highest-scoring cases, alongside the hit rate and the number of ordinary customers disturbed. A blacklist is extremely precise on the first few dozen but has a ceiling, while a broader model overtakes it at larger budgets: the ranking depends on the budget, so 'which model is better' has no answer until one is named."]
+  - ["**划分口径必须按时间**（本批共用口径第 1 条）。欺诈成团出现，随机划分会把同一个团伙的交易分到训练集与测试集两边，同时还打乱了两边的欺诈占比与时间分布。随机划分那一行回答的是“在一份被打乱过的数据上拟合得好不好”，不是“上线以后还准不准”——**两个问题，两行，不许平均**。", "The split must be time-ordered. Fraud comes in rings, so a random split puts one ring on both sides and also scrambles the fraud rate and the time distribution. The random-split row answers how well the model fits a shuffled dataset, not whether it still works once live: two questions, two rows, never averaged."]
+  - ["**图特征只数过去的边。** 同一台设备、同一个地址在过去 72 小时里出现过几次，这是上线那一刻算得出来的。数对称窗口（也数后面的边）会让离线成绩明显更好，可上线时算不出来——那是第 27.5 节单独要算的泄漏，本实验不碰。", "The graph features count only past edges: how often the same device or address appeared in the previous 72 hours, which is computable at decision time. A symmetric window that also counts later edges improves the offline score markedly and cannot be computed live; that leak is measured separately in section 27.5."]
+  - 式: ["召回率 = 抓到的欺诈 ÷ 全部欺诈；命中率 = 抓到的欺诈 ÷ 复核单数；“全判正常”的准确率 = 1 − 欺诈占比；PR 曲线下面积用阶梯和（平均精确率）算，不用梯形", "recall = fraud caught / all fraud; hit rate = fraud caught / cases reviewed; accuracy of flagging nothing = 1 − fraud rate; the PR area is the step sum (average precision), not a trapezoid"]
+步骤:
+  - ["运行第 1 格：装环境、确认显卡（任务 1）。", "Run the first cell to confirm the environment and the GPU (task 1)."]
+  - ["运行第 2 节：合成二十万笔交易流水，记下欺诈笔数与占比（任务 2），填表 1。", "Run section 2 to synthesise two hundred thousand transactions, recording the fraud count and rate (task 2) in Table 1."]
+  - ["运行第 3 节：按时间切与随机切各切一次，记下两套划分的训练／测试笔数与各自的欺诈笔数（任务 3），填表 1。", "Run section 3 for both splits, recording the training and test counts and the fraud in each (task 3) in Table 1."]
+  - ["运行第 4 节：记下“全判正常”的准确率（任务 4），填表 1 最后一行——**这是本实验唯一一次写下准确率**。", "Run section 4 and record the accuracy of flagging nothing (task 4) in the last row of Table 1: the only time accuracy is written down in this lab."]
+  - ["运行第 5 节：训一遍，记下训练用时（任务 5）。", "Run section 5 to train once and record the wall time (task 5)."]
+  - ["运行第 6 节：记下 ROC 与 PR 两个面积、它们差几倍、以及测试集的欺诈占比（任务 6），填表 2；在表 2 下面写一句话：这两个数为什么给出完全不同的印象。", "Run section 6 and record both areas, how far apart they are and the test set's fraud rate (task 6) in Table 2, then write one sentence under it on why they leave opposite impressions."]
+  - ["运行第 7 节：七档预算下三个打分器的召回率与命中率都记下来（任务 7），填表 3；在每行右边写上这一档的排名，数一数一共出现了几种。", "Run section 7 and record recall and hit rate for all three scorers at the seven budgets (task 7) in Table 3, writing the ranking at the right of each row and counting how many different ones appear."]
+  - ["运行第 8 节：按时间划分与随机划分各记一行（任务 8），填表 4。**两行分开写**，每行都注明划分口径与该测试集的欺诈占比，不要算平均。", "Run section 8 and record one row per split (task 8) in Table 4, each with its split convention and its test set's fraud rate, and do not average them."]
+  - ["在报告里写三句话：（1）为什么本实验不报准确率；（2）你们那边一天能复核多少单，在表 3 里对应哪一行、该选哪个打分器；（3）如果只给出随机划分那一行，你会怎么回复。", "Write three sentences in the report: why no accuracy is reported here; how many cases your own team can review a day, which row of Table 3 that is and which scorer it chooses; and how you would answer a supplier who offers only the random-split row."]
+  - ["运行最后一格，回传结果。", "Run the last cell to send your results."]
+数据表:
+  - 标题: ["表 1  数据与划分（以及唯一一次写下准确率）", "Table 1  Data and splits, with the one and only accuracy"]
+    表头: ["项", "值", "来源或假设"]
+    表头英文: ["item", "value", "source or assumption"]
+    行: [["交易总笔数", "200000", "本实验合成"], ["欺诈占比", "{{fraud_rate_pct}}%", "本实验的显式假设"], ["按时间划分的训练笔数", "{{n_train}}", "前 70%"], ["测试期里的欺诈笔数", "{{n_fraud_test}}", "后 30%"], ["随机划分的训练／测试欺诈笔数", "", "自己记"], ["“全判正常”的准确率", "{{acc_all_normal}}%", "= 1 − 测试集欺诈占比；它一笔都没抓到"]]
+    行英文: [["transactions", "200000", "synthesised here"], ["fraud rate", "{{fraud_rate_pct}}%", "an explicit assumption"], ["training transactions, time split", "{{n_train}}", "the first 70%"], ["fraud in the test window", "{{n_fraud_test}}", "the last 30%"], ["fraud in the random split's train / test", "", "record it yourself"], ["accuracy of flagging nothing", "{{acc_all_normal}}%", "= 1 − test fraud rate; it catches none"]]
+  - 标题: ["表 2  两条曲线，两种印象（按时间划分）", "Table 2  Two curves, two impressions, time-ordered split"]
+    表头: ["指标", "值", "瞎猜的基线", "这个数回答的是什么问题"]
+    表头英文: ["metric", "value", "chance baseline", "which question it answers"]
+    行: [["ROC 曲线下面积", "{{roc_auc_time}}", "0.500", ""], ["PR 曲线下面积", "{{pr_auc_time}}", "测试集欺诈占比", ""], ["两者差几倍", "{{auc_ratio}}", "—", ""], ["训练用时（秒）", "{{train_s}}", "—", "只能在同一张卡上比"]]
+    行英文: [["area under the ROC curve", "{{roc_auc_time}}", "0.500", ""], ["area under the PR curve", "{{pr_auc_time}}", "the test fraud rate", ""], ["how far apart", "{{auc_ratio}}", "—", ""], ["training wall time (s)", "{{train_s}}", "—", "comparable only on the same card"]]
+  - 标题: ["表 3  固定复核预算下的召回率与命中率", "Table 3  Recall and hit rate at a fixed review budget"]
+    表头: ["每天复核单数", "甲 名单规则 召回率／命中率", "乙 只看金额 召回率／命中率", "丙 小网络 召回率／命中率", "这一档的排名"]
+    表头英文: ["cases per day", "A blacklist recall / hit rate", "B amount only recall / hit rate", "C network recall / hit rate", "ranking here"]
+    行: [["2", "", "", "", ""], ["5", "", "", "", ""], ["10", "", "", "{{rec_b10}}%", ""], ["20", "", "", "", ""], ["50", "", "", "{{rec_b50}}%", ""], ["100", "", "", "", ""], ["200", "", "", "{{rec_b200}}%", ""], ["一共出现几种排名", "—", "—", "{{n_rank_orders}}", "—"]]
+    行英文: [["2", "", "", "", ""], ["5", "", "", "", ""], ["10", "", "", "{{rec_b10}}%", ""], ["20", "", "", "", ""], ["50", "", "", "{{rec_b50}}%", ""], ["100", "", "", "", ""], ["200", "", "", "{{rec_b200}}%", ""], ["different rankings in all", "—", "—", "{{n_rank_orders}}", "—"]]
+  - 标题: ["表 4  两种划分，两行，不许平均", "Table 4  Two splits, two rows, never averaged"]
+    表头: ["划分口径", "ROC 曲线下面积", "PR 曲线下面积", "测试集欺诈占比", "这一行回答的是什么问题"]
+    表头英文: ["split convention", "ROC area", "PR area", "test fraud rate", "which question it answers"]
+    行: [["按时间划分（前 70% 训练）", "{{roc_auc_time}}", "{{pr_auc_time}}", "", ""], ["随机划分", "{{roc_auc_rand}}", "{{pr_auc_rand}}", "", ""], ["两者的 PR 面积之比", "—", "{{pr_ratio_rs}}", "—", "这个比值本身不是结论"]]
+    行英文: [["time-ordered (first 70% trained on)", "{{roc_auc_time}}", "{{pr_auc_time}}", "", ""], ["random", "{{roc_auc_rand}}", "{{pr_auc_rand}}", "", ""], ["ratio of the two PR areas", "—", "{{pr_ratio_rs}}", "—", "the ratio itself is not a conclusion"]]
+注意:
+  - ["**不平衡数据上准确率没有意义。** 本实验只在表 1 里写一次“全判正常”的准确率，就是为了让你看见它有多高、而它一笔都没抓到。往后所有的验收都用 PR 面积、固定预算下的召回率与命中率；谁在报表上写一个光秃秃的准确率，这份报表就不能用（本章口径 a）。", "Accuracy is meaningless on imbalanced data. It is written exactly once here, in Table 1, so that you can see how high it is while catching nothing. Every later acceptance uses the PR area and recall and hit rate at a fixed budget; a bare accuracy on a report makes that report unusable."]
+  - ["**两种划分不能平均，也不能只报好看的那一个。** 按时间划分回答“上线以后还准不准”，随机划分回答“在一份被打乱过的数据上拟合得好不好”。而且随机划分比时间划分**更高还是更低没有保证**——它同时改变了团伙的分布、两边的欺诈占比与时间分布。本实验要你记住的是两行并排，不是哪一行更高。", "The two splits may not be averaged, nor may the flattering one be quoted alone: one answers whether the model still works live, the other how well it fits a shuffled dataset. Nor is the direction guaranteed — a random split changes the ring structure, the fraud rate on both sides and the time distribution at once. What matters is the two rows side by side, not which is higher."]
+  - ["**本实验是合成数据，不构成任何投资或风控建议，也不印任何收益率。** 欺诈的三个弱信号是我们自己放进去的；真实系统里还有分布漂移、标签确认时滞（今天的欺诈可能三个月后才确认）、对抗性适应（团伙会换设备、换时段）、以及不同渠道完全不同的基线。**本实验的数不能用来给任何真实机构的模型打分，也不能照搬成任何阈值或规则。**", "This lab runs on synthetic data, constitutes no investment or risk-control advice, and prints no rate of return. The three weak signals were put in by us; a real system also has drift, label confirmation lag — today's fraud may be confirmed three months later — adversarial adaptation as rings change devices and hours, and wholly different baselines per channel. These numbers cannot score any real institution's model and cannot be copied into any threshold or rule."]
+  - ["**复核预算的那几档是假设，不是建议。** 每天 2 到 200 单只是为了把排名的变化扫出来。你们真实的预算要按人手、单均复核时长与班次算，而且要把“误扰一位正常客户”的代价一起算进去——本实验一个金额都没有，所以它只能告诉你给定预算下谁更强，不能告诉你预算该定多少。", "The budgets are assumptions, not recommendations: two to two hundred a day merely sweeps out the changes in ranking. A real budget follows from headcount, minutes per review and shifts, and must price the disturbance of an ordinary customer; with no monetary figure here, the lab can only say who is stronger at a given budget, never what the budget should be."]
+  - ["**训练用时取决于显卡型号与网络大小，只能在同一张卡上比。** 本实验的网络很小，用时主要花在一遍遍的全批量上，不代表任何真实训练任务的规模；也不要拿它与任何厂家的训练时间比较。", "The wall time depends on the card and the network size and is comparable only on the same card. The network here is tiny and its time is dominated by full-batch loop overhead, representing no real workload and comparable to no vendor's figure."]
+思考题:
+  - ["把你们复核队伍的真实产能折成“每天多少单”，在表 3 里找到那一行：这一档该用哪个打分器？如果供应商只给你一个 ROC 面积，你会怎么把“在我们这个预算下的召回率与命中率”写成一条可验收的条款？", "Express your own review capacity as cases per day, find that row of Table 3 and say which scorer it chooses. If a supplier quotes only a ROC area, how would you write 'recall and hit rate at our budget' into a testable acceptance clause?"]
+  - ["把欺诈占比从 0.4% 改成 0.1% 再跑一遍：PR 面积掉了多少，ROC 面积掉了多少？哪个数对占比更敏感？这件事对“拿两家机构的成绩比高低”意味着什么？", "Rerun at a fraud rate of 0.1% instead of 0.4%: how far does the PR area fall, and the ROC area? Which is more sensitive to the rate, and what does that mean for comparing two institutions' scores?"]
+  - ["把团伙的作案时间窗从 200 小时改成 1000 小时（团伙拖得更长），再比一次两种划分：随机划分那一行往哪边动了？为什么“随机划分一定更好看”这句话也是错的？", "Lengthen a ring's window from 200 to 1000 hours and compare the two splits again: which way does the random-split row move, and why is 'a random split always looks better' also wrong?"]
+  - ["把图特征（设备度、地址度）去掉再训一次：固定预算下的召回率掉多少？这两列特征值不值得为它建一套实时计算？要多实时（过去 72 小时这个窗口能不能放宽到一周）？", "Retrain without the two graph features: how much recall at a fixed budget is lost? Are they worth building a real-time pipeline for, and how real-time — could the 72-hour window be widened to a week?"]
