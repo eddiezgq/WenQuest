@@ -1,0 +1,85 @@
+标题: ["GPU 实验 26.1 合成影像分类：按分组验收 + 校准", "GPU Lab 26.1 Synthetic image classification: accept it by subgroup, and calibrate it"]
+目的: ["在合成影像上训一个小分类网络，然后做比训练更要紧的三件事：**按分组报**（两家医院 + 一台新设备，三组分别报灵敏度与特异度，不许平均）；**报校准**（可靠性曲线与期望校准误差，温度缩放与 Platt 缩放各试一次，照实报哪一种有用——你会撞上两把尺子给出相反结论）；**按代价比定阈值**，再报该阈值下的三组成绩。全部数据合成，不联网、不下载任何医学数据集。",
+      "Train a small classifier on synthetic images, then do the three things that matter more than training: report by subgroup (two hospitals and a new scanner, each with its own sensitivity and specificity, never averaged); report calibration (reliability curve and expected calibration error, with temperature scaling and Platt scaling each tried once and the result reported honestly — you will meet two rulers that disagree); and set the threshold from a cost ratio before reporting the three subgroup scores again. All data is synthetic: no network, no medical dataset downloaded."]
+显卡: basic
+结果:
+  - {名: n_train, 说明: ["训练样本数", "training images"], 单位: "张"}
+  - {名: train_s, 说明: ["训练用时", "training wall time"], 单位: "秒"}
+  - {名: thr_used, 说明: ["按 20:1 代价比定出来的阈值", "threshold set from the 20:1 cost ratio"], 单位: ""}
+  - {名: sens_a, 说明: ["医院甲的灵敏度（选定阈值下）", "sensitivity, Hospital A"], 单位: ""}
+  - {名: spec_a, 说明: ["医院甲的特异度", "specificity, Hospital A"], 单位: ""}
+  - {名: sens_b, 说明: ["医院乙的灵敏度", "sensitivity, Hospital B"], 单位: ""}
+  - {名: spec_b, 说明: ["医院乙的特异度", "specificity, Hospital B"], 单位: ""}
+  - {名: sens_dev, 说明: ["新设备的灵敏度", "sensitivity, the new scanner"], 单位: ""}
+  - {名: spec_dev, 说明: ["新设备的特异度", "specificity, the new scanner"], 单位: ""}
+  - {名: sens_all, 说明: ["总体灵敏度", "overall sensitivity"], 单位: ""}
+  - {名: spec_all, 说明: ["总体特异度", "overall specificity"], 单位: ""}
+  - {名: sens_gap, 说明: ["总体灵敏度减最差一组", "overall sensitivity minus the worst group's"], 单位: ""}
+  - {名: spec_gap, 说明: ["总体特异度减最差一组", "overall specificity minus the worst group's"], 单位: ""}
+  - {名: ece_raw, 说明: ["校准前的期望校准误差", "expected calibration error before calibration"], 单位: ""}
+  - {名: ece_temp, 说明: ["温度缩放后的期望校准误差", "ECE after temperature scaling"], 单位: ""}
+  - {名: ece_platt, 说明: ["Platt 缩放后的期望校准误差", "ECE after Platt scaling"], 单位: ""}
+  - {名: ece_temp_change_pct, 说明: ["温度缩放把期望校准误差改动了多少", "how far temperature scaling moved the ECE"], 单位: "%"}
+  - {名: nll_raw, 说明: ["校准前的负对数似然", "negative log likelihood before calibration"], 单位: ""}
+  - {名: nll_temp, 说明: ["温度缩放后的负对数似然", "NLL after temperature scaling"], 单位: ""}
+  - {名: auc_raw, 说明: ["校准前的曲线下面积", "area under the curve before calibration"], 单位: ""}
+  - {名: auc_cal, 说明: ["校准后的曲线下面积（应当分毫不变）", "AUC after calibration (should not move)"], 单位: ""}
+  - {名: over_ece_change_pct, 说明: ["过度自信对照：温度缩放把期望校准误差改动了多少", "overconfident control: how far temperature scaling moved the ECE"], 单位: "%"}
+  - {名: over_nll_change_pct, 说明: ["过度自信对照：温度缩放把负对数似然改动了多少", "overconfident control: how far it moved the NLL"], 单位: "%"}
+文件: []
+实际问题:
+  标题: ["总体成绩很好看，那台新设备上也好看吗", "The overall score looks good — does it look good on the new scanner too?"]
+  内容: ["一个影像分类模型要进医院，报告上通常只有一行：总体的曲线下面积，或者一个总体准确率。可是这一行回答不了采购与验收真正要问的两件事：**在我们这台设备上行不行**，以及**它说的那个概率能不能当概率用**（要用它定阈值、排队、分诊，就必须能）。本实验把这两件事做成可以亲手量的东西：三组（两家医院 + 一台训练时几乎没见过的新设备）分别验收，三组之间差多远一眼就能看见；再把模型的概率拿去量校准，试两种标定，看哪一种真的有用。最后按“漏诊比误诊贵二十倍”定一个阈值，在这个阈值上再报一次三组成绩——**阈值、代价比、各组患病率，三样一起报**，这才是一张能签字的验收表。",
+         "An imaging classifier usually arrives with one line on its report: an overall AUC or an overall accuracy. That line answers neither of the questions acceptance actually asks — does it work on our scanner, and can its probability be used as a probability, which any threshold, queue or triage rule requires. This lab makes both measurable: three groups (two hospitals and a scanner the training set barely contains) are accepted separately so the gap between them is visible, and the model's probabilities are then measured for calibration with two different fixes, only one of which helps. Finally a threshold is set from 'a miss costs twenty times a false alarm' and the three subgroup scores are reported again at that threshold — with the threshold, the cost ratio and each group's prevalence stated alongside. That is a report somebody can sign."]
+原理:
+  - ["**总体成绩之外必须报分组成绩。** 总体数字是按样本量加权的，样本量最小的那一组在里面几乎没有重量——而它往往正是出问题的那一组。本实验里新设备只占部署人群的十分之一，信噪比却只有医院甲的三分之一强，于是总体成绩完全盖得住它（26.3 节）。", "An overall score is weighted by sample size, so the smallest group carries almost no weight in it — and that is usually the group in trouble. Here the new scanner is a tenth of the deployed population with barely a third of Hospital A's signal-to-noise ratio, and the overall number hides it completely."]
+  - ["**不要把分组成绩平均。** 平均一次就把上面那件事又做了一遍。三组就写三行，各自注明人数、患病率、阈值。", "Never average the subgroup scores: averaging simply repeats the error. Three groups mean three rows, each with its count, its prevalence and the threshold."]
+  - ["**校准与区分是两件事。** 曲线下面积量的是“高风险的人排在前面吗”，期望校准误差量的是“说 0.7 的那一批人里真有七成出事吗”。标定（温度缩放、Platt 缩放）是单调变换，**一个人的名次都不动**，所以曲线下面积分毫不变而校准可以好很多——本实验的两个曲线下面积应当完全相等，不相等就是哪里写错了（26.5 节）。", "Discrimination and calibration are different questions: the AUC asks whether the high-risk cases are ranked first, the ECE whether seven in ten of those labelled 0.7 really have the condition. Calibration maps are monotone and change no ranking, so the AUC must be unchanged while the calibration improves; if the two AUCs differ, something is wrong."]
+  - ["**温度缩放只有一个参数，它治拉伸、不治平移。** 本实验的训练集被富集到 35% 阳性，部署人群只有约 9%，这是一个**整体平移**；再加上网络训练出来的过度自信，就是一个**拉伸**。Platt 缩放比温度缩放多一个截距，所以它治得了平移——本实验里它把期望校准误差压下去好几倍。", "Temperature scaling has one parameter: it rescales, it does not shift. The training set here is enriched to 35% positives while the deployed population is about 9% — a shift — on top of whatever overconfidence training produced — a stretch. Platt scaling adds an intercept and therefore handles the shift, cutting the ECE several-fold here."]
+  - ["**两把尺子会打架。** 负对数似然与期望校准误差都号称量校准，但它们不是同一个量：本实验的过度自信对照里，温度缩放把负对数似然降了，却把期望校准误差弄**差**了（教材算例 26.5.1 是 +16%）。要按代价比定阈值，看的是期望校准误差那一把；**报告里两把都要写，并写明你按哪一把下的结论**。", "Two rulers disagree. Negative log likelihood and expected calibration error both claim to measure calibration but are not the same quantity: in the overconfident control here, temperature scaling lowers the NLL while making the ECE worse (+16% in the book's worked example). If the probability is to set a threshold, the ECE is the ruler that matters — and both belong in the report, with your conclusion attributed to one of them."]
+  - ["**阈值由代价比定，不由指标定。** 概率校准得好时，成本最优阈值的闭式解是 误诊代价/(漏诊代价+误诊代价)；20:1 就是 1/21 ≈ 0.0476。本实验在校准集上扫出来的阈值应当与它接近——差得远，说明概率还不准（26.2、26.5 节）。", "The threshold comes from the cost ratio, not from a metric: with calibrated probabilities the cost-optimal threshold is the false-alarm cost over the sum of the two, so 1/21 at 20:1. The threshold swept on the calibration set should land near it; a large gap means the probabilities are still off."]
+  - 式: "期望校准误差 = Σ 箱内样本比例 × |箱内实际阳性比例 − 箱内平均预测值|；温度缩放 p ← sigmoid(logit(p)/T)；Platt 缩放 p ← sigmoid(a·logit(p)+c)；成本最优阈值（校准好时）= 误诊代价/(漏诊代价+误诊代价)"
+步骤:
+  - ["运行第 1 节：确认显卡与环境（任务 1）。", "Run section 1 to confirm the GPU and the environment (task 1)."]
+  - ["运行第 2 节：合成训练集与三组部署人群，记下训练样本数、训练集的阳性比例与三组的人数、患病率、信噪比（任务 2），填表 1。", "Run section 2 to synthesise the training set and the three deployed groups, recording the sample count, the enriched positive rate and each group's size, prevalence and separation (task 2) in Table 1."]
+  - ["运行第 3 节：训练一遍，记下训练用时与模型给出的平均概率（任务 3）——把平均概率和部署人群的实际阳性比例放在一起看，先得出第一个判断。", "Run section 3 to train once, recording the wall time and the model's mean predicted probability (task 3), and compare that mean with the actual positive rate before going on."]
+  - ["运行第 4 节：在阈值 0.5 上按分组看一遍，把三组与总体的灵敏度、特异度、曲线下面积（任务 4）填进表 2。**不要算平均值那一行。**", "Run section 4 for a first subgroup reading at a threshold of 0.5, filling the three groups' and the overall sensitivity, specificity and AUC (task 4) into Table 2. Do not add an average row."]
+  - ["运行第 5 节：记下校准前、温度缩放后、Platt 缩放后的期望校准误差、负对数似然与曲线下面积（任务 5），填表 3；核对两个曲线下面积是不是相等。再把可靠性曲线里“模型说得最有把握”的那一箱抄进表 3 的备注。", "Run section 5 and record the ECE, NLL and AUC before calibration, after temperature scaling and after Platt scaling (task 5) in Table 3, checking that the AUCs match. Copy the most confident reliability bin into the notes column."]
+  - ["运行第 6 节（过度自信对照）：记下温度缩放把期望校准误差与负对数似然各改动了百分之几（任务 6），填表 3 最后两行，并在报告里写一句话：这两把尺子说的是不是同一件事。", "Run section 6, the overconfident control, recording by how many percent temperature scaling moved the ECE and the NLL (task 6) in the last rows of Table 3, and write one sentence on whether the two rulers say the same thing."]
+  - ["运行第 7 节：记下按 20:1 代价比定出来的阈值、它与闭式解 1/21 的差，以及该阈值下三组的灵敏度与特异度（任务 7），填表 4；算出总体与最差一组的两个差值。", "Run section 7, recording the threshold set from the 20:1 ratio, its distance from the closed form, and the three groups' sensitivity and specificity at that threshold (task 7) in Table 4, together with the two overall-minus-worst gaps."]
+  - ["比一比表 2 与表 4：同一组的塌方在两张表里落在**哪一列**？在报告里写一句话说明为什么两列都得分组报。", "Compare Tables 2 and 4: in which column does the weak group's collapse appear in each, and why must both columns be reported by subgroup?"]
+  - ["运行最后一格，回传结果。", "Run the last cell to send your results."]
+数据表:
+  - 标题: ["表 1  数据与假设", "Table 1  Data and assumptions"]
+    表头: ["项", "值", "来源或假设"]
+    表头英文: ["item", "value", "source or assumption"]
+    行: [["训练样本数", "{{n_train}}", "本实验合成"], ["训练集的阳性比例（富集过）", "", "本实验的显式假设 0.35"], ["医院甲：人数 / 患病率 / 信噪比", "", "本实验的显式假设"], ["医院乙：人数 / 患病率 / 信噪比", "", "本实验的显式假设"], ["新设备：人数 / 患病率 / 信噪比", "", "本实验的显式假设"], ["训练用时", "{{train_s}}", "本实验实测（只在同一张卡上可比）"]]
+    行英文: [["training images", "{{n_train}}", "synthesised here"], ["positive rate of the training set (enriched)", "", "explicit assumption, 0.35"], ["Hospital A: count / prevalence / separation", "", "explicit assumption"], ["Hospital B: count / prevalence / separation", "", "explicit assumption"], ["new scanner: count / prevalence / separation", "", "explicit assumption"], ["training wall time", "{{train_s}}", "measured here; comparable only on the same card"]]
+  - 标题: ["表 2  阈值 0.5 上的分组验收（**没有平均值这一行**）", "Table 2  Subgroup acceptance at a threshold of 0.5 (no average row)"]
+    表头: ["组别", "人数", "患病率", "灵敏度", "特异度", "曲线下面积"]
+    表头英文: ["group", "count", "prevalence", "sensitivity", "specificity", "AUC"]
+    行: [["医院甲", "", "", "", "", ""], ["医院乙", "", "", "", "", ""], ["新设备", "", "", "", "", ""], ["总体", "", "", "", "", ""], ["最差的一组比总体差多少", "—", "—", "", "", ""]]
+    行英文: [["Hospital A", "", "", "", "", ""], ["Hospital B", "", "", "", "", ""], ["new scanner", "", "", "", "", ""], ["overall", "", "", "", "", ""], ["worst group against overall", "—", "—", "", "", ""]]
+  - 标题: ["表 3  校准：两种标定，两把尺子", "Table 3  Calibration: two fixes, two rulers"]
+    表头: ["做法", "期望校准误差", "负对数似然", "曲线下面积", "备注"]
+    表头英文: ["method", "ECE", "NLL", "AUC", "note"]
+    行: [["校准前", "{{ece_raw}}", "{{nll_raw}}", "{{auc_raw}}", ""], ["温度缩放", "{{ece_temp}}", "{{nll_temp}}", "", "T = "], ["Platt 缩放", "{{ece_platt}}", "", "{{auc_cal}}", "a = ，c = "], ["温度缩放把期望校准误差改动了", "{{ece_temp_change_pct}}", "—", "—", "正号表示变差"], ["过度自信对照：温度缩放改动期望校准误差", "{{over_ece_change_pct}}", "—", "—", "正号表示变差"], ["过度自信对照：温度缩放改动负对数似然", "—", "{{over_nll_change_pct}}", "—", "负号表示变好"]]
+    行英文: [["before calibration", "{{ece_raw}}", "{{nll_raw}}", "{{auc_raw}}", ""], ["temperature scaling", "{{ece_temp}}", "{{nll_temp}}", "", "T = "], ["Platt scaling", "{{ece_platt}}", "", "{{auc_cal}}", "a = , c = "], ["change in ECE under temperature scaling", "{{ece_temp_change_pct}}", "—", "—", "positive means worse"], ["overconfident control: change in ECE", "{{over_ece_change_pct}}", "—", "—", "positive means worse"], ["overconfident control: change in NLL", "—", "{{over_nll_change_pct}}", "—", "negative means better"]]
+  - 标题: ["表 4  按 20:1 代价比定阈值之后，再报一次三组成绩", "Table 4  The three groups again, at the threshold set from the 20:1 cost ratio"]
+    表头: ["组别", "灵敏度", "特异度", "这一行回答的是什么问题"]
+    表头英文: ["group", "sensitivity", "specificity", "which question it answers"]
+    行: [["阈值（闭式解 0.0476）", "{{thr_used}}", "—", ""], ["医院甲", "{{sens_a}}", "{{spec_a}}", ""], ["医院乙", "{{sens_b}}", "{{spec_b}}", ""], ["新设备", "{{sens_dev}}", "{{spec_dev}}", ""], ["总体", "{{sens_all}}", "{{spec_all}}", ""], ["总体减最差的一组", "{{sens_gap}}", "{{spec_gap}}", "两列都要看"]]
+    行英文: [["threshold (closed form 0.0476)", "{{thr_used}}", "—", ""], ["Hospital A", "{{sens_a}}", "{{spec_a}}", ""], ["Hospital B", "{{sens_b}}", "{{spec_b}}", ""], ["new scanner", "{{sens_dev}}", "{{spec_dev}}", ""], ["overall", "{{sens_all}}", "{{spec_all}}", ""], ["overall minus the worst group", "{{sens_gap}}", "{{spec_gap}}", "look at both columns"]]
+注意:
+  - ["**不要把分组成绩平均。** 三组就报三行。平均等于按样本量加权，而本实验里样本量最小的那一组正是最差的那一组——平均一次，它就看不见了。验收表上写一个平均值，等于没验收。", "Do not average the subgroup scores: report three rows. Averaging weights by sample size, and here the smallest group is the worst one, so averaging hides it. An average on an acceptance sheet is not an acceptance."]
+  - ["**校准与区分是两件事。** 曲线下面积好看不代表概率能用，概率准了也不会让排序变好——本实验里标定前后的曲线下面积应当完全相等。两个数分别报，不要用一个去替另一个。", "Calibration and discrimination are two things: a good AUC does not make the probabilities usable, and fixing the probabilities does not improve the ranking — the two AUCs here must be identical. Report both numbers and let neither stand in for the other."]
+  - ["**本实验用合成数据，不能据此说任何真实设备、任何真实医院、任何真实人群的性能。** 这里的“新设备”只是噪声大一点、增益低一点的一组合成图，真实设备之间的差别还包括分辨率、重建算法、体位、人群构成与标注口径；真实的失效方式本实验一条都没建模。本实验的数只能用来说明**方法**：分组怎么报、校准怎么量、阈值怎么定。", "The data is synthetic, so nothing here describes any real device, hospital or population: the 'new scanner' is only a noisier, dimmer set of synthetic images, while real devices also differ in resolution, reconstruction, positioning, case mix and labelling convention, and none of the real failure modes is modelled. These numbers illustrate the method only — how to report by subgroup, how to measure calibration, how to set a threshold."]
+  - ["**为什么不用公开胸片数据集**：那些数据集的标签多数是用文本工具从放射报告里抽出来的，不是逐张读片，标签噪声本身就按机构、按报告习惯分布——拿它来教“按分组验收”，会把模型的毛病与标签的毛病混在一起，学生分不清量到的是哪一个。合成数据里每一组的难度是你自己设的，所以量到的就是你设的那件事。另外那些数据集动辄几十上百 GB，不适合课堂。", "Public chest-radiograph datasets are avoided because their labels are mostly extracted from radiology reports by text tools rather than read image by image, and that label noise is itself distributed by institution and reporting habit. Teaching subgroup acceptance on them mixes the model's faults with the labels', so the student cannot tell which is being measured. With synthetic data the difficulty of each group is what you set it to be. The datasets also run to tens or hundreds of gigabytes."]
+  - ["**温度缩放是不是有用，看你这一次训出来的模型有多过度自信**，所以第 5 节与第 6 节的数每个人都不一样。**照实报你拿到的数**：与书中的方向不同不是错，隐瞒才是。第 6 节那个“对数几率 ×1.6”的对照是一个**显式假设**，不是测量结果，报告里要注明。", "Whether temperature scaling helps depends on how overconfident your particular run is, so sections 5 and 6 differ from person to person. Report what you get: differing from the book is not an error, concealing it is. The ×1.6 control in section 6 is an explicit assumption rather than a measurement and must be labelled as such."]
+  - ["**训练用时只在同一张卡上可比**；本实验的网络很小，用时主要花在数据搬运与小批量上，不代表任何真实训练任务的规模。", "The wall time is comparable only on the same card: the network is tiny and its time is dominated by data movement and loop overhead, representing no real workload."]
+  - ["**合成数据的随机种子写死了**，所以你和同学的数应该接近；差得远先查显卡与软件版本，再查你是不是改过第 1 节的假设。改假设是允许的，但报告里要写明改了哪一条。", "The random seeds are fixed, so your numbers should be close to a classmate's; a large gap means a different card or library version, or an altered assumption in section 1 — altering them is allowed, but say which."]
+思考题:
+  - ["你的三组灵敏度之间差多远？如果供应商只给你总体那一个数，你会怎么把“按设备分组报”写成一条验收条款（写明分几组、每组最少多少例、每组的下限各是多少）？", "How far apart are your three sensitivities? If a supplier quotes only the overall figure, how would you write subgroup reporting into an acceptance clause — how many groups, how many cases each, and what floor for each?"]
+  - ["把第 1 节里新设备那一组的样本量从 1000 改成 100，再跑一遍：总体成绩变了多少？那一组自己的成绩还看得出来吗？这说明“按分组报”还需要配套什么条件？", "Change the new scanner's group from 1000 cases to 100 and rerun: how much does the overall score move, and can that group's own score still be read? What does subgroup reporting therefore require alongside it?"]
+  - ["把代价比从 20:1 改成 5:1 与 100:1，各跑一遍第 7 节：三组的灵敏度与特异度怎么动？“最差的一组”会不会换一组？这件事对“先定阈值还是先验收”有什么启发？", "Rerun section 7 at 5:1 and at 100:1: how do the three groups' sensitivities and specificities move, and does the worst group change identity? What does that say about whether the threshold or the acceptance comes first?"]
+  - ["本实验的训练集被富集到 35% 阳性。如果你把它改回部署人群的患病率再训一遍，校准前的期望校准误差会变成多少？这说明“收数据的时候多收阳性”这个常见做法，代价记在哪一本账上？", "The training set here is enriched to 35% positives. Retrain with the deployed prevalence instead: what happens to the uncalibrated ECE, and in which ledger does the cost of the common practice of over-collecting positives appear?"]
