@@ -10,6 +10,17 @@ from _ch27 import (LogReg, base_features, pr_auc, pr_curve, roc_auc, roc_curve,
 from bookout import COLORS, T, figure, style
 
 plt = style()
+
+
+def _thin(x, y, k=1500):
+    """曲线点太多会把 svg 撑到几 MB（手机打不开）。等距抽稀到 k 个点，
+    端点保留；折线形状肉眼不可分辨。"""
+    import numpy as _np
+    n = len(x)
+    if n <= k:
+        return x, y
+    idx = _np.unique(_np.concatenate([_np.linspace(0, n - 1, k).astype(int), [0, n - 1]]))
+    return _np.asarray(x)[idx], _np.asarray(y)[idx]
 C = COLORS
 N, FRAUD_RATE, SEED, TRAIN_FRAC = 200_000, 0.004, 1, 0.70
 
@@ -26,9 +37,9 @@ fig, (a, b) = plt.subplots(1, 2, figsize=(11.4, 4.4))
 
 # ---------------- (a) ROC
 fpr, tpr = roc_curve(yt, score)
-a.plot(fpr, tpr, color=C["z"], lw=2.4)
+a.plot(*_thin(fpr, tpr), color=C["z"], lw=2.4)
 a.plot([0, 1], [0, 1], color=C["muted"], lw=1.2, ls="--")
-a.fill_between(fpr, tpr, fpr, color=C["z"], alpha=0.12)
+a.fill_between(*_thin(fpr, tpr), _thin(fpr, fpr)[1], color=C["z"], alpha=0.12)
 a.set_xlabel(T("假阳率（分母是几十万笔正常交易）",
                "false-positive rate (denominator: 200k normal txns)"))
 a.set_ylabel(T("召回率", "recall"))
@@ -49,9 +60,9 @@ a.grid(alpha=0.25, lw=0.5)
 
 # ---------------- (b) PR
 rec, prec = pr_curve(yt, score)
-b.plot(rec, prec, color=C["x"], lw=2.4)
+b.plot(*_thin(rec, prec), color=C["x"], lw=2.4)
 b.axhline(prev, color=C["muted"], lw=1.2, ls="--")
-b.fill_between(rec, prec, prev, where=prec >= prev, color=C["x"], alpha=0.12)
+b.fill_between(*_thin(rec, prec), prev, where=_thin(rec, prec)[1] >= prev, color=C["x"], alpha=0.12)
 b.set_xlabel(T("召回率（分母是几百笔欺诈）", "recall (denominator: a few hundred frauds)"))
 b.set_ylabel(T("精确率", "precision"))
 b.set_title(T(f"(b) PR：曲线下面积 {a_pr:.3f}，贴着地板",
