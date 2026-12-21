@@ -709,3 +709,8 @@ M4,梯度裁剪,gradient clipping,
 32,可分离性,separability,任务能否单独切出来交给机器
 32,质量门槛,quality threshold,机器要达到什么质量才算真能接手
 32,组织摩擦,organisational friction,流程、合规、培训改过来要花的时间
+32,芯片小时,chip-hour,芯片数×时长；能耗账里最常出问题的一项
+32,数据中心能效比,power usage effectiveness (PUE),机房总用电 ÷ 设备用电
+32,功耗利用率,power utilisation,实际功率占标称最大功耗的比例；无公开统计
+32,评分者一致性,inter-rater agreement,同一批条目两人独立归类，一致到什么程度
+32,操作化,operationalisation,把文字定义变成可算、可判的形式
