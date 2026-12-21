@@ -856,10 +856,18 @@ def part_html(sec: "Section", pid: str, size: str | None, rep: "Report") -> str:
 # 要按**对**来挪，不能用一条正则满篇匹配：正则会把前一处的收尾 ** 当成后一处的开头，
 # 结果把标点挪到别的地方去（12-20 第一版就是这么错的）。
 CJK_PUNCT = "。，、；：！？”’）】》"
+CJK_OPEN = "“‘（【《"
 
 
 def cjk_bold(text: str) -> str:
-    """把 ``**……。**`` 写成 ``**……**。``，让加粗在中文里也能渲染出来。"""
+    """让加粗在中文里也能渲染出来。CommonMark 的 flanking 规则是按英文排版定的，
+    中文里有两种常见写法会被判成“不能开/不能闭”，于是 ``**`` 原样印了出来：
+
+      1. **收尾带标点**：``**……。**汉字`` —— 把标点挪到加粗外面，成 ``**……**。汉字``；
+      2. **开头带引号**：``因为**“公平”……**：`` —— 开头的 ``“`` 是标点，而前面是汉字，
+         这个 ``**`` 既不左侧贴合也就开不了口。把这个引号挪到加粗前面，成
+         ``因为“**公平”……**：``，看上去一样，却能渲染（第 200 轮补）。
+    """
     out = []
     for line in text.split("\n"):
         # 行内代码先收起来：里面的内容一个字不动，也不参与 ** 的配对
@@ -879,6 +887,11 @@ def cjk_bold(text: str) -> str:
             if body and body[-1] in CJK_PUNCT and body[:-1].strip():
                 parts[i] = body[:-1]
                 parts[i + 1] = body[-1] + parts[i + 1]
+                body = parts[i]
+            # 开头的引号/括号挪到加粗外面（前面紧挨着汉字时，它会让这个 ** 开不了口）
+            if body and body[0] in CJK_OPEN and body[1:].strip() and parts[i - 1][-1:].strip():
+                parts[i] = body[1:]
+                parts[i - 1] = parts[i - 1] + body[0]
         fixed = "**".join(parts)
         out.append(re.sub(r"\x00(\d+)\x00", lambda m: spans[int(m.group(1))], fixed))
     return "\n".join(out)

@@ -63,6 +63,12 @@ chapters:
     status: draft
   28:
     status: draft
+  29:
+    status: draft
+  30:
+    status: draft
+  31:
+    status: draft
 parts_en:
   上篇 第一部分 基础与原理: Part One, I  Foundations and Principles
   上篇 第三部分 CUDA 上的人工智能系统: Part One, III  AI Systems on CUDA
