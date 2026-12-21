@@ -29,6 +29,11 @@ on:
         type: choice
         options: ["no", "yes"]
         default: "no"
+      registry_repair:
+        description: "cn：国内镜像仓库查坏层（12-21：上线拉 db/redis 等报 short read，硬盘满那几天写成 0 字节的层）；yes 只列，fix 删掉 0 字节的层（数据本来就丢了，下次上线 mirror-cn 会重传）"
+        type: choice
+        options: ["no", "yes", "fix"]
+        default: "no"
       connect_edge:
         description: "yes：把网关接上 factory-edge 网络（第 125 轮：下次部署前先救急，部署后本来就会接上）"
         type: choice
@@ -257,6 +262,17 @@ jobs:
           if [ "$avail" -lt 3000000 ] && [ -d /opt/wenquest/textbook.sync ]; then rm -rf /opt/wenquest/textbook.sync && echo "硬盘快满，删了教材同步缓存 textbook.sync"; fi
           echo "之后 $(df -h / | tail -1)"
           SH
+      - name: 国内镜像仓库坏层（12-21，registry_repair=yes 只列 / fix 删 0 字节层；只在 server=cn）
+        if: always() && inputs.registry_repair != 'no' && inputs.server == 'cn'
+        run: |
+          set -o pipefail
+          # 仓库容器 wq-registry 以 root 写 /var/lib/registry：在容器里找、在容器里删
+          ssh "deploy@$HOST" 'docker exec wq-registry sh -c "find /var/lib/registry/docker/registry/v2/blobs -type f -name data -size 0" ; echo "total: $(docker exec wq-registry sh -c "find /var/lib/registry/docker/registry/v2/blobs -type f -name data -size 0 | wc -l")"' 2>&1 \
+            | sed 's/^/registry-bad: /' | while IFS= read -r l; do echo "::notice::$l"; done
+          if [ "${{ inputs.registry_repair }}" = fix ]; then
+            ssh "deploy@$HOST" 'docker exec wq-registry sh -c "find /var/lib/registry/docker/registry/v2/blobs -type f -name data -size 0 | while read f; do rm -rf \"\$(dirname \"\$f\")\"; echo removed \$f; done"; docker restart wq-registry >/dev/null; sleep 3; curl -sf http://127.0.0.1:5000/v2/ >/dev/null && echo "registry up"' 2>&1 \
+              | sed 's/^/registry-fix: /' | while IFS= read -r l; do echo "::notice::$l"; done
+          fi
       - name: 国内镜像仓库只留最近 2 个版本（第 184 轮，只在 slim=yes 且 server=cn 时；不可恢复）
         if: always() && inputs.slim == 'yes' && inputs.server == 'cn'
         run: |
