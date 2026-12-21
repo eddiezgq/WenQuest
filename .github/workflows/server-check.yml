@@ -269,6 +269,52 @@ jobs:
           # 仓库容器 wq-registry 以 root 写 /var/lib/registry：在容器里找、在容器里删
           ssh "deploy@$HOST" 'docker exec wq-registry sh -c "find /var/lib/registry/docker/registry/v2/blobs -type f -name data -size 0" ; echo "total: $(docker exec wq-registry sh -c "find /var/lib/registry/docker/registry/v2/blobs -type f -name data -size 0 | wc -l")"' 2>&1 \
             | sed 's/^/registry-bad: /' | while IFS= read -r l; do echo "::notice::$l"; done
+          # 每个镜像每个版本的每一层：仓库给出的大小与清单对不对、能不能整层读出来（大于 200 MB 的只核大小）
+          ssh -fN -o ExitOnForwardFailure=yes -L 15001:127.0.0.1:5000 "deploy@$HOST"
+          python3 - <<'PY' 2>&1 | sed 's/^/registry-layer: /' | while IFS= read -r l; do echo "::notice::$l"; done
+          import json, urllib.request as u
+          B = "http://127.0.0.1:15001/v2/"
+          A = ",".join(["application/vnd.oci.image.index.v1+json", "application/vnd.oci.image.manifest.v1+json",
+                        "application/vnd.docker.distribution.manifest.list.v2+json", "application/vnd.docker.distribution.manifest.v2+json"])
+          def get(url, accept=A, method="GET"):
+              return u.urlopen(u.Request(url, method=method, headers={"Accept": accept}), timeout=300)
+          bad = seen = 0
+          done = set()
+          for repo in json.load(get(B + "_catalog?n=1000")).get("repositories", []):
+              for t in json.load(get(f"{B}{repo}/tags/list")).get("tags") or []:
+                  m = json.load(get(f"{B}{repo}/manifests/{t}"))
+                  mans = [m]
+                  for sub in m.get("manifests") or []:
+                      if (sub.get("platform") or {}).get("architecture") in (None, "amd64"):
+                          try:
+                              mans.append(json.load(get(f"{B}{repo}/manifests/{sub['digest']}")))
+                          except Exception as e:
+                              print(f"BAD {repo}:{t} sub-manifest {sub['digest'][:19]}: {e}"); bad += 1
+                  for mm in mans:
+                      for l in (mm.get("layers") or []) + ([mm["config"]] if mm.get("config") else []):
+                          d, size = l["digest"], l.get("size", 0)
+                          if d in done:
+                              continue
+                          done.add(d); seen += 1
+                          try:
+                              if size > 200_000_000:
+                                  n = int(get(f"{B}{repo}/blobs/{d}", method="HEAD").headers.get("Content-Length") or 0)
+                              else:
+                                  n = len(get(f"{B}{repo}/blobs/{d}").read())
+                          except Exception as e:
+                              n = f"error {e}"
+                          if n != size:
+                              bad += 1; print(f"BAD {repo}:{t} {d} expected {size} got {n}")
+                              open("/tmp/bad-blobs.txt", "a").write(d + "\n")
+          print(f"checked {seen} layers, bad {bad}")
+          PY
+          touch /tmp/bad-blobs.txt
+          if [ "${{ inputs.registry_repair }}" = fix ] && [ -s /tmp/bad-blobs.txt ]; then
+            # 读不出来的层：连层带目录删掉，下次上线 mirror-cn 看到仓库里没有，就会重传
+            sort -u /tmp/bad-blobs.txt | sed 's/^sha256://' | ssh "deploy@$HOST" 'while read h; do case "$h" in *[!0-9a-f]*|"") continue;; esac
+                docker exec wq-registry rm -rf "/var/lib/registry/docker/registry/v2/blobs/sha256/${h:0:2}/$h" && echo "removed sha256:$h"; done' 2>&1 \
+              | sed 's/^/registry-fix: /' | while IFS= read -r l; do echo "::notice::$l"; done
+          fi
           if [ "${{ inputs.registry_repair }}" = fix ]; then
             ssh "deploy@$HOST" 'docker exec wq-registry sh -c "find /var/lib/registry/docker/registry/v2/blobs -type f -name data -size 0 | while read f; do rm -rf \"\$(dirname \"\$f\")\"; echo removed \$f; done"; docker restart wq-registry >/dev/null; sleep 3; curl -sf http://127.0.0.1:5000/v2/ >/dev/null && echo "registry up"' 2>&1 \
               | sed 's/^/registry-fix: /' | while IFS= read -r l; do echo "::notice::$l"; done
