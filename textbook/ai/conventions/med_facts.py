@@ -25,18 +25,30 @@ from __future__ import annotations
 
 FDA_AI_LIST = {
     "regulator": "U.S. FDA（CDRH 数字健康卓越中心）",
-    "content_current_as_of": "2026-12-09",     # 页面 "Content current as of: 12/09/2026"
-    # ---------------- 2026-12-19 本书自己复核的结果，见下面 TERMINOLOGY_CONFLICT ----------------
-    # 同一个网址，网页抓取与搜索索引给出的用词**对不上**（SI / Super Intelligence 对 AI），
-    # 而原话正是本章要印的东西，所以这一组**全部按“未核到”处理**，正文一句都不引。
-    "identified_by": None,                     # 收录标准的原话：两版用词冲突，未核到
-    "not_comprehensive_quote": None,           # “清单不完整”的原话：同上
-    "term_set_source_quote": None,             # “术语表来源”的原话：同上
-    "count_lower_bound": None,                 # 总台数：本书复核时页面上没找到这句话，不印
+    "content_current_as_of": "2026-12-09",     # 页面元数据 modified 2026-12-09（2026-12-21 复核）；“Content current as of”字样本次抓取未见（页面被截断）
+    # ---------------- 2026-12-21 重新核对 FDA 页面（WebFetch 取回，见 TERMINOLOGY_CONFLICT 的 history） ----------------
+    # 页面确实已改称 “Super Intelligence / SI”：这是行政令 14434 的用词变更，不是页面抓取出错（见 SI_TERMINOLOGY_CHANGE）。
+    # 下面的原话是 WebFetch 对页面的逐字取回（取回日 2026-12-20/21）；WebFetch 经小模型作答、有长度上限，
+    # 所以长句分段取回后拼接；付印前仍应在真浏览器里再看一眼（卡里第 8 节的通用限制）。
+    "page_title": "List of Super Intelligence-Enabled Medical Devices",          # 页面 H1
+    "not_comprehensive_quote": "The list is not a comprehensive resource of SI-enabled medical devices.",
+    # 收录标准：取回的是句子中段（以小写 “the list includes” 开头），句首未取到——所以只能当“片段”引
+    "identified_by": ("the list includes SI-enabled medical devices that were identified primarily based on the use of "
+                      "SI-related terms in the summary descriptions of their marketing authorization document and/or "
+                      "the device's classification."),
+    "identified_by_is_sentence_fragment": True,
+    "term_set_source_quote": "The set of SI terms is based on the FDA Digital Health and Artificial Intelligence Glossary.",
+    # 用词变更：页面上的原话
+    "terminology_change_quote": ('Per Executive Order 14434, federal agencies are now using "Super Intelligence" (SI) in place of '
+                                 '"Artificial Intelligence" (AI).'),
+    "transition_notice_quote": "You may see both terms across FDA content during this transition.",
+    "parenthetical_quote": "(SI, formerly known as artificial intelligence or AI)",
+    "quotes_checked_on": "2026-12-21",
+    "count_lower_bound": None,                 # 总台数：本次复核页面前 10 万字符里仍没有给总数的句子，不印
     "count_as_of": None,
-    # 不依赖用词、两版一致的结构性事实（这些可以印）
-    "comprehensive": False,                    # 两版都说清单不完整（只是用词不同）
-    "identified_by_keywords": True,            # 两版都说靠摘要里的关键词识别，不是逐个人工认定
+    # 不依赖用词的结构性事实
+    "comprehensive": False,                    # 页面自称 not a comprehensive resource
+    "identified_by_keywords": True,            # 靠摘要里的（SI-related）关键词识别，不是逐个人工认定；也可能经器械分类识别
     "count_unit_defined": None,                # 计数单位（一台设备怎么算）官方未写
     "multiple_clearances_rule": None,
     "updated": "periodically",                 # "updated periodically"，无固定频率
@@ -49,25 +61,60 @@ FDA_AI_LIST = {
     "has_pccp_column": False,                  # 表里没有 PCCP 列
     "foundation_models_tagged": False,         # 官方说“将探索”给基础模型产品打标签，现在没有
     "ref": ("FDA 官方页 /medical-devices/artificial-intelligence-enabled-medical-devices/"
-            "list-artificial-intelligence-enabled-medical-devices（2026-12-19 复核）"),
+            "list-artificial-intelligence-enabled-medical-devices（2026-12-19、2026-12-21 复核）"),
 }
 
-# 本章第一号引用警告：**同一个网址，两条取数途径给出的用词不一样。**
-# 2026-12-19 本书复核：网页抓取读到的正文通篇用 “SI / Super Intelligence”，并注明
-# “formerly known as artificial intelligence or AI”；而对同一网址的搜索索引返回的正文片段
-# 通篇是 “AI / artificial intelligence”（"AI-related terms"、"not a comprehensive resource of
-# AI-enabled medical devices"、"The set of AI terms is based on the FDA Digital Health and
-# Artificial Intelligence Glossary"）。两者只能有一个是页面当时的原词。
-# 按本书纪律：**核不到就不印**——第 26 章不引这一页的任何英文原话，只引两版一致的结构性事实
-# （清单不完整、靠关键词识别、计数单位未写）。要印原话，必须有人在真浏览器里打开页面核一遍。
+# 本章第一号引用警告（2026-12-19 提出，2026-12-21 已解决，保留历史）：
+# 2026-12-19 本书复核时，同一网址的两条取数途径用词对不上——网页抓取读到通篇 “SI / Super Intelligence”
+# （并注明 formerly known as artificial intelligence or AI），搜索索引片段却通篇是 “AI / artificial intelligence”。
+# 当时无法判断哪个是页面的原词，所以三句原话与总台数一律按“未核到”处理。
+# 2026-12-21 解决：页面确实改了名。依据是——
+#   (1) 行政令 14434《Inaugurating the Era of Super Intelligence》（2026-09-29 签署，2026-10-02 刊于联邦公报）第 3(a) 条
+#       规定 “Super Intelligence” 与 “SI” 指 15 U.S.C. 9401(3) 所定义的 “artificial intelligence” 涵盖的技术与系统，
+#       只是用词变更；（主会话一手核过联邦公报，本会话未重核，见 SI_TERMINOLOGY_CHANGE）
+#   (2) FDA 自 2026-11-16 起照此执行，清单页标题现为 “List of Super Intelligence-Enabled Medical Devices”；（同上）
+#   (3) 本会话重取 FDA 页面：H1、正文通篇用 SI，且页面自己写明 “Per Executive Order 14434 …”“You may see both terms …
+#       during this transition”（FDA_AI_LIST 里的原话）。
+# 那条“AI”读法的来源是搜索索引里的旧缓存片段（页面改名之前的版本）——这是解释，不是核到的事实，不用于任何正文。
 TERMINOLOGY_CONFLICT = {
     "url": ("fda.gov/medical-devices/artificial-intelligence-enabled-medical-devices/"
             "list-artificial-intelligence-enabled-medical-devices"),
     "checked_on": "2026-12-19",
+    "resolved_on": "2026-12-21",
     "reading_a": "SI / Super Intelligence（网页抓取；页面另注 formerly known as artificial intelligence or AI）",
     "reading_b": "AI / artificial intelligence（同一网址的搜索索引片段）",
-    "resolved": False,                          # **未解决**：两版冲突，原话一律不印
-    "what_to_do": "付印前在真浏览器里打开该页，逐字核对用词与三句原话；核准之前正文不引原话",
+    "resolved": True,
+    "resolution": "页面确实改称 SI：依据行政令 14434 第 3(a) 条的用词变更；FDA 自 2026-11-16 起照此执行；页面自己写明改称与过渡期",
+    "reading_b_is": "改名前的旧缓存片段（推断，不是核到的事实）",
+    "why_it_was_a_conflict": "2026-12-19 只有两条互相矛盾的取数结果，无一手来源能判定，按“核不到就不印”处理",
+    "history": ("2026-12-19 记为未解决，三句原话与总台数一律 None；2026-12-21 主会话核过行政令一手来源，本会话重取 FDA 页面，"
+                "取回标题与五句原话；总台数仍未在页面前 10 万字符里找到，保持 None"),
+    "not_resolved_part": "总台数与统计截止月：页面上仍未找到给总数的句子（不是用词问题），仍不印",
+}
+
+# 行政令 14434 与 FDA、NIST 的改称（供正文说明“用词确实改了、只改名不改实质”）。
+# 来源分两类：标 “主会话” 的是主会话一手核过联邦公报（govinfo.gov）与行政令第 3(a) 条，本会话没有重核；
+# 标 “FDA 页面” 的是本会话从 FDA 页面取回的原话。
+SI_TERMINOLOGY_CHANGE = {
+    "eo_number": 14434,                        # FDA 页面原话 “Per Executive Order 14434”；主会话核对
+    "eo_title": "Inaugurating the Era of Super Intelligence",
+    "eo_signed": "2026-09-29",
+    "federal_register_published": "2026-10-02",     # 主会话：刊于联邦公报 91 FR（govinfo.gov）
+    "federal_register_volume": 91,
+    "federal_register_page": None,             # 页码主会话没有交代，不填
+    "eo_section_on_terms": "3(a)",
+    "statutory_definition_cite": "15 U.S.C. 9401(3)",
+    # 第 3(a) 条的内容（**转述，不是逐字原文**）：SI 指 9401(3) 所定义的 “artificial intelligence” 涵盖的技术与系统
+    "section_3a_paraphrase": ("“Super Intelligence”与“SI”指 15 U.S.C. 9401(3) 所定义的“artificial intelligence”涵盖的那些技术与系统；"
+                              "只是用词变更，不是技术或监管要求的变更；现行法律法规原文不动"),
+    "is_wording_change_only": True,
+    "statutes_and_regulations_text_unchanged": True,
+    "fda_applies_from": "2026-11-16",          # 主会话：FDA 自此日起照此执行，清单页标题随之改名
+    "fda_list_new_title": "List of Super Intelligence-Enabled Medical Devices",
+    "nist_rmf_successor": "SI RMF 2.0（AI RMF 1.0 的后继草案）",
+    "nist_rmf_successor_draft_date": "2026-12-09",      # 与 gov_facts.NIST_SI_RMF_2_DRAFT 一致
+    "verified_by": "主会话一手核（联邦公报 govinfo.gov）；FDA 页面的原话由本会话 2026-12-21 取回",
+    "eo_text_reverified_in_this_session": False,
 }
 
 # ===================================== 二、510(k) / De Novo / PCCP 的官方定义（26.6 节）
@@ -301,6 +348,8 @@ NOT_PRINTED = {
                                     "计数单位（一台怎么算、同一产品多次许可算几条）官方页未写"),
     "fda_count_by_specialty": "按科室（如放射科占多少）的分项台数——本次未取到完整表，不印任何比例",
     "fda_list_as_complete": "把清单当作“全部 AI 医疗器械”——官方自称 not a comprehensive resource",
+    "fda_total_count_with_asof": ("FDA 清单页给的总台数与统计截止月——2026-12-21 复核仍未在页面前 10 万字符里找到给总数的句子；"
+                                  "改称问题已解决，但这一项不是用词问题，仍不印"),
     "fda_pccp_authorized_count": "已获 PCCP 授权的产品数——清单里没有 PCCP 列，未核到",
     "pma_definition": "PMA 的官方定义原文——本次未取到",
     "fda_samd_definition": "FDA 自己页面上的 SaMD 表述——本次未取到，只有 IMDRF 原文",
@@ -331,12 +380,27 @@ def check() -> None:
     assert FDA_AI_LIST["n_columns"] == len(FDA_AI_LIST["row_columns"]) == 6
     assert FDA_AI_LIST["submission_prefixes"] == {"K": "510(k)", "DEN": "De Novo", "P": "PMA"}
     assert not FDA_AI_LIST["foundation_models_tagged"]
-    # 同一网址两条取数途径用词冲突（见 TERMINOLOGY_CONFLICT）：原话一律不印
-    assert not TERMINOLOGY_CONFLICT["resolved"], "用词冲突没解决之前，这一页的原话一律不印"
-    assert FDA_AI_LIST["identified_by"] is None \
-        and FDA_AI_LIST["not_comprehensive_quote"] is None \
-        and FDA_AI_LIST["term_set_source_quote"] is None, \
-        "这一页的三句原话都在冲突范围内，必须 is None"
+    # 用词冲突已于 2026-12-21 解决（页面确实改称 SI；见 TERMINOLOGY_CONFLICT、SI_TERMINOLOGY_CHANGE）
+    tc, si = TERMINOLOGY_CONFLICT, SI_TERMINOLOGY_CHANGE
+    assert tc["resolved"] is True and tc["resolved_on"] == "2026-12-21" and tc["checked_on"] == "2026-12-19", \
+        "冲突已解决；保留 2026-12-19 的提出日期与 2026-12-21 的解决日期"
+    assert tc["history"] and tc["why_it_was_a_conflict"] and tc["resolution"] and tc["not_resolved_part"]
+    f = FDA_AI_LIST
+    assert f["page_title"] == "List of Super Intelligence-Enabled Medical Devices" == si["fda_list_new_title"]
+    assert "not a comprehensive resource" in f["not_comprehensive_quote"] and "SI-enabled" in f["not_comprehensive_quote"]
+    assert "SI-related terms in the summary descriptions" in f["identified_by"] and f["identified_by_is_sentence_fragment"] is True, \
+        "收录标准那句取回的是句子中段，只能当片段引"
+    assert "FDA Digital Health and Artificial Intelligence Glossary" in f["term_set_source_quote"]
+    assert "Executive Order 14434" in f["terminology_change_quote"] and "in place of" in f["terminology_change_quote"]
+    assert "during this transition" in f["transition_notice_quote"] and f["quotes_checked_on"] == "2026-12-21"
+    # 行政令事实：日期顺序与号码
+    assert si["eo_number"] == 14434 and si["eo_signed"] < si["federal_register_published"] < si["fda_applies_from"]
+    assert si["is_wording_change_only"] and si["statutes_and_regulations_text_unchanged"]
+    assert si["federal_register_page"] is None and si["eo_text_reverified_in_this_session"] is False, \
+        "联邦公报页码主会话没给；行政令原文本会话没有重核——不许补"
+    assert si["nist_rmf_successor_draft_date"] == "2026-12-09"
+    # 仍核不到的部分：总台数
+    assert "fda_total_count_with_asof" in NOT_PRINTED
 
     # ---- 二、510(k) / De Novo / PCCP
     assert FDA_PATHWAYS["k510"]["needs_predicate"] and not FDA_PATHWAYS["de_novo"]["needs_predicate"], \

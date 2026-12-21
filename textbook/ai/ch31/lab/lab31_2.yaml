@@ -1,0 +1,40 @@
+# 实验 31.2 的指导书与报告模板（构建时生成 Word 文件）。目的、场景、参数、任务取自 lab31_2.js。
+原理:
+  - ["**“对两组公平”至少有三种说法，而且都很像人话。** 统计均等要求两组的**通过率**相同；机会均等要求两组里真正该通过的人**被放行的比例**相同；预测值均等要求同一个分数在两组里**含义**相同（预测为正里真为正的比例相同）。三条都写得出公式，也都有人认真主张过（31.2 节）。", "There are at least three plausible-sounding definitions of fairness between two groups. Demographic parity equalises the pass rate; equal opportunity equalises the true positive rate among those who should pass; predictive parity requires a given score to mean the same thing in both groups. All three have formal definitions and serious advocates."]
+  - ["**它们不可能同时成立——除非两组基率相同，或者预测完美。** 本实验不引用任何论文的结论，让你自己在同一份数据上把它算出来：把其中一条调到严丝合缝，另外两条一定张开，而张开多少是可以读出来的（算例 31.1.1）。", "They cannot hold at once, unless the base rates are equal or prediction is perfect. This lab does not quote anyone's theorem: you make one criterion exact on one dataset and read off how far the other two open."]
+  - ["**基率就是“真实为正的比例”。** 两组基率不同，往往是社会事实，不是模型造成的，也不是模型能修的。本实验的数据里，两组的分数**同样准**（噪声同一档），所以凡是看到的差别都只能来自基率——这是实验设计上最要紧的一条控制（31.2.3 节）。", "The base rate is the share who are truly positive. Different base rates are usually a social fact, neither created nor fixable by the model. In this lab the scores are equally accurate for both groups, so every gap you see comes from the base rates — that is the key control in the design."]
+  - ["**“给不同的组设不同的门槛”是工程上修公平的实际做法，不是作弊。** 本实验的 align 旋钮就是在替乙组搜一个阈值，使指定那一条判据与甲组对齐。要紧的是：**这个动作本身就在做价值判断**，因为它决定了把代价转嫁给谁（31.2.4 节）。", "Separate thresholds per group is how fairness is actually adjusted in practice, not a cheat. The align control searches for the threshold that makes one chosen criterion exact for the second group. The point is that the act itself is a value judgement: it decides who bears the cost."]
+  - ["**把模型修得更准，并不能把三条判据调到一起。** 最后一个任务让你把两组基率调回一样、再把乙组的噪声拖大（模型对乙组更不准）：判据确实会错开，但错开的量比基率造成的小得多（算例 31.1.1 实测相差数倍）。所以“等模型更好了公平问题自然解决”这句话，在这里是算得出来是错的。", "A more accurate model does not reconcile the three criteria. The last task equalises the base rates and then makes the model worse for the second group: the gaps do open, but by far less than the base-rate effect. The claim that fairness will take care of itself once the model improves is measurably wrong here."]
+  - 式: "统计均等差 = |通过率甲 − 通过率乙|；机会均等差 = |真正例率甲 − 真正例率乙|；预测值均等差 = |预测为正里真为正·甲 − 同·乙|；Chouldechova 恒等式：假正例率 = p/(1−p) × (1−预测值精度)/预测值精度 × (1−假阴性率)，p 为该组基率"
+步骤:
+  - ["第一个场景，把两组基率都拖到 0.30、噪声 1.0、align 留 0：抄下三条判据的差（任务 1），填表 1 第一行。这是“公平很容易”的那种情形。", "In the first scene set both base rates to 0.30, noise 1.0 and align 0, copying the three gaps into the first row of Table 1 (task 1). This is the case where fairness looks easy."]
+  - ["只把乙组基率拖到 0.55，别的都不动：再抄一次三个差（任务 2），填表 1 第二行。**注意算法一个字都没改。**", "Raise only the second group's base rate to 0.55 and copy the three gaps again into the second row (task 2). Note that the algorithm has not changed at all."]
+  - ["切到第二个场景，align 依次取 1、2、3，每次抄下乙组的阈值与三条判据的差（任务 3、4），填表 2 的三行。填完看一眼：对角线上是不是 0，其余六格是不是都不是 0。", "Switch scenes and set align to 1, 2 and 3 in turn, each time recording the second group's threshold and the three gaps (tasks 3 and 4) in the three rows of Table 2. Then check: zeros on the diagonal, non-zeros in the other six cells."]
+  - ["在表 2 里找出**代价最大的那一格**（张开得最多的那一个差），写一句话说明这个代价落在谁头上——是哪一组的哪一类人被挡在门外、或者被多放进来。", "Find the largest cell in Table 2 and write one sentence saying who bears that cost: which group, and which kind of person, is kept out or let in."]
+  - ["把两组基率都拖回 0.42、align 回到 0，把 noise_b 依次取 1.0、1.5、2.0，每档抄下三个差（任务 5），填表 3。和表 2 比一比：模型更不准造成的错开，和基率不同造成的错开，哪个大？", "Set both base rates to 0.42 with align 0, step noise_b through 1.0, 1.5 and 2.0, and record the three gaps at each notch (task 5) in Table 3. Compare with Table 2: which effect is larger, an inaccurate model or unequal base rates?"]
+  - ["最后把两组基率调成相同、noise_b 回到 1.0、align 留 0：三个差是不是都接近 0？把这一行填进表 3 最后一行，并写一句你从整张表里读出的结论。", "Finally set equal base rates with noise 1.0 and align 0: are all three gaps near zero? Put that row at the bottom of Table 3 and write one sentence of conclusion."]
+数据表:
+  - 标题: ["表 1  同一个阈值，两组基率不同会怎样", "Table 1  One threshold, different base rates"]
+    表头: ["甲组基率", "乙组基率", "统计均等差", "机会均等差", "预测值均等差"]
+    表头英文: ["base rate A", "base rate B", "demographic parity gap", "equal opportunity gap", "predictive parity gap"]
+    行: [["0.30", "0.30", "", "", ""], ["0.30", "0.55", "", "", ""]]
+    行英文: [["0.30", "0.30", "", "", ""], ["0.30", "0.55", "", "", ""]]
+  - 标题: ["表 2  把一条调齐，另外两条张开多少（基率 0.30 对 0.55）", "Table 2  Align one criterion, watch the other two (base rates 0.30 vs 0.55)"]
+    表头: ["对齐的是哪一条", "乙组阈值", "统计均等差", "机会均等差", "预测值均等差"]
+    表头英文: ["aligned criterion", "threshold B", "demographic parity gap", "equal opportunity gap", "predictive parity gap"]
+    行: [["统计均等", "", "", "", ""], ["机会均等", "", "", "", ""], ["预测值均等", "", "", "", ""], ["代价最大的那一格是哪一个，落在谁头上", "", "", "", ""]]
+    行英文: [["demographic parity", "", "", "", ""], ["equal opportunity", "", "", "", ""], ["predictive parity", "", "", "", ""], ["which cell is the largest cost, and who bears it", "", "", "", ""]]
+  - 标题: ["表 3  模型更不准，和基率不同，哪个影响大（基率都取 0.42）", "Table 3  An inaccurate model versus unequal base rates (both base rates 0.42)"]
+    表头: ["乙组噪声", "统计均等差", "机会均等差", "预测值均等差", "与表 2 相比谁更大"]
+    表头英文: ["noise for B", "demographic parity gap", "equal opportunity gap", "predictive parity gap", "larger than Table 2?"]
+    行: [["1.0", "", "", "", ""], ["1.5", "", "", "", ""], ["2.0", "", "", "", ""], ["结论（一句话）", "", "", "", ""]]
+    行英文: [["1.0", "", "", "", ""], ["1.5", "", "", "", ""], ["2.0", "", "", "", ""], ["conclusion in one sentence", "", "", "", ""]]
+注意:
+  - ["**本实验的数据是合成的，两组是抽象的“甲”“乙”，不对应任何真实人群。** 实验里出现的任何数字都不能用来描述任何真实群体，也不能用来支持关于任何群体的论断。", "The data here is synthetic and the two groups are abstract. No number in this lab describes any real population or supports any claim about one."]
+  - ["**基率不同在本实验里是一个给定的设置，不是一个结论。** 真实世界里两组基率为什么不同，是社会科学的问题，不在本实验范围内；本实验只回答“基率不同时，这三条判据会怎么样”。", "Unequal base rates are an input here, not a finding. Why real groups differ is a question for the social sciences; this lab only answers what happens to the three criteria when they do."]
+  - ["**三条判据之外还有别的公平定义**（例如个体公平、反事实公平），本实验只做这三条最常用的。另外本实验只有两个组；三个以上的组还会出现“每一对都公平、整体仍不公平”的情形。", "There are other definitions beyond these three, such as individual and counterfactual fairness; this lab covers only the three most used. It also has just two groups: with three or more, pairwise fairness need not add up to overall fairness."]
+  - ["读数里的基率是**实际抽到的**比例，与滑块上设的值会有小的出入（抽样误差），这不影响结论。", "The base rates in the readout are those actually drawn, so they differ slightly from the slider values through sampling noise. This does not affect the conclusions."]
+思考题:
+  - ["你们手上的系统（评分、排序、分诊、审批都算），事实上对齐的是哪一条判据？把它写出来——多数系统从来没人明写过，而它总在对齐某一条。", "Which criterion does your own system align, in fact? Write it down: most systems have never stated it, yet every system aligns one."]
+  - ["如果两组的基率确实不同，而你必须选一条，你会选哪一条？说出你的理由，并说清楚这个选择把代价转嫁给了谁。", "If the base rates genuinely differ and you must choose, which do you choose? Give your reason and say who the choice shifts the cost onto."]
+  - ["把表 3 的结论讲给一个相信“模型再准一点就公平了”的人听，你会怎么说？用你自己量到的数，不要用别人的结论。", "Explain Table 3 to someone who believes a more accurate model would make the system fair. Use the numbers you measured, not someone else's theorem."]

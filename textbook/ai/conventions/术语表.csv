@@ -654,3 +654,14 @@ M4,梯度裁剪,gradient clipping,
 28,千次展示收入,effective cost per mille (eCPM),出价 × 预估点击概率
 28,广义二价拍卖,generalized second-price auction (GSP),赢家付的是刚好压住下一名所需的价
 28,反馈回路,feedback loop,推荐系统自己制造自己的训练数据，离线评测因此天然有偏
+31,鲁棒性,robustness,
+31,隐私,privacy,
+31,可解释性,interpretability,
+31,统计均等,demographic parity,
+31,机会均等,equal opportunity,
+31,预测值均等,predictive parity,
+31,成员推断,membership inference,
+31,白名单,allowlist,
+31,单调变换,monotone transformation,
+31,黑盒迁移,black-box transfer,
+31,推定,presumption,

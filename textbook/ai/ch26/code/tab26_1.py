@@ -14,7 +14,8 @@
 from datetime import date
 
 from med_facts import (CHESTXRAY14, CHEXPERT, DIAGNOSTIC_DEFS, FDA_AI_LIST, FDA_PATHWAYS,
-                       LABEL_SOURCE, MIMIC_CXR, PCCP, SAMD, STARD_2015, check)
+                       LABEL_SOURCE, MIMIC_CXR, PCCP, SAMD, SI_TERMINOLOGY_CHANGE, STARD_2015, TERMINOLOGY_CONFLICT,
+                       check)
 from bookout import out
 
 check()          # 口径断言：错一处就不让构建过去
@@ -22,10 +23,35 @@ check()          # 口径断言：错一处就不让构建过去
 v = {
     # ---------- 监管清单的口径（26.6 节）
     "fda_list_asof": FDA_AI_LIST["content_current_as_of"],
-    "fda_count_asof": FDA_AI_LIST["count_as_of"],            # 统计到 2026 年 9 月
     "fda_n_columns": FDA_AI_LIST["n_columns"],
     "fda_row_key": FDA_AI_LIST["row_key"],
     "fda_n_prefixes": len(FDA_AI_LIST["submission_prefixes"]),
+
+    # ---------- 清单页的用词与原话（2026-12-21 核到；用词确实改了：行政令 14434 的用词变更，只改名不改实质）
+    "fda_page_title": FDA_AI_LIST["page_title"],
+    "fda_not_comprehensive_quote": FDA_AI_LIST["not_comprehensive_quote"],
+    "fda_identified_by_quote": FDA_AI_LIST["identified_by"],           # 取回的是句子中段（片段），正文要写“片段”
+    "fda_identified_by_is_fragment": FDA_AI_LIST["identified_by_is_sentence_fragment"],
+    "fda_term_set_source_quote": FDA_AI_LIST["term_set_source_quote"],
+    "fda_terminology_change_quote": FDA_AI_LIST["terminology_change_quote"],
+    "fda_transition_quote": FDA_AI_LIST["transition_notice_quote"],
+    "fda_quotes_checked_on": FDA_AI_LIST["quotes_checked_on"],
+    "fda_terms_resolved_on": TERMINOLOGY_CONFLICT["resolved_on"],       # 2026-12-19 提出的用词冲突，这一天解决
+    "fda_terms_conflict_raised_on": TERMINOLOGY_CONFLICT["checked_on"],
+
+    # ---------- 行政令 14434 与改称（日期与条号；3(a) 条内容是转述，不是逐字原文）
+    "si_eo_number": SI_TERMINOLOGY_CHANGE["eo_number"],
+    "si_eo_title": SI_TERMINOLOGY_CHANGE["eo_title"],
+    "si_eo_signed": SI_TERMINOLOGY_CHANGE["eo_signed"],
+    "si_eo_fr_published": SI_TERMINOLOGY_CHANGE["federal_register_published"],
+    "si_eo_fr_volume": SI_TERMINOLOGY_CHANGE["federal_register_volume"],
+    "si_eo_section": SI_TERMINOLOGY_CHANGE["eo_section_on_terms"],
+    "si_usc_cite": SI_TERMINOLOGY_CHANGE["statutory_definition_cite"],
+    "si_is_wording_change_only": SI_TERMINOLOGY_CHANGE["is_wording_change_only"],
+    "si_statutes_text_unchanged": SI_TERMINOLOGY_CHANGE["statutes_and_regulations_text_unchanged"],
+    "si_fda_applies_from": SI_TERMINOLOGY_CHANGE["fda_applies_from"],
+    "si_nist_successor": SI_TERMINOLOGY_CHANGE["nist_rmf_successor"],
+    "si_nist_successor_draft_date": SI_TERMINOLOGY_CHANGE["nist_rmf_successor_draft_date"],
 
     # ---------- 三条通道与 PCCP（26.6 节）
     "k510_quote": FDA_PATHWAYS["k510"]["quote"],
@@ -171,10 +197,11 @@ _ppv0 = (_prev0 * _se) / (_prev0 * _se + (1 - _prev0) * (1 - _sp))
 v["ab_ppv_study_calc"] = _ppv0
 assert v["ab_ppv_study_calc"] > v["ab_ppv_calc"], "同一个检测，患病率降低，阳性预测值下降"
 
-print(f"监管清单：页面内容截至 {v['fda_list_asof']}；**总台数与三句原话本书复核时对不上，一律不印**"
-      f"（同一网址两条取数途径用词冲突，见 med_facts.TERMINOLOGY_CONFLICT）；"
-      f"能印的只有两版一致的结构性事实：识别靠摘要里的关键词、清单官方自称不完整、"
-      f"计数单位官方未写；表有 {v['fda_n_columns']} 列、以提交号为行")
+print(f"监管清单：页面内容截至 {v['fda_list_asof']}；页面标题现为“{v['fda_page_title']}”——用词确实改了："
+      f"行政令 {v['si_eo_number']}（{v['si_eo_signed']} 签署，{v['si_eo_fr_published']} 刊于联邦公报）第 {v['si_eo_section']} 条，"
+      f"只改名不改实质，FDA 自 {v['si_fda_applies_from']} 起照此执行；{v['fda_terms_conflict_raised_on']} 提出的用词冲突已于 "
+      f"{v['fda_terms_resolved_on']} 解决；识别靠摘要里的关键词（句子片段）、官方自称不完整、计数单位官方未写；"
+      f"总台数仍未核到、不印；表有 {v['fda_n_columns']} 列、以提交号为行")
 print(f"  通道：510(k) 要有对比器械（{v['k510_cfr']}），De Novo 没有（{v['denovo_cfr']}，"
       f"{v['denovo_effective']} 起施行）；PCCP 指南 {v['pccp_final']} 定稿、{v['pccp_reissued']} 再发布")
 print(f"  SaMD：{v['samd_doc']}（{v['samd_date']}），{v['samd_n_notes']} 条 Notes")
