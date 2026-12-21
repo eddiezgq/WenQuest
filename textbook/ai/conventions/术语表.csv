@@ -705,3 +705,7 @@ M4,梯度裁剪,gradient clipping,
 32,外推,extrapolation,把拟合用到数据范围之外
 32,自助法,bootstrap,重采样估计不确定度
 32,决定系数,coefficient of determination (R²),对数空间的 R² 不等于线性空间的准确度
+32,暴露度,exposure,岗位任务里技术够得着的工时占比；是上界，不是替代率
+32,可分离性,separability,任务能否单独切出来交给机器
+32,质量门槛,quality threshold,机器要达到什么质量才算真能接手
+32,组织摩擦,organisational friction,流程、合规、培训改过来要花的时间

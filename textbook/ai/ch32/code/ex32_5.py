@@ -57,16 +57,16 @@ assert v["n_defs_made_criteria"] == 2
 N_CLASS = 100
 
 
-def make_profile(seed=0, a=0.0, j=0.5, novel_gap=0.5):
+def make_profile(seed=0, a=0.0, j=0.5, novel_gap=0.5, novel_share=0.3, w_base=2.0):
     g = np.random.default_rng(seed + 3201)
     c = np.sort(g.integers(1, 7, N_CLASS))                    # 复杂度 1..6（K 的代用品，**本书的选择**）
     g.shuffle(c)
     p = {
-        "seed": seed, "a": float(a), "j": float(j), "novel_gap": float(novel_gap),
+        "seed": seed, "w_base": float(w_base), "a": float(a), "j": float(j), "novel_gap": float(novel_gap),
         "c": c, "z": g.normal(0, 1, N_CLASS),
-        "novel": g.random(N_CLASS) < 0.3,
+        "novel": g.random(N_CLASS) < novel_share,
         "econ": g.dirichlet(np.full(N_CLASS, 0.8)),
-        "horizon": 0.5 * 2.0 ** c * np.exp(g.normal(0, 0.3, N_CLASS)),   # 每类任务的典型时长（小时）
+        "horizon": 1.0 * 2.0 ** c * np.exp(g.normal(0, 0.3, N_CLASS)),   # 每类任务的典型时长（小时）：1、2、4…64 小时
     }
     return p
 
@@ -79,14 +79,14 @@ def ratio(p):
 
 def autonomy_hours(p):
     r = ratio(p) >= 1.0
-    return float(np.median(p["horizon"][r])) if r.any() else 0.0
+    return float(np.percentile(p["horizon"][r], 75)) if r.any() else 0.0
 
 
 # 判据 ---------------------------------------------------------------
 def c1_legg_hutter(p, thr=0.5):
     """Υ 的有限近似：权重 2^(-复杂度)（K 的代用品）；每类的回报 V = r/(1+r)（与人持平为 0.5）；
     判据：Υ_agent ≥ Υ_人（=0.5）。**“与人持平”这个门槛是本书补的，论文只给度量，没给门槛。**"""
-    w = 2.0 ** (-p["c"].astype(float))
+    w = p["w_base"] ** (-p["c"].astype(float))
     w = w / w.sum()
     r = ratio(p)
     return float((w * r / (1 + r)).sum()) >= thr
@@ -183,13 +183,17 @@ print(f"只看**有出处的两条**：C1 在 a={v['c1_flip']:+.2f} 翻，C2 在
 print("\n【换 200 个随机合成剖面（种子、偏科度 0.2—1.5、新题短板 0—1.5 都在变），分叉还在吗】")
 g = np.random.default_rng(32005)
 spans, c1c2, firsts, lasts = [], [], [], []
+notfound = 0
 names = list(CRIT)
 for i in range(200):
     p = make_profile(100 + i, a=0.0, j=float(g.uniform(0.2, 1.5)), novel_gap=float(g.uniform(0.0, 1.5)))
     _, f = flips(p)
-    vv = {k: (x if x is not None else 4.25) for k, x in f.items()}      # 扫不到的按 4.25 记（比上限再多一步）
+    nf = [k for k, x in f.items() if x is None]
+    notfound += len(nf)
+    vv = {k: x for k, x in f.items() if x is not None}                    # 扫不到的不进跨度，单独数
     spans.append(max(vv.values()) - min(vv.values()))
-    c1c2.append(abs(vv[names[0]] - vv[names[1]]))
+    if names[0] in vv and names[1] in vv:
+        c1c2.append(abs(vv[names[0]] - vv[names[1]]))
     firsts.append(min(vv, key=vv.get))
     lasts.append(max(vv, key=vv.get))
 spans = np.array(spans)
@@ -201,6 +205,8 @@ v["rob_share_span_gt1"] = float((spans > 1.0).mean())
 v["rob_c1c2_median"] = float(np.median(c1c2))
 v["rob_c1c2_share_gt05"] = float((c1c2 > 0.5).mean())
 v["rob_c1c2_share_eq0"] = float((c1c2 < 1e-9).mean())
+v["rob_notfound"] = int(notfound)
+print(f"（6 条判据 × 200 个剖面里，在 a∈[-4,4] 内扫不到翻转点的有 {notfound} 个，不进跨度。）")
 print(f"翻转点跨度：中位 {v['rob_span_median']:.2f}，10%—90% 分位 {v['rob_span_p10']:.2f}—{v['rob_span_p90']:.2f}；"
       f"跨度大于 1 的占 {v['rob_share_span_gt1']:.0%}。")
 print(f"只看 C1 与 C2：差的中位数 {v['rob_c1c2_median']:.2f}；差超过 0.5 的占 {v['rob_c1c2_share_gt05']:.0%}；"
@@ -216,20 +222,34 @@ print("  **但“谁先谁后”依赖我怎么造这个合成世界**（例如�
 print("\n【我自己拟的门槛挪一挪，翻转点动多少】（用上面的基准剖面）")
 def flip_of(f):
     sw2 = profile_sweep({"x": f}, "a", AXIS, base)
-    return next((s["a"] for s in sw2 if s["verdicts"]["x"]), 4.25)
+    return next((s["a"] for s in sw2 if s["verdicts"]["x"]), float('nan'))
 shifts = {}
 for label, mk, vals_ in (("B1 覆盖门槛", make_b1, (0.5, 0.8, 0.95)),
                          ("B2 经济权重门槛", make_b2, (0.3, 0.5, 0.8)),
                          ("B3 自主小时", make_b3, (2.0, 8.0, 32.0)),
                          ("B4 最差10%下限", make_b4, (0.2, 0.5, 1.0))):
     fs = [flip_of(mk(x)) for x in vals_]
-    shifts[label] = max(fs) - min(fs)
-    print(f"  {label:<14}{str(vals_):<20}翻转点 {['%+.2f' % f for f in fs]}，挪动 {shifts[label]:.2f}")
+    shifts[label] = float(np.nanmax(fs) - np.nanmin(fs))
+    print(f"  {label:<14}{str(vals_):<20}翻转点 {['%+.2f' % f for f in fs]}，挪动 {shifts[label]:.2f}（nan＝扫不到）")
 v["thr_shift_max"] = float(max(shifts.values()))
 v["thr_shift_min"] = float(min(shifts.values()))
 print(f"  我拟的四条判据，门槛在“讲得通”的范围内挪一挪，翻转点能挪 {v['thr_shift_min']:.2f}—{v['thr_shift_max']:.2f} 个单位，"
       f"与判据之间的跨度（{v['flip_span']:.2f}）同量级。**所以 B 类判据之间的分叉，有一部分是我自己的门槛造成的**；"
-      "能不受这个质疑的，只有 C1 与 C2 之间的分叉（它们的门槛都取“与人持平”，没有别的旋钮）。")
+      "C1 与 C2 的门槛都取“与人持平”，没有可拧的门槛旋钮，但它们仍受“怎么操作化”的影响（见下一段）。")
+
+# C1、C2 的操作化方式换一换
+print("\n【C1、C2 的操作化方式换一换：复杂度权重的底、“新题”占多大比例】")
+gaps = []
+for wb in (1.5, 2.0, 3.0):
+    for ns in (0.15, 0.3, 0.5):
+        pp = make_profile(0, a=0.0, j=0.5, novel_gap=0.5, novel_share=ns, w_base=wb)
+        _, ff = flips(pp)
+        f1, f2 = ff["C1 Legg–Hutter 近似"], ff["C2 Chollet·新题"]
+        gaps.append(abs(f1 - f2) if f1 is not None and f2 is not None else float("nan"))
+        print(f"  权重底 {wb}，新题占 {ns:.0%}：C1 翻在 {f1}，C2 翻在 {f2}")
+v["c1c2_gap_min"] = float(np.nanmin(gaps))
+v["c1c2_gap_max"] = float(np.nanmax(gaps))
+print(f"  九种操作化下 C1 与 C2 的差在 {v['c1c2_gap_min']:.2f}—{v['c1c2_gap_max']:.2f} 个单位。")
 
 # ---------------------------------------------------------------- 七、原本打算 / 实测
 print("\n【原本打算写的 / 实测 / 所以改成怎么写】")
