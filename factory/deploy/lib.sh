@@ -190,28 +190,41 @@ erp_drop_class_sites() {
 
 # 第 196 轮（“数据存一天”）：每天把共用 ERPNext 里各公司的单据清空（ERPNext 自带的“交易删除记录”，物料、BOM、
 # 客户、供应商等主数据都在），再按清单补期初库存，最后重启各厂桥接（清掉缓存）。由学习平台每天 03:30 的备份之后调用
+# 等 ERPNext 后台队列里的“交易删除记录”都不在排队、运行中；$1 = 最多等几秒。没等到返回 1，剩下几条在 $left
+erp_wait_deletions() {
+    local t=0
+    while :; do
+        # bench execute 结果为 0 时什么都不打印，所以空也算 0（12-17 起每天白等 30 分钟）
+        left=$(bench_exec frappe.db.count --args "['Transaction Deletion Record', {'status': ['in', ['Queued', 'Running']]}]" </dev/null 2>/dev/null | tail -n 1 || true)
+        left=${left:-0}
+        [ "$left" = 0 ] && return 0
+        [ "$t" -ge "$1" ] && return 1
+        sleep 10; t=$((t + 10))
+    done
+}
+
 erp_daily_reset() {
     local id co plant list=/tmp/wq-erp-companies.tsv
     # 主厂的公司是 install.sh 设置向导建的；班级厂的公司由 classes.py --companies 给
     { printf 'main\t问渠减速器厂 WenQuest Gearbox\t\t\t\t\n'; cat classes.companies 2>/dev/null; } > "$list"
+    # 一家一家来：ERPNext 同一时间只让一条“交易删除记录”排队或运行，前一家没删完就插下一家会被拒
+    # （12-21 第一次全清时隔一家失败一家）。插入失败时把 ERPNext 的报错末行写进日志
+    local out left n=0 bad=0
     while IFS=$'\t' read -r id co _ _ _ _; do
         [ -n "$co" ] || continue
         log "共用 ERPNext：清空 $co 的单据..."
         # 直接以“已提交”插入：ERPNext 走自己的提交流程，把删除排进后台队列
         # </dev/null：docker compose exec / run 会读标准输入，把清单后面几行吃掉（12-17 起每天只清了主厂）
-        bench_exec frappe.client.insert --kwargs "{'doc': {'doctype': 'Transaction Deletion Record', 'company': '$co', 'docstatus': 1}}" \
-            </dev/null >/dev/null 2>&1 || log "警告：$co 的单据清空没开始"
+        if ! out=$(bench_exec frappe.client.insert --kwargs "{'doc': {'doctype': 'Transaction Deletion Record', 'company': '$co', 'docstatus': 1}}" </dev/null 2>&1); then
+            log "警告：$co 的单据清空没开始：$(printf '%s' "$out" | grep -v '^\s*$' | tail -n 1 | cut -c1-200)"
+            bad=$((bad + 1))
+            continue
+        fi
+        n=$((n + 1))
+        erp_wait_deletions 600 || log "警告：$co 的单据清空 10 分钟没跑完，接着清下一家"
     done < "$list"
-    # 删除在 ERPNext 后台队列里跑：等所有“交易删除记录”都不在排队、运行中（最多 30 分钟），再补期初库存
-    local i left
-    for i in $(seq 1 90); do
-        # bench execute 结果为 0 时什么都不打印，所以空也算 0（12-17 起每天白等 30 分钟）
-        left=$(bench_exec frappe.db.count --args "['Transaction Deletion Record', {'status': ['in', ['Queued', 'Running']]}]" </dev/null 2>/dev/null | tail -n 1 || true)
-        left=${left:-0}
-        [ "$left" = 0 ] && break
-        sleep 20
-    done
-    [ "$left" = 0 ] || log "警告：还有 $left 条单据清空没跑完（30 分钟），照样补期初库存"
+    erp_wait_deletions 1200 || log "警告：还有 $left 条单据清空没跑完，照样补期初库存"
+    log "共用 ERPNext：单据清空排了 $n 家，没开始 $bad 家"
     while IFS=$'\t' read -r id co _ _ _ plant; do
         [ -n "$co" ] || continue
         # shellcheck disable=SC2086
