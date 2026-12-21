@@ -125,6 +125,7 @@ for name, t in lines:
     rr.append(N_SUCC / t)
     print(f"{name:<22}{t:8.0f}{N_SUCC / t:10.1%}")
 v["unknown_rate_hi"], v["unknown_rate_lo"] = float(max(rr)), float(min(rr))
+v["unknown_rate_q25"], v["unknown_rate_q50"], v["unknown_rate_q75"] = (float(rr[1]), float(rr[2]), float(rr[3]))
 v["unknown_ratio"] = float(max(rr) / min(rr))
 print(f"\n同一句“成功了 {N_SUCC} 个”，成功率可以从 {min(rr):.1%} 到 {max(rr):.0%}，**差 {v['unknown_ratio']:.0f} 倍**。")
 print("  这就是“没有分母就没法比较”：一条没分母的说法，可以对应一个很高的成功率，也可以对应一个很低的；"
