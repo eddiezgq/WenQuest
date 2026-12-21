@@ -159,7 +159,7 @@ print(f"\n分类不是铁板一块：{v['n_hesitated']} 条（{v['share_hesitate
       f"口径在 {v['n_yardstick_lo']}—{v['n_yardstick_hi']} 条之间。")
 print("  即使取最不利的读法，" + ("方向错仍然是最多的一类。" if v["direction_still_first"]
                                else "方向错不再稳居第一——所以“哪一类最多”只能说“大致是方向错”，不能说死。"))
-print("  分类是同一个归类者一次归的，没有第二个人独立再归一遍，这一点算例没法补。")
+print("  分类原本是同一个人归的一遍。第六节补了第二位评分者独立再归一遍——结果见下。")
 
 print("\n**这意味着什么**（只说算得出来的）：")
 print(f"  1. 清单里的错，**主要是事先想好的那句话站不住**（方向错占 {v['share_direction']:.0%}、量级错占 {v['share_magnitude']:.0%}），"
@@ -230,6 +230,65 @@ print(f"**这不是估计，是假设扫描**：{v['n']} 是下界，上面那�
       "决定上端的两个量（前段程序里本来有多少比例在检验一个事先的预想、那时的预想有多容易被推翻）"
       "恰恰是没有记录就量不出来的。同一个道理，正是本章 32.1 节“外推跨度一拉长、区间就扇开”。")
 
+# ================================================================ 六点五、两位评分者：这份清单自己的尺子准不准
+from revised_facts_r2 import RATER2, agreement        # noqa: E402
+
+ag = agreement()
+v["rater_n"] = ag["n"]
+v["rater_same"] = ag["same"]
+v["rater_ratio"] = ag["ratio"]
+v["rater_kappa"] = ag["kappa"]
+v["rater_pe"] = ag["pe"]
+v["rater_worst_a"] = ag["worst_pair"][0]
+v["rater_worst_b"] = ag["worst_pair"][1]
+v["rater_worst_count"] = ag["worst_count"]
+KINDS = ag["kinds"]
+for i, a in enumerate(KINDS):
+    for j, b in enumerate(KINDS):
+        v[f"rater_t_{a}_{b}"] = int(ag["table"][i][j])
+
+print("\n【这份清单自己的尺子准不准：两位评分者独立归了两遍】")
+print("第 29 章讲过一件事：一个人评一遍得出的分，不报评分者之间的一致性，")
+print("就不知道这个分有多少是尺子的事。这份自审清单不能例外，所以归了两遍——")
+print("第二位评分者只看每条的章节、原本打算写的、实测是什么，看不到第一位的分类。")
+print(f"\n完全一致 {v['rater_same']}/{v['rater_n']} = {v['rater_ratio']:.1%}；"
+      f"**Cohen 的 kappa = {v['rater_kappa']:.3f}**（随机一致的基线 {v['rater_pe']:.3f}）。")
+print("\n混淆表（行 = 第一位，列 = 第二位）")
+print(f"{'':<14}" + "".join(f"{k:>12}" for k in KINDS))
+names = {"direction": "方向错", "magnitude": "量级错", "yardstick": "口径"}
+for i, a in enumerate(KINDS):
+    print(f"{names[a]:<14}" + "".join(f"{ag['table'][i][j]:>12d}" for j in range(len(KINDS))))
+
+v["rater_yard_both"] = v["rater_t_yardstick_yardstick"]
+v["rater_dir_share_r2"] = sum(1 for r in RATER2 if r["kind"] == "direction") / len(RATER2)
+v["rater_dir_share_r1"] = v["share_direction"]
+v["rater_dir_gap"] = abs(v["rater_dir_share_r1"] - v["rater_dir_share_r2"])
+print(f"\n两人的分歧有 {v['rater_worst_count']} 条集中在**方向错与量级错之间**（共 "
+      f"{v['rater_n'] - v['rater_same']} 条分歧）；口径那一类两人基本一致"
+      f"（都归口径的有 {v['rater_yard_both']} 条）。")
+print(f"于是本算例最显眼的那个数——“方向错占多少”——第一位算出 "
+      f"{v['rater_dir_share_r1']:.0%}、第二位算出 {v['rater_dir_share_r2']:.0%}，"
+      f"相差 {v['rater_dir_gap']:.0%}。")
+
+print("\n**这里有一件和预想不同的事，要分清楚两层。**")
+print(f"  原以为“一致性只有 kappa {v['rater_kappa']:.2f}，那头号结论就靠不住了”。实测不是：")
+print(f"  **逐条看不稳**——{1 - v['rater_ratio']:.0%} 的条目两人归得不一样；")
+print(f"  **合起来却很稳**——“方向错占多少”第一位 {v['rater_dir_share_r1']:.0%}、"
+      f"第二位 {v['rater_dir_share_r2']:.0%}，只差 {v['rater_dir_gap']:.0%}。")
+print("  原因是分歧几乎全在方向错与量级错之间**对调**，两边互相抵消了一大半"
+      f"（{v['rater_t_direction_magnitude']} 条换过去、{v['rater_t_magnitude_direction']} 条换过来）。")
+print("  **所以这份清单该怎么用，取决于你要它回答什么**：")
+print("    * 问“本书最常栽在哪一类”——合起来的比例是稳的，可以用；")
+print("    * 问“这一条属于哪一类”——不稳，kappa 只有 "
+      f"{v['rater_kappa']:.2f}，不该当定论。")
+print("  两位的分歧也不是谁粗心：第二位的内部规则是“符号反了才算方向错、"
+      "只是小到几乎为零算量级错”，第一位把“预想的效应没出现”也放进了方向错。"
+      "**两条规则都讲得通**——问题出在**类别的边界本身**，不在评分者。")
+print("  这正是第 29 章那条规矩在本书自己身上的一次应用："
+      "报一个分类的结果，不连评分者一致性一起报，就不知道这个结果有多少是尺子的事。")
+assert 0.0 < v["rater_kappa"] < 1.0, "kappa 要落在 0 和 1 之间才算有话可说"
+assert v["rater_worst_count"] >= 2, "分歧要有集中的方向，才说明是边界问题而不是随机"
+
 # ================================================================ 七、结尾
 print("\n**这个算例回答不了什么**：")
 print(f"  * **它没有回答“本书靠不靠谱”。** {v['n']} 条是被抓到的错；抓不到的错、没被写成预想的错、"
@@ -239,6 +298,7 @@ print("  * **它没有分母。** 全书有多少条断言、其中多少条被�
 print("  * **它只说被推翻的是哪一类，没说为什么会错。** “方向错最多”是对清单的描述，不是对人为什么直觉出错的解释。")
 print("  * **它的实测数大多来自合成数据和玩具模型**（各章算例自己的假设写在各章里）。"
       "一条在玩具上被推翻的说法，在真实系统里可能照样成立——第 31 章的 ex31_3.py 结尾就特意声明过这一点。")
+print(f"  * **逐条的分类不稳。** 两位评分者独立归了两遍，{1 - v['rater_ratio']:.0%} 的条目归得不一样，kappa {v['rater_kappa']:.2f}；合起来的比例稳（两人只差 {v['rater_dir_gap']:.0%}），但不要拿单独某一条的分类去说事。")
 print("  * **它没有替读者查过这些错有没有改干净。** 清单登记的是“正文已经照实改写”的那一版；"
       "没被发现的、改错的，同样不在里面。")
 print("\n本算例要留下的只有一句话：**错是被自己的程序抓出来的，不是靠自己想明白的；"
