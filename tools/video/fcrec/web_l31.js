@@ -123,14 +123,17 @@ const CURSOR = `
   } else if (what === 'offset') {
     const of = p.locator('[data-help="offsets"]')
     await of.scrollIntoViewIfNeeded(); await wait(1200); await moveTo(of); await wait(800)
-    await say(L('“刀补提议”：改动量、依据和六条检查都在。没过的批不了；未知的要写理由', 'Offset proposals: the change, its basis and the six checks. A failed check cannot be approved; unknown ones need a reason'))
+    await say(L('切到质量平台：〔质量 → 数控程序〕下面的“刀补提议”——T0202 X −0.032，依据是三条加工记录，六条检查都在。没过的批不了；未知的要写理由',
+      'Over to the quality platform: Quality → CAM programs, Offset proposals — T0202 X −0.032, based on three machining records, with the six checks. A failed check cannot be approved; unknown ones need a reason'))
     await wait(5000)
     const li = of.locator('li').first()
     await click(li.locator('input').first())
-    await li.locator('input').first().pressSequentially(L('企业还没定 k、单步和累计上限；3 件同向偏 +31 μm，补一半以内', 'Limits not set yet; 3 parts all +31 μm, within half the band'), { delay: 40 })
+    await li.locator('input').first().pressSequentially(L('企业还没定 k、单步和累计上限；3 件都偏大 32 μm，在公差带里，补到中间', 'k and step / total limits not set yet; all 3 parts +32 μm, inside the band: bring it to the middle'), { delay: 40 })
     await pwd(li.locator('input[type=password]'))
     await click(li.getByRole('button', { name: L('批准刀补', 'Approve offset') }))
-    await wait(3500)
+    await wait(2500)
+    await say(L('批准了。人在机床上把 T0202 的 X 磨耗改 −0.032，问渠 CAM 不碰机床', 'Approved. A person changes the X wear of T0202 by −0.032 on the machine; WenQuest CAM does not touch the machine'))
+    await wait(4000)
   }
   await wait(Math.max(0, until * 1000 - (Date.now() - t0)) + 400)
   const v = p.video()

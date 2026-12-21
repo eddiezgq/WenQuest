@@ -2,6 +2,8 @@
 
     python3 ops_l31.py reset     # 清空演示库，建账号，建一个只能“问渠 CAM 发送”的令牌（打印令牌），
                                  # 建好并接受 WQ-PB-1 的特性清单（1 = Ø20 ±0.05 孔径，2 = 型腔深度 6 ±0.1）
+    python3 ops_l31.py lathe     # 第 199 轮刀补一节（l31c）：加 WQ-SH-1（例子 01 阶梯轴，演示，虚构）的特性清单
+                                 # （1 = Ø30 ±0.05 外圆）和三条生产记录里的实测值（演示数，不是实测）
     python3 ops_l31.py state     # 打印库里现在的程序、工序表、首件、测头结果、刀补（核对用）
 
 环境：WQO_REPO（wenquest-ops 仓库）、WQO_DB（演示库）、WQO_PW（演示账号王丹的密码）、WQO_EN=1（英文）。"""
@@ -48,6 +50,42 @@ def reset():
     print(tok)
 
 
+SHAFT = "WQ-SH-1"
+SHAFT_VALUES = (30.032, 30.029, 30.035)     # 演示数（课文写明不是实测）：三件都偏大 0.03 左右
+JORDAN = "jordan@demo.example"
+
+
+def shaft_doc() -> dict:
+    """第 199 轮演示图纸（虚构）：1 = 左端 Ø30 外圆 ±0.05（例子 01 阶梯轴，调头装夹那一端精车）"""
+    return {"format": "wqo-characteristics/1",
+            "part": {"code": SHAFT, "name": "Stepped shaft" if EN else "阶梯轴", "drawing_no": SHAFT, "drawing_rev": "A",
+                     "general_tolerance": "ISO 2768-m"},
+            "characteristics": [
+                {"no": "1", "kind": "diameter", "nominal": 30, "unit": "mm", "upper_dev": 0.05, "lower_dev": -0.05,
+                 "source": "drawing", "view": "Front view" if EN else "主视图"}]}
+
+
+def lathe():
+    """不在镜头里：WQ-SH-1 的特性清单；生产记录模板（测量步名字 = 特性号 1，上下限 29.95–30.05），三批各录一个实测值"""
+    import datetime as dt
+
+    from wqops.hub.quality import production as PD
+    with DB.connect(URL) as c:
+        lst = CL.create(c, DANA, "json", shaft_doc(), file_name="WQ-SH-1.characteristics.json")
+        CL.accept(c, DANA, lst["id"])
+        Acc.set_password(c, JORDAN, PW)
+        t = PD.create_template(c, DANA, {"code": "WQ-SH-1-OP20", "item_code": SHAFT,
+                                         "title": "Finish turning, left end" if EN else "精车左端"})
+        PD.add_step(c, DANA, t["id"], {"name": "1", "kind": "measure", "low": 29.95, "high": 30.05, "unit": "mm",
+                                       "instruction": "Ø30 OD" if EN else "Ø30 外圆"})
+        PD.activate(c, Acc.get(c, JORDAN), t["id"], PW)
+        u = Acc.get(c, DANA)
+        for i, v in enumerate(SHAFT_VALUES, 1):
+            r = PD.start(c, DANA, {"template_id": t["id"], "lot_no": f"L{i}", "planned_qty": 1})
+            PD.record_step(c, u, r["id"], 1, PW, {"value": v}, today=dt.date.today())
+    print("ok", SHAFT, SHAFT_VALUES)
+
+
 def state():
     with DB.connect(URL) as c:
         for t in ("cam_programs", "cam_operation_tables", "first_piece_triggers", "probe_results", "cam_offsets"):
@@ -89,4 +127,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "dry":
         dry(sys.argv[2])
     else:
-        {"reset": reset, "state": state}[sys.argv[1]]()
+        {"reset": reset, "state": state, "lathe": lathe}[sys.argv[1]]()

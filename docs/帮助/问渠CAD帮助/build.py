@@ -59,7 +59,7 @@ LESSONS = [
     ("九 专业模块", 28, "模具：收缩、分型、型芯型腔、侧抽；填充分析（预览）", "方块的型芯型腔（体积守恒）", "l28"),
     ("九 专业模块", 29, "问渠工具：电子、贴片、轴承、凸轮（本机运行）", "深沟球轴承建模；圆柱凸轮建模；CTRL-LS 资料包检查", "l29"),
     ("十 质量", 30, "检验特性：检验气泡、特性清单（JSON / QIF / PDF）、推送质量服务器、取回首件结果", "定位销图编气泡、改图、推送、看结果", "l30"),
-    ("十 质量", 31, "问渠 CAM 推送质量服务器：放行程序、工序表与特性对应、换刀开首件、在机测量结果进 SPC；刀补提议怎么走", "测头检测块（例子 08）推送、换刀、读测头结果", "l31"),
+    ("十 质量", 31, "问渠 CAM 推送质量服务器：放行程序、工序表与特性对应、换刀开首件、在机测量结果进 SPC；刀补提议（寄存器用上没有、方向、质量批准）", "测头检测块（例子 08）推送、换刀、读测头结果；阶梯轴（例子 01）刀补提议", "l31"),
 ]
 
 # 英文课表（美国版中英双语，11-19 Eddie 定；顺序、录屏同 LESSONS）
@@ -94,7 +94,7 @@ LESSONS_EN = [
     ("9 Specialist modules", "Mold tools: shrinkage, parting, core and cavity, side cores; fill analysis (preview)", "Core and cavity of a block (volume conservation)"),
     ("9 Specialist modules", "WenQuest Tools: Electronics, PCBA, Bearing, Cam (running on this computer)", "Model a deep-groove ball bearing; a barrel cam; check the CTRL-LS board pack"),
     ("10 Quality", "Inspection characteristics: inspection balloons, characteristic lists (JSON / QIF / PDF), sending to the quality server, first article results", "Balloon the locating-pin drawing, change it, send it, read the results"),
-    ("10 Quality", "WenQuest CAM to the quality server: released programs, the operations table and characteristic ties, first pieces after a tool change, on-machine probe results into SPC; how offset proposals work", "Probe block (example 08): send, change a tool, read probe results"),
+    ("10 Quality", "WenQuest CAM to the quality server: released programs, the operations table and characteristic ties, first pieces after a tool change, on-machine probe results into SPC; offset proposals (register used, direction, quality approval)", "Probe block (example 08): send, change a tool, read probe results; stepped shaft (example 01): an offset proposal"),
 ]
 
 FILES = ["00-course"] + [f"l{n:02d}" for n in range(1, 32)] + ["appA-install"]

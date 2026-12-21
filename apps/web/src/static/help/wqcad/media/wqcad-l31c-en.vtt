@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00:00.684 --> 00:00:12.684
+An example where the offset really is used: example 01, the stepped shaft. Finish turning of the left-end Ø30 has “wear-mode nose radius compensation” ticked — the program has T0202, G42 on, G40 off
+
+00:00:13.859 --> 00:00:20.259
+On the quality platform all three Ø30 parts are about 0.03 oversize (demo values). Offset proposal…
+
+00:00:20.259 --> 00:00:26.609
+Program: the left-end one; tool 2 (the finishing tool)
+
+00:00:26.609 --> 00:00:38.609
+Register: D1 out of milling habit; axis X, measured value is a diameter, the feature is an outer diameter, characteristic 1
+
+00:00:43.223 --> 00:00:51.458
+Check 1 failed: the program does not use register D1, so changing it does nothing. Quality cannot approve this — do not send
+
+00:00:51.458 --> 00:01:03.458
+On a lathe the offset number is the last two digits of T: change it to T0202 and draft again
+
+00:01:14.623 --> 00:01:22.783
+It takes the measured values quality has accepted: three parts average +0.032, so on diameter the full correction is −0.032
+
+00:01:22.783 --> 00:01:34.783
+Six checks: the register is used and the direction is right — passed. Significance, step and total limits are not set by the company, so they are unknown; no defaults are made up. Send it
+
+00:01:44.971 --> 00:01:58.637
+Over to the quality platform: Quality → CAM programs, Offset proposals — T0202 X −0.032, based on three machining records, with the six checks. A failed check cannot be approved; unknown ones need a reason
+
+00:02:03.337 --> 00:02:10.803
+Approved. A person changes the X wear of T0202 by −0.032 on the machine; WenQuest CAM does not touch the machine
+
+00:02:11.849 --> 00:02:16.498
+Back in WenQuest CAM: the machine has been updated — Approved offsets…
+
+00:02:16.498 --> 00:02:22.149
+It lists the approved offsets for this machine not yet applied: the one just approved
+
+00:02:22.149 --> 00:02:28.075
+Enter the machining record written after the change (demo WQ-L1-004)
+
+00:02:28.075 --> 00:02:38.800
+Reported: quality records this offset as applied, linked to the machining record. Measure the next part — it should be back in the middle
