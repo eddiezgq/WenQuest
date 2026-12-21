@@ -38,7 +38,8 @@ class Lesson(Base):
             maps.add(g)
         for i, (g, (zh_t, en_t, col)) in enumerate(zip(maps, stages)):
             self.play(FadeIn(g), run_time=0.5)
-            hot = [g[k] for k in range(len(g)) if (k % max(len(g) // 6, 1)) == i % 3]
+            m = max(len(g) // 6, 1)
+            hot = [g[k] for k in range(len(g)) if k % m == i % m]   # 第 3 层 4×4：m = 2，原来 k % 2 == 2 一个都选不中
             self.play(*[s.animate.set_fill(col, 0.8) for s in hot], run_time=0.5)
             lab = bi([zh_t, en_t], 20)
             lab.next_to(g, DOWN, buff=0.25)

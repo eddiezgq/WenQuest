@@ -124,8 +124,8 @@ class Lesson(Base):
         self.caption("精轴 − 粗轴 + 粗齿轮，落在精齿轮旁边：类比变成了向量的加减法",
                      "fine shaft − rough shaft + rough gear lands next to fine gear: analogy as vector arithmetic")
         self.card([["词的表示", "Representing words"],
-                   MathTex(r"\vec{v}_{\text{精轴}}-\vec{v}_{\text{粗轴}}+\vec{v}_{\text{粗齿轮}}"
-                           r"\approx \vec{v}_{\text{精齿轮}}", font_size=36),
+                   ["v(精轴) − v(粗轴) + v(粗齿轮) ≈ v(精齿轮)",
+                    "v(fine shaft) − v(rough shaft) + v(rough gear) ≈ v(fine gear)"],
                    ["独热编码：维数 = 词表大小，两个词之间没有远近",
                     "One-hot: as many dimensions as words, no notion of distance"],
                    ["词向量：几百维，方向有含义——但含义来自语料，语料里的偏见也一起学了进去",

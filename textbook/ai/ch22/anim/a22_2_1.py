@@ -15,7 +15,7 @@ from wq_anim import *
 
 N = 48                      # 半小时一个点，画一天
 PEAK = 400.0
-UP, DOWN = 1.6, 0.5         # 少发按 1.6 倍买、多发按 0.5 倍卖（与算例 22.2 同一套假设）
+K_BUY, K_SELL = 1.6, 0.5         # 少发按 1.6 倍买、多发按 0.5 倍卖（与算例 22.2 同一套假设）
 
 
 def day_curves():
@@ -46,7 +46,7 @@ def settle(truth, fc, price, bias=0.0):
     short = np.maximum(-d, 0.0)
     over = np.maximum(d, 0.0)
     dt = 24.0 / N
-    return float(np.sum(short * price * UP + over * price * DOWN) * dt)
+    return float(np.sum(short * price * K_BUY + over * price * K_SELL) * dt)
 
 
 class Lesson(Base):
@@ -89,18 +89,18 @@ class Lesson(Base):
         bar_ax = Axes(x_range=[0, 3, 1], y_range=[0, 2.0, 0.5],
                       x_length=7.0, y_length=3.0,
                       axis_config={"include_tip": False, "color": MUTED})
-        under = Rectangle(width=1.5, height=3.0 / 2.0 * UP, color=C_F,
+        under = Rectangle(width=1.5, height=3.0 / 2.0 * K_BUY, color=C_F,
                           fill_opacity=0.75, stroke_width=0)
-        over = Rectangle(width=1.5, height=3.0 / 2.0 * DOWN, color=STEEL,
+        over = Rectangle(width=1.5, height=3.0 / 2.0 * K_SELL, color=STEEL,
                          fill_opacity=0.75, stroke_width=0)
         under.move_to(LEFT * 2.2, aligned_edge=DOWN).align_to(bar_ax, DOWN)
         over.move_to(RIGHT * 2.2, aligned_edge=DOWN).align_to(bar_ax, DOWN)
-        t1 = zh(f"少发 1 kWh：按 {UP:.1f} 倍电价买回来", 26, C_F).next_to(under, UP, buff=0.2)
-        t2 = zh(f"多发 1 kWh：按 {DOWN:.1f} 倍电价贱卖", 26, STEEL).next_to(over, UP, buff=0.2)
+        t1 = zh(f"少发 1 kWh：按 {K_BUY:.1f} 倍电价买回来", 26, C_F).next_to(under, UP, buff=0.2)
+        t2 = zh(f"多发 1 kWh：按 {K_SELL:.1f} 倍电价贱卖", 26, STEEL).next_to(over, UP, buff=0.2)
         self.play(FadeIn(under), FadeIn(t1), run_time=1.0)
         self.play(FadeIn(over), FadeIn(t2), run_time=1.0)
-        self.caption(f"同样大小的误差，往高报要贵 {UP / DOWN:.1f} 倍",
-                     f"The same error costs {UP / DOWN:.1f}× more when you over-declare",
+        self.caption(f"同样大小的误差，往高报要贵 {K_BUY / K_SELL:.1f} 倍",
+                     f"The same error costs {K_BUY / K_SELL:.1f}× more when you over-declare",
                      wait=2.0)
         self.clear_stage()
 
