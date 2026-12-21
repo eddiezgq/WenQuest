@@ -1,0 +1,612 @@
+标题:
+- GPU 实验 32.1 自己跑一条规模定律：外推，再训出来对答案
+- 'GPU Lab 32.1 Run your own scaling law: extrapolate, then train it and check the answer'
+目的:
+- 在显卡上用一个固定的“老师”网络与七个宽度的小型多层感知机，自己跑一条小规模的**规模定律**：每个尺寸换三个种子各训一遍，记下最终测试损失；对这七个点拟一条幂律 L = a·N^b，报对数空间的决定系数，**同时报线性空间的相对误差**；**外推到一个参数个数约大四十多倍的尺寸**，给出点估计、自助法区间与外推跨度，**并在训练之前写下预期**；然后**真的把那个大尺寸训出来**，和外推比。**验收的是“外推对了没有”，不是“损失有多低”**：你要报外推误差是几倍、偏高还是偏低、真值在不在区间里；再把真值加进去重拟、换一段来拟，量出“规律本身变了多少”“用哪一段拟答案差几倍”。**决定系数好看不代表外推准；区间也盖不住规律本身会变**（32.1.2—32.1.4 节）。外推对了或错了都照实报，两种结果都说明这个玩具、这一次，不说明任何真实的规模定律。全部是合成数据与玩具模型，不下载任何数据集，不用别人训练好的模型。
+- 'On the GPU, run a small **scaling law** of your own with a fixed teacher network and small multilayer perceptrons of seven widths: train every size with three seeds and record the final test loss; fit a power law L = a·N^b to the seven points and report the log-space coefficient of determination **together with the linear-space relative error**; **extrapolate to a size about forty times larger in parameters**, giving the point estimate, a bootstrap interval and the extrapolation span, **and write down your expectation before training it**; then **actually train that larger size** and compare. **The acceptance is whether the extrapolation was right, not how low the loss is**: report how many times off it was, whether too high or too low, and whether the truth lies in the interval; then refit with the truth added and fit on a different window, to measure how much the law itself changed and how many times the answer differs with the window used. **A good coefficient of determination does not make an extrapolation accurate, and the interval cannot cover the law itself changing** (sections 32.1.2 to 32.1.4). Report as measured whether the extrapolation was right or wrong: either result describes this toy and this run, not any real scaling law. All data is synthetic and the models are toys; no dataset is downloaded and no pretrained model is used.'
+显卡: basic
+结果:
+- 名: n_sizes
+  说明:
+  - 拟合用的尺寸个数
+  - number of sizes used in the fit
+  单位: 个
+- 名: n_seeds
+  说明:
+  - 每个尺寸的种子数
+  - seeds per size
+  单位: 个
+- 名: steps
+  说明:
+  - 每次训练的步数
+  - training steps per run
+  单位: 步
+- 名: target_w
+  说明:
+  - 外推目标的宽度 w
+  - width w of the extrapolation target
+  单位: ''
+- 名: n_fit_min
+  说明:
+  - 拟合范围下限（参数个数）
+  - lower end of the fitted range (parameters)
+  单位: ''
+- 名: n_fit_max
+  说明:
+  - 拟合范围上限（参数个数）
+  - upper end of the fitted range (parameters)
+  单位: ''
+- 名: n_target
+  说明:
+  - 外推目标的参数个数
+  - parameters of the extrapolation target
+  单位: ''
+- 名: span
+  说明:
+  - 外推跨度：目标参数个数 ÷ 拟合范围上限
+  - 'extrapolation span: target parameters / upper end of fitted range'
+  单位: 倍
+- 名: params_w08
+  说明:
+  - w = 8 的参数个数
+  - parameters at w = 8
+  单位: ''
+- 名: loss_w08
+  说明:
+  - w = 8 的平均测试损失（三个种子）
+  - mean test loss at w = 8 (three seeds)
+  单位: ''
+- 名: params_w12
+  说明:
+  - w = 12 的参数个数
+  - parameters at w = 12
+  单位: ''
+- 名: loss_w12
+  说明:
+  - w = 12 的平均测试损失（三个种子）
+  - mean test loss at w = 12 (three seeds)
+  单位: ''
+- 名: params_w16
+  说明:
+  - w = 16 的参数个数
+  - parameters at w = 16
+  单位: ''
+- 名: loss_w16
+  说明:
+  - w = 16 的平均测试损失（三个种子）
+  - mean test loss at w = 16 (three seeds)
+  单位: ''
+- 名: params_w24
+  说明:
+  - w = 24 的参数个数
+  - parameters at w = 24
+  单位: ''
+- 名: loss_w24
+  说明:
+  - w = 24 的平均测试损失（三个种子）
+  - mean test loss at w = 24 (three seeds)
+  单位: ''
+- 名: params_w32
+  说明:
+  - w = 32 的参数个数
+  - parameters at w = 32
+  单位: ''
+- 名: loss_w32
+  说明:
+  - w = 32 的平均测试损失（三个种子）
+  - mean test loss at w = 32 (three seeds)
+  单位: ''
+- 名: params_w48
+  说明:
+  - w = 48 的参数个数
+  - parameters at w = 48
+  单位: ''
+- 名: loss_w48
+  说明:
+  - w = 48 的平均测试损失（三个种子）
+  - mean test loss at w = 48 (three seeds)
+  单位: ''
+- 名: params_w64
+  说明:
+  - w = 64 的参数个数
+  - parameters at w = 64
+  单位: ''
+- 名: loss_w64
+  说明:
+  - w = 64 的平均测试损失（三个种子）
+  - mean test loss at w = 64 (three seeds)
+  单位: ''
+- 名: spread_fit
+  说明:
+  - 拟合点的种子间相对波动（中位数）：噪声底
+  - 'seed-to-seed relative spread of the fitted points (median): the noise floor'
+  单位: ''
+- 名: fit_exponent
+  说明:
+  - 拟出的幂律指数 b（L = a·N^b）
+  - fitted power-law exponent b (L = a·N^b)
+  单位: ''
+- 名: fit_r2
+  说明:
+  - 对数空间的决定系数
+  - coefficient of determination in log space
+  单位: ''
+- 名: fit_mean_rel
+  说明:
+  - 线性空间的平均相对误差（拟合点上）
+  - mean relative error in linear space (on the fitted points)
+  单位: ''
+- 名: fit_max_rel
+  说明:
+  - 线性空间的最大相对误差（拟合点上）
+  - max relative error in linear space (on the fitted points)
+  单位: ''
+- 名: pred_point
+  说明:
+  - 外推的点估计（目标尺寸的损失）
+  - extrapolated point estimate (loss at the target size)
+  单位: ''
+- 名: pred_lo
+  说明:
+  - 外推区间下界（95% 自助区间）
+  - lower end of the extrapolation interval (95% bootstrap)
+  单位: ''
+- 名: pred_hi
+  说明:
+  - 外推区间上界
+  - upper end of the extrapolation interval
+  单位: ''
+- 名: band_ratio
+  说明:
+  - 区间上界 ÷ 下界
+  - interval upper / lower
+  单位: 倍
+- 名: true_loss
+  说明:
+  - 真值：目标尺寸实际训出来的损失（三个种子平均）
+  - 'the truth: loss actually trained at the target size (mean of three seeds)'
+  单位: ''
+- 名: true_spread
+  说明:
+  - 真值的种子间相对波动
+  - seed-to-seed relative spread of the truth
+  单位: ''
+- 名: pred_over_true
+  说明:
+  - 预测 ÷ 真值（大于 1 = 外推偏高）
+  - prediction / truth (above 1 = extrapolated too high)
+  单位: ''
+- 名: err_factor
+  说明:
+  - 外推误差：差几倍（取大于 1 的那一侧）
+  - 'extrapolation error: how many times off (the side above 1)'
+  单位: 倍
+- 名: inside_band
+  说明:
+  - 真值落在区间里吗（1 = 在，0 = 不在）
+  - is the truth inside the interval (1 = yes, 0 = no)
+  单位: ''
+- 名: exp_after
+  说明:
+  - 把真值加进去重拟后的指数
+  - exponent after refitting with the truth added
+  单位: ''
+- 名: exp_shift
+  说明:
+  - 指数变化（重拟后 − 事前）
+  - exponent shift (refit minus before)
+  单位: ''
+- 名: exp_early
+  说明:
+  - 只用小的 4 个尺寸拟的指数
+  - exponent from the smallest four sizes only
+  单位: ''
+- 名: exp_late
+  说明:
+  - 只用大的 4 个尺寸拟的指数
+  - exponent from the largest four sizes only
+  单位: ''
+- 名: window_factor
+  说明:
+  - 两段各自外推到目标彼此差几倍
+  - how many times the two windows' extrapolations differ
+  单位: 倍
+- 名: train_fit_s
+  说明:
+  - 拟合用的 21 次训练的总用时
+  - total time of the 21 fitting runs
+  单位: 秒
+- 名: train_target_s
+  说明:
+  - 目标尺寸 3 次训练的总用时
+  - total time of the 3 target runs
+  单位: 秒
+文件: []
+实际问题:
+  标题:
+  - “按这条线，再大十倍的模型损失会是多少”——这个数你敢拿去订算力吗
+  - 'Following this line, what will the loss of a model ten times bigger be: would you book compute on that number'
+  内容:
+  - 团队手里有一批小模型的实验：七个尺寸，每个尺寸的最终损失都在双对数纸上排成一条漂亮的直线，决定系数 0.99 以上。老板问：“这条线往右延长到下一个尺寸，损失是多少？我们按这个数去订下个季度的算力。”这句话要拆成四问才敢回答。**用哪一段拟的**：换一段数据来拟，外推就变，同一组点上前半段与后半段各自外推，可以差出好几倍。**外推了多少倍**：不报跨度的外推是漏报。**误差在哪个空间量的**：对数空间的决定系数好看，是因为分母里有几个数量级的变化，线性空间的相对误差才回答“这个数准不准”。**区间包不包含规律本身会变**：自助区间只算了“点数有限”和“残差有散布”，曲线在更大的尺寸处拐不拐弯，没有任何统计量能预警。32.1 节用合成曲线和一条走了三十三年的真实曲线说明了这些；本实验让你**自己训出来、自己外推、再自己训出那个更大的尺寸对答案**——答案你自己看得到，不靠谁来告诉你。它不针对任何真实的规模定律，不预测任何真实模型。
+  - 'A team has experiments on small models: seven sizes, each size''s final loss falling on a straight line on log-log paper with a coefficient of determination above 0.99. The boss asks: extend the line to the next size and what is the loss, because next quarter''s compute will be booked on that number. The sentence has to be unpacked into four questions before anyone dares answer. Fitted on which window: change the data used and the extrapolation changes, and on the same points the first half and the last half can extrapolate several times apart. Extrapolated by how much: an extrapolation without its span is under-reported. Measured in which space: the log-space coefficient looks good because the denominator contains several orders of magnitude, and only the linear-space relative error answers whether the number is accurate. Does the interval cover the law itself changing: a bootstrap interval counts only finite points and scattered residuals, and no statistic warns whether the curve bends at a larger size. Section 32.1 showed all this on a synthetic curve and on a real curve that ran for thirty-three years; this lab has you train, extrapolate, and then train the larger size yourself to check the answer, which you see for yourself. It targets no real scaling law and predicts no real model.'
+原理:
+- - '**幂律与怎么拟**：在“尺寸 N（参数个数）—损失 L”上假设 L = a·N^b（b 为负），两边取对数变成直线 log L = log a + b·log N，用最小二乘拟出 a 与 b。**决定系数**在对数空间里算，它量的是“这条线大体朝哪个方向走”，不是“这个数准到什么程度”（32.1.2 节）。本实验的“损失”是测试集上的均方误差除以目标的方差，即没被解释掉的方差比例；数据由一个固定的随机“老师”网络现生成、取之不尽，所以损失只受模型尺寸与训练步数限制。'
+  - 'The power law and how it is fitted: assume L = a·N^b (b negative) between size N (number of parameters) and loss L; taking logs gives the straight line log L = log a + b·log N, fitted by least squares for a and b. The coefficient of determination is computed in log space and measures roughly which way the line runs, not how accurate a number is (section 32.1.2). The loss here is the test mean squared error divided by the variance of the target, the share of variance left unexplained; the data come from a fixed random teacher network, generated afresh and without limit, so the loss is bounded only by model size and training steps.'
+- - '**两把尺子**：同一条拟合，在对数空间量决定系数，在线性空间量相对误差 |预测 − 实测| ÷ 实测。前者通常好看得多。**本章口径第二条：对数坐标的图必须同时给出线性坐标或绝对误差。** 另外要先量**噪声底**：同一尺寸换三个种子的损失相对波动。外推误差比它小才算准；拟合点上的线性误差若比它还小，说明这条线在拟合范围里已经拟到了噪声的边缘。'
+  - 'Two yardsticks: for the same fit, the coefficient of determination is measured in log space and the relative error |prediction − measurement| / measurement in linear space, and the former is usually far better looking. The chapter''s second rule: a plot on log axes must be accompanied by linear axes or an absolute error. Measure the noise floor first: the relative spread of the loss over three seeds at one size. An extrapolation error below it counts as accurate; a linear error on the fitted points below it means the line has reached the edge of the noise within the fitted range.'
+- - '**外推与自助区间**：把拟出的线延长到目标尺寸，得点估计；对七个点有放回地重抽 400 次，各拟一条线、各加一份残差散布，取 2.5% 与 97.5% 分位数，得 95% 区间；**外推跨度** = 目标尺寸 ÷ 拟合范围上限。**这个区间只覆盖两件事：拟合点数有限，残差有散布。它覆盖不了“规律本身在更大的尺寸处会不会变”**——那不是统计问题（32.1.4 节）。报外推不报跨度，在本章算漏报。'
+  - 'Extrapolation and the bootstrap interval: extend the fitted line to the target size for the point estimate; resample the seven points with replacement 400 times, fit a line to each and add a residual spread, and take the 2.5% and 97.5% percentiles for the 95% interval; the extrapolation span is the target size divided by the upper end of the fitted range. The interval covers only two things, that the fitted points are finite and that the residuals scatter. It cannot cover whether the law itself changes at larger sizes, which is not a statistical question (section 32.1.4). Reporting an extrapolation without its span counts as under-reporting in this book.'
+- - '**对答案怎么算**：误差倍数 = max(预测 ÷ 真值, 真值 ÷ 预测)；方向 = 预测 ÷ 真值是否大于 1（大于 1 为外推偏高，即把损失估大了）；真值在区间里与否记为 1 或 0。**验收的是这三样，不是损失本身低不低。** 为防止“对着答案调”，目标尺寸与拟合用的尺寸**用同一套训练配方**（步数、学习率规则、批大小都一样），目标尺寸的结果出来之前，预测已经写好。'
+  - 'Checking the answer: the error factor is max(prediction/truth, truth/prediction); the direction is whether prediction/truth exceeds 1 (above 1 means the extrapolation is too high, the loss over-estimated); whether the truth lies in the interval is recorded as 1 or 0. These three are what is accepted, not whether the loss itself is low. To prevent tuning to the answer, the target size and the fitted sizes use the same training recipe (steps, learning-rate rule and batch size are identical), and the prediction is written down before the target''s result exists.'
+- - '**规律变没变，两种量法**：（一）把目标尺寸的真值加进去，对八个点重拟，看指数从事前的 b 变成多少——动得越多，说明规律本身动得越多；（二）只用最小的四个尺寸、只用最大的四个尺寸，各自外推到目标，看两个结果差几倍——**用哪一段拟，答案就不同**（32.1.3 节）。这两件事不需要再训任何模型。**照实报，不改数迎合教材**：若你的外推落在区间里、指数几乎不动，那说明在这个跨度上、这个玩具里规律没来得及变，**不等于它不会变**。'
+  - 'Two ways to measure whether the law changed: first, add the truth at the target size and refit all eight points, to see how far the exponent moves from its pre-experiment value; the more it moves, the more the law itself moved. Second, fit only on the smallest four sizes and only on the largest four, extrapolate each to the target and see how many times the two differ: the answer depends on the window used (section 32.1.3). Neither needs another model trained. Report as measured and do not alter any number to please the textbook: if your extrapolation lands in the interval and the exponent hardly moves, then in this toy over this span the law had no time to change, which does not mean it cannot.'
+- 式:
+  - L = a·N^b；log L = log a + b·log N；外推跨度 = N_目标 ÷ N_拟合上限；误差倍数 = max(预测 ÷ 真值, 真值 ÷ 预测)；线性相对误差 = |预测 − 实测| ÷ 实测；窗口差 = max(p_小 ÷ p_大, p_大 ÷ p_小)。
+  - 'Formulas: L = a·N^b; log L = log a + b·log N; span = N_target / N_fit_max; error factor = max(prediction/truth, truth/prediction); linear relative error = |prediction − measurement| / measurement; window gap = max(p_small/p_large, p_large/p_small).'
+步骤:
+- - 运行第 0 格：确认显卡与 PyTorch 版本。把显卡型号写在表 1 第一行（用时只能在同一张卡上比）。
+  - Run the first cell to confirm the GPU and PyTorch version, and write the card in the first row of Table 1 (timings compare only on the same card).
+- - 运行第 1 格：老师、学生与训练配方。记下训练步数、七个拟合尺寸的参数个数与外推目标的参数个数、外推跨度，填表 1。
+  - 'Run section 1: the teacher, the student and the training recipe. Record the number of steps, the parameter counts of the seven fitted sizes and of the target, and the extrapolation span in Table 1.'
+- - 运行第 2 格：七个小尺寸各训三个种子。**跑之前先写**：七个点在双对数纸上有多直，决定系数会是 0.9 几。把每个尺寸的参数个数与平均损失抄进表 2，记下噪声底。
+  - 'Run section 2: seven small sizes with three seeds each. Before running, write down how straight the seven points will be on log-log paper and what the coefficient of determination will be. Copy the parameter count and mean loss of each size into Table 2 and note the noise floor.'
+- - 运行第 3 格：拟幂律。填表 3 的指数、对数空间决定系数、线性空间平均与最大相对误差。**回答一句话：这两把尺子差多少？**
+  - 'Run section 3: fit the power law. Fill Table 3 with the exponent, the log-space coefficient of determination and the mean and maximum linear-space relative error, and answer in one sentence how far apart the two yardsticks are.'
+- - 运行第 4 格：外推，填表 4 上半部分（点估计、区间、上界 ÷ 下界、跨度）。**在运行下一格之前，在表 4 下面写下三个预期**：真值比点估计高还是低；会不会落进区间；差几倍。**先看答案再写预期，等于没做这个实验。**
+  - 'Run section 4: extrapolate and fill the upper half of Table 4 (point estimate, interval, upper over lower, span). Before running the next cell, write three expectations under Table 4: whether the truth will be above or below the point estimate, whether it will fall in the interval, and by how many times it will differ. Writing the expectation after seeing the answer defeats the experiment.'
+- - 运行第 5 格：把目标尺寸训出来（同一套配方，不许调）。运行第 6 格：对答案，填表 4 下半部分（真值、误差倍数、偏高或偏低、是否在区间里）。**这一格才是验收。**
+  - Run section 5 to train the target size (same recipe, no tuning). Run section 6 to check the answer and fill the lower half of Table 4 (truth, error factor, too high or too low, inside the interval or not). This cell is the acceptance.
+- - 运行第 7 格：规律变了没有，填表 5（重拟后的指数与指数变化、两段各自的指数与外推差几倍）。
+  - 'Run section 7: did the law change. Fill Table 5 with the refit exponent and the shift, the exponents of the two windows and how many times their extrapolations differ.'
+- - 照第 8 格的四问，用你自己的数各写一句；再写结论：外推对了没有（差几倍、偏哪边、真值在不在区间里）。运行最后一格，回传结果。
+  - 'Answer the four questions of section 8 with one sentence each using your own numbers, then write the conclusion: was the extrapolation right (how many times off, which side, whether the truth is in the interval). Run the last cell to send your results.'
+数据表:
+- 标题:
+  - 表 1  环境与设置
+  - Table 1  Environment and settings
+  表头:
+  - 项
+  - 值
+  - 来源或假设
+  表头英文:
+  - item
+  - value
+  - source or assumption
+  行:
+  - - 显卡型号与 PyTorch 版本
+    - ''
+    - 第 0 格打印
+  - - 拟合用的尺寸个数
+    - '{{n_sizes}}'
+    - 宽度 8 到 64
+  - - 每个尺寸的种子数
+    - '{{n_seeds}}'
+    - 取平均当那一点的值
+  - - 每次训练的步数
+    - '{{steps}}'
+    - 所有尺寸一样
+  - - 拟合范围下限（参数个数）
+    - '{{n_fit_min}}'
+    - w = 8
+  - - 拟合范围上限（参数个数）
+    - '{{n_fit_max}}'
+    - w = 64
+  - - 外推目标的宽度 w
+    - '{{target_w}}'
+    - 事先定好，不随结果改
+  - - 外推目标的参数个数
+    - '{{n_target}}'
+    - ''
+  - - 外推跨度（目标 ÷ 拟合上限）
+    - '{{span}}'
+    - 不报跨度的外推算漏报
+  行英文:
+  - - GPU and PyTorch version
+    - ''
+    - printed by the first cell
+  - - number of fitted sizes
+    - '{{n_sizes}}'
+    - widths 8 to 64
+  - - seeds per size
+    - '{{n_seeds}}'
+    - averaged to give the point
+  - - steps per run
+    - '{{steps}}'
+    - identical for all sizes
+  - - lower end of the fitted range (parameters)
+    - '{{n_fit_min}}'
+    - w = 8
+  - - upper end of the fitted range (parameters)
+    - '{{n_fit_max}}'
+    - w = 64
+  - - width w of the target
+    - '{{target_w}}'
+    - fixed beforehand, not changed with the result
+  - - parameters of the target
+    - '{{n_target}}'
+    - ''
+  - - extrapolation span (target / upper end of fit)
+    - '{{span}}'
+    - an extrapolation without its span is under-reported
+- 标题:
+  - 表 2  七个小尺寸的最终损失
+  - Table 2  Final loss at the seven small sizes
+  表头:
+  - 宽度
+  - 参数个数 N
+  - 平均测试损失 L（三个种子）
+  表头英文:
+  - width
+  - parameters N
+  - mean test loss L (three seeds)
+  行:
+  - - w = 8
+    - '{{params_w08}}'
+    - '{{loss_w08}}'
+  - - w = 12
+    - '{{params_w12}}'
+    - '{{loss_w12}}'
+  - - w = 16
+    - '{{params_w16}}'
+    - '{{loss_w16}}'
+  - - w = 24
+    - '{{params_w24}}'
+    - '{{loss_w24}}'
+  - - w = 32
+    - '{{params_w32}}'
+    - '{{loss_w32}}'
+  - - w = 48
+    - '{{params_w48}}'
+    - '{{loss_w48}}'
+  - - w = 64
+    - '{{params_w64}}'
+    - '{{loss_w64}}'
+  - - 种子间相对波动（中位数）：噪声底
+    - '{{spread_fit}}'
+    - ''
+  - - 你预期的双对数直线有多直（跑之前写）
+    - ''
+    - ''
+  行英文:
+  - - w = 8
+    - '{{params_w08}}'
+    - '{{loss_w08}}'
+  - - w = 12
+    - '{{params_w12}}'
+    - '{{loss_w12}}'
+  - - w = 16
+    - '{{params_w16}}'
+    - '{{loss_w16}}'
+  - - w = 24
+    - '{{params_w24}}'
+    - '{{loss_w24}}'
+  - - w = 32
+    - '{{params_w32}}'
+    - '{{loss_w32}}'
+  - - w = 48
+    - '{{params_w48}}'
+    - '{{loss_w48}}'
+  - - w = 64
+    - '{{params_w64}}'
+    - '{{loss_w64}}'
+  - - 'seed-to-seed relative spread (median): the noise floor'
+    - '{{spread_fit}}'
+    - ''
+  - - how straight you expect the log-log line to be (written before running)
+    - ''
+    - ''
+- 标题:
+  - 表 3  拟合：两把尺子
+  - 'Table 3  The fit: two yardsticks'
+  表头:
+  - 项
+  - 值
+  - 说明
+  表头英文:
+  - item
+  - value
+  - note
+  行:
+  - - 幂律指数 b
+    - '{{fit_exponent}}'
+    - L = a·N^b
+  - - 对数空间的决定系数
+    - '{{fit_r2}}'
+    - 它量的是大体朝哪走
+  - - 线性空间的平均相对误差（拟合点上）
+    - '{{fit_mean_rel}}'
+    - 它才回答准不准
+  - - 线性空间的最大相对误差（拟合点上）
+    - '{{fit_max_rel}}'
+    - ''
+  - - 两把尺子差多少（一句话）
+    - ''
+    - ''
+  行英文:
+  - - power-law exponent b
+    - '{{fit_exponent}}'
+    - L = a·N^b
+  - - coefficient of determination in log space
+    - '{{fit_r2}}'
+    - measures roughly which way it runs
+  - - mean relative error in linear space (fitted points)
+    - '{{fit_mean_rel}}'
+    - this answers whether it is accurate
+  - - maximum relative error in linear space (fitted points)
+    - '{{fit_max_rel}}'
+    - ''
+  - - how far apart the two yardsticks are (one sentence)
+    - ''
+    - ''
+- 标题:
+  - 表 4  外推与对答案
+  - Table 4  The extrapolation and the check
+  表头:
+  - 项
+  - 值
+  - 说明
+  表头英文:
+  - item
+  - value
+  - note
+  行:
+  - - 外推的点估计
+    - '{{pred_point}}'
+    - 训练目标尺寸之前就写好
+  - - 外推区间下界（95%）
+    - '{{pred_lo}}'
+    - 只覆盖点数有限与残差散布
+  - - 外推区间上界（95%）
+    - '{{pred_hi}}'
+    - ''
+  - - 区间上界 ÷ 下界
+    - '{{band_ratio}}'
+    - ''
+  - - 外推跨度
+    - '{{span}}'
+    - 倍
+  - - 你预期的三件事（训练目标尺寸之前写）
+    - ''
+    - ''
+  - - 真值：目标尺寸实际训出来的损失
+    - '{{true_loss}}'
+    - 三个种子的平均
+  - - 真值的种子间相对波动
+    - '{{true_spread}}'
+    - 噪声底
+  - - 预测 ÷ 真值
+    - '{{pred_over_true}}'
+    - 大于 1 = 外推偏高
+  - - 外推误差：差几倍
+    - '{{err_factor}}'
+    - 验收看这一项
+  - - 真值在区间里吗（1 = 在，0 = 不在）
+    - '{{inside_band}}'
+    - ''
+  - - 外推对了没有（一句话，写差几倍、偏哪边、在不在区间里）
+    - ''
+    - ''
+  行英文:
+  - - extrapolated point estimate
+    - '{{pred_point}}'
+    - written before the target is trained
+  - - lower end of the interval (95%)
+    - '{{pred_lo}}'
+    - covers only finite points and scattered residuals
+  - - upper end of the interval (95%)
+    - '{{pred_hi}}'
+    - ''
+  - - interval upper / lower
+    - '{{band_ratio}}'
+    - ''
+  - - extrapolation span
+    - '{{span}}'
+    - times
+  - - your three expectations (written before training the target)
+    - ''
+    - ''
+  - - 'the truth: loss actually trained at the target size'
+    - '{{true_loss}}'
+    - mean of three seeds
+  - - seed-to-seed relative spread of the truth
+    - '{{true_spread}}'
+    - the noise floor
+  - - prediction / truth
+    - '{{pred_over_true}}'
+    - above 1 = extrapolated too high
+  - - 'extrapolation error: how many times off'
+    - '{{err_factor}}'
+    - the acceptance looks at this
+  - - is the truth inside the interval (1 = yes, 0 = no)
+    - '{{inside_band}}'
+    - ''
+  - - 'was the extrapolation right (one sentence: how many times off, which side, inside the interval or not)'
+    - ''
+    - ''
+- 标题:
+  - 表 5  规律变了没有，用哪一段拟
+  - Table 5  Did the law change, and which window was used
+  表头:
+  - 项
+  - 值
+  - 说明
+  表头英文:
+  - item
+  - value
+  - note
+  行:
+  - - 事前拟出的指数
+    - '{{fit_exponent}}'
+    - 七个点
+  - - 把真值加进去重拟后的指数
+    - '{{exp_after}}'
+    - 八个点
+  - - 指数变化
+    - '{{exp_shift}}'
+    - 动得越多，规律本身动得越多
+  - - 只用小的 4 个尺寸拟的指数
+    - '{{exp_early}}'
+    - ''
+  - - 只用大的 4 个尺寸拟的指数
+    - '{{exp_late}}'
+    - ''
+  - - 两段各自外推到目标，彼此差几倍
+    - '{{window_factor}}'
+    - 用哪一段拟，答案就不同
+  - - 拟合用的 21 次训练总用时（秒）
+    - '{{train_fit_s}}'
+    - 只能在同一张卡上比
+  - - 目标尺寸 3 次训练总用时（秒）
+    - '{{train_target_s}}'
+    - ''
+  - - 32.1.9 的四问，各一句
+    - ''
+    - ''
+  行英文:
+  - - exponent fitted beforehand
+    - '{{fit_exponent}}'
+    - seven points
+  - - exponent after refitting with the truth
+    - '{{exp_after}}'
+    - eight points
+  - - exponent shift
+    - '{{exp_shift}}'
+    - the more it moves, the more the law itself moved
+  - - exponent from the smallest four sizes
+    - '{{exp_early}}'
+    - ''
+  - - exponent from the largest four sizes
+    - '{{exp_late}}'
+    - ''
+  - - how many times the two windows' extrapolations to the target differ
+    - '{{window_factor}}'
+    - the answer depends on the window
+  - - total time of the 21 fitting runs (s)
+    - '{{train_fit_s}}'
+    - comparable only on the same card
+  - - total time of the 3 target runs (s)
+    - '{{train_target_s}}'
+    - ''
+  - - the four questions of 32.1.9, one sentence each
+    - ''
+    - ''
+注意:
+- - '**只用玩具模型与合成数据。** 一个固定的随机老师网络、七个宽度的小型多层感知机、取之不尽的现生成数据；不联网、不下载任何数据集、不用别人训练好的模型。这些数不能用来说任何真实大模型的规模定律准不准，也不能用来预测任何真实模型。'
+  - 'Only toy models and synthetic data are used: a fixed random teacher network, small multilayer perceptrons of seven widths and data generated afresh without limit; no network, no dataset download and no pretrained model. These numbers cannot be used to say whether any real model''s scaling law is accurate, nor to predict any real model.'
+- - '**外推对了，不说明外推可信；外推错了，不是实验坏了。** 一个外推目标、三个种子，只是一次抽样。外推落在区间里，只说明在这个跨度上规律没来得及变，**不等于它不会变**；外推落在区间外，正是 32.1.4 节要说的：区间算得出来的不确定度，不包含真正会出错的那一项。两种结果都照实写，不许改数。'
+  - 'A right extrapolation does not make extrapolation trustworthy, and a wrong one does not mean the experiment is broken. One target and three seeds are a single sample. An extrapolation inside the interval means only that over this span the law had no time to change, not that it cannot; one outside the interval is what section 32.1.4 describes: the uncertainty that can be computed does not include the term that actually goes wrong. Write either result as measured and alter no number.'
+- - '**训练配方对所有尺寸一样，包括外推目标。** 不许为目标尺寸调学习率、步数或批大小，否则成了“对着答案调”；也不许在看到真值以后回头改拟合窗口再说“外推其实是对的”——第 7 格的换窗口是**事后诊断**，不是改写第 4 格的预测。'
+  - 'The training recipe is identical for all sizes including the target. Do not tune the learning rate, steps or batch size for the target, which would be tuning to the answer, and do not change the fitting window after seeing the truth and then claim the extrapolation was right: the window change in section 7 is a diagnosis after the fact, not a rewrite of the prediction in section 4.'
+- - '**固定步数下尺寸大了可能训不到位。** 这会让大尺寸的损失高于幂律的预测，让曲线“拐弯”；这是真实现象，不是错误。本实验没有为它设计什么，拐不拐、往哪边拐，都以你的输出为准。'
+  - With fixed steps a larger size may be under-trained, which makes its loss higher than the power law predicts and bends the curve. That is a real phenomenon and not an error. Nothing is designed here to produce or avoid it, and whether and how the curve bends is whatever your output shows.
+- - '**单个种子集、显卡型号不同则用时不能比。** 想知道多稳，改种子或改外推目标的宽度再跑一遍（改了要写进报告）。用时只用来估成本。**本章不预测**：这个实验不能被用来推断任何真实模型的未来表现。'
+  - 'One seed set; with a different card, timings are not comparable. To learn how stable it is, change the seeds or the width of the target and run again, and say so in the report. Timing is only for estimating cost. This chapter makes no predictions: the experiment cannot be used to infer the future performance of any real model.'
+思考题:
+- - 你的决定系数是多少，线性空间的平均相对误差又是多少？拟合点上量到的误差，和外推到 40 多倍之外的真实误差，差了多少？**一条在拟合范围里“拟得很好”的线，能不能告诉你外推准不准？**为什么？
+  - What were your coefficient of determination and your mean linear relative error? How far apart are the error measured on the fitted points and the real error forty-odd times beyond? Can a line that fits well inside the fitted range tell you whether the extrapolation is accurate, and why?
+- - 你的真值在区间里吗？区间上界 ÷ 下界是多少，真实的外推误差是多少倍？**如果真值在区间里，这能不能说明“区间包含了规律本身会变”？**如果不在，区间漏掉了什么？（提示：区间只算了哪两件事。）
+  - 'Is your truth inside the interval? What are the upper-to-lower ratio of the interval and the real error factor? If the truth is inside, does that show the interval covers the law itself changing? If it is outside, what did the interval leave out? (Hint: which two things does it count?)'
+- - 把真值加进去重拟，指数动了多少？只用小的四个、只用大的四个各自外推，差几倍？**这个差几倍，和整段拟的外推误差相比，哪个更大？**这对“外推时要报用哪一段拟的”意味着什么？
+  - With the truth added, how far did the exponent move? Fitted on the smallest four and the largest four separately, the extrapolations differ by how many times, and is that bigger or smaller than the error of the whole-range extrapolation? What does this mean for reporting which window an extrapolation was fitted on?
+- - 如果老板只给你一句“按这条线外推，下个尺寸损失会是 X”，你要追问哪四样东西才敢订算力？再想一想：你的实验里外推误差偏高还是偏低，**订算力时偏高和偏低，哪一边的代价更大**？（32.1.7 节：要紧的是误差往哪一边偏。）
+  - 'If the boss gives you only one sentence, that by this line the next size''s loss will be X, which four things would you ask before booking compute? And in your experiment, was the extrapolation too high or too low; when booking compute, which side costs more? (Section 32.1.7: what matters is which way the error leans.)'
