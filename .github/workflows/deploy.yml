@@ -771,6 +771,31 @@ jobs:
               -v /opt/wenquest/registry:/var/lib/registry -e REGISTRY_STORAGE_DELETE_ENABLED=true registry:2'
           fi
           ssh cn 'for i in $(seq 1 30); do curl -sf http://127.0.0.1:5000/v2/ >/dev/null && { echo "registry up"; exit 0; }; sleep 2; done; docker logs --tail 30 wq-registry; exit 1'
+      # 12-21：国内上线两次断在 “short read: expected 29929815 bytes but got 0”。12-18 瘦身（每个镜像只留最近 2 个版本）
+      # 删掉了层文件、登记还在：复制时问“有没有”回答有就不传，拉的时候拿到 0 字节（11-18 数字工厂同样的毛病，factory.yml 早有这一步）
+      - name: Check every layer in the server's own registry; drop broken ones and registrations whose file is gone
+        if: vars.CN_REGISTRY == 'local'
+        run: |
+          set -euo pipefail
+          out=$(ssh cn 'docker exec -i wq-registry sh' <<'SH'
+          R=/var/lib/registry/docker/registry/v2
+          n=0; bad=0; lost=0
+          for f in $(find $R/blobs -name data -type f); do
+            d=$(dirname "$f"); want=$(basename "$d"); n=$((n+1))
+            if [ "$(sha256sum "$f" | cut -d' ' -f1)" != "$want" ]; then echo "bad $want $(stat -c %s "$f")"; rm -rf "$d"; bad=$((bad+1)); fi
+          done
+          for l in $(find $R/repositories -path '*/_layers/sha256/*/link' -type f); do
+            h=$(sed 's/^sha256://' "$l")
+            if [ ! -s "$R/blobs/sha256/$(echo "$h" | cut -c1-2)/$h/data" ]; then echo "lost $h"; rm -rf "$(dirname "$l")"; lost=$((lost+1)); fi
+          done
+          echo "checked $n bad $bad lost $lost"
+          SH
+          )
+          echo "$out" | tail -40
+          if echo "$out" | grep -qE "^(bad|lost) "; then
+            echo "::warning::China registry: removed $(echo "$out" | grep -c '^bad ') broken layers and $(echo "$out" | grep -c '^lost ') registrations whose file was gone; copying them again"
+            ssh cn 'docker restart wq-registry >/dev/null && for i in $(seq 1 30); do curl -sf http://127.0.0.1:5000/v2/ >/dev/null && exit 0; sleep 2; done; exit 1'
+          fi
       - name: Copy the images into the server's own registry (through an SSH tunnel; only missing layers travel)
         if: vars.CN_REGISTRY == 'local'
         id: local
