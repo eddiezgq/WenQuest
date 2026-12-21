@@ -253,7 +253,8 @@ assert v["drop_learners_min"] > 0.03, "建模了学习过程的模型，打乱�
 assert v["drop_learners_gap"] < 0.01, "深度与贝叶斯掉得一样多"
 assert v["drop_skill_base"] < 0.01, "只看知识点平均的基线几乎不动"
 assert v["rich_student_dkt_gated_auc"] > v["rich_student_dkt_plain_auc"] + 0.01, "带门比不带门好"
-assert v["elapsed_s"] < 90
+# 用时只打印、不断言：全书构建时机器可能被别的任务占满，拿用时当验收条件会让构建
+# 偶发失败（第 200 轮的教训）。要控规模就调上面的 N_STUDENTS / SEQ_LEN。
 
 print("\n这个算例回答不了什么：它不能说真实数据集上深度模型是否更强——这里的“真实学生”只比"
       "贝叶斯知识追踪多四件事（遗忘、题目难易、个体能力、先修），真实学生多得多；"

@@ -1,0 +1,43 @@
+# 实验 29.2 的指导书与报告模板（构建时生成 Word 文件）。目的、场景、参数、任务取自 lab29_2.js。
+原理:
+  - ["**掌握状态看不见，看得见的只有对错。** 教学系统要判“他会了没有”，只能从一串对错里推。推的办法有两类：数着对错的（连对 N 题），和算着概率的（贝叶斯后验超过阈值）。两类都不是测量，**都是决策**（29.2 节）。", "Mastery is not observable; only right and wrong answers are. A tutoring system must infer mastery from a sequence of answers, either by counting (N correct in a row) or by probability (a Bayesian posterior above a threshold). Neither is a measurement; both are decisions."]
+  - ["**判据的两类错误各有名字，也各有人承担。** 假掌握 = 判了会、其实不会，学生被放过去，后面跟不上；假未掌握 = 其实早会了却一直没判会，学生被留下刷已经会的题。把其中一类压小，另一类一定变大——这与第 26 章的阈值、第 31 章的公平判据是同一个家族。", "Each error has a name and a bearer. False mastery passes a student who has not learned the skill, who then falls behind; false non-mastery keeps a student practising what they already know. Pushing one down pushes the other up, exactly as with thresholds in Chapter 26 and fairness criteria in Chapter 31."]
+  - ["**贝叶斯知识追踪的四个参数**：一上来就会的比例、做一题学会的概率、不会时蒙对的概率（蒙对率）、会了却做错的概率（失手率）。后验更新分两步：看见对错先按贝叶斯修正信念，再按学会概率往上抬一点（算例 29.2.1、动画 29.2.1）。", "Bayesian knowledge tracing has four parameters: the share who already know the skill, the chance of learning it from one item, the chance of guessing right without knowing, and the chance of slipping while knowing. Each update first corrects the belief by Bayes from the observed answer, then lifts it by the learning rate."]
+  - ["**同一条规矩在不同知识点上不是一回事。** 蒙对率是判断题的 1/2、选择题的 1/4、读图题的更低，所以“连对 3 题”在不同题型上放过的人数差好几倍。**判据必须按知识点定，不能全课一刀切**（算例 29.2.1 实测相差约一个量级）。", "The same rule means different things on different skills. The guess rate is one half on a true/false item, one quarter on a four-way multiple choice, lower on a reading task, so three in a row waves through several times as many students on one skill as on another. Mastery rules must be set per skill."]
+  - ["**纯靠蒙连对 N 题的概率是 guess 的 N 次方**，这是假掌握率的一个下界，不是它本身——还要乘上“走到这一步时他仍不会”的比例。实验里把两者并排画出来，就看得出下界有多乐观。", "The chance of guessing N in a row is the guess rate to the power N, which is a lower bound on false mastery rather than the rate itself, since it must be multiplied by the share who still do not know the skill at that point. The lab plots both so the optimism of the bound is visible."]
+  - 式: "后验更新：答对 p ← p(1−slip) / [p(1−slip) + (1−p)·guess]；答错 p ← p·slip / [p·slip + (1−p)(1−guess)]；之后 p ← p + (1−p)·learn。连对 N 题的纯蒙下界 = guess^N"
+步骤:
+  - ["第一个场景用默认参数（蒙对率 0.22、失手率 0.08、学会概率 0.12），把 N 依次取 1、2、3、4、5、6，每档记下假掌握率、假未掌握率、判定率与平均用了几题（任务 1、2），填表 1。", "In the first scene with the default parameters step N through 1 to 6, recording false mastery, false non-mastery, the share judged and the mean number of items at each notch (tasks 1 and 2) in Table 1."]
+  - ["在表 1 里找出两条线交叉的那一档，并找出“假掌握率降到 5% 以内”的最小 N。把这两个 N 写在表 1 下面，并写一句话说明它们为什么不是同一个数。", "From Table 1 find where the two curves cross and the smallest N that brings false mastery under 5 per cent. Write both under the table with one sentence on why they differ."]
+  - ["N 固定为 3，把蒙对率依次取 0.15、0.22、0.33、0.45，每档记下假掌握率（任务 3），填表 2。算出最高档是最低档的几倍。", "Fix N at 3 and step the guess rate through 0.15, 0.22, 0.33 and 0.45, recording false mastery at each (task 3) in Table 2, then work out the ratio between the highest and lowest."]
+  - ["蒙对率回到 0.22，把失手率依次取 0.05、0.15、0.25，N 分别取 3 和 5，记下假未掌握率（任务 4），填表 3。失手率高的知识点上，要求更严意味着什么？", "Return the guess rate to 0.22 and step the slip rate through 0.05, 0.15 and 0.25 at N = 3 and N = 5, recording false non-mastery (task 4) in Table 3. What does a stricter rule mean on a slip-prone skill?"]
+  - ["切到第二个场景，阈值依次取 0.80、0.90、0.95、0.99，每档记下平均用了几题、假掌握率、假未掌握率（任务 5、6），填表 4。", "Switch to the second scene and step the threshold through 0.80, 0.90, 0.95 and 0.99, recording items used and both errors (tasks 5 and 6) in Table 4."]
+  - ["把表 1 与表 4 画到同一张纸上：横轴假掌握率、纵轴假未掌握率，每一档一个点。两种判据的点是不是落在同一条曲线上？把你的结论写在最后。", "Plot Tables 1 and 4 on one sheet with false mastery on the x-axis and false non-mastery on the y-axis, one point per notch. Do the two rules fall on the same curve? Write your conclusion."]
+数据表:
+  - 标题: ["表 1  连对 N 题：两类误判（默认参数）", "Table 1  N in a row: both errors (default parameters)"]
+    表头: ["N", "假掌握率", "假未掌握率", "判定率", "平均用了几题"]
+    表头英文: ["N", "false mastery", "false non-mastery", "share judged", "mean items used"]
+    行: [["1", "", "", "", ""], ["2", "", "", "", ""], ["3", "", "", "", ""], ["4", "", "", "", ""], ["5", "", "", "", ""], ["6", "", "", "", ""], ["两条线交叉在哪一档 / 假掌握率降到 5% 以内要 N 取几", "", "", "", ""]]
+    行英文: [["1", "", "", "", ""], ["2", "", "", "", ""], ["3", "", "", "", ""], ["4", "", "", "", ""], ["5", "", "", "", ""], ["6", "", "", "", ""], ["where the curves cross / smallest N with false mastery under 5%", "", "", "", ""]]
+  - 标题: ["表 2  同一个 N = 3，换一个知识点", "Table 2  The same N = 3 on different skills"]
+    表头: ["蒙对率", "像哪种题", "假掌握率", "纯蒙下界 guess³", "是最低档的几倍"]
+    表头英文: ["guess rate", "item type", "false mastery", "guess cubed", "times the lowest"]
+    行: [["0.15", "读图、计算", "", "", "1.0"], ["0.22", "多选", "", "", ""], ["0.33", "三选一", "", "", ""], ["0.45", "判断题", "", "", ""]]
+    行英文: [["0.15", "reading, calculation", "", "", "1.0"], ["0.22", "multiple choice", "", "", ""], ["0.33", "one of three", "", "", ""], ["0.45", "true/false", "", "", ""]]
+  - 标题: ["表 3  失手率高的知识点上，要求更严的代价", "Table 3  The cost of a stricter rule on a slip-prone skill"]
+    表头: ["失手率", "N = 3 的假未掌握率", "N = 5 的假未掌握率", "严一档多冤枉多少"]
+    表头英文: ["slip rate", "false non-mastery at N = 3", "at N = 5", "extra cost of the stricter rule"]
+    行: [["0.05", "", "", ""], ["0.15", "", "", ""], ["0.25", "", "", ""]]
+  - 标题: ["表 4  后验 ≥ 阈值：换一种判据", "Table 4  The posterior-threshold rule"]
+    表头: ["阈值", "平均用了几题", "假掌握率", "假未掌握率", "最接近连对几题"]
+    表头英文: ["threshold", "mean items used", "false mastery", "false non-mastery", "closest N in a row"]
+    行: [["0.80", "", "", "", ""], ["0.90", "", "", "", ""], ["0.95", "", "", "", ""], ["0.99", "", "", "", ""], ["两种判据是否落在同一条取舍曲线上", "", "", "", ""]]
+    行英文: [["0.80", "", "", "", ""], ["0.90", "", "", "", ""], ["0.95", "", "", "", ""], ["0.99", "", "", "", ""], ["do the two rules lie on one trade-off curve?", "", "", "", ""]]
+注意:
+  - ["**本实验的学生是合成的**，按贝叶斯知识追踪的假设生成：会了不会忘、同一个知识点里题目难度一样、全班用同一组参数。真实学生三条都不满足，所以这里的数只说明判据的性质，不能当成任何真实课程的成绩。", "The students here are synthetic and generated under the assumptions of Bayesian knowledge tracing: no forgetting, one difficulty per skill, one parameter set for the whole class. Real students meet none of the three, so these numbers describe the rules, not any real course."]
+  - ["**上帝视角只有合成数据才有。** 真实系统里没人知道学生当时到底会不会，所以这两类误判在现实中**量不出来**，只能靠这样的仿真去估。这正是本实验存在的理由。", "The God's-eye view exists only in simulation. In a real system nobody knows whether the student actually knew the skill, so these two errors cannot be measured directly — only estimated this way. That is why this lab exists."]
+  - ["**判据的参数不能从这里抄走。** 它们取决于你的题库、你的学生、以及两类错误在你那里各值多少钱。本实验给的是做法，不是参数值。", "Do not copy the rule's parameters from here. They depend on your item bank, your students and what each error costs you. The lab offers a method, not values."]
+思考题:
+  - ["你们课程里现在用的掌握判据是什么？它是按知识点定的，还是全课一刀切？按表 2 估一下，它在蒙对率最高的那个知识点上大概放过多少人。", "What mastery rule does your course use now, and is it set per skill or once for everything? Using Table 2, estimate how many students it waves through on your highest-guess skill."]
+  - ["假掌握和假未掌握，在你的课上哪一类代价更大？说清楚代价落在谁头上（学生、老师、还是后续课程），再回头看你会把 N 定在几。", "Which error costs more in your course, and who bears it: the student, the teacher or the next course? Then revisit what N you would choose."]
+  - ["如果有人说“我们换成贝叶斯后验判据了，所以更科学”，用表 4 的结果回他一句。", "If someone says their system is more scientific because it uses a Bayesian posterior, answer them in one sentence using Table 4."]

@@ -42,10 +42,10 @@ off = {"A": {"ha_slot": (0, 9), "ha": (-4, 9), "nb": (4, -22), "nbha": (-8, -24)
 for k in ("ha_slot",):
     for cls in ("A", "B"):
         x, y = v[f"mae_{k}"], v[f"delay_{cls}_{k}"]
-        a.annotate(NAMES[k], (x, y), xytext=(8, 7 if cls == "B" else -22), textcoords="offset points",
+        a.annotate(NAMES[k], (x, y), xytext=(8, -22), textcoords="offset points",
                    fontsize=7.4, color=C["ink"], ha="left")
 a.annotate(T("历史平均、学习模型、学习＋历史平均\n三点挤在一起（MAE 33—36）", "hist. avg, learned, learned + hist. avg:\nthree points on top of each other (MAE 33-36)"),
-           (v["mae_ha"], v["delay_A_ha"]), xytext=(60, 17.6), textcoords="data", fontsize=7.4,
+           (v["mae_ha"], v["delay_A_ha"]), xytext=(60, 14.6), textcoords="data", fontsize=7.4,
            color=C["ink"], arrowprops=dict(arrowstyle="-", color=C["muted"], lw=0.7))
 a.annotate(T("同样三点（B 类）", "same three (B)"), (v["mae_ha"], v["delay_B_ha"]),
            xytext=(60, 10.5), textcoords="data", fontsize=7.4, color=C["ink"],
@@ -53,7 +53,7 @@ a.annotate(T("同样三点（B 类）", "same three (B)"), (v["mae_ha"], v["dela
 # 参照
 a.axhline(v["delay_queue"], color=C["y"], lw=1.3, ls="--", zorder=2)
 a.text(a.get_xlim()[1] if False else 205, v["delay_queue"] + 0.55,
-       T(f"参照：不预测、只看当前排队  {v['delay_queue']:.2f} 秒/辆", f"reference: no forecast, current queue only  {v['delay_queue']:.2f} s/veh"),
+       T(f"参照：不预测、只看当前排队  {v['delay_queue']:.2f} 秒/辆", f"ref.: no forecast, queue only  {v['delay_queue']:.2f} s/veh"),
        fontsize=8, color=C["y"], ha="right", va="bottom")
 a.axhline(v["delay_fixed65"], color=C["muted"], lw=1.0, ls=":", zorder=2)
 a.text(205, v["delay_fixed65"] + 0.5, T(f"参照：定时（绿信比 0.65）  {v['delay_fixed65']:.1f}", f"reference: fixed-time, split 0.65  {v['delay_fixed65']:.1f}"),
@@ -68,12 +68,12 @@ a.annotate(T(f"无信息的常数预测（B 类）\n延误 {v['delay_B_const']:.
            (v["mae_B_const"], v["delay_B_const"]), xytext=(-8, 40), textcoords="offset points",
            fontsize=7.4, color=C["z"], ha="right", arrowprops=dict(arrowstyle="-", color=C["z"], lw=0.7))
 a.set_xlim(-12, 225)
-a.set_ylim(4, 27)
+a.set_ylim(2.8, 27)
 a.set_xlabel(T("预测的 MAE（辆/小时，路口量纲，越靠左越准）", "forecast MAE (veh/h at the junction; further left is more accurate)"))
 a.set_ylabel(T("平均每车延误（秒/辆，越低越好）", "mean delay per vehicle (s/veh, lower is better)"))
 a.set_title(T("(a) 预测准不准（横轴）几乎不影响延误；大差距来自“看不看排队”",
               "(a) forecast accuracy (x) hardly moves delay; the big gap is looking at the queue or not"), fontsize=9.2)
-a.legend(fontsize=7.6, loc="center right", bbox_to_anchor=(1.0, 0.55), framealpha=0.92)
+a.legend(fontsize=7.6, loc="upper center", bbox_to_anchor=(0.5, -0.17), framealpha=0.92)
 a.grid(alpha=0.25, lw=0.5)
 
 # ---------------- (b)

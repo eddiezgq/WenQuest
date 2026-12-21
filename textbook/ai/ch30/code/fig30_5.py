@@ -55,6 +55,9 @@ a.annotate(T(f"12 个点：{u11[PTS.index(12)]:.0f}%（最粗分辨率仍有 {cu
            (12, curves[(8, 6)][0][PTS.index(12)]), xytext=(8, -26), textcoords="offset points", fontsize=7.6,
            color="#10456f", ha="left", arrowprops=dict(arrowstyle="-", color="#10456f", lw=0.7))
 
+a.text(5.2, 7, T("虚线（时间 ×6）几乎压在同色实线上：\n时间并格几乎不起作用，空间并格才起作用", "dashed (time x6) sits on its solid twin:\ntime merging barely helps, space merging does"),
+       fontsize=7.6, color=C["ink"], va="center")
+
 # ---------------- (b) 差分隐私
 base = coarsen(mob, 1, 1)
 cnt = np.zeros((NC, TT))
