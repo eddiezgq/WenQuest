@@ -239,7 +239,8 @@ for et in EPS_TRAIN:
 # （三）最好的训练预算不是越大越安全。下面逐条用本实验的数核对——**核对不上就写“没有复核出来”**。
 # 比较干净精度时先看替身那一行的噪声底：差别比它小的，不要当真。
 # %%
-floor = max(abs(rows["e00"]["clean"] - surr_clean), 0.002)
+noise_floor = float(abs(rows["e00"]["clean"] - surr_clean))
+floor = max(noise_floor, 0.002)
 tags = ["e00"] + [f"e{int(round(e * 100)):02d}" for e in EPS_TRAIN]
 adv_tags = tags[1:]
 clean_gain_max = max(rows[t]["clean"] for t in adv_tags) - rows["e00"]["clean"]
@@ -348,7 +349,7 @@ print(f"每多花 1 倍的钱，白盒鲁棒精度多 {rob_gain_white / max(cost
 # ## 回传结果
 # %%
 wqgpu.submit(n_train=N_TRAIN, n_test=N_TEST, n_class=N_CLASS, img=IMG, eps_eval=EPS_EVAL,
-             surr_clean=surr_clean,
+             surr_clean=surr_clean, noise_floor=noise_floor,
              clean_e00=rows["e00"]["clean"], white_e00=rows["e00"]["white"], trans_e00=rows["e00"]["trans"],
              clean_e05=rows["e05"]["clean"], white_e05=rows["e05"]["white"], trans_e05=rows["e05"]["trans"],
              clean_e10=rows["e10"]["clean"], white_e10=rows["e10"]["white"], trans_e10=rows["e10"]["trans"],
