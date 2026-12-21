@@ -32,9 +32,11 @@ fi
 # （第 121 轮附，11-08：这一段原在拉镜像之后，国内第一次部署时 DOCS_IMAGE 还没设，拉镜像就去了 Docker Hub 而失败，所以挪到这里。）
 
 log "Pulling images..."
-dc pull --quiet --ignore-buildable
-dc pull --quiet moodle gateway web animator labcheck voice micro-synth blender
-tools_here && dc pull --quiet cam bearing eda
+# 拉镜像断一次就重来（12-21 国内：拉 db/redis/caddy 时 "short read … unexpected EOF"，一次失败整次上线作废）
+pull() { local i; for i in 1 2 3; do dc pull --quiet "$@" && return 0; log "Pull failed (try $i of 3), retrying..."; sleep 15; done; return 1; }
+pull --ignore-buildable
+pull moodle gateway web animator labcheck voice micro-synth blender
+tools_here && pull cam bearing eda
 
 # The web server also serves the digital factory (factory./erp.), reached over this network; create it
 # if the factory has not been installed yet, so the web server can start either way.
