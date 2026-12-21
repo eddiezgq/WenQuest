@@ -862,8 +862,16 @@ def cjk_bold(text: str) -> str:
     """把 ``**……。**`` 写成 ``**……**。``，让加粗在中文里也能渲染出来。"""
     out = []
     for line in text.split("\n"):
-        if "`" in line or line.count("**") < 2 or line.count("**") % 2:
-            out.append(line)          # 行内代码、或 ** 不成对：不碰
+        # 行内代码先收起来：里面的内容一个字不动，也不参与 ** 的配对
+        spans: list = []
+
+        def hide(m, _s=spans):
+            _s.append(m.group(0))
+            return "\x00%d\x00" % (len(_s) - 1)
+
+        line = re.sub(r"`+[^`]*`+", hide, line)
+        if line.count("**") < 2 or line.count("**") % 2:
+            out.append(re.sub(r"\x00(\d+)\x00", lambda m: spans[int(m.group(1))], line))
             continue
         parts = line.split("**")
         for i in range(1, len(parts) - 1, 2):      # 奇数段 = 加粗里面
@@ -871,7 +879,8 @@ def cjk_bold(text: str) -> str:
             if body and body[-1] in CJK_PUNCT and body[:-1].strip():
                 parts[i] = body[:-1]
                 parts[i + 1] = body[-1] + parts[i + 1]
-        out.append("**".join(parts))
+        fixed = "**".join(parts)
+        out.append(re.sub(r"\x00(\d+)\x00", lambda m: spans[int(m.group(1))], fixed))
     return "\n".join(out)
 
 
