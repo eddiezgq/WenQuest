@@ -702,3 +702,6 @@ M4,梯度裁剪,gradient clipping,
 30,虚警,false alarm,
 30,响应率,response rate,
 30,个人信息保护影响评估,personal information protection impact assessment,
+32,外推,extrapolation,把拟合用到数据范围之外
+32,自助法,bootstrap,重采样估计不确定度
+32,决定系数,coefficient of determination (R²),对数空间的 R² 不等于线性空间的准确度
