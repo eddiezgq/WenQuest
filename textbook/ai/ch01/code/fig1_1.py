@@ -5,6 +5,7 @@
 """
 from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch
 
+import bookout as bo
 from bookout import COLORS, T, figure, style
 
 plt = style()
@@ -68,8 +69,10 @@ layers = [((5.0, 2.8), 9.6, 5.3, "#eef3f8", C["z"], T("人工智能", "Artificia
            T("GPT、Llama、DeepSeek……", "GPT, Llama, DeepSeek..."), 1.85)]
 for (cx, cy), w, h, fc, ec, name, ex, ty in layers:
     ax.add_patch(Ellipse((cx, cy), w, h, fc=fc, ec=ec, lw=1.6))
+# 中英对照的课件版里每个标签是两行，要往椭圆肚子宽的地方挪一点、字小一点，不然英文伸到圈外（第 205 轮）
+dy, dy2, fs1, fs2 = (0.16, 0.30, 10.0, 7.0) if bo.BILINGUAL else (0.0, 0.0, 11.5, 8.6)
 for (cx, cy), w, h, fc, ec, name, ex, ty in layers:
-    ax.text(cx - w / 2 + (0.9 if w > 4 else 0.45), ty, name, fontsize=11.5, weight="bold", color=ec, va="center")
-    ax.text(cx - w / 2 + (0.9 if w > 4 else 0.45), ty - 0.38, ex, fontsize=8.6, color=C["ink"], va="center")
+    ax.text(cx - w / 2 + (0.9 if w > 4 else 0.45), ty - dy, name, fontsize=fs1, weight="bold", color=ec, va="center")
+    ax.text(cx - w / 2 + (0.9 if w > 4 else 0.45), ty - 0.38 - dy2, ex, fontsize=fs2, color=C["ink"], va="center")
 figure(fig, "fig1_1_2")
 plt.close(fig)

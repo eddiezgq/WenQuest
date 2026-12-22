@@ -112,6 +112,10 @@ html,body{width:1920px;height:1080px;background:var(--bg0);overflow:hidden}
 .cover .bgv{position:absolute;left:30%;top:0;right:0;bottom:0}
 .cover .bgv img{width:100%;height:100%;object-fit:cover;filter:saturate(1.05)}
 .cover .shade{position:absolute;inset:0;background:linear-gradient(90deg,#08101d 0%,#08101d 30%,rgba(8,16,29,.55) 42%,rgba(8,16,29,0) 58%)}
+/* wide：画面铺满整页（16∶9，和动画同比例，裁切最小），标题压在左半边的暗区上 */
+.cover.wide .bgv{left:0}
+.cover.wide .shade{background:linear-gradient(0deg,#08101d 0%,rgba(8,16,29,.92) 13%,rgba(8,16,29,0) 32%),
+ linear-gradient(90deg,#08101d 0%,rgba(8,16,29,.96) 34%,rgba(8,16,29,.72) 50%,rgba(8,16,29,.34) 72%,rgba(8,16,29,.18) 100%)}
 .cover .txt{position:absolute;left:120px;top:250px;width:980px}
 .cover .kick{font-size:34px;color:var(--amber);font-weight:700;letter-spacing:4px}
 .cover .kick span{font-family:var(--enf);font-weight:500;color:#c9a94a;margin-left:16px;letter-spacing:1px}
@@ -385,16 +389,18 @@ def media(src: dict, ctx, h=640, white=False) -> str:
 
 def fig_uri(name: str, lang: str = "zh") -> str:
     stem = Path(name).stem
-    f = BOOK / "img" / f"{stem}.webp"
-    if lang == "en" and (BOOK / "img" / "en" / f"{stem}.webp").exists():     # 英文版课件用英文插图（第 29 轮）
-        f = BOOK / "img" / "en" / f"{stem}.webp"
-    if not f.exists():
-        raise SystemExit(f"no figure img/{stem}.webp")
-    return "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode("ascii")
+    # SVG 优先（矢量，投影和录屏都清楚；第 205 轮）；没有 SVG 才退回原来的 webp 位图
+    for d, ext, mime in (("en" if lang == "en" else "", "svg", "image/svg+xml;charset=utf-8"),
+                         ("en" if lang == "en" else "", "webp", "image/webp"),
+                         ("", "svg", "image/svg+xml;charset=utf-8"), ("", "webp", "image/webp")):
+        f = BOOK / "img" / d / f"{stem}.{ext}" if d else BOOK / "img" / f"{stem}.{ext}"
+        if f.exists():
+            return f"data:{mime};base64," + base64.b64encode(f.read_bytes()).decode("ascii")
+    raise SystemExit(f"no figure img/{stem}.svg（也没有 .webp）")
 
 
 def L_cover(s, ctx):
-    return (f'<div class="slide cover"><div class="bgv live" data-live="{s["video"]}"></div><div class="shade"></div>'
+    return (f'<div class="slide cover{" wide" if s.get("wide") else ""}"><div class="bgv live" data-live="{s["video"]}"></div><div class="shade"></div>'
             f'<div class="txt"><div class="kick"><i style="font-style:normal">{e(s["kicker"][0])}</i><span>{e(s["kicker"][1])}</span></div><h1>{e(s["title"][0])}</h1>'
             f'<div class="h1en">{e(s["title"][1])}</div><div class="sub">{e(s["sub"][0])}</div><div class="suben">{e(s["sub"][1])}</div></div>'
             f'<div class="brand"><b>问渠 WenQuest</b>{e(ctx.get("brand") or COURSE_NAME[0] + " · " + COURSE_NAME[1])}</div></div>')
@@ -596,6 +602,10 @@ body:hover #nav{opacity:.9}
 #fl iframe{width:100%;height:100%;border:0}
 #fl button{position:fixed;right:16px;top:12px;z-index:21;font:16px system-ui;padding:8px 14px;border-radius:8px;border:0;background:#0b1220;color:#fff;cursor:pointer}
 body.all #nav,body.all #bar{display:none}
+#np{position:fixed;right:0;bottom:0;width:min(620px,42vw);max-height:62vh;overflow:auto;z-index:60;background:rgba(9,16,28,.97);border-left:1px solid #22324d;border-top:1px solid #22324d;padding:16px 18px;font-family:'Noto Sans CJK SC','Microsoft YaHei',system-ui,sans-serif;color:#e6edf5}
+#np .h{font-size:15px;color:#f2b705;font-weight:700;margin-bottom:10px}#np .h span{color:#8fa3ba;font-weight:400;margin-left:10px;font-size:13px}
+#np .z{font-size:19px;line-height:1.65;white-space:pre-wrap}#np .e{font-size:15px;line-height:1.6;color:#8fa3ba;margin-top:10px;white-space:pre-wrap}
+body.all #np,html.video #np{display:none}
 """
 
 DECK_JS = r"""
@@ -617,21 +627,28 @@ function mount(el){if(el.querySelector('iframe'))return;const id=el.dataset.live
   f.srcdoc=dec(pages[c.page]);el.appendChild(f);frames.set(f,{el,c,vw,vh});
   f.addEventListener('load',()=>{const ask=()=>{try{f.contentWindow.postMessage({wqlive:1,steps:c.steps||[],selector:c.selector||'',loop:c.loop||0},'*')}catch(e){}};
     ask();for(let t=400;t<=4000;t+=400)setTimeout(()=>{try{f.contentWindow.postMessage({wqlive:2,selector:c.selector||''},'*')}catch(e){}},t);
-    new ResizeObserver(()=>{try{f.contentWindow.postMessage({wqlive:2,selector:c.selector||''},'*')}catch(e){}}).observe(el);});}
+    // rect：页面自己不报框时（例如纯视频页），按课件给的框裁。第 205 轮加：动画自带的标题不该跟封面标题打架
+    if(c.rect)place(f,{el,c,vw,vh},{x:c.rect[0],y:c.rect[1],w:c.rect[2],h:c.rect[3]});
+    new ResizeObserver(()=>{if(c.rect)place(f,{el,c,vw,vh},{x:c.rect[0],y:c.rect[1],w:c.rect[2],h:c.rect[3]});
+      try{f.contentWindow.postMessage({wqlive:2,selector:c.selector||''},'*')}catch(e){}}).observe(el);});}
+function place(f,o,r){const {el,c}=o,cw=el.clientWidth;
+  if(!el.dataset.h0)el.dataset.h0=el.clientHeight;const H0=+el.dataset.h0;
+  const fill=c.cover||c.fill;
+  const s=fill?Math.max(cw/r.w,H0/r.h):Math.min(cw/r.w,H0/r.h);
+  if(c.selector&&!fill){const h=Math.round(r.h*s);el.style.height=h+'px';el.style.marginTop=Math.round((H0-h)/2)+'px';}
+  const ch2=el.clientHeight;f.style.transform=`translate(${(cw-r.w*s)/2-r.x*s}px,${(ch2-r.h*s)/2-r.y*s}px) scale(${s})`;}
 addEventListener('message',m=>{const d=m.data;if(!d||!d.wqrect)return;
-  for(const [f,o] of frames){if(f.contentWindow!==m.source)continue;const {el,c,vw,vh}=o;const cw=el.clientWidth;
-    const r=d.wqrect[2]>0?{x:d.wqrect[0],y:d.wqrect[1],w:d.wqrect[2],h:d.wqrect[3]}:{x:0,y:0,w:vw,h:vh};
-    if(!el.dataset.h0)el.dataset.h0=el.clientHeight;const H0=+el.dataset.h0;
-    const s=c.cover?Math.max(cw/r.w,H0/r.h):Math.min(cw/r.w,H0/r.h);
-    if(c.selector&&!c.cover){const h=Math.round(r.h*s);el.style.height=h+'px';el.style.marginTop=Math.round((H0-h)/2)+'px';}
-    const ch2=el.clientHeight;f.style.transform=`translate(${(cw-r.w*s)/2-r.x*s}px,${(ch2-r.h*s)/2-r.y*s}px) scale(${s})`;}});
+  for(const [f,o] of frames){if(f.contentWindow!==m.source)continue;const {c,vw,vh}=o;
+    // 页面自己报的框优先；它报不出来（纯视频页报 0）时用课件给的 rect，再没有才用整幅
+    const fb=c.rect?{x:c.rect[0],y:c.rect[1],w:c.rect[2],h:c.rect[3]}:{x:0,y:0,w:vw,h:vh};
+    place(f,o,d.wqrect[2]>0?{x:d.wqrect[0],y:d.wqrect[1],w:d.wqrect[2],h:d.wqrect[3]}:fb);}});
 function unmount(el){const f=el.querySelector('iframe');if(f){frames.delete(f);f.remove();}}
 function frags(i){return [...slides[i].querySelectorAll('.frag')];}
 function show(i,f,send){i=Math.max(0,Math.min(slides.length-1,i));
   slides.forEach((s,k)=>{s.classList.toggle('on',k===i);if(Math.abs(k-i)>1||D.heavy.includes(k)&&k!==i)s.querySelectorAll('.live').forEach(unmount);});
   slides[i].querySelectorAll('.live').forEach(mount);
   const fs=frags(i);frag=f==null?0:(f<0?fs.length:Math.min(f,fs.length));fs.forEach((x,k)=>x.classList.toggle('on',k<frag));
-  cur=i;document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+  cur=i;drawNotes();document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
   document.getElementById('pg').textContent=(i+1)+' / '+slides.length;
   if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));
   if(send!==false)bc&&bc.postMessage({i:cur,f:frag});}
@@ -641,7 +658,7 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('iframe'))r
   const k=e.key;if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();next();}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
   else if(k==='Home')show(0);else if(k==='End')show(slides.length-1,-1);
-  else if(k==='f'||k==='F')full();else if(k==='s'||k==='S')presenter();else if(k==='Escape')closeLab();});
+  else if(k==='f'||k==='F')full();else if(k==='s'||k==='S')presenter();else if(k==='n'||k==='N')notes();else if(k==='Escape')closeLab();});
 // touch: swipe on the page (not inside a live frame)
 let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
 addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)(d<0?next:prev)();tx=null;});
@@ -655,7 +672,23 @@ document.querySelector('#fl button').onclick=closeLab;
 // 讲者窗口用窗口间消息同步（平台里课件放在沙箱框里，广播频道不可用）
 let pw=null;const bc={postMessage:m=>{try{pw&&!pw.closed&&pw.postMessage(Object.assign({wqdeck:D.id},m),'*')}catch(e){}}};
 addEventListener('message',m=>{const d=m.data;if(!d||d.wqdeck!==D.id||m.source!==pw)return;if(d.cmd==='next')next();else if(d.cmd==='prev')prev();else if(d.cmd==='hello')bc.postMessage({i:cur,f:frag});});
-function presenter(){pw=open(location.href.split('#')[0].split('?')[0]+'?presenter=1','wq-presenter-'+D.id,'width=1100,height=760');}
+// 讲者窗口：直接往新窗口里写讲者页，不再重新加载整份课件（课件有好几兆，重载慢，而且
+// 在沙箱里带 ?presenter=1 的地址常常打不开）。窗口被拦住时，退回页内讲稿面板（第 205 轮）。
+function presenter(){
+  try{pw=open('','wq-presenter-'+D.id,'width=1100,height=760');}catch(e){pw=null;}
+  if(!pw){notes();return;}
+  try{pw.document.open();pw.document.write(D.presenter);pw.document.close();pw.focus();}
+  catch(e){pw=null;notes();return;}
+  setTimeout(()=>bc.postMessage({i:cur,f:frag}),200);}
+// 页内讲稿面板：讲者窗口打不开时用（录屏时别开，它会被录进去；按 N 开关）
+let np=null;
+function notes(){
+  if(np){np.remove();np=null;return;}
+  np=document.createElement('div');np.id='np';
+  np.innerHTML='<div class="h">讲稿 Script<span>页内讲稿（讲者窗口打不开时用）；再按 N 关掉。录屏会录进去</span></div><div class="z"></div><div class="e"></div>';
+  document.body.appendChild(np);drawNotes();}
+function drawNotes(){if(!np)return;const n=D.notes[cur]||['',''];
+  np.querySelector('.z').textContent=n[0]||'';np.querySelector('.e').textContent=n[1]||'';}
 document.getElementById('bp').onclick=prev;document.getElementById('bn').onclick=next;document.getElementById('bs').onclick=presenter;document.getElementById('bf').onclick=full;
 const h=parseInt(location.hash.slice(1));show(isNaN(h)?0:h-1,document.body.classList.contains('all')?-1:0);
 addEventListener('hashchange',()=>{const h=parseInt(location.hash.slice(1));if(!isNaN(h)&&h-1!==cur)show(h-1,document.body.classList.contains('all')?-1:0);});
@@ -787,6 +820,8 @@ def build_deck(spec, lesson, slides_html, out: Path, lang: str = "zh", stills: d
     clips = dict(spec.get("clips") or {})
     for lab in (s for s in spec["slides"] if s["layout"] == "lab"):
         clips["lab:" + lab["shot"]["page"]] = {"page": lab["shot"]["page"], "vw": lab["shot"].get("vw", 1400), "vh": lab["shot"].get("vh", 830),
+                                               # selector：只放大这一个实验，不要把整张实验页缩成一张小图（第 205 轮）
+                                               **({"selector": lab["shot"]["selector"]} if lab["shot"].get("selector") else {}),
                                                "steps": lab["shot"].get("steps") or [{"press": x["press"]} for x in lab["shot"].get("set", []) if "press" in x]}
     for c in clips.values():
         if c.get("selector") and "#stage" in c["selector"]:
@@ -809,7 +844,7 @@ def build_deck(spec, lesson, slides_html, out: Path, lang: str = "zh", stills: d
     doc = (f'<!doctype html><html lang="{"en" if en else "zh-CN"}"{f" class=\"{cls}\"" if cls else ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
            f'<title>{e(title)}</title><style>{CSS}{DECK_CSS}{VIDEO_CSS}{en_only_css() if en else ""}{ZH_ONLY_CSS if cls == "zh-only" else ""}</style></head><body><div id="stage">{body}</div>'
            f'<div id="bar"></div><div id="nav"><button id="bp" title="上一步 ←">◀</button><span id="pg"></span><button id="bn" title="下一步 → / 空格">▶</button>'
-           f'<button id="bs" title="讲者视图（S）">讲者</button><button id="bf" title="全屏（F）">全屏</button></div>'
+           f'<button id="bs" title="讲者视图（S）；窗口被拦就按 N 用页内讲稿">讲者</button><button id="bf" title="全屏（F）">全屏</button></div>'
            f'<div id="fl"><button>返回课件（Esc）</button><iframe></iframe></div>'
            f'<script type="application/json" id="deck-data">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>{scripts}'
            f'<script>{DECK_JS}</script>{EN_ONLY_JS if en else ""}{STILL_JS if stills else ""}</body></html>')

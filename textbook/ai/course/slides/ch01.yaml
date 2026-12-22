@@ -3,6 +3,7 @@
 # {{exN_k.键:格式}} 由本章 code/ 的算例程序算出（与正文同一个数）；{fig: …} 是本章的插图。
 # 讲稿（notes）两用：讲者窗口的提词，以及剪辑时做中英文字幕的基准文本（第 205 轮）。
 lesson: 1
+bilingual_figs: true        # 图上中文一行、英文一行（第 205 轮 Eddie：图里缺英文）
 code: [ex1_2, ex1_3, ex1_4, ex1_5, ex1_6]
 
 clips:
@@ -118,7 +119,7 @@ slides:
 
   - layout: lab
     title: ["动手试一试：感知机学一条分界线", "Try it: the perceptron learns a boundary"]
-    shot: {page: lab1_2}
+    shot: {page: lab1_2, selector: "#lab-1-2"}
     tasks:
       - ["点“开始”，看分界线怎样一步步转到位", "Press Start and watch the boundary swing into place"]
       - ["把两类数据拖得更近，看收敛要多少步", "Drag the two classes closer and see how many steps convergence takes"]
@@ -220,7 +221,7 @@ slides:
 
   - layout: lab
     title: ["动手试一试：一次推理要多久", "Try it: how long one forward pass takes"]
-    shot: {page: lab1_5}
+    shot: {page: lab1_5, selector: "#lab-1-5"}
     tasks:
       - ["比较同一张图在 CPU 和 GPU 上的时间", "Compare the time for the same image on CPU and on GPU"]
       - ["把批大小调大，看 GPU 的优势怎样显出来", "Raise the batch size and watch the GPU's advantage appear"]

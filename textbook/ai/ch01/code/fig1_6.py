@@ -7,6 +7,7 @@ import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 from _ch1 import HW, gtx580_peak
+import bookout as bo
 from bookout import COLORS, T, figure, style
 
 plt = style()
@@ -66,7 +67,7 @@ for bars, vals in ((b1, p32), (b2, p16), (b3, bw)):
 ax.text(x[0], 5.0, T("（无张量核心）", "(no tensor cores)"), ha="center", fontsize=7.8, color=C["muted"])
 ax.set_xticks(x)
 ax.set_xticklabels(names, fontsize=9)
-ax.legend(fontsize=8, frameon=False, loc="upper left")
+ax.legend(fontsize=6.6 if bo.BILINGUAL else 8, frameon=False, loc="upper left")   # 中英对照版图例两行，字小一点才不压住柱顶的数（第 205 轮）
 for s in ("top", "right"):
     ax.spines[s].set_visible(False)
 ax.set_title(T("（a）算力与带宽", "(a) Compute and bandwidth"), fontsize=11)
@@ -84,7 +85,7 @@ ax.set_ylim(3, 1000)
 ax.set_xticks(x)
 ax.set_xticklabels(names, fontsize=9)
 ax.set_ylabel("FLOP/B")
-ax.legend(fontsize=8, frameon=False, loc="upper left")
+ax.legend(fontsize=6.6 if bo.BILINGUAL else 8, frameon=False, loc="upper left")   # 中英对照版图例两行，字小一点才不压住柱顶的数（第 205 轮）
 for s in ("top", "right"):
     ax.spines[s].set_visible(False)
 ax.set_title(T("（b）每读一个字节要做多少次运算才不浪费算力", "(b) Operations per byte needed to keep the units busy"), fontsize=10)

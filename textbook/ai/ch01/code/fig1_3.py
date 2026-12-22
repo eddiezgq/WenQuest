@@ -6,6 +6,7 @@
 import numpy as np
 
 from _ch1 import HUMAN_TOP5, ILSVRC, ILSVRC_2012_SECOND, TIMELINE, WINTERS
+import bookout as bo
 from bookout import COLORS, T, figure, style
 
 plt = style()
@@ -55,7 +56,7 @@ ax.plot(2012.31, ILSVRC_2012_SECOND, "_", color=C["x"], ms=10, mew=2)
 ax.text(2012.4, ILSVRC_2012_SECOND - 0.3, T(f"第二名 {ILSVRC_2012_SECOND:g}%", f"runner-up {ILSVRC_2012_SECOND:g}%"), fontsize=8.6,
         color=C["x"], va="center")
 ax.axhline(HUMAN_TOP5, color=C["accent"], lw=1.4, ls="--")
-ax.text(2009.5, HUMAN_TOP5 + 0.6, T(f"人类约 {HUMAN_TOP5:g}%", f"human ≈ {HUMAN_TOP5:g}%"), ha="left", fontsize=9,
+ax.text(2009.5, HUMAN_TOP5 + (1.5 if bo.BILINGUAL else 0.6), T(f"人类约 {HUMAN_TOP5:g}%", f"human ≈ {HUMAN_TOP5:g}%"), ha="left", fontsize=9,
         color=C["accent"])
 ax.set_ylabel(T("前五错误率（%）", "top-5 error (%)"))
 ax.set_ylim(0, 33)

@@ -152,11 +152,14 @@ def stage(book: str, lesson: str, spec: dict, tmp: Path, media: Path | None) -> 
         items = [items] if isinstance(items, str) else items
         x["svg"] = tex_block(tex_svgs(items))
     figs = set(re.findall(r"'fig': '([A-Za-z0-9_]+)'", repr(spec["slides"])))
+    # 第 205 轮：插图直接放 SVG（矢量，投影和录屏都清楚；原来转成 webp 位图，放大就糊）。
+    # bilingual_figs: true 时先用 WQ_LANG=zhen 把本章的插图程序重跑一遍，图上中英文各一行。
+    zhen = bilingual_figs(book, lesson, figs, tmp) if spec.get("bilingual_figs") else {}
     for f in sorted(figs):
-        s = build / "figs" / f"{f}.svg"
+        s = zhen.get(f) or build / "figs" / f"{f}.svg"
         if not s.exists():
-            raise SystemExit(f"没有插图 {s.relative_to(ROOT)}（先构建这本书）")
-        svg_to_webp(s, bk / "img" / f"{f}.webp")
+            raise SystemExit(f"没有插图 {s}（先构建这本书）")
+        (bk / "img" / f"{f}.svg").write_bytes(s.read_bytes())
 
     # live pages
     pages = {c["page"] for c in (spec.get("clips") or {}).values()} | {s["shot"]["page"] for s in spec["slides"] if s["layout"] == "lab"}
@@ -182,6 +185,28 @@ def stage(book: str, lesson: str, spec: dict, tmp: Path, media: Path | None) -> 
         (labs / f"{p}.html").write_text(html_, encoding="utf-8")
     (course / "slides" / f"{lesson}.yaml").write_text(yaml.safe_dump(spec, allow_unicode=True, sort_keys=False), encoding="utf-8")
     return course
+
+
+def bilingual_figs(book: str, lesson: str, want: set[str], tmp: Path) -> dict:
+    """把本章 code/ 里的 figN_*.py 用 WQ_LANG=zhen 重跑一遍：图上中文一行、英文一行。"""
+    ch = re.sub(r"\D", "", lesson)
+    d = next((x for x in (TB / book / f"ch{ch}" / "code", TB / book / f"ch{int(ch):02d}" / "code") if x.exists()), None)
+    if d is None:
+        raise SystemExit(f"找不到第 {ch} 章的 code/，做不了中英对照插图")
+    outdir = tmp / "figs-zhen"
+    outdir.mkdir(parents=True, exist_ok=True)
+    env = {**os.environ, "WQ_LANG": "zhen", "WQ_BOOK_FIGDIR": str(outdir), "MPLBACKEND": "Agg",
+           "PYTHONPATH": os.pathsep.join([str(TB / "tools"), str(TB / book / "conventions"), "."]),
+           "WQ_REPO_ROOT": str(ROOT)}
+    for prog in sorted(d.glob("fig*.py")):
+        r = subprocess.run([sys.executable, prog.name], cwd=d, env=env, capture_output=True, text=True, timeout=900)
+        if r.returncode:
+            raise SystemExit(f"中英对照插图：{prog.name} 跑不过\n{r.stderr[-1500:]}")
+    got = {p.stem: p for p in outdir.glob("*.svg")}
+    missing = sorted(want - set(got))
+    if missing:
+        raise SystemExit(f"中英对照插图少了：{'、'.join(missing)}")
+    return got
 
 
 def run_book_programs(book: str, names: list[str]) -> dict:

@@ -18,10 +18,16 @@ import sys
 _values: dict = {}
 
 LANG = os.environ.get("WQ_LANG", "zh")       # the build runs every program once more with WQ_LANG=en for the English edition
+BILINGUAL = LANG == "zhen"                   # 课件的中英对照图：T() 返回两行，个别图要给第二行让出位置（第 205 轮）
 
 
 def T(zh: str, en: str) -> str:
-    """Text in the edition's language: figure labels, and words a program hands to the text (第 8 轮 2.2)."""
+    """Text in the edition's language: figure labels, and words a program hands to the text (第 8 轮 2.2).
+
+    WQ_LANG=zhen 是课件专用的中英对照模式（第 205 轮）：图上同时写中文和英文，中文在上、英文在下。
+    教材本身只用 zh 和 en 两种，不受影响。"""
+    if LANG == "zhen":
+        return zh if zh == en or not en else f"{zh}\n{en}"
     return en if LANG == "en" else zh
 
 
