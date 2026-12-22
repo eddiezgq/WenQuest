@@ -140,6 +140,67 @@ jobs:
         run: npm ci --no-audit --no-fund && npm test && npm run build:h5 && npm run build:mp-weixin
 
   # 教材：每本书一个并行任务（第 10 轮）。书越来越多，串行构建超过 40 分钟的限制，所以按书拆开。
+  # 第 202 轮：动画是网关在读者打开页面时才现渲的，CI 里从来没真渲染过——
+  # 2026-12-21 国内上线日志查出三段一直渲不出来（11.2.1、13.1.1、22.2.1），
+  # 第 202 轮又查出一段（24.2.1）。四段的 anim_check 静态检查全都通过。
+  # 所以这里用**上线用的那个镜像**（manim 版本与 production 一致）把动画真渲一遍。
+  # 只在动画源文件动过时才跑：平时不占推送检查的时间。
+  animations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Which animations changed
+        id: changed
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "push" ] && [ -n "${{ github.event.before }}" ] \
+             && git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" \
+                    -- 'textbook/*/anim/*.py' 'services/animator/wq_anim.py' 'services/animator/requirements.txt' || true)
+          else
+            files="all"
+          fi
+          # wq_anim 或 manim 版本动了：全书重渲；否则只渲动过的那几段
+          if [ -z "$files" ]; then
+            echo "scope=none" >> "$GITHUB_OUTPUT"
+          elif echo "$files" | grep -qE 'services/animator/(wq_anim\.py|requirements\.txt)' || [ "$files" = "all" ]; then
+            echo "scope=all" >> "$GITHUB_OUTPUT"
+          else
+            echo "scope=some" >> "$GITHUB_OUTPUT"
+            echo "$files" | tr '\n' ' ' | sed 's/^/list=/' >> "$GITHUB_OUTPUT"
+          fi
+          echo "$files"
+      - name: Build the animator image (same Manim as production)
+        if: steps.changed.outputs.scope != 'none'
+        run: docker build -q -t wq-animator:test services/animator
+      - name: Render them for real
+        if: steps.changed.outputs.scope != 'none'
+        run: |
+          set -o pipefail
+          if [ "${{ steps.changed.outputs.scope }}" = "all" ]; then
+            mapfile -t files < <(ls textbook/*/*/anim/*.py 2>/dev/null || true)
+          else
+            read -r -a files <<< "${{ steps.changed.outputs.list }}"
+          fi
+          echo "共 ${#files[@]} 段"
+          fail=0
+          for f in "${files[@]}"; do
+            [ -f "$f" ] || continue
+            if docker run --rm -u root -v "$PWD/$f:/w/scene.py:ro" -w /w wq-animator:test \
+                 sh -c 'cp /w/scene.py /tmp/scene.py && cd /tmp && PYTHONPATH=/srv timeout 420 \
+                        manim -r 1280,720 --fps 30 --disable_caching --media_dir /tmp/media \
+                        -o lesson --progress_bar none scene.py Lesson >/tmp/log 2>&1 || { tail -30 /tmp/log; exit 1; }'; then
+              echo "  ok  $f"
+            else
+              echo "::error file=$f::这一段动画渲染不出来，读者打开那一节会是空的"
+              fail=1
+            fi
+          done
+          exit $fail
+
   books:
     runs-on: ubuntu-24.04
     outputs:
@@ -368,7 +429,7 @@ jobs:
           path: textbook/build/
 
   build:
-    needs: test
+    needs: [test, animations]   # 动画渲不出来就不上线（第 202 轮）
     runs-on: ubuntu-24.04
     outputs:
       image: ${{ steps.meta.outputs.image }}
