@@ -501,7 +501,7 @@ M4,梯度裁剪,gradient clipping,
 20,描述子,descriptor,
 20,分子动力学,molecular dynamics,
 20,声子,phonon,
-20,密度泛函理论,density functional theory (DFT),
+20,密度泛函,density functional theory (DFT),（正文写作“密度泛函”）
 20,贝叶斯优化,Bayesian optimization,
 20,系统偏差,systematic bias,不随重复测量消失
 20,径向分布函数,radial distribution function,
@@ -621,10 +621,9 @@ M4,梯度裁剪,gradient clipping,
 27,幸存者偏差,survivorship bias,回测四陷阱之一
 27,多重比较,multiple comparisons,回测四陷阱之一
 27,回测,backtest,
-27,数据泄漏,data leakage,
+27,数据泄漏,data leakage,；27.2 节的表里写作“泄漏版（也数了未来的边）”
 27,图神经网络,graph neural network (GNN),
 27,模型风险,model risk,
-27,有效挑战,effective challenge,监管指引用语
 27,自动化决策,automated decision-making,GDPR 第 22 条、个保法第 24 条
 27,适当性,suitability,产品风险与客户承受能力相匹配
 27,对数几率,log-odds,
