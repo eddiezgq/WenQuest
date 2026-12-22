@@ -588,6 +588,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .live{overflow:hidden}
 .live iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#fff}
 .cover .bgv.live iframe{background:#0b1220}
+/* 封面的动画是背景，不是内容：轻微虚化加压暗，免得动画自带的字跟课件标题抢（第 206 轮）*/
+.cover .bgv.live iframe{filter:blur(2.5px) brightness(.72) saturate(1.05)}
 .cover .shade{pointer-events:none}
 .frag{opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .45s ease}
 .frag.on{opacity:1;transform:none}
