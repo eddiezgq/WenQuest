@@ -41,7 +41,7 @@ WQ.lab({
       demo: { scene: "m1", set: { L: 3000, k: 3, size: 26 }, press: [], wait: 1 } },
     { id: "double", text: ["met1，线长加到 6 mm，再调到最优（1.02 倍以内）。与 3 mm 比，最优延时变成几倍？", "met1 at 6 mm: tune to within 2 % again. How does the optimal delay compare with 3 mm?"],
       demo: { scene: "m1", set: { L: 6000, k: 7, size: 26 }, press: [], wait: 1 } },
-    { id: "thick", text: ["met3，3 mm，中继器 20 倍：找出最快的段数。", "met3, 3 mm, 20× repeaters: find the fastest number of segments."],
+    { id: "thick", need: ["k"], text: ["met3，3 mm，中继器 20 倍：找出最快的段数。", "met3, 3 mm, 20× repeaters: find the fastest number of segments."],
       demo: { scene: "m3", set: { L: 3000, size: 20, k: 1 }, press: [], wait: 1 } },
   ],
   think: ["实验里第一个中继器“免费”——它的输入电容要由前一级逻辑驱动，这一份没有计入。如果计入，最优尺寸会怎样变？为什么中继后的延时与线长成正比，而不再与线长的平方成正比？",
