@@ -12,6 +12,7 @@
 #   edu-qms-stop：切换次日（第 146 轮 7.4 第 5 步，11-12 Eddie：“停”）停掉教育服务器上的旧质量 ERP——只停容器、不删数据卷，前后各看一次内存
 #   edu-qms-start：回退用，把上面停掉的旧质量 ERP 重新启动（同时要把 DNS 改回、bridge-off）
 #   deevet-stop / deevet-start：第 184 轮丙1（11-24 Eddie “按建议”）：停掉 / 重新启动企业服务器上 deevet 试点那一整套质量 ERP——只停容器、不删数据卷
+#   deevet-info：只读。看试点 deevet 的版本、每张表几行、最近一次备份（12-22 Eddie：公司的质量系统放服务器上做）。日志公开，只打数字，不打人名和内容
 name: Enterprise server 企业服务器
 
 on:
@@ -29,7 +30,7 @@ on:
       task:
         description: "pubkey（打印部署公钥）/ check（检查企业服务器）/ bootstrap（初始化企业服务器）/ deploy（装前门 Caddy 与交接桥）"
         type: choice
-        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start]
+        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info]
         default: check
       host:
         description: "企业服务器 IP（11-10 开的：161.35.185.35）"
@@ -267,4 +268,29 @@ jobs:
           echo "== 之后"; free -m | head -2
           echo "deevet 容器："; docker ps -a --format '{{.Names}} {{.Status}}' | grep -E '^qms-deevet' || echo "  （无）"
           echo "数据卷保留："; docker volume ls --format '{{.Name}}' | grep -E '^qms-deevet' | sed 's/^/  /'
+          SH
+
+  deevet-info:
+    if: inputs.task == 'deevet-info'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 版本与数量（只读）
+        env:
+          HOST: ${{ inputs.host }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 "$HOST" > ~/.ssh/known_hosts 2>/dev/null
+          ssh "deploy@$HOST" 'bash -s' <<'SH'
+          echo "image: $(docker inspect qms-deevet-hub-1 --format '{{.Config.Image}} created {{.Created}}')"
+          echo "demo image: $(docker inspect qms-hub-1 --format '{{.Config.Image}}')"
+          q() { docker exec -i qms-deevet-db-1 psql -U wqo -d wqo -At -c "$1" </dev/null; }
+          echo "migrations: $(q 'select count(*) from schema_migrations')"
+          echo "tables with rows:"
+          for t in $(q "select tablename from pg_tables where schemaname = 'public' order by 1"); do n=$(q "select count(*) from \"$t\""); [ "$n" = 0 ] || echo "  $t $n"; done
+          echo "roles: $(q "select roles::text || ' active=' || active || ' source=' || source from users" | tr '\n' ';')"
+          ls -1t /opt/wenquest/qms-tenants/deevet/backups 2>/dev/null | head -3
+          du -sh /opt/wenquest/qms-tenants/deevet 2>/dev/null
+          grep -E '^WQO_(INSTALL|INSTALLED|AI_PROVIDER|TENANT|KEEP)=' /opt/wenquest/qms-tenants/deevet/.env
           SH
