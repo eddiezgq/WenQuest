@@ -1,0 +1,244 @@
+# 第 4 章 CUDA 编程基础 · 网页互动课件（第 206 轮）
+# 每页一个意思、最多 3 条；中文在上、英文在下。强调用「」，不要用 markdown 的星号（版式不认，会原样显示并进字幕）。
+# {{exN_k.键:格式}} 由本章 code/ 的算例程序算出（与正文同一个数）；{fig: …} 是本章的插图。
+lesson: 4
+bilingual_figs: true
+code: [ex4_1, ex4_2, ex4_3, ex4_6, ex4_7, ex4_8, ex4_9]
+
+clips:
+  coalesce_cover: {page: a4_6_1, rect: [0, 155, 1600, 745], fill: true}
+  idx: {page: a4_2_1}              # 动画 4.2.1 线程、块、网格怎样铺到数据上
+  coalesce: {page: a4_6_1}         # 动画 4.6.1 合并访问：一束三十二个线程的地址怎样凑成一次事务
+
+slides:
+  - layout: cover
+    video: coalesce_cover
+    wide: true
+    kicker: ["第 4 章", "Chapter 4"]
+    title: ["第一次把活交给 GPU", "Handing the work to the GPU for the first time"]
+    sub: ["CUDA 的线程、内存与那几个必须躲开的坑", "CUDA's threads and memory, and the few traps you must avoid"]
+    notes:
+      - "第四讲，我们开始写代码。前三讲都在讲“是什么”和“为什么”：要算什么、硬件长什么样、上限怎么估。这一讲讲“怎么写”。CUDA 本身的语法两页就讲完了，真正要花时间的是三件事：线程怎么铺到数据上、数据怎么在主机和设备之间搬、以及访存怎么写才不浪费带宽。背景这段动画就是第三件事——一个线程束三十二个线程的地址，怎样凑成一次内存事务。这一讲结束时，你会明白为什么同样一个核函数，改一行索引就能快八倍。"
+      - "Lecture four, where we start writing code. The first three were about what and why: what has to be computed, what the hardware is, how to estimate the limit. This one is about how. CUDA's syntax takes two pages; what takes time is three things — how threads are laid over the data, how data moves between host and device, and how to write memory accesses so bandwidth is not wasted. The animation behind me is that third thing: how the addresses of a warp's thirty-two threads combine into one memory transaction. By the end you will see why changing one line of indexing can make the same kernel eight times faster."
+
+  - layout: question
+    tag: ["先看一个具体的问题", "A concrete problem first"]
+    title: ["最简单的向量加法，为什么再优化也快不了？", "The simplest vector add — why can it not be made faster?"]
+    facts:
+      - ["{{ex4_1.n:,}} 个元素相加，开 {{ex4_1.grid:,}} 个块、每块 {{ex4_1.block}} 个线程", "Adding {{ex4_1.n:,}} elements with {{ex4_1.grid:,}} blocks of {{ex4_1.block}} threads"]
+      - ["计算强度只有 {{ex4_1.I:.3f}} FLOP/B——每搬 12 个字节才做 1 次加法", "An intensity of just {{ex4_1.I:.3f}} FLOP/B: one addition per twelve bytes moved"]
+      - ["问题：H100 上它要多久？这个时间由什么定死了？", "The question: how long does it take on an H100, and what fixes that time?"]
+    notes:
+      - "照例先摆问题。向量加法是每本 CUDA 教材的第一个例子：{{ex4_1.n:,}} 个元素，开 {{ex4_1.grid:,}} 个线程块、每块 {{ex4_1.block}} 个线程，一个线程管一个元素，代码不到十行。可是它的计算强度只有 {{ex4_1.I:.3f}} FLOP 每字节——读两个数、写一个数，总共搬十二个字节，只做一次加法。按上一讲的屋顶线，它死死地待在斜坡的最左端。这一讲最后我们会看到：它在 H100 上的时间完全由带宽定死，和算力一点关系都没有，你把代码优化到天上去也快不了。先记住这件事，它会改变你写核函数时先看什么。"
+      - "A problem first, as always. Vector addition is the first example in every CUDA book: {{ex4_1.n:,}} elements, {{ex4_1.grid:,}} blocks of {{ex4_1.block}} threads, one element per thread, under ten lines of code. But its intensity is only {{ex4_1.I:.3f}} FLOP per byte — read two numbers, write one, twelve bytes moved for one addition. On last lecture's roofline it sits at the very left of the slope. At the end of this lecture we will see that its time on an H100 is fixed entirely by bandwidth and has nothing to do with compute: optimise the code all you like and it will not get faster. Keep that in mind; it changes what you look at first when writing a kernel."
+
+  - layout: roadmap
+    title: ["本讲路线", "The road through this lecture"]
+    parts:
+      - ["第一个核函数", "The first kernel"]
+      - ["线程、块、网格", "Threads, blocks, grids"]
+      - ["主机与设备之间", "Between host and device"]
+      - ["合并访问：改一行快八倍", "Coalescing: one line, eight times"]
+      - ["共享内存与存储体冲突", "Shared memory and bank conflicts"]
+      - ["同步、原子，以及在 Python 里写", "Sync, atomics, and writing it in Python"]
+    notes:
+      - "六站。第一站写出第一个核函数，顺便看清它的上限。第二站讲线程怎么编号、怎么铺到数据上，这是 CUDA 里最容易写错的地方。第三站讲主机和设备之间搬数据——很多人的程序慢在这儿，而不是慢在核函数。第四站是本讲最实用的一站：合并访问。第五站讲共享内存和它特有的坑，存储体冲突。第六站讲同步和原子操作，最后给不想写 C++ 的人一条路：在 Python 里直接写 CUDA。一个实验，两段动画。"
+      - "Six stops. The first writes a kernel and sees its ceiling. The second is how threads are numbered and laid over data, the easiest thing to get wrong in CUDA. The third is moving data between host and device — where many programs are slow, rather than in the kernel. The fourth is the most practical stop: coalescing. The fifth is shared memory and its own trap, bank conflicts. The sixth is synchronisation and atomics, and finally a route for people who would rather not write C++: CUDA from Python. One lab, two animations."
+
+  - layout: section
+    num: "01"
+    title: ["第一个核函数", "The first kernel"]
+    notes:
+      - "第一站：十行代码，和它说明的三件事。"
+      - "First stop: ten lines of code, and the three things they show."
+
+  - layout: figure
+    title: ["一个核函数，成千上万份同时跑", "One kernel, thousands of copies running at once"]
+    visual: {fig: fig4_1_1}
+    caption: ["主机启动核函数，设备上每个线程跑同一份代码、各算各的那一个下标", "The host launches the kernel and every thread on the device runs the same code on its own index"]
+    notes:
+      - "CUDA 的编程模型一句话就能说清：你写一份代码，叫核函数；启动时说清要开多少个线程；设备上每个线程都跑这同一份代码，靠自己的编号决定算哪一个数据。这就是 SPMD——单程序多数据。和上一讲的 SIMT 对照着看：SPMD 是你写代码的视角，SIMT 是硬件执行的方式，三十二个线程捆成一束走同一条指令。两者合起来解释了 CUDA 的全部风格：你写的是一个线程的逻辑，硬件按束来跑。所以写 CUDA 时脑子里要同时有两个画面——一个线程在做什么，和一束线程在一起时会发生什么。"
+      - "CUDA's programming model is one sentence: you write one piece of code, the kernel; at launch you say how many threads to create; every thread on the device runs that same code and uses its own index to decide which data it handles. That is SPMD, single program multiple data. Set it against last lecture's SIMT: SPMD is how you write, SIMT is how the hardware executes, thirty-two threads bound into a warp on one instruction. Together they explain CUDA's whole style: you write the logic of one thread and the hardware runs it by warps. So keep two pictures in mind at once — what one thread does, and what happens when a warp of them runs together."
+
+  - layout: split
+    title: ["这个核函数的上限，写之前就定了", "This kernel's ceiling was fixed before it was written"]
+    points:
+      - ["{{ex4_1.n:,}} 个元素，搬 {{ex4_1.MiB:.0f}} MiB 共 {{ex4_1.MB:.0f}} MB；强度 {{ex4_1.I:.3f}} FLOP/B", "{{ex4_1.n:,}} elements move {{ex4_1.MiB:.0f}} MiB, {{ex4_1.MB:.0f}} MB in all; intensity {{ex4_1.I:.3f}} FLOP/B"]
+      - ["H100 上 {{ex4_1.t_h100_ms:.2f}} ms，A10 上 {{ex4_1.t_a10_ms:.2f}} ms——比值就是两块卡的带宽比", "{{ex4_1.t_h100_ms:.2f}} ms on an H100, {{ex4_1.t_a10_ms:.2f}} on an A10 — the ratio is the ratio of their bandwidths"]
+      - ["纯算只要 {{ex4_1.t_comp_a10_us:.1f}} µs：搬数据的时间是算的 {{ex4_1.ratio:.0f}} 倍", "The arithmetic alone takes {{ex4_1.t_comp_a10_us:.1f}} µs: moving the data costs {{ex4_1.ratio:.0f}}× that"]
+    visual: {tex: 't \ge \frac{Q}{\beta}'}
+    notes:
+      - "把这个核函数的账算清。{{ex4_1.n:,}} 个元素，每个数四字节，读两个写一个，一共搬 {{ex4_1.MB:.0f}} MB。按各卡的带宽除一下：H100 要 {{ex4_1.t_h100_ms:.2f}} 毫秒，A10 要 {{ex4_1.t_a10_ms:.2f}} 毫秒，两者的比值正好是带宽比——这说明时间完全由带宽决定。最后一个数最说明问题：这些加法纯算只要 {{ex4_1.t_comp_a10_us:.1f}} 微秒，搬数据却要 {{ex4_1.ratio:.0f}} 倍的时间。所以优化这个核函数的计算部分是白费力气，唯一有用的是少搬数据——比如把加法和后面的运算融合在一起，一次搬运做两件事。这就是第 8 章算子融合的全部动机。"
+      - "Let us do this kernel's accounting. {{ex4_1.n:,}} elements, four bytes each, two read and one written: {{ex4_1.MB:.0f}} MB moved. Divide by each card's bandwidth: {{ex4_1.t_h100_ms:.2f}} ms on an H100 and {{ex4_1.t_a10_ms:.2f}} on an A10, and the ratio between them is exactly the ratio of bandwidths — which says the time is set entirely by bandwidth. The last number makes the point: the additions themselves take {{ex4_1.t_comp_a10_us:.1f}} microseconds, and moving the data takes {{ex4_1.ratio:.0f}} times as long. Optimising the arithmetic in this kernel is wasted effort; the only thing that helps is moving less data — for instance fusing the addition with the next operation so one trip does two jobs. That is the whole motivation for operator fusion in Chapter 8."
+
+  - layout: section
+    num: "02"
+    title: ["线程、块、网格", "Threads, blocks, grids"]
+    notes:
+      - "第二站：怎么把成千上万个线程，整整齐齐铺到数据上。"
+      - "Second stop: laying thousands of threads neatly over the data."
+
+  - layout: figure
+    title: ["三层编号：网格里有块，块里有线程", "Three levels: a grid of blocks, a block of threads"]
+    visual: {video: idx}
+    caption: ["块 ({{ex4_2.bx}}, {{ex4_2.by}}) 里的线程 ({{ex4_2.tx}}, {{ex4_2.ty}})，算出来是第 {{ex4_2.row}} 行第 {{ex4_2.col}} 列，一维下标 {{ex4_2.p:,}}", "Thread ({{ex4_2.tx}}, {{ex4_2.ty}}) of block ({{ex4_2.bx}}, {{ex4_2.by}}) is row {{ex4_2.row}}, column {{ex4_2.col}}, flat index {{ex4_2.p:,}}"]
+    notes:
+      - "这是动画 4.2.1。CUDA 把线程分三层：一个网格由若干线程块组成，一个线程块由若干线程组成。为什么要中间这一层？因为同一个块里的线程保证跑在同一个 SM 上，可以共用共享内存、可以互相同步；不同块之间则不能，这样硬件才能自由调度。索引计算是这里唯一要练熟的事：块号乘以块大小，加上块内线程号。动画里这个例子，块 ({{ex4_2.bx}}, {{ex4_2.by}}) 的线程 ({{ex4_2.tx}}, {{ex4_2.ty}})，算出来是第 {{ex4_2.row}} 行第 {{ex4_2.col}} 列，一维下标 {{ex4_2.p:,}}。写错一个下标，结果就全错，而且往往不报错——这是 CUDA 新手最常见的 bug。"
+      - "This is Animation 4.2.1. CUDA arranges threads in three levels: a grid of blocks, and a block of threads. Why the middle level? Because the threads of one block are guaranteed to run on the same SM, so they can share shared memory and synchronise with each other, while different blocks cannot — which is what lets the hardware schedule freely. Index arithmetic is the one thing to practise here: block index times block size, plus the thread index within the block. In the animation's example, thread ({{ex4_2.tx}}, {{ex4_2.ty}}) of block ({{ex4_2.bx}}, {{ex4_2.by}}) comes out as row {{ex4_2.row}}, column {{ex4_2.col}}, flat index {{ex4_2.p:,}}. Get one index wrong and everything is wrong, usually without an error message — the commonest beginner's bug in CUDA."
+
+  - layout: split
+    title: ["铺一张 4K 图：{{ex4_2.blocks:,}} 个块，一个线程都不浪费", "Covering a 4K image: {{ex4_2.blocks:,}} blocks and not one thread wasted"]
+    points:
+      - ["{{ex4_2.W}}×{{ex4_2.H}} 共 {{ex4_2.px_M:.1f}} 百万像素，按 16×16 分块：{{ex4_2.gx}}×{{ex4_2.gy}} = {{ex4_2.blocks:,}} 个块", "{{ex4_2.W}}×{{ex4_2.H}} is {{ex4_2.px_M:.1f}} million pixels; in 16×16 blocks that is {{ex4_2.gx}}×{{ex4_2.gy}} = {{ex4_2.blocks:,}}"]
+      - ["正好整除，空转线程 {{ex4_2.idle}} 个；不整除时一定要写边界判断", "It divides exactly, so {{ex4_2.idle}} threads idle; when it does not, you must write the bounds check"]
+      - ["元素多到开不下时用网格跨步：{{ex4_2.grid_small:,}} 个块，每线程处理约 {{ex4_2.per_thread:,}} 个", "When there are too many elements, use a grid-stride loop: {{ex4_2.grid_small:,}} blocks, about {{ex4_2.per_thread:,}} elements each"]
+    visual: {tex: 'i = \mathrm{blockIdx.x} \times \mathrm{blockDim.x} + \mathrm{threadIdx.x}'}
+    notes:
+      - "实际铺一遍。一张 4K 图 {{ex4_2.W}} 乘 {{ex4_2.H}}，{{ex4_2.px_M:.1f}} 百万像素，按 16 乘 16 一块来分，正好是 {{ex4_2.gx}} 乘 {{ex4_2.gy}}，一共 {{ex4_2.blocks:,}} 个块，空转的线程 {{ex4_2.idle}} 个。这是运气好，尺寸正好整除。实际尺寸往往不整除，这时每个核函数开头都必须写一句边界判断，否则就会越界写内存——这是第二常见的 bug。第三条讲一个很有用的写法：元素多到一次开不下时，不要去凑网格大小，而是用网格跨步循环，开 {{ex4_2.grid_small:,}} 个块，每个线程循环处理约 {{ex4_2.per_thread:,}} 个元素。这样同一份代码在任何规模、任何卡上都能跑。"
+      - "Let us lay it out for real. A 4K image, {{ex4_2.W}} by {{ex4_2.H}}, {{ex4_2.px_M:.1f}} million pixels, in blocks of sixteen by sixteen, comes to exactly {{ex4_2.gx}} by {{ex4_2.gy}}: {{ex4_2.blocks:,}} blocks with {{ex4_2.idle}} idle threads. That is luck; the size divides exactly. Real sizes often do not, and then every kernel must begin with a bounds check or it will write past the end of the array — the second commonest bug. The third line is a useful pattern: when there are more elements than you can launch at once, do not fiddle with the grid size; write a grid-stride loop, launch {{ex4_2.grid_small:,}} blocks and let each thread loop over about {{ex4_2.per_thread:,}} elements. The same code then runs at any size on any card."
+
+  - layout: section
+    num: "03"
+    title: ["主机与设备之间", "Between host and device"]
+    notes:
+      - "第三站：很多人的程序不是慢在核函数，是慢在这条路上。"
+      - "Third stop: many programs are slow not in the kernel but on this road."
+
+  - layout: figure
+    title: ["数据要先过去，算完再回来", "The data has to go over, and come back"]
+    visual: {fig: fig4_3_1}
+    caption: ["显存分配、拷贝过去、启动核函数、拷回来、释放——中间两步常常比核函数本身贵得多", "Allocate, copy in, launch, copy out, free — the copies are often far more expensive than the kernel"]
+    notes:
+      - "GPU 有自己的显存，和主机内存是两块独立的地方，中间隔着 PCIe 总线。所以一个完整的流程是五步：在显存上分配、把数据拷过去、启动核函数、把结果拷回来、释放。新手常常只盯着第三步优化，可真正的时间往往在第二和第四步。统一内存可以让这件事写起来简单——一个指针两边都能用，系统自动搬——但搬运本身并没有消失，只是你看不见了，有时反而更慢。所以这一页的忠告是：先量一量数据传输占多少时间，再决定优化哪里。"
+      - "A GPU has its own memory, separate from the host's, with a PCIe bus in between. So the full flow is five steps: allocate on the device, copy the data over, launch the kernel, copy the result back, free. Beginners optimise only the third step, while the real time is often in the second and fourth. Unified memory makes this simpler to write — one pointer works on both sides and the system moves data for you — but the movement does not disappear, it only becomes invisible, and sometimes slower. So the advice on this page is: measure how much time the transfers take before deciding what to optimise."
+
+  - layout: bignum
+    title: ["一个真实的比例：核函数 {{ex4_3.tk_h100_us:.0f}} µs，传输 {{ex4_3.t4_ms:.2f}} ms", "A real ratio: {{ex4_3.tk_h100_us:.0f}} µs of kernel, {{ex4_3.t4_ms:.2f}} ms of transfer"]
+    nums:
+      - n: "{{ex4_3.frac4_pct:.0f}}%"
+        n_en: "spent on PCIe"
+        label: ["一帧 4K 图来回一趟，PCIe 4.0 上传输占总时间的 {{ex4_3.frac4_pct:.1f}}%", "One 4K frame there and back: {{ex4_3.frac4_pct:.1f}}% of the time is PCIe"]
+      - n: "{{ex4_3.ratio4:.0f}}×"
+        n_en: "transfer vs kernel"
+        label: ["传输 {{ex4_3.t4_ms:.2f}} ms，核函数只要 {{ex4_3.tk_h100_us:.1f}} µs", "{{ex4_3.t4_ms:.2f}} ms of transfer against {{ex4_3.tk_h100_us:.1f}} µs of kernel"]
+      - n: "{{ex4_3.pcie5:.0f}}"
+        n_en: "GB/s on PCIe 5.0"
+        label: ["换 PCIe 5.0 只是把 {{ex4_3.pcie4:.0f}} GB/s 提到 {{ex4_3.pcie5:.0f}}，仍比显存慢五十倍", "PCIe 5.0 only lifts {{ex4_3.pcie4:.0f}} GB/s to {{ex4_3.pcie5:.0f}}, still fifty times slower than device memory"]
+    foot: ["对策不是换总线，是让数据留在 GPU 上——整条流水线都搬上去，别来回倒", "The answer is not a faster bus but keeping the data on the GPU: move the whole pipeline over"]
+    notes:
+      - "这组数请记牢，它是实际工程里最常见的陷阱。处理一帧 4K 图：把 {{ex4_3.frame_MB:.1f}} MB 的图拷到 GPU、算完把 {{ex4_3.mask_MB:.1f}} MB 的结果拷回来，PCIe 4.0 上一共 {{ex4_3.t4_ms:.2f}} 毫秒；而 H100 上这个核函数只要 {{ex4_3.tk_h100_us:.1f}} 微秒。传输是计算的 {{ex4_3.ratio4:.0f}} 倍，占总时间的 {{ex4_3.frac4_pct:.1f}}%。也就是说你买了块顶级卡，九成四的时间在等总线。换 PCIe 5.0 呢？带宽从 {{ex4_3.pcie4:.0f}} 提到 {{ex4_3.pcie5:.0f}} GB 每秒，快了一倍，但仍比显存的三点三五 TB 每秒慢五十倍。真正的对策是：别让数据来回倒，把整条流水线都搬到 GPU 上，中间结果一直留在显存里。"
+      - "Remember this set; it is the commonest trap in real work. Processing one 4K frame: copy {{ex4_3.frame_MB:.1f}} MB over, compute, copy {{ex4_3.mask_MB:.1f}} MB back — {{ex4_3.t4_ms:.2f}} milliseconds on PCIe 4.0, while the kernel on an H100 takes {{ex4_3.tk_h100_us:.1f}} microseconds. The transfer is {{ex4_3.ratio4:.0f}} times the computation and {{ex4_3.frac4_pct:.1f}} per cent of the total. You bought a top-end card and spend ninety-four per cent of the time waiting on a bus. Would PCIe 5.0 help? It lifts {{ex4_3.pcie4:.0f}} GB/s to {{ex4_3.pcie5:.0f}}, twice as fast, and still fifty times slower than device memory's 3.35 TB/s. The real answer is not to shuttle data: move the whole pipeline onto the GPU and keep the intermediates in device memory."
+
+  - layout: section
+    num: "04"
+    title: ["合并访问：改一行快八倍", "Coalescing: one line, eight times"]
+    notes:
+      - "第四站，本讲最实用的一站。"
+      - "Fourth stop, the most practical one."
+
+  - layout: figure
+    title: ["五层存储，各有各的脾气", "Five kinds of memory, each with its own temperament"]
+    visual: {fig: fig4_5_1}
+    caption: ["寄存器、本地内存、共享内存、常量内存、全局内存：越近越快越小，用错一层就慢一个数量级", "Registers, local, shared, constant and global memory: nearer is faster and smaller, and the wrong one costs an order of magnitude"]
+    notes:
+      - "写 CUDA 必须知道变量住在哪一层。寄存器最快，每个线程私有，编译器自动分配；本地内存名字骗人，它其实在显存上，寄存器放不下时才溢出到这里，一旦溢出就慢得厉害。共享内存在片上，一个块里的线程共用，是手动管理的缓存，第五站专门讲。常量内存适合所有线程读同一个值。全局内存就是显存，最大最慢，所有线程都能读写。上一讲给过三个带宽数：寄存器 401 TB、共享内存 33 TB、显存 3.35 TB 每秒。写核函数时的基本功就是：尽量让数据待在前面几层，少碰最后一层。"
+      - "Writing CUDA means knowing which level a variable lives in. Registers are fastest, private to each thread, allocated by the compiler. Local memory is misnamed: it is actually in device memory, used when registers overflow, and once they do it is very slow. Shared memory is on chip, shared by a block, a manually managed cache — the fifth stop. Constant memory suits a value all threads read. Global memory is device memory: the largest, the slowest, readable and writable by everyone. Last lecture gave the three bandwidths: registers 401 TB/s, shared memory 33, device memory 3.35. The basic skill in writing a kernel is keeping data in the upper levels and touching the last one as little as possible."
+
+  - layout: figure
+    title: ["一束三十二个线程的地址，能不能凑成一次事务", "Can one warp's thirty-two addresses combine into a single transaction"]
+    visual: {video: coalesce}
+    caption: ["连着读：{{ex4_6.cont_sec}} 次事务，效率 {{ex4_6.cont_eff:.0f}}%；跨 8 个元素读：{{ex4_6.s8_sec}} 次，效率只剩 {{ex4_6.s8_eff:.1f}}%", "Contiguous: {{ex4_6.cont_sec}} transactions at {{ex4_6.cont_eff:.0f}}%; stride 8: {{ex4_6.s8_sec}} transactions at {{ex4_6.s8_eff:.1f}}%"]
+    notes:
+      - "这是动画 4.6.1，也是这一讲最该带走的一页。显存不是一个字节一个字节读的，它按段来读，一次至少三十二个字节。一束里三十二个线程同时访存时，硬件会看它们的地址：如果连在一起，几次事务就够了；如果散开，就得发很多次，每次只用上一小部分。动画里演的就是这个过程。看两个数：连着读只要 {{ex4_6.cont_sec}} 次事务，效率百分之百；跨八个元素读要 {{ex4_6.s8_sec}} 次，效率只剩 {{ex4_6.s8_eff:.1f}}%——同样的数据量，带宽浪费了八分之七。而这两种写法在代码上只差一个下标表达式。"
+      - "This is Animation 4.6.1, the page to take away from this lecture. Device memory is not read byte by byte; it is read in segments of at least thirty-two bytes. When a warp's thirty-two threads access memory at once, the hardware looks at their addresses: if they are contiguous, a few transactions suffice; if they are scattered, many are issued and each uses only a fraction. The animation shows the process. Two numbers: contiguous reads take {{ex4_6.cont_sec}} transactions at a hundred per cent efficiency; reading with a stride of eight takes {{ex4_6.s8_sec}} at {{ex4_6.s8_eff:.1f}} per cent — the same data, seven eighths of the bandwidth thrown away. And the difference in the code is one index expression."
+
+  - layout: lab
+    title: ["动手试一试：改一个下标，带宽差八倍", "Try it: change one index, eight times the bandwidth"]
+    shot:
+      page: lab4_6
+      selector: "#lab-4-6"
+    tasks:
+      - ["连续访问对跨步访问：看事务数怎么涨", "Contiguous against strided: watch the transaction count grow"]
+      - ["把跨步从 2 调到 32：效率掉到哪一步不再掉", "Move the stride from 2 to 32 and find where the efficiency stops falling"]
+      - ["结构体数组改成数组结构体：效率从 {{ex4_6.aos_eff:.1f}}% 回到 100%", "Switch array-of-structs to struct-of-arrays: {{ex4_6.aos_eff:.1f}}% back to 100%"]
+    notes:
+      - "这个实验请一定自己拖，它是本讲唯一的实验，也是最值钱的一个。三件事。第一，连续访问对跨步访问，看事务数怎么从 {{ex4_6.cont_sec}} 涨到 {{ex4_6.s8_sec}}。第二，把跨步从 2 一路调到 32，你会发现效率掉到 {{ex4_6.s32_eff:.1f}}% 就不再掉了——因为一次事务最少三十二个字节，再散也就浪费到这个地步。第三件最有实用价值：结构体数组改成数组结构体。同一批数据，按“一个点的 x、y、z 挨着放”来存，效率只有 {{ex4_6.aos_eff:.1f}}%；改成“所有点的 x 挨着放、所有 y 挨着放”，效率回到百分之百，事务数从 {{ex4_6.aos_sec}} 降到 {{ex4_6.soa_sec}}。这个改法在真实项目里反复用得上。"
+      - "Please run this lab yourself; it is the only one in this lecture and the most valuable. Three things. First, contiguous against strided, watching the transactions grow from {{ex4_6.cont_sec}} to {{ex4_6.s8_sec}}. Second, take the stride from two up to thirty-two: efficiency falls to {{ex4_6.s32_eff:.1f}} per cent and then stops, because a transaction is at least thirty-two bytes and that is as wasteful as it gets. Third, the practical one: array-of-structs into struct-of-arrays. Storing each point's x, y and z next to each other gives {{ex4_6.aos_eff:.1f}} per cent; storing all the x values together, then all the y values, brings it back to a hundred and drops the transactions from {{ex4_6.aos_sec}} to {{ex4_6.soa_sec}}. You will use this transformation again and again in real work."
+
+  - layout: section
+    num: "05"
+    title: ["共享内存与存储体冲突", "Shared memory and bank conflicts"]
+    notes:
+      - "第五站：片上那块手动管理的缓存，和它自己的坑。"
+      - "Fifth stop: the manually managed on-chip cache, and its own trap."
+
+  - layout: figure
+    title: ["转置：为什么要先搬进共享内存", "Transpose: why it has to go through shared memory"]
+    visual: {fig: fig4_7_1}
+    caption: ["直接转置：读是连续的，写却跨行，一束要发 {{ex4_7.write_naive}} 次事务，总流量变成 {{ex4_7.traffic_naive:.1f}} 倍", "Transposing directly: the reads are contiguous but the writes stride across rows — {{ex4_7.write_naive}} transactions per warp and {{ex4_7.traffic_naive:.1f}}× the traffic"]
+    notes:
+      - "矩阵转置是说明共享内存用处的最好例子。直接写：读的时候一束线程读一行，连续，很好；可写的时候要写一列，三十二个线程的地址隔着一整行，一束就得发 {{ex4_7.write_naive}} 次事务，总流量变成理想情况的 {{ex4_7.traffic_naive:.1f}} 倍。怎么办？先把一小块读进共享内存——读是连续的；再从共享内存里按转置的顺序取出来写回显存——写也是连续的。共享内存在这里当了一个中转站，把“两头必有一头不连续”变成“两头都连续”。代价是 {{ex4_7.smem_KB:.0f}} kB 的片上空间和一次同步。这个套路在第 5 章的矩阵乘法里会被用到极致。"
+      - "Matrix transpose is the best illustration of what shared memory is for. Written directly: the reads take a row per warp, contiguous and fine; but the writes take a column, with the thirty-two addresses a whole row apart, so one warp issues {{ex4_7.write_naive}} transactions and the total traffic becomes {{ex4_7.traffic_naive:.1f}} times the ideal. The fix: read a tile into shared memory — contiguous — then read it out of shared memory in transposed order and write it back — also contiguous. Shared memory acts as a staging area that turns “one end must be non-contiguous” into “both ends are contiguous”. The price is {{ex4_7.smem_KB:.0f}} kB on chip and one synchronisation. Chapter 5 takes this pattern to its limit in matrix multiplication."
+
+  - layout: split
+    title: ["存储体冲突：补一列，三十二倍变一倍", "Bank conflicts: pad by one column and thirty-twofold becomes onefold"]
+    points:
+      - ["共享内存分成 32 个存储体；一束里的线程落在同一个体上就要排队", "Shared memory has 32 banks; threads of one warp landing in the same bank queue up"]
+      - ["按列取 32×32 的块：全部落在同一个体，{{ex4_7.col0}} 路冲突，慢 {{ex4_7.col0}} 倍", "Reading a 32×32 tile by column puts them all in one bank: a {{ex4_7.col0}}-way conflict, {{ex4_7.col0}}× slower"]
+      - ["每行多补一个元素（{{ex4_7.smem_pad_B}} B）：冲突降到 {{ex4_7.same}}，一行代码的事", "Pad each row by one element ({{ex4_7.smem_pad_B}} B) and the conflict drops to {{ex4_7.same}} — one line of code"]
+    visual: {tex: '\text{bank} = (\text{地址}/4) \bmod 32'}
+    notes:
+      - "共享内存虽然快，却有自己的脾气：它被分成 32 个存储体，一束里的三十二个线程如果落在不同的体上，可以同时服务；落在同一个体上，就得一个一个排队。最经典的翻车现场就是上一页那个转置：用 32 乘 32 的共享内存块，按列取数时，一列上的三十二个元素的地址正好都落在同一个体上，变成 {{ex4_7.col0}} 路冲突，这一步慢 {{ex4_7.col0}} 倍。解决办法简单得可笑：每行多补一个元素，把行长从 32 改成 33，地址错开，冲突立刻降到 {{ex4_7.same}}。代价是多用 {{ex4_7.smem_pad_B}} 个字节。这一行“补一列”是 CUDA 里投入产出比最高的优化，没有之一。"
+      - "Shared memory is fast but has its own temperament: it is divided into thirty-two banks, and if a warp's thirty-two threads fall in different banks they are served at once, while threads in the same bank queue up. The classic accident is the transpose from the last page: with a 32-by-32 tile, reading a column puts all thirty-two addresses in the same bank, a {{ex4_7.col0}}-way conflict that makes the step {{ex4_7.col0}} times slower. The fix is almost comically simple: pad each row with one extra element, making the row thirty-three long, so the addresses shift and the conflict drops to {{ex4_7.same}}. The cost is {{ex4_7.smem_pad_B}} extra bytes. That one padding line is the best return on effort in all of CUDA."
+
+  - layout: section
+    num: "06"
+    title: ["同步、原子，以及在 Python 里写", "Sync, atomics, and writing it in Python"]
+    notes:
+      - "第六站：几件收尾的事，还有一条给不写 C++ 的人的路。"
+      - "Sixth stop: a few loose ends, and a route for people who do not write C++."
+
+  - layout: figure
+    title: ["不同步会怎样：六次加法，只记下 {{ex4_8.counter}} 次", "Without synchronisation: six additions, {{ex4_8.counter}} recorded"]
+    visual: {fig: fig4_8_1}
+    caption: ["多个线程同时读改写同一个地址，会丢更新；原子操作把“读—改—写”合成一步，谁也插不进来", "Several threads reading, modifying and writing one address lose updates; an atomic makes read-modify-write one indivisible step"]
+    notes:
+      - "并行的老问题：多个线程同时改同一个变量。图里演的是最小的例子，几个线程各加一次，结果少记了 {{ex4_8.lost}} 次——因为“读出来、加一、写回去”这三步中间，别的线程插了进来。CUDA 给的办法是原子操作，把这三步变成不可分割的一步。但原子操作不是免费的：所有线程挤在同一个地址上排队。统计一张 4K 图的直方图，全用全局原子要做 {{ex4_8.global_atomics_M:.1f}} 百万次；改成每个块先在共享内存里统计、最后再汇总，全局原子只剩 {{ex4_8.private_atomics_M:.3f}} 百万次，减少 {{ex4_8.reduce:.0f}} 倍。记住这个套路：先在近处合并，再去远处汇总。"
+      - "The old parallel problem: several threads modifying the same variable. The figure shows the smallest case, a few threads each adding one and {{ex4_8.lost}} update lost — because between reading, adding and writing back, another thread slipped in. CUDA's answer is the atomic operation, which makes those three steps indivisible. But atomics are not free: every thread queues on the same address. Building a histogram of a 4K image with global atomics takes {{ex4_8.global_atomics_M:.1f}} million of them; have each block accumulate in shared memory first and merge at the end, and only {{ex4_8.private_atomics_M:.3f}} million remain, {{ex4_8.reduce:.0f}} times fewer. Remember the pattern: combine locally, then merge globally."
+
+  - layout: split
+    title: ["不写 C++ 也能写 CUDA", "You can write CUDA without writing C++"]
+    points:
+      - ["Numba：Python 函数加一个装饰器就是核函数，索引写法和 C++ 完全一样", "Numba: a decorator on a Python function makes a kernel, with the same indexing as C++"]
+      - ["CuPy：接口和 NumPy 一样，底下调的是厂商优化过的库", "CuPy: a NumPy-shaped interface over the vendor's optimised libraries"]
+      - ["适合做原型和中小规模；极致性能仍要回到 C++ 和第 5 章的手法", "Good for prototypes and medium work; peak performance still needs C++ and Chapter 5's techniques"]
+    visual: {tex: '\texttt{@cuda.jit}'}
+    notes:
+      - "最后给一条实用的路。这门课的大部分同学不会天天写 C++，好消息是：在 Python 里一样能写 CUDA。Numba 让你给一个普通 Python 函数加一个装饰器，它就变成核函数，线程索引的写法和 C++ 里一模一样，这一讲学的东西全都用得上。CuPy 更省事，接口和 NumPy 一样，把数组搬到 GPU 上，矩阵乘法、卷积这些底下直接调厂商优化过的库。我们的例子里用 Numba 写了一个核函数，开 {{ex4_9.blocks}} 个块、每块 {{ex4_9.threads}} 个线程，和 C++ 版本算出同样的结果。什么时候还得回到 C++？要把矩阵乘法做到峰值的八九成的时候——那是第 5 章的事。"
+      - "A practical route to finish with. Most of you will not write C++ daily, and the good news is that CUDA can be written from Python. Numba turns an ordinary Python function into a kernel with one decorator, and the thread indexing is written exactly as in C++, so everything in this lecture carries over. CuPy is easier still: a NumPy-shaped interface that moves arrays to the GPU and calls the vendor's optimised libraries underneath for matrix products and convolutions. Our example writes a kernel in Numba with {{ex4_9.blocks}} blocks of {{ex4_9.threads}} threads and gets the same result as the C++ version. When do you still need C++? When you want matrix multiplication at eighty or ninety per cent of peak — which is Chapter 5."
+
+  - layout: answer
+    tag: ["回到开头那个问题", "Back to the opening question"]
+    title: ["它的时间由带宽定死，优化计算没有用", "Its time is fixed by bandwidth; optimising the arithmetic does nothing"]
+    rows:
+      - [["向量加法：搬的数据 / 计算强度", "Vector add: data moved / intensity"], ["{{ex4_1.MB:.0f}} MB / {{ex4_1.I:.3f}} FLOP/B", "{{ex4_1.MB:.0f}} MB / {{ex4_1.I:.3f}} FLOP/B"]]
+      - [["H100 上的时间 / 纯计算时间", "Time on an H100 / arithmetic alone"], ["{{ex4_1.t_h100_ms:.2f}} ms / {{ex4_1.t_comp_a10_us:.1f}} µs", "{{ex4_1.t_h100_ms:.2f}} ms / {{ex4_1.t_comp_a10_us:.1f}} µs"]]
+      - [["写法一改，带宽利用率", "Change how it is written, and the bandwidth used"], ["{{ex4_6.s8_eff:.1f}}% → {{ex4_6.cont_eff:.0f}}%", "{{ex4_6.s8_eff:.1f}}% → {{ex4_6.cont_eff:.0f}}%"]]
+    side:
+      big: "{{ex4_1.ratio:.0f}}×"
+      text: ["搬数据的时间是算的这么多倍——所以这一讲真正教的是怎么访存", "Moving the data costs this many times the arithmetic — so this lecture is really about memory access"]
+    foot: ["所有这些数都由本章的程序算出，你可以自己跑一遍、改参数再跑", "Every number here comes from this chapter's own programs; run them yourself and change the inputs"]
+    notes:
+      - "回答开头那个问题。向量加法搬 {{ex4_1.MB:.0f}} MB、强度 {{ex4_1.I:.3f}}，在 H100 上要 {{ex4_1.t_h100_ms:.2f}} 毫秒，而纯算只要 {{ex4_1.t_comp_a10_us:.1f}} 微秒——搬数据是算的 {{ex4_1.ratio:.0f}} 倍。所以这个核函数的时间被带宽定死了，再怎么优化计算都没用。但第三行给了真正能动的地方：同样的核函数，访存写得不对，带宽只用上 {{ex4_6.s8_eff:.1f}}%；写对了，用满 {{ex4_6.cont_eff:.0f}}%。这就是这一讲真正教的东西——CUDA 的语法两页就讲完了，剩下的全是怎么访存。下一讲我们拿矩阵乘法开刀，看怎么把一个核函数从“能跑”推到“跑满”。"
+      - "Back to the opening question. Vector addition moves {{ex4_1.MB:.0f}} MB at an intensity of {{ex4_1.I:.3f}}, takes {{ex4_1.t_h100_ms:.2f}} ms on an H100, and the arithmetic alone takes {{ex4_1.t_comp_a10_us:.1f}} microseconds — {{ex4_1.ratio:.0f}} times less. The kernel's time is fixed by bandwidth and no amount of arithmetic optimisation moves it. But the third row shows what can be moved: the same kernel with badly written accesses uses {{ex4_6.s8_eff:.1f}} per cent of the bandwidth, and written properly, {{ex4_6.cont_eff:.0f}}. That is what this lecture is really teaching — CUDA's syntax takes two pages and the rest is memory access. Next lecture we take matrix multiplication apart and push one kernel from working to saturating the card."
+
+  - layout: summary
+    title: ["本讲小结", "Summary"]
+    points:
+      - ["写一份代码，成千上万个线程各算各的下标——索引和边界判断是两个最常见的 bug", "Write one kernel and thousands of threads each take their own index — indexing and bounds checks are the two commonest bugs"]
+      - ["很多程序慢在主机与设备之间，不在核函数：先量传输，再优化计算", "Many programs are slow between host and device, not in the kernel: measure the transfers first"]
+      - ["访存决定一切：连续访问、补一列避冲突，两条就够用很久", "Memory access decides everything: coalesce, and pad by one column — those two go a long way"]
+    after: ["作业 4 · 测验 · 虚拟实验 4.6 的报告，以及云端 GPU 实验 4.1、4.7 —— 在问渠学习平台完成", "Assignment 4 · quiz · the report for virtual lab 4.6, and cloud GPU labs 4.1 and 4.7 — on the WenQuest platform"]
+    notes:
+      - "三条。第一，CUDA 的编程模型是写一份代码、开成千上万个线程，每个靠编号决定算哪一个数据；索引算错和忘记边界判断，是新手最常见的两个 bug，而且都不报错。第二，很多人的程序慢在主机和设备之间，不在核函数里——动手优化之前先量一量传输占多少。第三，也是本讲的核心：访存决定一切。连续访问、共享内存补一列避开存储体冲突，就这两条，能让你的核函数比别人快好几倍。下一讲我们拿矩阵乘法开刀。课后请完成作业 4、测验、实验 4.6 的报告，还有两个云端 GPU 实验。"
+      - "Three points. First, CUDA's model is one kernel and thousands of threads, each using its index to decide which data it handles; wrong indexing and missing bounds checks are the two commonest beginner bugs, and neither raises an error. Second, many programs are slow between host and device rather than in the kernel — measure the transfers before optimising anything. Third, the core of this lecture: memory access decides everything. Coalesce your accesses, and pad shared-memory rows by one to avoid bank conflicts; those two alone will make your kernels several times faster than other people's. Next lecture we take matrix multiplication apart. For homework: assignment 4, the quiz, the report for lab 4.6, and the two cloud GPU labs."
