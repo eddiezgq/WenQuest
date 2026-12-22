@@ -74,7 +74,7 @@ slides:
     visual: {fig: fig1_1_2}
     caption: ["人工智能 ⊃ 机器学习 ⊃ 深度学习 ⊃ 大模型；外圈还有不学习的方法", "AI ⊃ machine learning ⊃ deep learning ⊃ large models; the outer ring also holds methods that do not learn"]
     notes:
-      - "这四个词天天混着用，这里一次说清。人工智能最大，机器学习是它的一部分，深度学习是机器学习的一部分，大模型又是深度学习的一部分。要紧的是最外面那一圈：人工智能里有一大块**不学习**——搜索、规划、约束求解、专家系统，这些今天仍然在用，机器人的路径规划就是。所以“人工智能”不等于“神经网络”。你们以后听人说“这不是真正的人工智能”，先问他用的是哪一圈。"
+      - "这四个词天天混着用，这里一次说清。人工智能最大，机器学习是它的一部分，深度学习是机器学习的一部分，大模型又是深度学习的一部分。要紧的是最外面那一圈：人工智能里有一大块不学习——搜索、规划、约束求解、专家系统，这些今天仍然在用，机器人的路径规划就是。所以“人工智能”不等于“神经网络”。你们以后听人说“这不是真正的人工智能”，先问他用的是哪一圈。"
       - "These four words get used interchangeably every day, so let us settle them once. Artificial intelligence is the largest; machine learning is part of it; deep learning is part of machine learning; and large models are part of deep learning. What matters is the outermost ring: a large part of artificial intelligence does not learn at all — search, planning, constraint solving, expert systems. All of these are still in use today; a robot's path planner is one. So artificial intelligence is not a synonym for neural networks. When someone tells you that something is not real artificial intelligence, ask first which ring they mean."
 
   - layout: points
@@ -143,7 +143,7 @@ slides:
     foot:
       ["定理只保证“线性可分就一定收敛”，没保证“什么都学得会”——这一条今天依然成立", "The theorem guarantees convergence only if the data are linearly separable; it never promised it could learn anything — still true today"]
     notes:
-      - "把刚才实验里的数摆出来。线性可分那组 {{ex1_2.n}} 个样本，{{ex1_2.epochs}} 轮就收敛了；定理给的上界是 {{ex1_2.bound:.0f}} 次更新，实际用的远比它少——上界是最坏情况，不是预测。异或那组跑满 {{ex1_2.xor_epochs}} 轮仍错 {{ex1_2.xor_errors}} 个。请注意这条教训的形状，它在整门课里会反复出现：**定理保证的是一个条件下的结论，不是一个无条件的承诺**。感知机收敛定理从没说它什么都学得会，是后来的人读漏了条件。"
+      - "把刚才实验里的数摆出来。线性可分那组 {{ex1_2.n}} 个样本，{{ex1_2.epochs}} 轮就收敛了；定理给的上界是 {{ex1_2.bound:.0f}} 次更新，实际用的远比它少——上界是最坏情况，不是预测。异或那组跑满 {{ex1_2.xor_epochs}} 轮仍错 {{ex1_2.xor_errors}} 个。请注意这条教训的形状，它在整门课里会反复出现：定理保证的是一个条件下的结论，不是一个无条件的承诺。感知机收敛定理从没说它什么都学得会，是后来的人读漏了条件。"
       - "Here are the numbers from the lab. On the separable set of {{ex1_2.n}} samples it converged in {{ex1_2.epochs}} passes. The theorem's bound is {{ex1_2.bound:.0f}} updates, far above what was actually needed — a bound is a worst case, not a prediction. On XOR it still had {{ex1_2.xor_errors}} wrong after {{ex1_2.xor_epochs}} passes. Notice the shape of this lesson, because it recurs throughout the course: a theorem guarantees a conclusion under a condition; it is not an unconditional promise. The perceptron convergence theorem never claimed the thing could learn anything — later readers simply dropped the condition."
 
   - layout: section
@@ -163,7 +163,7 @@ slides:
     visual: {fig: fig1_3_2}
     caption: ["ImageNet 历年冠军的前五错误率；{{ex1_3.first_below_human}} 年首次低于人的 {{ex1_3.human}}%", "Top-five error of the ImageNet winners; {{ex1_3.first_below_human}} was the first year below the human {{ex1_3.human}}%"]
     notes:
-      - "如果只看一张图来理解 2012，就看这张。纵轴是 ImageNet 竞赛冠军的前五错误率。2011 年是 {{ex1_3.e2011}}%，2012 年 AlexNet 把它压到 {{ex1_3.e2012}}%——一年降了十个百分点，而前几年每年才降一点点。这个断点就是深度学习起飞的那一刻。再往后看：到 {{ex1_3.first_below_human}} 年，机器第一次低于人的 {{ex1_3.human}}%。但请记住一件事，这门课后面会反复强调：**这条曲线量的是这个竞赛的这个指标，不是“看图这件事”**。第 23 章会告诉你，这两者差得有多远。"
+      - "如果只看一张图来理解 2012，就看这张。纵轴是 ImageNet 竞赛冠军的前五错误率。2011 年是 {{ex1_3.e2011}}%，2012 年 AlexNet 把它压到 {{ex1_3.e2012}}%——一年降了十个百分点，而前几年每年才降一点点。这个断点就是深度学习起飞的那一刻。再往后看：到 {{ex1_3.first_below_human}} 年，机器第一次低于人的 {{ex1_3.human}}%。但请记住一件事，这门课后面会反复强调：这条曲线量的是这个竞赛的这个指标，不是“看图这件事”。第 23 章会告诉你，这两者差得有多远。"
       - "If you look at only one figure to understand 2012, look at this one. The vertical axis is the top-five error of the ImageNet winners. In 2011 it was {{ex1_3.e2011}} per cent; in 2012 AlexNet pushed it to {{ex1_3.e2012}} — ten points in a single year, where the previous years had moved by a little at a time. That break is the moment deep learning took off. Look further along: by {{ex1_3.first_below_human}} the machine first went below the human {{ex1_3.human}} per cent. But remember one thing that this course will keep insisting on: this curve measures one metric in one competition, not the act of seeing. Chapter 23 will show you how far apart those two are."
 
   - layout: section
@@ -260,7 +260,7 @@ slides:
     foot:
       ["算力越强，这个比值越高，“搬不过来”就越容易成为真正的瓶颈", "The stronger the arithmetic, the higher this ratio, and the more often moving data is the real limit"]
     notes:
-      - "这一页是整讲最容易被忽略、也最要紧的一页。光有算力不够，数据得搬得过来。H100 上这个平衡点是每读一个字节要做 {{ex1_5.bal_h16:.0f}} 次运算，低于这个数，运算单元就在等内存；同一个比值在 CPU 上只有 {{ex1_5.bal_cpu:.0f}}。看最后一个数：用一个 70 亿参数的模型生成一个词元，纯算只要 {{ex1_5.t_tok_compute_us:.0f}} 微秒，可把 {{ex1_5.W_tok_G:.0f}} GB 的权重从显存读一遍要 {{ex1_5.t_tok_mem_ms:.1f}} 毫秒——差了两百多倍。也就是说，大模型推理慢，不是因为算不过来，是因为**搬不过来**。这件事第 3 章会用屋顶线模型讲透，第 9 章会讲怎么对付它。"
+      - "这一页是整讲最容易被忽略、也最要紧的一页。光有算力不够，数据得搬得过来。H100 上这个平衡点是每读一个字节要做 {{ex1_5.bal_h16:.0f}} 次运算，低于这个数，运算单元就在等内存；同一个比值在 CPU 上只有 {{ex1_5.bal_cpu:.0f}}。看最后一个数：用一个 70 亿参数的模型生成一个词元，纯算只要 {{ex1_5.t_tok_compute_us:.0f}} 微秒，可把 {{ex1_5.W_tok_G:.0f}} GB 的权重从显存读一遍要 {{ex1_5.t_tok_mem_ms:.1f}} 毫秒——差了两百多倍。也就是说，大模型推理慢，不是因为算不过来，是因为搬不过来。这件事第 3 章会用屋顶线模型讲透，第 9 章会讲怎么对付它。"
       - "This is the page most easily overlooked and the most important in the lecture. Arithmetic alone is not enough; the data has to arrive. On an H100 the balance point is {{ex1_5.bal_h16:.0f}} operations per byte read — below that, the arithmetic units sit waiting for memory. The same ratio on the CPU is only {{ex1_5.bal_cpu:.0f}}. Look at the last number: generating one token from a seven-billion-parameter model takes {{ex1_5.t_tok_compute_us:.0f}} microseconds of arithmetic, but reading {{ex1_5.W_tok_G:.0f}} gigabytes of weights out of memory takes {{ex1_5.t_tok_mem_ms:.1f}} milliseconds — more than two hundred times longer. In other words, large-model inference is slow not because the sums are hard but because the data cannot be moved fast enough. Chapter 3 explains this with the roofline model and Chapter 9 shows what to do about it."
 
   - layout: section

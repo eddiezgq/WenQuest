@@ -60,7 +60,7 @@ slides:
     visual: {fig: fig2_1_1}
     caption: ["监督学习：拿带标签的数据，挑一个模型，定一个损失，再用优化把损失降下去", "Supervised learning: labelled data, a chosen model, a defined loss, and optimisation to bring the loss down"]
     notes:
-      - "任何一个学习问题都能拆成四块。数据：一堆带标签的样本，输入 x，答案 y。模型：一族函数，由参数决定具体是哪一个。损失：衡量模型的答案离真答案有多远。优化：改参数，让损失在这批数据上尽量小。注意最后这一句——我们能做的只是让它在**见过的数据**上小，而真正想要的是在**没见过的数据**上也小。这两件事的差别就是第五站要讲的泛化。这一讲往后每出现一个新模型，你都可以回头问这四个问题：数据是什么、模型是哪一族、损失怎么定、怎么优化。"
+      - "任何一个学习问题都能拆成四块。数据：一堆带标签的样本，输入 x，答案 y。模型：一族函数，由参数决定具体是哪一个。损失：衡量模型的答案离真答案有多远。优化：改参数，让损失在这批数据上尽量小。注意最后这一句——我们能做的只是让它在见过的数据上小，而真正想要的是在没见过的数据上也小。这两件事的差别就是第五站要讲的泛化。这一讲往后每出现一个新模型，你都可以回头问这四个问题：数据是什么、模型是哪一族、损失怎么定、怎么优化。"
       - "Any learning problem splits into four pieces. Data: labelled samples, an input x and an answer y. Model: a family of functions, one of which is picked by the parameters. Loss: how far the model's answer is from the true one. Optimisation: changing the parameters to make the loss small on this data. Note that last phrase — all we can do is make it small on data we have seen, while what we want is for it to be small on data we have not. The gap between those two is generalisation, the fifth stop. From here on, every time a new model appears you can ask the same four questions: what is the data, which family is the model, how is the loss defined, and how is it optimised."
 
   - layout: split
@@ -127,7 +127,7 @@ slides:
     visual: {fig: fig2_4_1}
     caption: ["没有非线性，叠多少层还是一条直线；加上 ReLU，{{ex2_4.m}} 个隐藏单元、{{ex2_4.n_params:,}} 个参数就能认手写数字", "Without a nonlinearity, any number of layers is still a line; with ReLU, {{ex2_4.m}} hidden units and {{ex2_4.n_params:,}} parameters recognise handwritten digits"]
     notes:
-      - "多层感知机就是把刚才那一层叠起来：矩阵乘法、非线性、矩阵乘法、非线性。这里有一句要紧的话：**非线性不能省**。两个矩阵连乘还是一个矩阵，所以没有非线性，一百层和一层完全等价，一条直线还是一条直线。加上 ReLU 这种最简单的非线性之后，情况完全变了——经典的例子是异或，一条直线永远分不开，两层网络轻松分开，我们算出来的四个输出正是 {{ex2_4.yhat}}。规模上也给个感觉：输入 {{ex2_4.d_in}} 维、隐藏 {{ex2_4.m}} 个单元、输出 {{ex2_4.k}} 类，参数一共 {{ex2_4.n_params:,}} 个，这就是一个能认手写数字的网络。"
+      - "多层感知机就是把刚才那一层叠起来：矩阵乘法、非线性、矩阵乘法、非线性。这里有一句要紧的话：非线性不能省。两个矩阵连乘还是一个矩阵，所以没有非线性，一百层和一层完全等价，一条直线还是一条直线。加上 ReLU 这种最简单的非线性之后，情况完全变了——经典的例子是异或，一条直线永远分不开，两层网络轻松分开，我们算出来的四个输出正是 {{ex2_4.yhat}}。规模上也给个感觉：输入 {{ex2_4.d_in}} 维、隐藏 {{ex2_4.m}} 个单元、输出 {{ex2_4.k}} 类，参数一共 {{ex2_4.n_params:,}} 个，这就是一个能认手写数字的网络。"
       - "A multilayer perceptron is that layer stacked: matrix product, nonlinearity, matrix product, nonlinearity. One sentence matters here: the nonlinearity cannot be dropped. Two matrices multiplied together are still one matrix, so without it a hundred layers are exactly equivalent to one, and a line stays a line. Add something as simple as ReLU and everything changes. The classic example is exclusive-or, which no straight line can separate and a two-layer network separates easily; our four outputs come out as {{ex2_4.yhat}}. For a sense of scale: {{ex2_4.d_in}} inputs, {{ex2_4.m}} hidden units, {{ex2_4.k}} classes gives {{ex2_4.n_params:,}} parameters — and that is a network that recognises handwritten digits."
 
   - layout: split

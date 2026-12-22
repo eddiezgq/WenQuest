@@ -1,0 +1,249 @@
+# 第 3 章 并行计算与 GPU 体系结构 · 网页互动课件（第 206 轮）
+# 每页一个意思、最多 3 条；中文在上、英文在下。版式见 textbook/tools/webcourse/wc_slides.py 的 L_*；
+# {{exN_k.键:格式}} 由本章 code/ 的算例程序算出（与正文同一个数）；{fig: …} 是本章的插图。
+# 讲稿（notes）两用：讲者窗口的提词，以及剪辑时做中英文字幕的基准文本。
+lesson: 3
+bilingual_figs: true
+code: [ex3_1, ex3_2, ex3_3, ex3_4, ex3_5, ex3_6, ex3_7, ex3_8]
+
+clips:
+  hide_cover: {page: a3_7_1, rect: [0, 155, 1600, 745], fill: true}
+  philosophy: {page: a3_3_1}       # 动画 3.3.1 面向延迟与面向吞吐
+  hide: {page: a3_7_1}             # 动画 3.7.1 延迟隐藏：线程束轮流上场
+
+slides:
+  - layout: cover
+    video: hide_cover
+    wide: true
+    kicker: ["第 3 章", "Chapter 3"]
+    title: ["为什么买了卡，跑不出标称速度", "Why the card never runs at its quoted speed"]
+    sub: ["并行计算的几条定律，和一块 GPU 的内部构造", "A few laws of parallel computing, and what is inside a GPU"]
+    notes:
+      - "第三讲。前两讲我们把要算的东西搭出来了：一次前向两百多 GFLOP，矩阵乘法占九成九的运算量，却只占一半的时间。这一讲换个方向，看硬件：GPU 到底长什么样，它凭什么快，又为什么常常快不起来。背景这段动画是本章的延迟隐藏——一个线程束等数据的时候，别的线程束顶上来接着算，这是 GPU 全部魔法的核心。这一讲结束时，你会拿到一张图，叫屋顶线，用它可以判断任何一个运算到底卡在算力上还是卡在带宽上。"
+      - "Lecture three. In the first two we built up what has to be computed: a forward pass of a couple of hundred GFLOP, ninety-nine per cent of the arithmetic in matrix products and only half the time. This lecture turns to the hardware: what a GPU actually is, why it is fast, and why it so often is not. The animation behind me is this chapter's latency hiding — while one warp waits for data another steps in and keeps computing, which is the core of the whole trick. By the end you will have one diagram, the roofline, that tells you whether any given operation is limited by arithmetic or by bandwidth."
+
+  - layout: question
+    tag: ["先看一个具体的问题", "A concrete problem first"]
+    title: ["H100 标称 {{ex3_3.P16_T:.0f}} TFLOPS，你的程序能跑出几成？", "An H100 quotes {{ex3_3.P16_T:.0f}} TFLOPS — what fraction will your code see?"]
+    facts:
+      - ["小型 Transformer 的 {{ex3_8.n_pts}} 个运算里，有 {{ex3_8.n_mem}} 个根本碰不到峰值算力", "Of the tiny Transformer's {{ex3_8.n_pts}} operations, {{ex3_8.n_mem}} never get near peak compute"]
+      - ["大模型逐词生成时，利用率只有 {{ex3_8.u_decode:.2f}}%", "Generating one token at a time, a large model uses {{ex3_8.u_decode:.2f}}% of it"]
+      - ["问题：这几成是被什么决定的？能不能提前算出来？", "The question: what decides that fraction, and can it be computed in advance?"]
+    notes:
+      - "还是先摆问题。H100 的半精度张量核心标称 {{ex3_3.P16_T:.0f}} TFLOPS，听起来很吓人。可是把上一讲那个小 Transformer 的 {{ex3_8.n_pts}} 个运算拿来逐个算一遍，有 {{ex3_8.n_mem}} 个压根碰不到这个数——它们受显存带宽限制，算力再高也没用。最极端的是大模型逐词生成：利用率只有 {{ex3_8.u_decode:.2f}}%，也就是千分之三。这不是程序写得差，是这件事本身的性质。这一讲要回答：这个“几成”由什么决定，以及能不能在写代码之前就把它算出来。能——方法叫屋顶线模型，在本讲最后一节。"
+      - "A problem first, as always. An H100's half-precision tensor cores quote {{ex3_3.P16_T:.0f}} TFLOPS, which sounds frightening. But take the {{ex3_8.n_pts}} operations of last lecture's tiny Transformer one by one and {{ex3_8.n_mem}} of them never reach that figure: they are limited by memory bandwidth, and more arithmetic capability does not help. The extreme case is a large model generating one token at a time, which uses {{ex3_8.u_decode:.2f}} per cent — three in a thousand. That is not bad programming; it is the nature of the task. This lecture answers what decides that fraction and whether it can be computed before writing any code. It can: the method is the roofline model, in the last section."
+
+  - layout: roadmap
+    title: ["本讲路线", "The road through this lecture"]
+    parts:
+      - ["并行的两条定律", "Two laws of parallelism"]
+      - ["面向延迟与面向吞吐", "Built for latency, built for throughput"]
+      - ["一块 GPU 的内部", "Inside one GPU"]
+      - ["SIMT 与线程束分化", "SIMT and warp divergence"]
+      - ["延迟隐藏与占用率", "Latency hiding and occupancy"]
+      - ["屋顶线：提前算出上限", "The roofline: the limit, computed in advance"]
+    notes:
+      - "六站。第一站两条定律，告诉你并行最多能快多少。第二站讲 CPU 和 GPU 根本不是同一种东西——一个为延迟设计，一个为吞吐设计。第三站拆开一块 H100 看里面有什么。第四站讲 GPU 的执行方式 SIMT，以及它最怕的东西：分化。第五站讲延迟隐藏和占用率，这是 GPU 真正的看家本领。第六站把前面所有东西收进一张图里——屋顶线。中间有两段动画和两个实验，我会在页面上直接跑。"
+      - "Six stops. The first gives two laws that bound how much parallelism can buy you. The second shows that CPUs and GPUs are not the same kind of thing at all: one is built for latency, the other for throughput. The third opens an H100 up. The fourth is SIMT, how a GPU executes, and the thing it fears most: divergence. The fifth is latency hiding and occupancy, the GPU's real trick. The sixth folds everything into one diagram, the roofline. There are two animations and two labs along the way, which I will run right here."
+
+  - layout: section
+    num: "01"
+    title: ["并行的两条定律", "Two laws of parallelism"]
+    notes:
+      - "第一站：在谈任何硬件之前，先看并行本身的上限。"
+      - "First stop: before any hardware, the limits of parallelism itself."
+
+  - layout: figure
+    title: ["一个问题能不能并行，先看它的依赖", "Whether a problem parallelises depends on its dependencies"]
+    visual: {fig: fig3_1_1}
+    caption: ["{{ex3_1.n:,}} 个数求和：串行要 {{ex3_1.W:,}} 步，树形归约只要 {{ex3_1.S}} 层——而且结果更准", "Summing {{ex3_1.n:,}} numbers: {{ex3_1.W:,}} steps in sequence, {{ex3_1.S}} levels as a tree — and the tree is more accurate"]
+    notes:
+      - "先把概念理清。一个任务的总工作量和它的关键路径是两回事。{{ex3_1.n:,}} 个数求和，总工作量是 {{ex3_1.W:,}} 次加法，这一点怎么并行都省不掉；可是关键路径不一样：一个一个加，关键路径就是 {{ex3_1.W:,}} 步；两两配对做树形归约，只有 {{ex3_1.S}} 层。理论上能快五万倍。顺带一个意外的好处：树形归约的结果比串行更准——同样这 {{ex3_1.n:,}} 个数，串行累加的误差是 {{ex3_1.err_seq:.0f}}，树形归约是 {{ex3_1.err_tree:.0f}}，一点不差。原因是串行累加时，和越来越大，后面加进来的小数被浮点精度吃掉了。并行不只是快，有时还更对。"
+      - "First the concepts. A task's total work and its critical path are two different things. Summing {{ex3_1.n:,}} numbers is {{ex3_1.W:,}} additions of work, and no amount of parallelism removes them; but the critical path differs. Added one at a time, the path is {{ex3_1.W:,}} steps; paired up as a tree, it is {{ex3_1.S}} levels. In theory fifty thousand times faster. And an unexpected bonus: the tree is more accurate. On these same {{ex3_1.n:,}} numbers the sequential sum is off by {{ex3_1.err_seq:.0f}} and the tree by {{ex3_1.err_tree:.0f}}, exactly nothing. The reason is that a running sum grows large, and floating point swallows the small numbers added later. Parallel is not only faster; sometimes it is also more correct."
+
+  - layout: split
+    title: ["阿姆达尔定律：串行那一点点，决定了天花板", "Amdahl's law: the small serial part sets the ceiling"]
+    points:
+      - ["串行 5% → 最多快 {{ex3_2.S05:.0f}} 倍；1% → {{ex3_2.S01:.0f}} 倍；0.1% → {{ex3_2.S001:.0f}} 倍", "5% serial caps you at {{ex3_2.S05:.0f}}×; 1% at {{ex3_2.S01:.0f}}×; 0.1% at {{ex3_2.S001:.0f}}×"]
+      - ["一个占 {{ex3_2.f_step_pct:.0f}}% 的预处理步没搬上 GPU：{{ex3_2.s_gpu}} 倍的卡只跑出 {{ex3_2.S_step:.1f}} 倍", "One {{ex3_2.f_step_pct:.0f}}% preprocessing step left on the CPU turns a {{ex3_2.s_gpu}}× card into {{ex3_2.S_step:.1f}}×"]
+      - ["要拿到 {{ex3_2.target}} 倍，串行部分必须压到 {{ex3_2.f_need_pct:.2f}}% 以下", "To reach {{ex3_2.target}}×, the serial part must fall below {{ex3_2.f_need_pct:.2f}}%"]
+    visual: {tex: 'S(p) = \frac{1}{(1-f) + f/p}'}
+    notes:
+      - "这是并行计算里最有名、也最打击人的一条。阿姆达尔定律说：如果程序里有一部分无论如何不能并行，那么不管你用多少处理器，加速比都卡在那一部分的倒数上。串行占 5%，最多快 {{ex3_2.S05:.0f}} 倍；占 1%，最多 {{ex3_2.S01:.0f}} 倍；占千分之一，也只有 {{ex3_2.S001:.0f}} 倍。举个你们以后一定会遇到的例子：训练流程里有一步数据预处理，只占总时间的 {{ex3_2.f_step_pct:.0f}}%，你嫌麻烦没搬上 GPU。GPU 把其余部分加速了 {{ex3_2.s_gpu}} 倍，整体只快了 {{ex3_2.S_step:.1f}} 倍。要真拿到 {{ex3_2.target}} 倍，那个串行部分得压到 {{ex3_2.f_need_pct:.2f}}% 以下。所以买卡之前，先问问自己程序里还有多少东西是串行的。"
+      - "This is the most famous and most discouraging law in parallel computing. Amdahl says that if some fraction of a program cannot be parallelised, then however many processors you add, the speed-up is capped at the reciprocal of that fraction. Five per cent serial caps you at {{ex3_2.S05:.0f}}×, one per cent at {{ex3_2.S01:.0f}}, one in a thousand at {{ex3_2.S001:.0f}}. Here is a case you will certainly meet: a preprocessing step in the training pipeline takes {{ex3_2.f_step_pct:.0f}} per cent of the time and you did not bother moving it to the GPU. The GPU speeds the rest up {{ex3_2.s_gpu}}-fold and the whole thing gets {{ex3_2.S_step:.1f}} times faster. To actually get {{ex3_2.target}}×, that serial part has to drop below {{ex3_2.f_need_pct:.2f}} per cent. So before buying a card, ask how much of your program is still serial."
+
+  - layout: figure
+    title: ["古斯塔夫森的反驳：问题会长大", "Gustafson's reply: the problem grows"]
+    visual: {fig: fig3_2_1}
+    caption: ["阿姆达尔问“同一个问题能快多少”，古斯塔夫森问“同样的时间能做多大的问题”——深度学习走的是后一条", "Amdahl asks how much faster one problem gets; Gustafson asks how much bigger a problem fits in the same time — deep learning took the second road"]
+    notes:
+      - "阿姆达尔定律不是故事的全部。古斯塔夫森指出：现实中人们不会固定问题规模去堆处理器，而是有了更强的机器就去做更大的问题。问题变大时，能并行的那部分通常长得更快，串行比例自己就下来了。深度学习走的正是这条路——十年里模型从几百万参数长到几千亿，这就是为什么 GPU 在这个领域特别成立。两条定律都对，只是回答了两个不同的问题：一个问“同一件事能快多少”，一个问“同样时间能做多大的事”。做系统优化时要会换着用。"
+      - "Amdahl's law is not the whole story. Gustafson pointed out that in practice nobody fixes the problem size and piles on processors; given a stronger machine, people solve a bigger problem. As the problem grows, the parallel part usually grows faster and the serial share falls by itself. Deep learning took exactly this road — models went from millions of parameters to hundreds of billions in a decade — which is why GPUs work so well in this field in particular. Both laws are right; they answer different questions. One asks how much faster the same job gets, the other how much bigger a job fits in the same time. In systems work you need both."
+
+  - layout: section
+    num: "02"
+    title: ["面向延迟，还是面向吞吐", "Built for latency, or for throughput"]
+    notes:
+      - "第二站：CPU 和 GPU 的分歧，从一开始就不是“谁更强”，而是“为什么而设计”。"
+      - "Second stop: CPUs and GPUs never differed in strength but in purpose."
+
+  - layout: figure
+    title: ["同样的晶体管，两种花法", "The same transistors, spent two ways"]
+    visual: {video: philosophy}
+    caption: ["CPU 把面积花在缓存和乱序执行上，让一个线程尽快跑完；GPU 把面积花在成千上万个简单核心上，让很多线程一起跑", "A CPU spends its area on caches and out-of-order logic to finish one thread fast; a GPU spends it on thousands of simple cores to run many at once"]
+    notes:
+      - "这是动画 3.3.1。同样一块硅，两种花法。CPU 的目标是让一个线程尽快跑完，所以它把绝大部分面积给了缓存、分支预测、乱序执行这些东西——它们一次浮点运算都不做，存在的意义是不让核心闲着等。GPU 的目标相反：它不在乎单个线程多久跑完，只在乎单位时间总共算了多少。所以它把面积几乎全给了运算单元：一块 H100 有 {{ex3_3.cores_h:,}} 个 CUDA 核心，对面是 {{ex3_3.cpu_cores}} 核的服务器 CPU。注意这不是谁比谁先进，是两种设计取向。你的任务如果是“一件事尽快做完”，CPU 更合适；如果是“很多件同样的事一起做”，GPU 才有意义。"
+      - "This is Animation 3.3.1. The same piece of silicon, spent two ways. A CPU's goal is to finish one thread as fast as possible, so most of its area goes to caches, branch prediction and out-of-order execution — none of which performs a single floating-point operation; they exist to keep the core from waiting. A GPU's goal is the opposite: it does not care how long any one thread takes, only how much is computed per unit time in total. So nearly all its area goes to arithmetic units: an H100 has {{ex3_3.cores_h:,}} CUDA cores against a {{ex3_3.cpu_cores}}-core server CPU. This is not one being more advanced than the other; they are two orientations. If your task is to finish one thing quickly, the CPU suits it; only if it is many identical things at once does the GPU make sense."
+
+  - layout: split
+    title: ["差距有多大：算力 {{ex3_3.r_P:.1f}} 倍，带宽 {{ex3_3.r_bw:.1f}} 倍", "How big is the gap: {{ex3_3.r_P:.1f}}× the compute, {{ex3_3.r_bw:.1f}}× the bandwidth"]
+    points:
+      - ["单精度：{{ex3_3.cpu_cores}} 核 CPU {{ex3_3.P_cpu_T:.1f}} TFLOPS，H100 {{ex3_3.P_h_T:.0f}} TFLOPS", "Single precision: a {{ex3_3.cpu_cores}}-core CPU gives {{ex3_3.P_cpu_T:.1f}} TFLOPS, an H100 {{ex3_3.P_h_T:.0f}}"]
+      - ["带宽：{{ex3_3.cpu_bw_G:.0f}} GB/s 对 {{ex3_3.h_bw_T:.2f}} TB/s", "Bandwidth: {{ex3_3.cpu_bw_G:.0f}} GB/s against {{ex3_3.h_bw_T:.2f}} TB/s"]
+      - ["单个核心却慢得多：CPU 核 {{ex3_3.P_core_G:.0f}} GFLOPS，GPU 一条通道只有 {{ex3_3.P_lane_G:.2f}}——差 {{ex3_3.r_core_lane:.0f}} 倍", "One core is far slower, though: {{ex3_3.P_core_G:.0f}} GFLOPS per CPU core against {{ex3_3.P_lane_G:.2f}} per GPU lane, a factor of {{ex3_3.r_core_lane:.0f}}"]
+    visual: {tex: '\text{吞吐} = \text{并行度} \times \text{单位速度}'}
+    notes:
+      - "把数摆出来。单精度算力，{{ex3_3.cpu_cores}} 核的服务器 CPU 是 {{ex3_3.P_cpu_T:.1f}} TFLOPS，H100 是 {{ex3_3.P_h_T:.0f}}，差 {{ex3_3.r_P:.1f}} 倍；内存带宽 {{ex3_3.cpu_bw_G:.0f}} GB 每秒对 {{ex3_3.h_bw_T:.2f}} TB 每秒，差 {{ex3_3.r_bw:.1f}} 倍。但第三条才是关键：单看一个核心，GPU 反而慢得多——CPU 一个核 {{ex3_3.P_core_G:.0f}} GFLOPS，GPU 一条通道只有 {{ex3_3.P_lane_G:.2f}} GFLOPS，差 {{ex3_3.r_core_lane:.0f}} 倍。GPU 的快完全来自“数量多”，不来自“单个快”。这句话的直接后果是：任务如果拆不出成千上万份，GPU 一点优势都没有，甚至更慢。上一讲循环网络为什么被淘汰、这一讲最后为什么逐词生成只有千分之三的利用率，根子都在这里。"
+      - "Here are the numbers. In single precision a {{ex3_3.cpu_cores}}-core server CPU gives {{ex3_3.P_cpu_T:.1f}} TFLOPS and an H100 {{ex3_3.P_h_T:.0f}}, a factor of {{ex3_3.r_P:.1f}}; memory bandwidth is {{ex3_3.cpu_bw_G:.0f}} GB/s against {{ex3_3.h_bw_T:.2f}} TB/s, a factor of {{ex3_3.r_bw:.1f}}. But the third line is the important one: per core the GPU is far slower — {{ex3_3.P_core_G:.0f}} GFLOPS for a CPU core against {{ex3_3.P_lane_G:.2f}} for a GPU lane, a factor of {{ex3_3.r_core_lane:.0f}}. The GPU's speed comes entirely from number, not from individual speed. The direct consequence: a task that does not split into thousands of pieces gains nothing from a GPU and may well be slower. Why recurrent networks lost out last lecture, and why token-by-token generation ends at three in a thousand later today, both come from this."
+
+  - layout: section
+    num: "03"
+    title: ["一块 GPU 的内部", "Inside one GPU"]
+    notes:
+      - "第三站：把一块 H100 拆开看看。"
+      - "Third stop: opening an H100 up."
+
+  - layout: figure
+    title: ["十四年：算力涨 {{ex3_4.g_fp32:.0f}} 倍，带宽涨 {{ex3_4.g_bw:.0f}} 倍", "Fourteen years: {{ex3_4.g_fp32:.0f}}× the compute, {{ex3_4.g_bw:.0f}}× the bandwidth"]
+    visual: {fig: fig3_4_1}
+    caption: ["GTX 580 到 H100：单精度 {{ex3_4.fp32_gtx580}} → {{ex3_4.fp32_h100}} TFLOPS，带宽 {{ex3_4.bw_gtx580}} → {{ex3_4.bw_h100:.0f}} GB/s；平衡点从 {{ex3_4.bal580:.1f}} 升到 {{ex3_4.bal_h100:.0f}} FLOP/B", "From the GTX 580 to the H100: {{ex3_4.fp32_gtx580}} → {{ex3_4.fp32_h100}} TFLOPS and {{ex3_4.bw_gtx580}} → {{ex3_4.bw_h100:.0f}} GB/s, with the balance point rising from {{ex3_4.bal580:.1f}} to {{ex3_4.bal_h100:.0f}} FLOP/B"]
+    notes:
+      - "这张图是上一讲那张“三条线没有一起走”的完整版。十四年，单精度算力涨了 {{ex3_4.g_fp32:.0f}} 倍，带宽只涨了 {{ex3_4.g_bw:.0f}} 倍，而张量核心带来的半精度算力涨了 {{ex3_4.g_ai:.0f}} 倍。三条线的斜率不一样，后果写在最后一个数字上：平衡点——也就是“每读一个字节至少要做多少次运算才不浪费算力”——从 GTX 580 的 {{ex3_4.bal580:.1f}} 升到 H100 的 {{ex3_4.bal_h100:.0f}}。十四年里，这个门槛涨了三十多倍。所以现在越来越多的运算掉到门槛下面，变成受带宽限制。这是全书上篇的主线问题，不是某一代卡的毛病。"
+      - "This is the full version of last lecture's “three lines that did not move together”. Over fourteen years single-precision compute grew {{ex3_4.g_fp32:.0f}}-fold, bandwidth only {{ex3_4.g_bw:.0f}}-fold, and tensor-core half precision {{ex3_4.g_ai:.0f}}-fold. The three slopes differ, and the consequence is in the last number: the balance point — how many operations you must do per byte read before the arithmetic stops being wasted — rose from {{ex3_4.bal580:.1f}} on the GTX 580 to {{ex3_4.bal_h100:.0f}} on the H100. In fourteen years that threshold went up more than thirtyfold. So more and more operations fall below it and become bandwidth-bound. That is the running problem of this whole first part of the book, not a flaw in one generation of cards."
+
+  - layout: figure
+    title: ["H100：{{ex3_5.n_sm}} 个流多处理器，{{ex3_5.lanes:,}} 条通道", "The H100: {{ex3_5.n_sm}} streaming multiprocessors, {{ex3_5.lanes:,}} lanes"]
+    visual: {fig: fig3_5_1}
+    caption: ["每个 SM 分 {{ex3_5.part}} 个分区、各 {{ex3_5.lanes_part}} 条通道；寄存器 {{ex3_5.reg_kB:.0f}} kB、共享内存 {{ex3_5.smem_kB:.0f}} kB，片外是 {{ex3_5.mem_GB:.0f}} GB 显存", "Each SM has {{ex3_5.part}} partitions of {{ex3_5.lanes_part}} lanes, {{ex3_5.reg_kB:.0f}} kB of registers and {{ex3_5.smem_kB:.0f}} kB of shared memory, with {{ex3_5.mem_GB:.0f}} GB off chip"]
+    notes:
+      - "这是一块 H100 的组织结构，从外往里有三层。最外是整块卡：{{ex3_5.n_sm}} 个流多处理器，就是 SM。每个 SM 又分成 {{ex3_5.part}} 个分区，每个分区 {{ex3_5.lanes_part}} 条通道，乘起来一共 {{ex3_5.lanes:,}} 条。再往里是存储：每个 SM 有 {{ex3_5.reg_kB:.0f}} kB 寄存器、{{ex3_5.smem_kB:.0f}} kB 共享内存，这两样在片上；片外是 {{ex3_5.mem_GB:.0f}} GB 显存。为什么要记这个结构？因为写 CUDA 时，你的线程块落在哪个 SM 上、用多少寄存器、用多少共享内存，直接决定一个 SM 能同时装下几个块——这就是第五站要讲的占用率。能装得多，才藏得住延迟。"
+      - "This is how an H100 is organised, three levels from the outside in. Outermost is the card: {{ex3_5.n_sm}} streaming multiprocessors, the SMs. Each SM splits into {{ex3_5.part}} partitions of {{ex3_5.lanes_part}} lanes, {{ex3_5.lanes:,}} in all. Inside that is storage: each SM has {{ex3_5.reg_kB:.0f}} kB of registers and {{ex3_5.smem_kB:.0f}} kB of shared memory, both on chip, with {{ex3_5.mem_GB:.0f}} GB off it. Why learn this structure? Because when you write CUDA, which SM your thread block lands on and how many registers and how much shared memory it uses decide directly how many blocks one SM can hold at once — which is the occupancy of the fifth stop. Holding more is what lets latency be hidden."
+
+  - layout: split
+    title: ["片上和片外，差一百二十倍", "On chip and off chip differ by a factor of a hundred and twenty"]
+    points:
+      - ["寄存器 {{ex3_5.bw_reg_T:.0f}} TB/s，共享内存 {{ex3_5.bw_smem_T:.1f}} TB/s，显存 {{ex3_5.bw_hbm_T:.2f}} TB/s", "Registers {{ex3_5.bw_reg_T:.0f}} TB/s, shared memory {{ex3_5.bw_smem_T:.1f}} TB/s, device memory {{ex3_5.bw_hbm_T:.2f}} TB/s"]
+      - ["也就是说寄存器比显存快 {{ex3_5.r_reg:.0f}} 倍，共享内存快 {{ex3_5.r_smem:.0f}} 倍", "Registers are {{ex3_5.r_reg:.0f}}× device memory, shared memory {{ex3_5.r_smem:.0f}}×"]
+      - ["第 5 章优化矩阵乘法，全部功夫就是“让数据尽量别回显存”", "Chapter 5's whole effort on matrix multiplication is keeping data from going back to device memory"]
+    visual: {tex: '401\ \text{TB/s} \;:\; 33\ \text{TB/s} \;:\; 3.35\ \text{TB/s}'}
+    notes:
+      - "这三个数请记住，它们解释了后面好几章在忙什么。寄存器总带宽 {{ex3_5.bw_reg_T:.0f}} TB 每秒，共享内存 {{ex3_5.bw_smem_T:.1f}}，显存只有 {{ex3_5.bw_hbm_T:.2f}}。寄存器比显存快 {{ex3_5.r_reg:.0f}} 倍，共享内存快 {{ex3_5.r_smem:.0f}} 倍。这就是存储层次：越近越快越小。第 5 章讲怎么把矩阵乘法做到峰值的八九成，全部功夫就一句话——把数据搬到片上以后尽量多用几次，别让它来回跑。第 9 章的 FlashAttention 是同一个思路的极致：注意力的分数矩阵干脆不写回显存。所以“优化 GPU 程序”在很大程度上等于“管理这三层存储”。"
+      - "Remember these three numbers; they explain what several later chapters are busy with. Register bandwidth totals {{ex3_5.bw_reg_T:.0f}} TB/s, shared memory {{ex3_5.bw_smem_T:.1f}}, device memory only {{ex3_5.bw_hbm_T:.2f}}. Registers are {{ex3_5.r_reg:.0f}} times device memory and shared memory {{ex3_5.r_smem:.0f}} times. That is the memory hierarchy: nearer is faster and smaller. Chapter 5, on getting matrix multiplication to eighty or ninety per cent of peak, comes down to one sentence — once data is on chip, use it several times and do not let it travel back and forth. Chapter 9's FlashAttention is the same idea taken to its limit: the attention score matrix is never written back at all. So optimising GPU code is to a large extent managing these three levels."
+
+  - layout: section
+    num: "04"
+    title: ["SIMT 与线程束分化", "SIMT and warp divergence"]
+    notes:
+      - "第四站：GPU 是怎么执行指令的，以及它最怕什么。"
+      - "Fourth stop: how a GPU executes instructions, and what it fears."
+
+  - layout: figure
+    title: ["三十二个线程绑成一束，一起走同一条指令", "Thirty-two threads bound into one warp, stepping through the same instruction"]
+    visual: {fig: fig3_6_1}
+    caption: ["一束里的线程走到不同分支时，两条路要轮流「执行——奇偶分支的效率只剩 {{ex3_6.odd_eff:.1f}}%，耗时 {{ex3_6.ratio_time:.1f}} 倍", "When threads in one warp take different branches the paths run in turn — an odd/even branch leaves {{ex3_6.odd_eff:.1f}}% efficiency and costs {{ex3_6.ratio_time:.1f}}× the time"]
+    notes:
+      - "GPU 的执行模型叫 SIMT：三十二个线程绑成一个线程束，共用一个取指单元，每个时钟一起执行同一条指令，各自管各自的数据。这个设计省掉了三十二套控制逻辑，省下的面积全给了运算单元——这正是第二站说的“把面积花在算上”。代价是：一束里的线程如果走到不同的分支，硬件只能让两条路」轮流走，走这条的时候那条的线程就空着。我们算了一个最坏的例子：按线程号奇偶分两支，效率只剩 {{ex3_6.odd_eff:.1f}}%，时间变成 {{ex3_6.ratio_time:.1f}} 倍。所以在 GPU 上写 if，最好让同一束里的线程做同样的选择。"
+      - "A GPU's execution model is called SIMT: thirty-two threads are bound into a warp, share one instruction fetch, and execute the same instruction each cycle on their own data. The design removes thirty-two sets of control logic and gives the area to arithmetic units — the “spend the area on computing” of the second stop. The price: if threads in one warp take different branches, the hardware can only run the paths in turn, and while one runs the other's threads sit idle. We computed the worst case: branching on whether the thread index is odd leaves {{ex3_6.odd_eff:.1f}} per cent efficiency and {{ex3_6.ratio_time:.1f}} times the time. So when you write an if on a GPU, try to make the threads of one warp choose the same way."
+
+  - layout: lab
+    title: ["动手试一试：分化的代价是怎么来的", "Try it: where the cost of divergence comes from"]
+    shot:
+      page: lab3_6
+      selector: "#lab-3-6"
+    tasks:
+      - ["按奇偶分支：看两条路轮流走，效率掉到多少", "Branch on odd/even and watch the two paths run in turn"]
+      - ["改成按线程束整块分支：效率回到 100%", "Branch whole warps instead: efficiency back to 100%"]
+      - ["把分支概率从 50% 调到 99%：效率怎么变", "Move the branch probability from 50% to 99% and watch"]
+    notes:
+      - "第一个实验。三件事。第一，按线程号奇偶分支，看两条路怎么轮流走，效率掉到三分之二。第二，把判断条件改成按线程束整块来分——同一束里的线程选择一致，效率立刻回到百分之百。同样的计算，只是换了个分法。第三件最有意思：把走某一支的概率从一半调到 99%，你以为效率会接近百分之百，实际只有 {{ex3_6.eff99:.0f}}%——因为只要一束三十二个线程里有一个走了岔路，整束就得多跑一遍。要到 99.9%，效率才有 {{ex3_6.eff999:.0f}}%。分化不是按比例惩罚你的，是按“有没有”惩罚你的。"
+      - "The first lab. Three things. First, branch on whether the thread index is odd and watch the two paths take turns, efficiency falling to two thirds. Second, change the condition so whole warps branch together — the threads in one warp agree and efficiency jumps straight back to a hundred per cent. Same computation, different split. Third and most interesting: raise the probability of one branch from a half to ninety-nine per cent. You would expect efficiency near a hundred; it is {{ex3_6.eff99:.0f}} per cent, because if even one of a warp's thirty-two threads takes the other path, the whole warp runs it again. Only at 99.9 per cent does efficiency reach {{ex3_6.eff999:.0f}}. Divergence does not punish you in proportion; it punishes you for existing at all."
+
+  - layout: section
+    num: "05"
+    title: ["延迟隐藏与占用率", "Latency hiding and occupancy"]
+    notes:
+      - "第五站：GPU 真正的看家本领。"
+      - "Fifth stop: the GPU's real trick."
+
+  - layout: figure
+    title: ["等数据的时候，换一束上来接着算", "While one warp waits for data, another steps in"]
+    visual: {video: hide}
+    caption: ["一次显存访问要等约 {{ex3_7.L}} 个周期；每 {{ex3_7.gap}} 个周期发一条指令的话，要 {{ex3_7.k_need}} 个线程束才填得满", "One device-memory access waits about {{ex3_7.L}} cycles; issuing an instruction every {{ex3_7.gap}} cycles, it takes {{ex3_7.k_need}} warps to fill the gap"]
+    notes:
+      - "这是动画 3.7.1，也是整块 GPU 设计的落点。CPU 对付内存延迟的办法是加缓存、乱序执行，想办法别等；GPU 的办法完全不同——它不躲，它换人。一个线程束发出访存请求后就挂起，调度器立刻切到另一个已经准备好的线程束，数据回来了再切回去。切换是零开销的，因为每个线程束的寄存器一直留在片上，不用保存恢复。要多少个线程束才够？我们算了：一次显存访问约 {{ex3_7.L}} 个周期，如果平均每 {{ex3_7.gap}} 个周期能发一条指令，就需要 {{ex3_7.k_need}} 个线程束轮流顶上，才能把这个窟窿填满。这个“需要多少束”，就是下一页要讲的占用率。"
+      - "This is Animation 3.7.1, and it is where the whole GPU design lands. A CPU fights memory latency with caches and out-of-order execution, trying not to wait. A GPU's answer is completely different: it does not dodge, it substitutes. A warp that issues a memory request is suspended, the scheduler switches immediately to another warp that is ready, and switches back when the data arrives. The switch is free, because each warp's registers stay on chip and never have to be saved and restored. How many warps does it take? We computed it: a device-memory access is about {{ex3_7.L}} cycles, and if an instruction can be issued every {{ex3_7.gap}} cycles on average, you need {{ex3_7.k_need}} warps taking turns to fill the hole. That “how many warps” is the occupancy of the next page."
+
+  - layout: split
+    title: ["占用率：三样东西，谁先用完谁说了算", "Occupancy: three resources, and whichever runs out first decides"]
+    points:
+      - ["每线程 {{ex3_7.A_t}} 个寄存器：装得下 {{ex3_7.A_w}} 束，占用率 {{ex3_7.A_occ:.0f}}%", "{{ex3_7.A_t}} registers per thread: {{ex3_7.A_w}} warps fit, {{ex3_7.A_occ:.0f}}% occupancy"]
+      - ["加到 {{ex3_7.C_t}} 个寄存器、再占 {{ex3_7.C_m}} 份共享内存：只剩 {{ex3_7.C_w}} 束，{{ex3_7.C_occ:.0f}}%", "Raise it to {{ex3_7.C_t}} and take {{ex3_7.C_m}} shares of shared memory: {{ex3_7.C_w}} warps, {{ex3_7.C_occ:.0f}}%"]
+      - ["占用率不是越高越好：够藏住延迟就行，再高是浪费寄存器", "Higher is not always better: enough to hide the latency is enough, beyond that you waste registers"]
+    visual: {tex: '\text{占用率} = \frac{\text{实际驻留线程束}}{\text{硬件上限 } 64}'}
+    notes:
+      - "占用率就是一个 SM 上实际住着多少个线程束，除以硬件上限 {{ex3_5.max_warps}}。它由三样东西卡着：寄存器、共享内存、线程块数量，谁先用完谁说了算。看三个例子：每个线程用 {{ex3_7.A_t}} 个寄存器时，能装 {{ex3_7.A_w}} 束，占用率 {{ex3_7.A_occ:.0f}}%；寄存器加到 {{ex3_7.C_t}} 个、再多占几份共享内存，就只剩 {{ex3_7.C_w}} 束，{{ex3_7.C_occ:.0f}}%。这就是为什么 CUDA 程序员会为“少用一个寄存器”较劲。但有一句要澄清：占用率不是越高越好。前一页算过，{{ex3_7.k_need}} 个束就够藏住延迟了；再往上堆，只是把寄存器分薄，反而可能更慢。够用就好——这是第 6 章反复要说的话。"
+      - "Occupancy is how many warps actually reside on an SM divided by the hardware maximum of {{ex3_5.max_warps}}. Three things constrain it — registers, shared memory and the block count — and whichever runs out first decides. Three cases: at {{ex3_7.A_t}} registers per thread, {{ex3_7.A_w}} warps fit, {{ex3_7.A_occ:.0f}} per cent; raise it to {{ex3_7.C_t}} registers and take a few more shares of shared memory and only {{ex3_7.C_w}} warps fit, {{ex3_7.C_occ:.0f}} per cent. This is why CUDA programmers fight over saving a single register. But one clarification: higher occupancy is not always better. The previous page showed {{ex3_7.k_need}} warps are enough to hide the latency; stacking more only spreads the registers thinner and can be slower. Enough is enough — a point Chapter 6 makes repeatedly."
+
+  - layout: section
+    num: "06"
+    title: ["屋顶线：提前算出上限", "The roofline: the limit, computed in advance"]
+    notes:
+      - "第六站，收口。前面所有东西，收进一张图。"
+      - "Sixth stop, the close. Everything so far folds into one diagram."
+
+  - layout: figure
+    title: ["一张图判断：你卡在算力上，还是卡在带宽上", "One diagram: are you limited by arithmetic or by bandwidth"]
+    visual: {fig: fig3_8_1}
+    caption: ["横轴是计算强度，纵轴是能达到的速度；拐点在 {{ex3_8.ridge:.0f}} FLOP/B——左边是带宽的斜坡，右边是算力的平顶", "Intensity on the x-axis, attainable speed on the y; the ridge is at {{ex3_8.ridge:.0f}} FLOP/B — bandwidth slope on the left, compute ceiling on the right"]
+    notes:
+      - "屋顶线模型，这一讲的落点。横轴是计算强度——每从显存读一个字节，做多少次浮点运算；纵轴是实际能跑出来的速度。图上有一条折线：左边是一条斜线，斜率就是显存带宽，这一段里你读得越快算得越快，算力再高也没用；右边是一条平顶，高度就是峰值算力，这一段里带宽不是问题。两段的交点叫拐点，H100 半精度是 {{ex3_8.ridge:.0f}} FLOP 每字节。用法很简单：把你的运算的计算强度算出来，往横轴上一放，看落在斜坡上还是平顶下，就知道该去优化访存还是优化计算。这张图不需要跑程序，一张纸就能画。"
+      - "The roofline model, where this lecture lands. The x-axis is arithmetic intensity — how many floating-point operations you do per byte read from memory; the y-axis is the speed you can actually attain. The curve has two parts: on the left a slope whose gradient is the memory bandwidth, where reading faster is computing faster and extra arithmetic capability is useless; on the right a flat ceiling at the peak compute, where bandwidth is not the problem. Their meeting point is the ridge, at {{ex3_8.ridge:.0f}} FLOP per byte for H100 half precision. Using it is simple: compute your operation's intensity, place it on the axis, and see whether it lands on the slope or under the ceiling — that tells you whether to optimise memory traffic or arithmetic. The diagram needs no profiling; paper is enough."
+
+  - layout: lab
+    title: ["动手试一试：把运算放到屋顶线上", "Try it: put your operations on the roofline"]
+    shot:
+      page: lab3_8
+      selector: "#lab-3-8"
+    tasks:
+      - ["放上线性层和 softmax，看它们分别落在哪一边", "Place a linear layer and a softmax and see which side each lands on"]
+      - ["换一块卡（V100 / A100 / H100）：拐点怎么移", "Switch cards (V100 / A100 / H100) and watch the ridge move"]
+      - ["把批大小调到 1：看线性层怎样掉下斜坡", "Set the batch size to 1 and watch the linear layer slide down the slope"]
+    notes:
+      - "第二个实验，请你自己动手，这是全课最实用的一个工具。三件事。第一，把上一讲那几个运算放上去：线性层的强度是 {{ex3_8.I_QKV:.0f}} 上下，softmax 只有 {{ex3_8.I_softmax:.2f}}，一个在拐点附近，一个远在斜坡左端。第二，换卡：V100 的拐点是 {{ex3_8.r16_v100:.0f}}，A100 是 {{ex3_8.r16_a100:.0f}}，H100 是 {{ex3_8.r16_h100:.0f}}——同一个运算，在老卡上受算力限制，在新卡上就变成受带宽限制了。这就是第三站说的“门槛在涨”。第三件最该亲手做：把批大小调到 1，看线性层怎样从平顶滑到斜坡上——这正是大模型推理最难办的地方，第 9 章整章在对付它。"
+      - "The second lab, and please run this one: it is the most practical tool in the course. Three things. First, place last lecture's operations: a linear layer's intensity is around {{ex3_8.I_QKV:.0f}} and softmax only {{ex3_8.I_softmax:.2f}}, one near the ridge and one far down the slope. Second, switch cards: the ridge is {{ex3_8.r16_v100:.0f}} on a V100, {{ex3_8.r16_a100:.0f}} on an A100, {{ex3_8.r16_h100:.0f}} on an H100 — the same operation is compute-bound on the old card and bandwidth-bound on the new one. That is the rising threshold from the third stop. Third, the one to do by hand: set the batch size to one and watch the linear layer slide off the ceiling onto the slope. That is the hard part of serving large models, and Chapter 9 is devoted to it."
+
+  - layout: answer
+    tag: ["回到开头那个问题", "Back to the opening question"]
+    title: ["能跑出几成，开工之前就算得出来", "The fraction you will see can be computed before you start"]
+    rows:
+      - [["{{ex3_8.n_pts}} 个运算里受带宽限制的", "Bandwidth-bound, of {{ex3_8.n_pts}} operations"], ["{{ex3_8.n_mem}} 个", "{{ex3_8.n_mem}}"]]
+      - [["前馈层：强度 {{ex3_8.I_FF1:.0f}}，利用率", "Feed-forward: intensity {{ex3_8.I_FF1:.0f}}, utilisation"], ["{{ex3_8.u_FF1:.0f}}%", "{{ex3_8.u_FF1:.0f}}%"]]
+      - [["逐词生成：强度 {{ex3_8.I_decode:.1f}}，利用率", "Token-by-token decoding: intensity {{ex3_8.I_decode:.1f}}, utilisation"], ["{{ex3_8.u_decode:.2f}}%", "{{ex3_8.u_decode:.2f}}%"]]
+    side:
+      big: "{{ex3_8.ridge:.0f}}"
+      text: ["H100 的拐点：每读一个字节不做够这么多次运算，买来的算力就花不掉", "The H100's ridge: do fewer operations per byte than this and the compute you paid for cannot be spent"]
+    foot: ["所有这些数都由本章的程序算出，你可以自己跑一遍、改参数再跑", "Every number here comes from this chapter's own programs; run them yourself and change the inputs"]
+    notes:
+      - "回答开头那个问题。能跑出峰值的几成，不用等写完程序测，开工前就算得出来：算出计算强度，跟 {{ex3_8.ridge:.0f}} 这个拐点比一下就行。{{ex3_8.n_pts}} 个运算里 {{ex3_8.n_mem}} 个在拐点左边，它们的上限由带宽决定。前馈层强度 {{ex3_8.I_FF1:.0f}}，越过了拐点，利用率 {{ex3_8.u_FF1:.0f}}%，这是最舒服的情形。最糟的是大模型逐词生成：每读一个字节只做约 {{ex3_8.I_decode:.1f}} 次运算，利用率 {{ex3_8.u_decode:.2f}}%——一块百万元的卡，算力有九成九几花不出去。这不是谁的错，是这件事的计算强度太低。怎么救？要么把批攒大，要么把权重压小，要么把运算融合——这正是第 5 到第 9 章的内容。下一讲我们开始写 CUDA。"
+      - "Back to the opening question. What fraction of peak you will see does not have to wait for a profiler; it can be computed before you start: work out the intensity and compare it with the ridge at {{ex3_8.ridge:.0f}}. Of {{ex3_8.n_pts}} operations, {{ex3_8.n_mem}} sit to the left of it and are capped by bandwidth. The feed-forward layer, at intensity {{ex3_8.I_FF1:.0f}}, clears the ridge and reaches {{ex3_8.u_FF1:.0f}} per cent — the comfortable case. The worst is a large model generating token by token: about {{ex3_8.I_decode:.1f}} operation per byte read, and {{ex3_8.u_decode:.2f}} per cent utilisation. On a card costing as much as an apartment, over ninety-nine per cent of the arithmetic cannot be spent. Nobody is at fault; the intensity of the task is simply too low. The remedies are to batch more, to shrink the weights, or to fuse the operations — which is Chapters 5 through 9. Next lecture we start writing CUDA."
+
+  - layout: summary
+    title: ["本讲小结", "Summary"]
+    points:
+      - ["并行的上限由串行那一小块决定——阿姆达尔定律", "The ceiling on parallelism is set by the small serial part — Amdahl's law"]
+      - ["GPU 不靠单个核心快，靠数量多和换人干活：SIMT 加延迟隐藏", "A GPU is not fast per core; it is many cores plus substitution — SIMT and latency hiding"]
+      - ["算力能不能花出去，由计算强度决定；拐点 {{ex3_8.ridge:.0f}} FLOP/B，一张屋顶线就能判断", "Whether the compute can be spent is decided by intensity; the ridge is {{ex3_8.ridge:.0f}} FLOP/B, and one roofline tells you"]
+    after: ["作业 3 · 测验 · 虚拟实验 3.6、3.8 的报告 —— 在问渠学习平台完成", "Assignment 3 · quiz · reports for virtual labs 3.6 and 3.8 — on the WenQuest platform"]
+    notes:
+      - "三条。第一，并行的上限由不能并行的那一小块决定，所以优化之前先找串行的部分，这比换卡便宜得多。第二，GPU 快不在单个核心，而在数量多、在等数据时换一束上来接着算；代价是一束里的线程必须走同一条路，分化的惩罚是“有没有”而不是“多少”。第三，也是最有用的一条：买来的算力能不能花出去，由计算强度决定，H100 的拐点是 {{ex3_8.ridge:.0f}}，一张屋顶线就能判断，不用先写程序。下一讲我们动手写 CUDA，把这一讲的每个概念都变成代码。课后请完成作业 3、测验和两个实验报告。"
+      - "Three points. First, the ceiling on parallelism is set by the part that cannot be parallelised, so look for the serial part before optimising anything — it is far cheaper than a new card. Second, a GPU is fast not per core but by number, and by substituting another warp while one waits; the price is that a warp's threads must take the same path, and divergence punishes you for existing rather than in proportion. Third, and most useful: whether the compute you paid for can be spent is decided by intensity, the H100's ridge is {{ex3_8.ridge:.0f}}, and one roofline settles it without writing a line of code. Next lecture we write CUDA and turn every concept here into code. For homework: assignment 3, the quiz, and the two lab reports."
