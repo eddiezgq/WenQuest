@@ -81,7 +81,7 @@ WQ.lab({
   calc(api) {
     const q = api.p, key = [q.r, q.seed, q.cut, q.bad].join(",");
     if (this._c && this._c.key === key) return this._c.val;
-    const rnd = this.rng(Math.round(q.seed) + 1);
+    const rnd = this.rng(Math.round(q.seed) + 5);
     const parts = [[this.N_CORE, 0.95], [this.N_LINK, -0.60], [this.N_TAIL, -1.55]];
     const score = [], err = [], reg = [];
     parts.forEach(([n, sh], k) => {

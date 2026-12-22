@@ -63,7 +63,7 @@ WQ.lab({
   nrm(r) { const u = Math.max(r(), 1e-12); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); },
   expo(r, mean) { return -mean * Math.log(Math.max(r(), 1e-12)); },
   build(seed) {
-    const r = this.rng(2400 + seed), out = [];
+    const r = this.rng(2401 + seed), out = [];
     for (let li = 0; li < 3; li++) {
       const base = 480 + 40 * li, rate = [], down = [], output = [];
       for (let d = 0; d < this.DAYS; d++) {

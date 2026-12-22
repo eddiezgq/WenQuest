@@ -64,7 +64,7 @@ WQ.lab({
   data(sigma) {
     const key = String(sigma);
     if (this._d && this._d.key === key) return this._d.val;
-    const r = this.rng(11), truth = [], fc = [], price = [];
+    const r = this.rng(21), truth = [], fc = [], price = [];
     for (let i = 0; i < this.N; i++) {
       const h = (i % 96) / 96 * 24;
       let cs = 0;

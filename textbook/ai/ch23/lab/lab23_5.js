@@ -9,7 +9,7 @@
 WQ.lab({
   title: ["实验 23.5 同一笔标注预算，花在哪一批数据上",
           "Lab 23.5 One labelling budget: which data should it buy?"],
-  goal: ["车队每天跑回来几万段数据，**绝大部分是你已经会的那一种**——直道、好天气、车在车道中间。预算有限，标哪一批？先在固定预算下比两种策略：随机抽一批，还是按杠杆值（模型对它越没把握越大）挑一批。你会看到挑数据的那条曲线一上来就压下去，而且标注集里难例的占比被富集了好几倍。再切到第二个场景，固定一个误差目标，看两种策略各要标多少条（算例里是 420 对 120）。最后一定要做一件事：把误差口径从“难例易例等权重”换成“按回传数据的自然分布”，看结论会不会反过来。",
+  goal: ["车队每天跑回来几万段数据，**绝大部分是你已经会的那一种**——直道、好天气、车在车道中间。预算有限，标哪一批？先在固定预算下比两种策略：随机抽一批，还是按杠杆值（模型对它越没把握越大）挑一批。你会看到挑数据的那条曲线一上来就压下去，而且标注集里难例的占比被富集了好几倍。再切到第二个场景，固定一个误差目标，看两种策略各要标多少条（算例 23.5.2 在它那套数据上是 420 对 120；这里换了一套随机数据，倍数相近、具体的条数会不一样）。最后一定要做一件事：把误差口径从“难例易例等权重”换成“按回传数据的自然分布”，看结论会不会反过来。",
          "A fleet returns tens of thousands of clips a day, and most of them are the kind the model already handles. With a limited budget, which batch do you label? First compare the two strategies at a fixed budget: a random batch, or the batch with the highest leverage (the model's own measure of what it is unsure about). The active curve drops immediately and its labelled set is several times richer in hard cases. Then fix an error target and read off how many labels each strategy needs. Finally switch the error convention from equal weighting to the natural distribution of returned data and watch the conclusion flip."],
   scenes: [
     { id: "budget", name: ["固定预算比误差", "Fixed budget, compare the error"],
@@ -104,7 +104,7 @@ WQ.lab({
   pool(hardfrac) {
     const key = String(hardfrac);
     if (this._p && this._p.key === key) return this._p.val;
-    const r = this.rng(1301), n = this.NPOOL, nh = Math.round(n * hardfrac / 100);
+    const r = this.rng(1355), n = this.NPOOL, nh = Math.round(n * hardfrac / 100);
     const easy = this.dataset(n - nh, r, 0.0004, 0.1);
     const hard = this.dataset(nh, r, 0.009, 1.1);
     const X = easy.X.concat(hard.X), y = easy.y.concat(hard.y);
@@ -120,7 +120,7 @@ WQ.lab({
   },
   tests() {
     if (this._t) return this._t;
-    const r = this.rng(617);
+    const r = this.rng(671);
     this._t = { easy: this.dataset(this.NTEST, r, 0.0004, 0.1),
                 hard: this.dataset(this.NTEST, r, 0.009, 1.1) };
     return this._t;
@@ -193,7 +193,7 @@ WQ.lab({
     const key = [hardfrac, thresh, how, maxN].join("|");
     this._r = this._r || {};
     if (this._r[key]) return this._r[key];
-    const pool = this.pool(hardfrac), t = this.tests(), r = this.rng(how === "random" ? 404 : 909);
+    const pool = this.pool(hardfrac), t = this.tests(), r = this.rng(how === "random" ? 458 : 963);
     let rest = pool.X.map((_, i) => i);
     const idx = [];
     for (let i = 0; i < this.SEEDN; i++) idx.push(rest.splice(Math.floor(r() * rest.length), 1)[0]);
