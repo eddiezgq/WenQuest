@@ -1,5 +1,5 @@
 """第 28 课 保压、冷却、翘曲（第 203 轮）：录屏前真算一遍，算例和模型存 $WQ_REC/l28。
-PP + 玻纤 + 滑石平板 30 × 15 × 2，一端中间进浇；充填 1 s、保压 2 s、冷却 6 s；每半模 1 根水路；先算模具冷却（只看结果），再按下半模 30 °C、上半模 70 °C 算充填—保压—冷却，再算翘曲。
+PP + 玻纤 + 滑石平板 30 × 15 × 3，一端中间进浇；充填 1 s、保压 2 s、冷却 10 s；每半模 1 根水路；先算模具冷却（只看结果），再按下半模 30 °C、上半模 70 °C 算充填—保压—冷却，再算翘曲。
     WQ_OPENFOAM_BASHRC=/opt/openfoam8/etc/bashrc WQ_OPENFOAM_VERSION=8 PYTHONPATH=<FreeCAD>/lib python prep_l28.py"""
 import json, os, sys, time
 import FreeCAD as App
@@ -14,7 +14,7 @@ OUT = os.path.join(os.environ["WQ_REC"], "l28")
 def main():
     doc = App.newDocument("Plate")
     p = doc.addObject("Part::Feature", "Plate"); p.Label = "平板"
-    p.Shape = Part.makeBox(30, 15, 2)
+    p.Shape = Part.makeBox(30, 15, 3)
     doc.recompute()
     doc.saveAs(os.path.join(OUT, "wqcad-l28c-plate.FCStd"))
     print("solver", MF.available(), MF.solver_tag(), flush=True)
@@ -24,8 +24,8 @@ def main():
     f.MeltTemperature, f.MoldTemperature = float(m["T_melt_C"]), float(m["T_mold_C"])
     f.EjectTemperature = float(m.get("T_eject_C") or 121)
     f.Mode, f.FillTime = "time", 1.0
-    G.add_point(f, "gate", V(0, 7.5, 1), V(-1, 0, 0))
-    f.PackTime, f.CoolTime = 2.0, 6.0
+    G.add_point(f, "gate", V(0, 7.5, 1.5), V(-1, 0, 0))
+    f.PackTime, f.CoolTime = 2.0, 10.0
     G.auto_channels(f, per_half=1)
     c = G.run_cooling(f)
     print("cool", {k: c[k] for k in c if not isinstance(c[k], (list,))}, f.MoldTemperature, f.MoldTemperatureB, flush=True)
