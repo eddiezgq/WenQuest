@@ -26,6 +26,10 @@ on:
         description: "全量重建（不取回缓存、九本教材全查，要几个小时）。不勾 = 增量，只查改过的书（第 116 轮）"
         type: boolean
         default: false
+      render_all_animations:
+        description: "把全书动画都真渲一遍再上线（两个多小时）。不勾 = 不渲，因为推送检查已经渲过改动的那几段（第 202 轮）"
+        type: boolean
+        default: false
       target:
         description: "上线到哪台：both（两台）/ cn（只国内）/ us（只美国）——第 187 轮"
         type: choice
@@ -147,9 +151,9 @@ jobs:
   # 只在动画源文件动过时才跑：平时不占推送检查的时间。
   animations:
     runs-on: ubuntu-24.04
-    # 120（原 60）：手动上线会把全部 42 段都渲一遍，12-22 第一次手动上线就在 60 分钟处被切断，
-    # 什么都没上线。连同下面改成并行渲染一起放宽。
-    timeout-minutes: 120
+    # 300：全书 42 段在 runner 上并行渲也要两个多小时（12-22 实测，60 和 120 分钟两档都被切断）。
+    # 平时根本跑不到这个量——只有改了 wq_anim 或 manim 版本，或手动勾了 render_all_animations 才全渲。
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -162,6 +166,10 @@ jobs:
              && git cat-file -e "${{ github.event.before }}^{commit}" 2>/dev/null; then
             files=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" \
                     -- 'textbook/*/anim/*.py' 'services/animator/wq_anim.py' 'services/animator/requirements.txt' || true)
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] \
+               && [ "${{ github.event.inputs.render_all_animations }}" != "true" ]; then
+            # 手动上线的代码早已经过推送检查，那时改动过的动画就渲过了，不必再全渲一遍（第 202 轮）
+            files=""
           else
             files="all"
           fi
