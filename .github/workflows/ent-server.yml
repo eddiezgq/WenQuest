@@ -13,6 +13,7 @@
 #   edu-qms-start：回退用，把上面停掉的旧质量 ERP 重新启动（同时要把 DNS 改回、bridge-off）
 #   deevet-stop / deevet-start：第 184 轮丙1（11-24 Eddie “按建议”）：停掉 / 重新启动企业服务器上 deevet 试点那一整套质量 ERP——只停容器、不删数据卷
 #   deevet-info：只读。看试点 deevet 的版本、每张表几行、最近一次备份（12-22 Eddie：公司的质量系统放服务器上做）。日志公开，只打数字，不打人名和内容
+#   deevet-ai：从 deevet 的容器里调一次模型，只发一句“回答 OK”，不带公司内容；只打成功与否、模型名和用量
 name: Enterprise server 企业服务器
 
 on:
@@ -30,7 +31,7 @@ on:
       task:
         description: "pubkey（打印部署公钥）/ check（检查企业服务器）/ bootstrap（初始化企业服务器）/ deploy（装前门 Caddy 与交接桥）"
         type: choice
-        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info]
+        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai]
         default: check
       host:
         description: "企业服务器 IP（11-10 开的：161.35.185.35）"
@@ -304,3 +305,27 @@ jobs:
             echo "ai settings in $f: ${n:-none}"
           done
           SH
+
+  deevet-ai:
+    if: inputs.task == 'deevet-ai'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: One call to the model from the pilot company's hub, without any company data
+        env:
+          HOST: ${{ inputs.host }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 "$HOST" > ~/.ssh/known_hosts 2>/dev/null
+          ssh "deploy@$HOST" 'docker exec -i qms-deevet-hub-1 python -' <<'PY'
+          from wqops.hub.ai import llm as L
+          m = L.from_env() if hasattr(L, "from_env") else L.Anthropic()
+          print("model:", m.model, "configured:", m.configured())
+          try:
+              r = m.create("Answer with one word.", [{"role": "user", "content": "Reply OK"}], [], max_tokens=20)
+              print("answer ok:", bool(r.get("content")), "usage:", r.get("usage", {}).get("input_tokens"), r.get("usage", {}).get("output_tokens"))
+          except L.LlmError as exc:
+              print("failed:", str(exc)[:300])
+              raise SystemExit(1)
+          PY
