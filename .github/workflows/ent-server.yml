@@ -298,4 +298,9 @@ jobs:
           echo "demo backups:"; ls -1t /opt/wenquest/qms/backups 2>/dev/null | head -4; tail -n 4 /opt/wenquest/qms/backups/backup.log 2>/dev/null | cut -c1-240
           systemctl is-active cron 2>/dev/null || true; date
           echo "ai key set: $(grep -cE '^WQO_(ANTHROPIC|DEEPSEEK)_API_KEY=.+' /opt/wenquest/qms-tenants/deevet/.env || true)"
+          # which of our installations here has a model key: the names of the settings only, never a value
+          for f in $(find /opt/wenquest -maxdepth 4 -name '.env' -readable 2>/dev/null); do
+            n=$(grep -oE '^[A-Z_]*(ANTHROPIC|DEEPSEEK|CLAUDE|LLM|AI)[A-Z_]*=.' "$f" | sed 's/=.*//' | sort -u | tr '\n' ' ' || true)
+            echo "ai settings in $f: ${n:-none}"
+          done
           SH
