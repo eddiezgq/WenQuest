@@ -1,0 +1,226 @@
+# 第 6 章 流、多 GPU 与性能分析 · 网页互动课件（第 206 轮）
+# 每页一个意思、最多 3 条；中文在上、英文在下。强调用「」，不要用 markdown 的星号。
+lesson: 6
+bilingual_figs: true
+code: [ex6_1, ex6_2, ex6_3, ex6_4, ex6_5, ex6_6, ex6_7]
+
+clips:
+  allreduce_cover: {page: a6_4_1, rect: [0, 155, 1600, 745], fill: true}
+  allreduce: {page: a6_4_1}        # 动画 6.4.1 环形全归约：数据绕一圈，每张卡只收发自己那一份
+
+slides:
+  - layout: cover
+    video: allreduce_cover
+    wide: true
+    kicker: ["第 6 章", "Chapter 6"]
+    title: ["卡没闲着，时间去哪了", "The card is busy — so where did the time go"]
+    sub: ["流、多卡互联，以及怎么量出真正的瓶颈", "Streams, interconnects, and how to measure the real bottleneck"]
+    notes:
+      - "第六讲。前面三讲都在把单个核函数做快，这一讲往外看一层：整条流水线。你会发现一件让人泄气的事——核函数优化到极致之后，时间常常花在核函数之外：等传输、等启动、等别的卡。背景这段动画是本讲的一个主角：环形全归约，多卡训练时同步梯度的办法。这一讲的落点是一套方法：别猜，去量；量完按屋顶线判断该往哪使劲。"
+      - "Lecture six. The last three made single kernels fast; this one steps outside them to the whole pipeline. You will find something deflating: once the kernels are optimal, the time is often spent outside them — waiting for transfers, for launches, for other cards. The animation behind me is one of this lecture's subjects: the ring all-reduce, how gradients are synchronised across cards. Where it lands is a method: do not guess, measure; then use the roofline to decide where to push."
+
+  - layout: question
+    tag: ["先看一个具体的问题", "A concrete problem first"]
+    title: ["核函数只花 {{ex6_7.gpu_us:.0f}} µs，为什么一帧要 {{ex6_7.total_us:.0f}} µs？", "The kernels take {{ex6_7.gpu_us:.0f}} µs — why does one frame take {{ex6_7.total_us:.0f}}?"]
+    facts:
+      - ["一条 4K 视频流水线：灰度、平滑、直方图、紧致化，四个核函数", "A 4K video pipeline: grayscale, smoothing, histogram, compaction — four kernels"]
+      - ["四个核函数加起来 {{ex6_7.gpu_us:.0f}} µs，一帧的实际时间却是 {{ex6_7.total_us:.0f}} µs", "The four together are {{ex6_7.gpu_us:.0f}} µs, yet a frame really takes {{ex6_7.total_us:.0f}}"]
+      - ["问题：多出来的四分之三，花在哪儿了？", "The question: where do the missing three quarters go?"]
+    notes:
+      - "问题很具体，也很常见。一条处理 4K 视频的流水线，四个核函数：转灰度、平滑、算直方图、把结果紧致化。按上一讲的办法把它们都优化好，四个加起来 {{ex6_7.gpu_us:.0f}} 微秒。可是实际跑一帧要 {{ex6_7.total_us:.0f}} 微秒，多出来将近四分之三。这些时间不在任何一个核函数里，所以你拿着 Nsight Compute 一个一个看核函数，永远找不到它。这一讲就是教你往外看一层：时间可能花在传输上、花在启动开销上、花在等别的卡上。最后我们会把这条流水线的账一项一项算清楚。"
+      - "A concrete and very common problem. A 4K video pipeline with four kernels: convert to grayscale, smooth, build a histogram, compact the result. Optimise them all by last lecture's methods and the four together take {{ex6_7.gpu_us:.0f}} microseconds. But a real frame takes {{ex6_7.total_us:.0f}}, nearly three quarters more. That time is in none of the kernels, so examining them one by one in Nsight Compute will never find it. This lecture teaches you to look one level out: the time may be in transfers, in launch overhead, or in waiting for another card. At the end we account for this pipeline item by item."
+
+  - layout: roadmap
+    title: ["本讲路线", "The road through this lecture"]
+    parts:
+      - ["流：让传输和计算同时发生", "Streams: transfer and compute at once"]
+      - ["启动开销与 CUDA 图", "Launch overhead and CUDA graphs"]
+      - ["多卡：互联决定一切", "Many cards: the interconnect decides"]
+      - ["集合通信与环形全归约", "Collectives and the ring all-reduce"]
+      - ["看得见才调得动", "You can only tune what you can see"]
+      - ["一条流水线的账", "The accounting of one pipeline"]
+    notes:
+      - "六站。第一站讲流，让传输和计算同时发生，这是最直接的一招。第二站讲一个容易被忽略的开销：每启动一个核函数都要花几微秒，核函数越小这笔账越吓人。第三站出单卡，讲多卡之间怎么连——互联带宽的差距比你想的大得多。第四站讲多卡训练每一步都要做的事：全归约，以及那个很漂亮的环形算法。第五站讲工具：Nsight Systems 看全局、Nsight Compute 看单个核函数，再加一张分层屋顶线。第六站把开头那条流水线的账算清楚，给出一套调优方法论。一个实验、一段动画。"
+      - "Six stops. The first is streams, overlapping transfer with compute, the most direct move. The second is an overhead that is easy to miss: every kernel launch costs a few microseconds, and the smaller the kernels the more frightening the bill. The third leaves the single card for how cards are wired together — the differences in interconnect bandwidth are larger than you expect. The fourth is what every step of multi-card training must do: the all-reduce, and its elegant ring algorithm. The fifth is tools: Nsight Systems for the whole timeline, Nsight Compute for one kernel, plus a hierarchical roofline. The sixth settles the opening pipeline's account and gives a tuning method. One lab, one animation."
+
+  - layout: section
+    num: "01"
+    title: ["流：让传输和计算同时发生", "Streams: transfer and compute at once"]
+    notes:
+      - "第一站：GPU 可以一边搬一边算，前提是你告诉它可以。"
+      - "First stop: a GPU can move and compute at the same time, if you tell it that it may."
+
+  - layout: figure
+    title: ["把一帧切成几段，排成流水线", "Cut a frame into pieces and pipeline them"]
+    visual: {fig: fig6_1_1}
+    caption: ["依次做：{{ex6_1.serial:.1f}} ms；切成 {{ex6_1.F}} 段重叠：{{ex6_1.pipe:.1f}} ms，快 {{ex6_1.speedup:.1f}} 倍（理论上限 {{ex6_1.limit:.2f}} 倍）", "One after another: {{ex6_1.serial:.1f}} ms; in {{ex6_1.F}} overlapped pieces: {{ex6_1.pipe:.1f}} ms, {{ex6_1.speedup:.1f}}× faster (the bound is {{ex6_1.limit:.2f}}×)"]
+    notes:
+      - "上一讲算过，一帧 4K 图传过去要 {{ex6_1.t_h:.2f}} 毫秒、算要 {{ex6_1.t_k:.2f}} 毫秒、传回来 {{ex6_1.t_d:.2f}} 毫秒。依次做就是三段相加。但 GPU 的拷贝引擎和计算单元是两套独立的硬件，完全可以同时工作——办法是把一帧切成 {{ex6_1.F}} 小段，放进不同的 CUDA 流：第一段在算的时候，第二段正在传过来，第三段的结果正在传回去。这样一帧从 {{ex6_1.serial:.1f}} 毫秒降到 {{ex6_1.pipe:.1f}}，快 {{ex6_1.speedup:.1f}} 倍，帧率从 {{ex6_1.fps_serial:.0f}} 升到 {{ex6_1.fps_pipe:.0f}}。注意理论上限是 {{ex6_1.limit:.2f}} 倍——流水线最快也就是“三段里最长的那段”决定的速度，这又是阿姆达尔。"
+      - "Last lecture we computed that a 4K frame takes {{ex6_1.t_h:.2f}} ms to send over, {{ex6_1.t_k:.2f}} to compute and {{ex6_1.t_d:.2f}} to send back. Done one after another, that is the sum. But a GPU's copy engines and compute units are separate hardware and can work at once — cut the frame into {{ex6_1.F}} pieces and put them in different CUDA streams: while the first computes, the second is arriving and the third's result is leaving. A frame goes from {{ex6_1.serial:.1f}} ms to {{ex6_1.pipe:.1f}}, {{ex6_1.speedup:.1f}} times faster, and the rate from {{ex6_1.fps_serial:.0f}} to {{ex6_1.fps_pipe:.0f}} frames per second. Note the bound of {{ex6_1.limit:.2f}}×: a pipeline can only go as fast as its longest stage allows — Amdahl again."
+
+  - layout: section
+    num: "02"
+    title: ["启动开销与 CUDA 图", "Launch overhead and CUDA graphs"]
+    notes:
+      - "第二站：一笔很多人没算过的账。"
+      - "Second stop: a bill most people never add up."
+
+  - layout: split
+    title: ["{{ex6_2.kernels}} 个核函数，光启动就 {{ex6_2.over_fwd:.0f}} µs", "{{ex6_2.kernels}} kernels cost {{ex6_2.over_fwd:.0f}} µs just to launch"]
+    points:
+      - ["小 Transformer 一次前向 {{ex6_2.kernels}} 个核函数，每个启动约 {{ex6_2.launch_us:.0f}} µs", "One forward pass is {{ex6_2.kernels}} kernels, about {{ex6_2.launch_us:.0f}} µs each to launch"]
+      - ["训练时一次前向 {{ex6_2.t_fwd_us:.0f}} µs，开销占比还能忍", "In training the forward pass is {{ex6_2.t_fwd_us:.0f}} µs, so the overhead is bearable"]
+      - ["逐词生成时一次只要 {{ex6_2.t_dec_us:.1f}} µs——开销是计算的 {{ex6_2.ratio_dec:.1f}} 倍", "Generating one token takes {{ex6_2.t_dec_us:.1f}} µs: the overhead is {{ex6_2.ratio_dec:.1f}}× the computation"]
+    visual: {tex: 't_{\text{总}} = \sum t_{\text{核}} + N \cdot t_{\text{启动}}'}
+    notes:
+      - "这一页的数会让你重新看待“小核函数”。小 Transformer 一次前向要启动 {{ex6_2.kernels}} 个核函数，每个启动开销约 {{ex6_2.launch_us:.0f}} 微秒，加起来 {{ex6_2.over_fwd:.0f}} 微秒。训练的时候一次前向本身要 {{ex6_2.t_fwd_us:.0f}} 微秒，这点开销占两成多，还能忍。可是换成推理、逐词生成：一次前向的计算只要 {{ex6_2.t_dec_us:.1f}} 微秒，而启动开销还是那 {{ex6_2.over_fwd:.0f}} 微秒——开销是计算的 {{ex6_2.ratio_dec:.1f}} 倍。也就是说，大模型逐词生成时，GPU 大部分时间在等 CPU 发命令。对策是 CUDA 图：把这一串核函数的启动录下来，之后一次性重放，省掉中间所有的 CPU 往返。这是推理框架必做的一项优化。"
+      - "The numbers here change how you see small kernels. One forward pass of the tiny Transformer launches {{ex6_2.kernels}} kernels at about {{ex6_2.launch_us:.0f}} microseconds each, {{ex6_2.over_fwd:.0f}} in total. In training the pass itself takes {{ex6_2.t_fwd_us:.0f}} microseconds, so the overhead is a fifth or so and bearable. Now switch to inference, generating one token: the computation is {{ex6_2.t_dec_us:.1f}} microseconds while the launch overhead is still {{ex6_2.over_fwd:.0f}} — {{ex6_2.ratio_dec:.1f}} times the computation. In other words, a large model generating tokens spends most of its time waiting for the CPU to issue commands. The remedy is CUDA graphs: record the whole sequence of launches once and replay it as a unit, removing every round trip in between. Every serving framework does this."
+
+  - layout: section
+    num: "03"
+    title: ["多卡：互联决定一切", "Many cards: the interconnect decides"]
+    notes:
+      - "第三站：出单卡。这里的带宽差距，比卡与卡的算力差距大得多。"
+      - "Third stop: beyond one card. The bandwidth gaps here are far larger than the gaps in arithmetic."
+
+  - layout: figure
+    title: ["卡与卡之间，相差一个数量级", "Between cards, an order of magnitude"]
+    visual: {fig: fig6_3_1}
+    caption: ["PCIe 4.0 {{ex6_3.pcie4_GBs:.0f}} GB/s、NVLink（H100）{{ex6_3.nvl_h100_GBs:.0f}}、跨机 InfiniBand {{ex6_3.ib_ndr_GBs:.0f}}——搬 {{ex6_3.big_GB:.0f}} GB 分别要 {{ex6_3.big_pcie4_ms:.0f}}、{{ex6_3.big_nvl_a100_ms:.0f}}、{{ex6_3.big_ndr_ms:.0f}} ms", "PCIe 4.0 {{ex6_3.pcie4_GBs:.0f}} GB/s, NVLink (H100) {{ex6_3.nvl_h100_GBs:.0f}}, InfiniBand between machines {{ex6_3.ib_ndr_GBs:.0f}} — moving {{ex6_3.big_GB:.0f}} GB takes {{ex6_3.big_pcie4_ms:.0f}}, {{ex6_3.big_nvl_a100_ms:.0f}} and {{ex6_3.big_ndr_ms:.0f}} ms"]
+    notes:
+      - "多卡训练时，卡与卡之间怎么连，往往比卡本身更要紧。三个数：PCIe 4.0 是 {{ex6_3.pcie4_GBs:.0f}} GB 每秒；NVLink 在 H100 上是 {{ex6_3.nvl_h100_GBs:.0f}}，差了十几倍；跨机器走 InfiniBand，最快的 NDR 也只有 {{ex6_3.ib_ndr_GBs:.0f}}。拿一个 {{ex6_3.big_GB:.0f}} GB 的模型搬一遍试试：PCIe 要 {{ex6_3.big_pcie4_ms:.0f}} 毫秒，NVLink 只要 {{ex6_3.big_nvl_a100_ms:.0f}}，跨机要 {{ex6_3.big_ndr_ms:.0f}}。这就是为什么大模型训练要先把卡插在同一台机器上用 NVLink 连起来，实在不够了才跨机，而且跨机那一层的通信要专门设计。第 9 章讲并行策略时，这三个数就是选策略的依据。"
+      - "In multi-card training, how the cards are wired often matters more than the cards. Three numbers: PCIe 4.0 is {{ex6_3.pcie4_GBs:.0f}} GB/s; NVLink on an H100 is {{ex6_3.nvl_h100_GBs:.0f}}, a dozen times more; between machines, even the fastest InfiniBand NDR is {{ex6_3.ib_ndr_GBs:.0f}}. Move a {{ex6_3.big_GB:.0f}} GB model across each: {{ex6_3.big_pcie4_ms:.0f}} ms on PCIe, {{ex6_3.big_nvl_a100_ms:.0f}} on NVLink, {{ex6_3.big_ndr_ms:.0f}} between machines. This is why large-model training first fills one machine with NVLink-connected cards and only then goes across machines, where the communication needs its own design. In Chapter 9, on parallel strategies, these three numbers are what the choice rests on."
+
+  - layout: section
+    num: "04"
+    title: ["集合通信与环形全归约", "Collectives and the ring all-reduce"]
+    notes:
+      - "第四站：多卡训练每一步都要做的那件事。"
+      - "Fourth stop: the thing every step of multi-card training must do."
+
+  - layout: figure
+    title: ["环形全归约：每张卡只收发自己那一份", "The ring all-reduce: each card sends and receives only its share"]
+    visual: {video: allreduce}
+    caption: ["{{ex6_4.p}} 张卡、{{ex6_4.steps}} 步，每张卡收发的数据只有模型的 {{ex6_4.ring_frac:.2f}} 倍，与卡数无关", "{{ex6_4.p}} cards in {{ex6_4.steps}} steps, each moving only {{ex6_4.ring_frac:.2f}}× the model, independent of the card count"]
+    notes:
+      - "这是动画 6.4.1。数据并行训练里，每张卡算出自己那份梯度，然后所有卡要把梯度加起来、再每张卡都拿到结果——这叫全归约。最笨的办法是所有卡把梯度都发给一张卡，加完再发回去：那张卡的带宽成了瓶颈，而且卡越多越糟。环形算法聪明在这里：把梯度切成和卡数一样多的片，每张卡只和左右邻居通信，数据绕环两圈——第一圈每片在某张卡上累加完整，第二圈把结果传遍。{{ex6_4.p}} 张卡只要 {{ex6_4.steps}} 步，每张卡收发的数据量是模型的 {{ex6_4.ring_frac:.2f}} 倍，和卡数无关。这个“与卡数无关”是它能扩展到上千张卡的原因。"
+      - "This is Animation 6.4.1. In data-parallel training each card computes its own gradients, and then all the gradients must be summed and the result given back to every card — the all-reduce. The crude way is for every card to send its gradients to one card, which sums and sends back: that card's bandwidth is the bottleneck, and more cards make it worse. The ring is cleverer: split the gradients into as many pieces as there are cards, let each card talk only to its two neighbours, and send the data twice around — the first lap accumulates each piece fully on one card, the second spreads the results. {{ex6_4.p}} cards take {{ex6_4.steps}} steps and each card moves {{ex6_4.ring_frac:.2f}} times the model, independent of the card count. That independence is why it scales to thousands of cards."
+
+  - layout: figure
+    title: ["两圈走完：先归约散播，再全收集", "Two laps: reduce-scatter, then all-gather"]
+    visual: {fig: fig6_4_1}
+    caption: ["4 块 GPU：归约散播 3 步，每块手上有一块完整的和；全收集 3 步，每块都拿到全部", "Four GPUs: three steps of reduce-scatter leave each with one complete sum, and three of all-gather give everyone all of them"]
+    notes:
+      - "把环形算法拆成两半看就很清楚。第一半叫归约散播：数据绕一圈，每一步每块卡把手上的一片加上收到的一片再传出去，{{ex6_4.p}} 块卡转 {{ex6_4.p}} 减一步之后，每块卡手上都有「一片完整的和」，但只有一片。第二半叫全收集：再绕一圈，把这些完整的片传遍所有卡。两半各 {{ex6_4.p}} 减一步，合起来 {{ex6_4.steps}} 步。这个两段式结构在别的集合通信里也一样用——知道它，你读 NCCL 的日志就不会一头雾水。"
+      - "Split the ring in two and it is clear. The first half is reduce-scatter: the data goes once around, each step adding the piece a card holds to the piece it receives and passing it on; after {{ex6_4.p}} minus one steps every card holds one complete sum, but only one. The second half is all-gather: another lap spreads those complete pieces to every card. Each half is {{ex6_4.p}} minus one steps, {{ex6_4.steps}} together. The same two-phase shape appears in other collectives — knowing it makes NCCL's logs readable."
+
+  - layout: bignum
+    title: ["环形为什么值得：大消息上快八倍", "Why the ring is worth it: eight times faster on large messages"]
+    nums:
+      - n: "{{ex6_4.naive_over_ring:.1f}}×"
+        n_en: "ring vs naive"
+        label: ["{{ex6_3.big_GB:.0f}} GB 的梯度：朴素 {{ex6_4.big_naive_ms:.0f}} ms，环形 {{ex6_4.big_ring_ms:.0f}} ms", "A {{ex6_3.big_GB:.0f}} GB gradient: {{ex6_4.big_naive_ms:.0f}} ms naive, {{ex6_4.big_ring_ms:.0f}} ms ring"]
+      - n: "{{ex6_4.busbw_ring:.0f}}"
+        n_en: "GB/s achieved"
+        label: ["实测总线带宽 {{ex6_4.busbw_ring:.0f}} GB/s，已接近 NVLink 的 {{ex6_4.beta_GBs:.0f}}", "A measured bus bandwidth of {{ex6_4.busbw_ring:.0f}} GB/s against NVLink's {{ex6_4.beta_GBs:.0f}}"]
+      - n: "{{ex6_4.eq_MB:.1f}}"
+        n_en: "MB crossover"
+        label: ["小于约 {{ex6_4.eq_MB:.1f}} MB 时树形更快——延迟说了算，不是带宽", "Below about {{ex6_4.eq_MB:.1f}} MB the tree wins: latency decides, not bandwidth"]
+    foot: ["所以 NCCL 按消息大小和拓扑自动换算法——知道它在换什么，排查才有方向", "NCCL switches algorithms by message size and topology; knowing what it switches between is what makes debugging possible"]
+    notes:
+      - "三个数把“该用哪个算法”说清楚。第一，大消息上环形完胜：{{ex6_3.big_GB:.0f}} GB 的梯度，朴素办法 {{ex6_4.big_naive_ms:.0f}} 毫秒，环形 {{ex6_4.big_ring_ms:.0f}}，快 {{ex6_4.naive_over_ring:.1f}} 倍。第二，环形实测能跑到 {{ex6_4.busbw_ring:.0f}} GB 每秒，已经很接近 NVLink 的 {{ex6_4.beta_GBs:.0f}}，也就是说它基本把线喂满了。第三，交叉点在约 {{ex6_4.eq_MB:.1f}} MB：再小就该用树形，因为那时时间由步数和延迟决定，而不是带宽。真实的 NCCL 就是按消息大小和拓扑在这几种算法之间自动切换。你不用自己实现，但要知道它在切什么——训练变慢时，这常常是第一个要查的地方。"
+      - "Three numbers settle which algorithm to use. First, the ring wins outright on large messages: a {{ex6_3.big_GB:.0f}} GB gradient takes {{ex6_4.big_naive_ms:.0f}} ms the crude way and {{ex6_4.big_ring_ms:.0f}} with the ring, {{ex6_4.naive_over_ring:.1f}} times faster. Second, the ring reaches {{ex6_4.busbw_ring:.0f}} GB/s against NVLink's {{ex6_4.beta_GBs:.0f}}, so it essentially saturates the link. Third, the crossover is about {{ex6_4.eq_MB:.1f}} MB: below that the tree is better, because the time is then set by step count and latency rather than bandwidth. Real NCCL switches between these by message size and topology. You will not implement it, but you should know what it switches between — when training slows down, this is often the first place to look."
+
+  - layout: lab
+    title: ["动手试一试：三种全归约，什么时候用哪个", "Try it: three all-reduce algorithms and when to use each"]
+    shot:
+      page: lab6_4
+      selector: "#lab-6-4"
+    tasks:
+      - ["{{ex6_3.big_GB:.0f}} GB 的大梯度：朴素 {{ex6_4.big_naive_ms:.0f}} ms 对环形 {{ex6_4.big_ring_ms:.0f}} ms", "A {{ex6_3.big_GB:.0f}} GB gradient: {{ex6_4.big_naive_ms:.0f}} ms naive against {{ex6_4.big_ring_ms:.0f}} ms ring"]
+      - ["{{ex6_4.tiny_KB:.0f}} KB 的小消息：这时树形反而最快，为什么", "An {{ex6_4.tiny_KB:.0f}} KB message: now the tree wins — why?"]
+      - ["把卡数从 2 加到 64：哪种算法的时间不随卡数涨", "Take the card count from 2 to 64: whose time does not grow?"]
+    notes:
+      - "这个实验请自己拖，它能让你看清“没有一种算法在所有规模上都最好”。第一，大梯度：{{ex6_3.big_GB:.0f}} GB 的数据，朴素办法 {{ex6_4.big_naive_ms:.0f}} 毫秒，环形只要 {{ex6_4.big_ring_ms:.0f}}，快 {{ex6_4.naive_over_ring:.1f}} 倍，而且环形实测总线带宽 {{ex6_4.busbw_ring:.0f}} GB 每秒，已经很接近 NVLink 的上限。第二，小消息就反过来了：{{ex6_4.tiny_KB:.0f}} KB 时环形要 {{ex6_4.tiny_ring_ms:.3f}} 毫秒，树形只要 {{ex6_4.tiny_tree_ms:.3f}}——因为小消息的时间由步数（也就是延迟）决定，不由带宽决定，而树形的步数是对数级的。第三，把卡数加到 64，看哪种算法的时间不涨。NCCL 这类库会按消息大小和拓扑自动选，但你得知道它在选什么。"
+      - "Run this one; it shows that no single algorithm wins at every size. First, a large gradient: {{ex6_3.big_GB:.0f}} GB takes {{ex6_4.big_naive_ms:.0f}} ms the crude way and {{ex6_4.big_ring_ms:.0f}} with the ring, {{ex6_4.naive_over_ring:.1f}} times faster, and the ring's measured bus bandwidth of {{ex6_4.busbw_ring:.0f}} GB/s is already close to NVLink's limit. Second, small messages reverse it: at {{ex6_4.tiny_KB:.0f}} KB the ring takes {{ex6_4.tiny_ring_ms:.3f}} ms and the tree {{ex6_4.tiny_tree_ms:.3f}} — because at that size the time is set by the number of steps, that is by latency, not by bandwidth, and the tree's step count is logarithmic. Third, raise the card count to sixty-four and see whose time stays flat. Libraries like NCCL choose by message size and topology automatically, but you should know what they are choosing between."
+
+  - layout: section
+    num: "05"
+    title: ["看得见才调得动", "You can only tune what you can see"]
+    notes:
+      - "第五站：工具，以及怎么读它给出的数。"
+      - "Fifth stop: the tools, and how to read what they tell you."
+
+  - layout: figure
+    title: ["两个工具，两种视角", "Two tools, two points of view"]
+    visual: {fig: fig6_6_1}
+    caption: ["Nsight Systems 看整条时间线，找空隙；Nsight Compute 看一个核函数，找原因", "Nsight Systems shows the whole timeline and finds the gaps; Nsight Compute opens one kernel and finds the cause"]
+    notes:
+      - "调优的第一条规矩是：别猜。两个工具分工很清楚。Nsight Systems 看的是整条时间线——核函数、拷贝、CPU 调用都画在同一个时间轴上，你一眼就能看见空隙在哪：是传输没和计算重叠，还是 CPU 发命令太慢，还是在等别的卡。开头那条流水线的问题，用它五秒钟就能看出来。Nsight Compute 看的是一个核函数的内部——发了多少指令、命中多少缓存、占用率多少、受什么限制。顺序永远是先 Systems 后 Compute：先找出哪一段最花时间，再去抠那一段。很多人反过来做，花半天把一个只占 3% 时间的核函数优化了两倍，总时间快了 1.5%。"
+      - "The first rule of tuning is: do not guess. The two tools divide the work clearly. Nsight Systems shows the whole timeline — kernels, copies and CPU calls on one axis — so the gaps are visible at a glance: transfers not overlapped with compute, a CPU too slow to issue commands, or waiting on another card. The opening pipeline's problem shows up in five seconds. Nsight Compute opens one kernel: instructions issued, cache hits, occupancy, what limits it. The order is always Systems first, Compute second: find which part costs the time, then dig into that part. Many people do the reverse and spend half a day doubling the speed of a kernel that is three per cent of the time, gaining one and a half per cent."
+
+  - layout: split
+    title: ["分层屋顶线：显存不是唯一的那条斜坡", "The hierarchical roofline: device memory is not the only slope"]
+    points:
+      - ["对显存的拐点是 {{ex6_6.ridge_dram32:.0f}} FLOP/B，对共享内存只有 {{ex6_6.ridge_smem32:.1f}}", "Against device memory the ridge is {{ex6_6.ridge_dram32:.0f}} FLOP/B; against shared memory only {{ex6_6.ridge_smem32:.1f}}"]
+      - ["同一个核函数，三版的共享内存强度 {{ex6_6.Is_tiled:.2f}} → {{ex6_6.Is_regtile:.1f}} → {{ex6_6.Is_vec:.1f}}", "The same kernel in three versions: shared-memory intensity {{ex6_6.Is_tiled:.2f}} → {{ex6_6.Is_regtile:.1f}} → {{ex6_6.Is_vec:.1f}}"]
+      - ["显存那条过了关，不等于就快了——瓶颈会搬到片上", "Clearing the device-memory slope does not mean you are fast: the bottleneck moves on chip"]
+    visual: {tex: 'I_{\text{smem}} = \frac{W}{Q_{\text{smem}}}'}
+    notes:
+      - "上一讲的屋顶线只画了一条斜坡：显存带宽。实际上每一层存储都有自己的斜坡。为什么要分层看？因为上一讲矩阵乘法分块之后，显存那一关过了，可性能还是上不去——这时瓶颈已经搬到共享内存上了。数字很说明问题：对显存的拐点是 {{ex6_6.ridge_dram32:.0f}} FLOP 每字节，对共享内存只有 {{ex6_6.ridge_smem32:.1f}}，因为共享内存快得多。同一个核函数的三个版本，共享内存强度从 {{ex6_6.Is_tiled:.2f}} 到 {{ex6_6.Is_regtile:.1f}} 到 {{ex6_6.Is_vec:.1f}}，对应的上限从 {{ex6_6.bound_tiled:.1f}} 到 {{ex6_6.bound_vec:.0f}} TFLOPS——这正是上一讲寄存器分块和向量化访存起作用的地方。所以调优是一层一层剥：过了这一关，下一关在等着。"
+      - "Last lecture's roofline drew one slope, device-memory bandwidth. In fact every level of storage has its own. Why look at them separately? Because after tiling the matrix product, the device-memory constraint was cleared and performance still would not rise — the bottleneck had moved to shared memory. The numbers make it plain: against device memory the ridge is {{ex6_6.ridge_dram32:.0f}} FLOP per byte; against shared memory only {{ex6_6.ridge_smem32:.1f}}, because shared memory is so much faster. Three versions of the same kernel have shared-memory intensities of {{ex6_6.Is_tiled:.2f}}, {{ex6_6.Is_regtile:.1f}} and {{ex6_6.Is_vec:.1f}}, with ceilings from {{ex6_6.bound_tiled:.1f}} to {{ex6_6.bound_vec:.0f}} TFLOPS — exactly where last lecture's register tiling and vectorised loads did their work. Tuning peels one layer at a time: clear this constraint and the next one is waiting."
+
+  - layout: points
+    tag: ["方法", "The method"]
+    title: ["调优是一个循环，不是一次冲刺", "Tuning is a loop, not a sprint"]
+    points:
+      - ["量：Nsight Systems 看整体，先找出占时间最多的那一段", "Measure: Nsight Systems first, to find the part that costs the most"]
+      - ["判：用计算强度和屋顶线估它的上限，看它受什么限制", "Judge: estimate its ceiling from intensity and the roofline, and see what limits it"]
+      - ["改：一次只改一处，改完再量，并核对结果还对不对", "Change: one thing at a time, measure again, and check the result is still correct"]
+    notes:
+      - "把前面几站收成一个可以照着做的循环。第一步量：用 Nsight Systems 看整体，找出占时间最多的那一段，不要先入为主。第二步判断类型：对那一段算计算强度、对照屋顶线，看它是受带宽限制、受算力限制还是受延迟限制——这三种的治法完全不同。第三步改，而且一次只改一处，否则你不知道是哪一处起了作用。改完回到第一步再量，因为瓶颈常常换了地方。什么时候停？一个部分到了它屋顶线上限的八成以上，或者它在总时间里已经占得很少，就该转向别处。还有一条规矩必须守：每次改完都要核对结果仍然正确——优化最容易引入的就是少一次同步、越一点界这种隐蔽错误。"
+      - "Here is the loop, collected from the stops so far. First measure: use Nsight Systems on the whole timeline and find the part that costs most, without preconceptions. Second, judge the type: compute that part's intensity, compare it with the roofline, and decide whether it is bandwidth-bound, compute-bound or latency-bound — the three have completely different cures. Third, change one thing at a time, or you will not know which change worked. Then measure again, because the bottleneck usually moved. When to stop? When a part is above eighty per cent of its roofline ceiling, or its share of the total is already small. And one rule that must be kept: check after every change that the result is still correct — optimisation's easiest mistake is a missing synchronisation or a small out-of-bounds read."
+
+  - layout: section
+    num: "06"
+    title: ["一条流水线的账", "The accounting of one pipeline"]
+    notes:
+      - "第六站：回到开头，把账算清。"
+      - "Sixth stop: back to the opening, and the account."
+
+  - layout: split
+    title: ["算清楚了才知道该动哪儿", "Only the account tells you what to change"]
+    points:
+      - ["传入 {{ex6_7.h2d_us:.0f}} µs 占 {{ex6_7.h2d_frac:.0f}}%；四个核函数合计 {{ex6_7.gpu_us:.0f}} µs", "The upload is {{ex6_7.h2d_us:.0f}} µs, {{ex6_7.h2d_frac:.0f}}%; the four kernels total {{ex6_7.gpu_us:.0f}}"]
+      - ["启动开销 {{ex6_7.launch_us:.0f}} µs，传回只要 {{ex6_7.d2h_us:.1f}} µs", "Launches cost {{ex6_7.launch_us:.0f}} µs and the download only {{ex6_7.d2h_us:.1f}}"]
+      - ["把传输重叠掉：一帧 {{ex6_7.faster_us:.0f}} µs，一块卡能带 {{ex6_7.gain:.0f}} 路摄像头", "Overlap the transfer and a frame is {{ex6_7.faster_us:.0f}} µs: one card serves {{ex6_7.gain:.0f}} cameras"]
+    visual: {tex: '76\% + 24\%'}
+    notes:
+      - "把开头那条流水线的账摊开。传入一帧 {{ex6_7.h2d_us:.0f}} 微秒，占总时间的 {{ex6_7.h2d_frac:.0f}}%；四个核函数加起来才 {{ex6_7.gpu_us:.0f}} 微秒；启动开销 {{ex6_7.launch_us:.0f}} 微秒；传回去只要 {{ex6_7.d2h_us:.1f}} 微秒，因为结果比输入小得多。看清楚之后，该做什么就很明显了：不是继续抠那四个核函数，而是把传输和计算重叠起来——也就是第一站讲的流。改完一帧 {{ex6_7.faster_us:.0f}} 微秒，一块卡能同时带 {{ex6_7.gain:.0f}} 路 4K 摄像头，原来只有 {{ex6_7.cams:.0f}} 路。这就是本讲的方法论：先量，再按占比排序，再动手；而不是先优化自己最熟悉的那一块。"
+      - "Open up the opening pipeline's account. Uploading a frame is {{ex6_7.h2d_us:.0f}} microseconds, {{ex6_7.h2d_frac:.0f}} per cent of the total; the four kernels together are {{ex6_7.gpu_us:.0f}}; launches cost {{ex6_7.launch_us:.0f}}; and the download only {{ex6_7.d2h_us:.1f}}, because the result is much smaller than the input. Once that is visible, what to do is obvious: not more work on the four kernels, but overlapping the transfer with the computation — the streams of the first stop. After the change a frame takes {{ex6_7.faster_us:.0f}} microseconds and one card serves {{ex6_7.gain:.0f}} 4K cameras instead of {{ex6_7.cams:.0f}}. That is this lecture's method: measure, sort by share, then act — rather than optimising the part you happen to know best."
+
+  - layout: answer
+    tag: ["回到开头那个问题", "Back to the opening question"]
+    title: ["四分之三的时间，不在核函数里", "Three quarters of the time is outside the kernels"]
+    rows:
+      - [["传入 / 四个核函数 / 启动", "Upload / four kernels / launches"], ["{{ex6_7.h2d_us:.0f}} / {{ex6_7.gpu_us:.0f}} / {{ex6_7.launch_us:.0f}} µs", "{{ex6_7.h2d_us:.0f}} / {{ex6_7.gpu_us:.0f}} / {{ex6_7.launch_us:.0f}} µs"]]
+      - [["重叠之后一帧", "A frame once overlapped"], ["{{ex6_7.total_us:.0f}} → {{ex6_7.faster_us:.0f}} µs", "{{ex6_7.total_us:.0f}} → {{ex6_7.faster_us:.0f}} µs"]]
+      - [["逐词生成时启动开销 / 计算", "Decoding: launch overhead / computation"], ["{{ex6_2.ratio_dec:.1f}}×", "{{ex6_2.ratio_dec:.1f}}×"]]
+    side:
+      big: "{{ex6_7.h2d_frac:.0f}}%"
+      text: ["时间花在传输上，而不是任何一个核函数里——所以要先量整条时间线", "The time is in the transfer, not in any kernel — which is why you profile the whole timeline first"]
+    foot: ["所有这些数都由本章的程序算出，你可以自己跑一遍、改参数再跑", "Every number here comes from this chapter's own programs; run them yourself and change the inputs"]
+    notes:
+      - "回答开头那个问题。四分之三的时间不在核函数里：传入占 {{ex6_7.h2d_frac:.0f}}%，启动开销还要 {{ex6_7.launch_us:.0f}} 微秒。把传输和计算重叠之后，一帧从 {{ex6_7.total_us:.0f}} 降到 {{ex6_7.faster_us:.0f}} 微秒。第三行是另一个场景的同类问题：大模型逐词生成时，启动开销是计算的 {{ex6_2.ratio_dec:.1f}} 倍，对策是 CUDA 图。两件事形状一样——核函数之外的时间才是大头。所以这一讲真正要你带走的是顺序：先用 Nsight Systems 看整条时间线，按占比排序，再决定动哪儿；单个核函数的屋顶线分析是第二步，不是第一步。下一讲讲精度，看看把数字变短能省下多少。"
+      - "Back to the opening question. Three quarters of the time is outside the kernels: the upload is {{ex6_7.h2d_frac:.0f}} per cent and the launches another {{ex6_7.launch_us:.0f}} microseconds. Overlap transfer with compute and a frame falls from {{ex6_7.total_us:.0f}} to {{ex6_7.faster_us:.0f}}. The third row is the same problem in another setting: when a large model generates tokens, the launch overhead is {{ex6_2.ratio_dec:.1f}} times the computation, and the remedy is CUDA graphs. The two have the same shape — the time outside the kernels is the bulk. So what to take away is the order: profile the whole timeline with Nsight Systems, sort by share, then decide what to change; the roofline analysis of a single kernel is the second step, not the first. Next lecture is about precision, and how much shorter numbers can save."
+
+  - layout: summary
+    title: ["本讲小结", "Summary"]
+    points:
+      - ["核函数优化完之后，时间常常花在传输、启动和等待上", "Once the kernels are optimal, the time is usually in transfers, launches and waiting"]
+      - ["多卡的瓶颈在互联：NVLink 比 PCIe 快十几倍，跨机又慢一截", "Multi-card bottlenecks are in the interconnect: NVLink is a dozen times PCIe, and across machines is slower again"]
+      - ["先量整条时间线，再按占比排序动手——别从自己最熟的那块开始", "Profile the whole timeline, sort by share, then act — do not start with the part you know best"]
+    after: ["作业 6 · 测验 · 虚拟实验 6.4 的报告，以及云端 GPU 实验 6.1、6.5 —— 在问渠学习平台完成", "Assignment 6 · quiz · the report for virtual lab 6.4, and cloud GPU labs 6.1 and 6.5 — on the WenQuest platform"]
+    notes:
+      - "三条。第一，把每个核函数都优化到极致之后，时间常常花在它们之外：等传输、等启动、等别的卡。对策分别是流、CUDA 图和更好的通信算法。第二，多卡的瓶颈在互联，不在算力：NVLink 比 PCIe 快十几倍，跨机器又慢一大截，这决定了大模型怎么切、怎么放，第 9 章会用到。第三，也是最该养成的习惯：先用 Nsight Systems 看整条时间线，按占比排序再动手，别一上来就抠自己最熟悉的那个核函数。课后请完成作业 6、测验、实验 6.4 的报告和两个云端实验。"
+      - "Three points. First, once every kernel is optimal the time is usually spent outside them: waiting for transfers, for launches, for other cards — answered by streams, CUDA graphs and better communication algorithms respectively. Second, multi-card bottlenecks are in the interconnect, not the arithmetic: NVLink is a dozen times PCIe and crossing machines is slower again, which decides how a large model is split and placed — Chapter 9 uses this. Third, and the habit most worth forming: profile the whole timeline with Nsight Systems, sort by share, and only then act; do not start with the kernel you happen to know best. For homework: assignment 6, the quiz, the report for lab 6.4, and the two cloud labs."
