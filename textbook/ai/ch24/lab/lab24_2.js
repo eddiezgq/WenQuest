@@ -7,6 +7,7 @@
 // 本实验里“训练”不真的跑，而是按两条**显式假设**把随机化范围折成一条策略（见 yaml 的注意）：
 //   ① 范围越宽，策略越不敢靠“按标称连杆长度心算正运动学”这条捷径，越要盯量出来的夹爪位姿；
 //   ② 范围越宽，同一个观测对应的专家动作越矛盾，策略只能学个平均——增益偏小、动作带抖动。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 24.2 域随机化的范围：窄了盖不住真机，宽了两列一起掉",
           "Lab 24.2 The randomisation range: too narrow misses the gap, too wide sinks both columns"],
@@ -61,7 +62,15 @@ WQ.lab({
   GRID: [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.65, 0.8, 1.0, 1.2, 1.4],
   BASE: { dl: 13, fric: 0.11, noise: 4, delay: 1 },      // 出厂差距（= code/_ch24.py 的 REAL）
 
-  rng(seed) { let x = (seed * 1103515245 + 12345) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   fk(q, l1, l2) {
     return [l1 * Math.cos(q[0]) + l2 * Math.cos(q[0] + q[1]),

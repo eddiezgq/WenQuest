@@ -3,6 +3,7 @@
 //   loop  ：在一张二维“性质面”上跑闭环，选策略（网格/随机/代理模型），看它一次次落在哪；
 //   sweep ：把系统偏差从负扫到正，看遗憾怎么跳变，以及闭环自己报的分数怎样越来越虚高。
 // 与 code/_ch20.py 是同一套算法（response_surface、measure、kernel_ridge、closed_loop）。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 20.5 闭环要试多少次，什么会把它带偏",
           "Lab 20.5 How many experiments the loop needs, and what throws it off"],
@@ -55,7 +56,15 @@ WQ.lab({
     const decoy = 0.72 * Math.exp(-(Math.pow((a - 0.22) / 0.16, 2) + Math.pow((b - 0.78) / 0.18, 2)));
     return main + decoy;
   },
-  rng(seed) { let x = seed * 1103515245 + 12345; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
 
   grid() {

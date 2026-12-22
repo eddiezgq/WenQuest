@@ -4,6 +4,7 @@
 //   cost  ：改两种错误的代价之比，看最优阈值怎样往上走——这正是 11.8 节代价敏感阈值的同一套做法。
 // 指令的“声音”由程序按固定公式合成（与书中 _ch12.py 的办法同源，这里为了在浏览器里实时算而简化成
 // 低维特征向量 + 发音变异 + 噪声），不需要麦克风，也不上传任何录音。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 12.7 语音指令与拒识阈值", "Lab 12.7 Voice commands and the rejection threshold"],
   goal: ["在车间噪声下识别十条 AGV 指令，用代价（误执行比拒识贵得多）定出拒识阈值，看清一件事：最糟的那一档信噪比上，调阈值救不了场，得先治声音。",
@@ -59,7 +60,16 @@ WQ.lab({
         ["去一号工位", "to station 1", 1], ["去三号工位", "to station 3", 1], ["回充电桩", "to charger", 1]],
   DIM: 12,
   // 确定性的伪随机：同样的参数永远给同样的结果，学生记下的数字可复算
-  rand(i) { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
+  rand(i) { return this.rng(i)(); },   // 按下标取数：同一个下标永远是同一个值
   gauss(i) {
     const u = Math.max(1e-9, this.rand(i)), v = this.rand(i + 7919);
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);

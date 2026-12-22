@@ -4,6 +4,7 @@
 //   rel    ：可靠性图——说 70% 的那些次，是不是真有七成发生了；
 //   one    ：把同一套集合压成一个确定性预报，看它答不了哪个问题。
 // 与 code/_ch19.py 是同一套算法（make_ensemble、crps_ensemble、spread_skill、reliability、brier）。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 19.3 集合预报好不好，要两把尺子", "Lab 19.3 Judging an ensemble takes two rulers"],
   goal: ["亲手把一个集合调得太自信、再调得太含糊，看 CRPS 两头都罚、看可靠性图往哪边歪。然后把同一套集合压成一个数，看 RMSE 怎样把集合的价值整个藏起来。做完能回答：为什么概率预报不能只看 RMSE、离散度/技巧比接近 1 意味着什么。",
@@ -57,7 +58,15 @@ WQ.lab({
           "A forecast that always states the climatological probability lands exactly on the 45° line and is useless. Name a measure that penalises both unreliability and lack of information, and say which number in this lab plays that role."],
 
   N: 3000,
-  rng(seed) { let s = (seed + 1) * 2654435761 % 2147483647; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   normal(r) { let u = 0, v = 0; while (u === 0) u = r(); while (v === 0) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   // 真值 = 可预报的那部分 + 不可预报的那部分；成员 = 可预报的那部分 + 各自的扰动
   make(sf, bias, m, seed) {

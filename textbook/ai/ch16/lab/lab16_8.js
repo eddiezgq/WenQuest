@@ -4,6 +4,7 @@
 //   bias ：把合成器弄偏（底纹朝向固定、漏掉一类、只合成偏重的缺陷），看成绩怎样反过来掉。
 // 缺陷图在浏览器里现画（24×24，磨削底纹 + 划痕/压痕/锈斑），检测器用最近邻——
 // 它吃数据，所以补数据有没有用问得出来。与 code/_ch16.py 是同一套做法，只是图小一些。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 16.8 合成缺陷图能不能补上训练集", "Lab 16.8 Can synthetic defects fill in for real ones"],
   goal: ["真实缺陷图只有几十张，往训练集里掺合成图，看查出率怎么走；再把合成器一样一样弄偏，看成绩从哪一档开始反过来掉。做完能回答两个问题：合成数据补的到底是什么，以及什么时候补了还不如不补。",
@@ -49,7 +50,15 @@ WQ.lab({
           "Freeze only the texture, leaving every defect class and severity intact. Why does the score still fall? Is this the same thing as the shortcut problem in Chapter 11?"],
 
   N: 24, NTEST: 800, KNN: 7,
-  rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   nrm(r) { const u = Math.max(r(), 1e-12), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   image(kind, sev, r, flat) {
     const N = this.N, img = new Float64Array(N * N);

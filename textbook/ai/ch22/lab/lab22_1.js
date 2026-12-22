@@ -3,6 +3,7 @@
 //   bias     ：拖申报偏置与少发的罚金倍数，看偏差成本曲线与均方根误差曲线的最低点怎样分开；
 //   quantile ：改用分位数申报（报第 q 分位而不是中位数），看覆盖率、缺口次数与成本一起怎么动。
 // 与 code/_ch22.py 是同一套算法（tou_price、imbalance_cost 的口径）。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 22.1 同样的预测，报多少才最省",
           "Lab 22.1 Same forecast: how much should you declare?"],
@@ -50,7 +51,15 @@ WQ.lab({
           "Copy the two settlement clauses from your own contract, convert them into these two multipliers, and find the optimum here. If the clauses are vague, then 'how accurate must the forecast be' has no answer yet — go and pin the rules down first."],
 
   N: 96 * 10,
-  rng(seed) { let x = (seed * 1103515245 + 12345) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   data(sigma) {
     const key = String(sigma);

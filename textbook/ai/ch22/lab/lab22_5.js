@@ -3,6 +3,7 @@
 //   tune   ：亲手调四个参数的阈值策略，看电费与越界次数一起怎么动；
 //   safety ：真设备的效率与可用容量都比标称值差，加一层留余量的安全层，看它花多少钱、挡掉多少次越界。
 // 与 code/_ch22.py 是同一套算法（dispatch_cost、safe_layer 的口径）。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 22.5 省下来的那点钱，是不是拿越界换的",
           "Lab 22.5 Is that last bit of saving bought with violations?"],
@@ -53,7 +54,15 @@ WQ.lab({
 
   DAYS: 6, SPD: 96, DT: 0.25,
   CAP: 600, PMAX: 150, SOC0: 0.5, SOCMIN: 0.15, SOCMAX: 0.95,
-  rng(seed) { let x = (seed * 1103515245 + 12345) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   data() {
     if (this._d) return this._d;
     const n = this.DAYS * this.SPD, r = this.rng(23);

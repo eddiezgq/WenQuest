@@ -1,6 +1,7 @@
 // 实验 2.5 两层网络训练演示台（配 2.4、2.5 节）。
 // 网络：输入 2 维 → m 个隐藏单元（ReLU 或 tanh）→ 1 个 logit；损失为交叉熵；全批梯度下降；反向传播按式 (2.5.3)～(2.5.6)。
 // “月牙”数据与 code/_ch2.py 的 moons 同一构造（半圆 + 高斯噪声 σ = 0.12），但随机数由本页的确定性生成器产生，点的位置与程序 2.5.2 不同。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 2.5 两层网络训练演示台", "Lab 2.5 Training a two-layer network"],
   goal: ["改变隐藏单元数、激活函数和学习率，观察两层网络怎样学出弯曲的分界线，比较没有隐藏层的逻辑回归。",
@@ -40,7 +41,15 @@ WQ.lab({
   ],
   think: ["隐藏单元为 ReLU 时，学到的分界线由若干段直线组成。段数与隐藏单元数有什么关系？", "With ReLU units the learned boundary is made of straight pieces. How does the number of pieces relate to the number of hidden units?"],
 
-  rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(r(), 1e-12), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   data(scene) {
     const r = this.rng({ moons: 7, xor: 11, target: 5 }[scene]), P = [];

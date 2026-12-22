@@ -5,6 +5,7 @@
 // 真分布是已知的混合高斯，所以像不像由柯尔莫哥洛夫—斯米尔诺夫距离说了算，不用猜。
 // 最优的噪声预测器对这个分布有解析式，所以浏览器里不用训模型就能采样——
 // 与 code/_ch16.py 的 eps_exact 是同一个式子。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 16.3 把分布揉成噪声，再揉回来", "Lab 16.3 Noise it into a Gaussian, then bring it back"],
   goal: ["亲手拖加噪的时刻，看三个峰在第几步就认不出来了；再调采样步数，看少走几步要拿质量换多少。做完能回答三个问题：前向过程为什么不用学、反向每一步到底在估什么、步数砍到十分之一会坏成什么样。",
@@ -66,7 +67,15 @@ WQ.lab({
     for (let t = 0; t < this.TT; t++) { this.BETA[t] = 1e-4 + (0.02 - 1e-4) * t / (this.TT - 1); acc *= 1 - this.BETA[t]; this.ABAR[t] = acc; }
     this._ready = true;
   },
-  rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   normal(r) { const u = Math.max(r(), 1e-12), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   real(n, seed) {                                     // 真样本（标准化坐标）
     const r = this.rng(seed), out = new Float64Array(n);

@@ -4,6 +4,7 @@
 //   agent  ：给工具加上一种毛病，再一道一道打开检查，看日报的结论对不对。
 // 三种毛病都不报错，但都会让日报给出一个确信无疑的错结论。
 // 与 code/_ch17.py 是同一套数据与同一套检查。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 17.7 日报智能体：哪一道检查挡得住", "Lab 17.7 The daily-report agent: which check catches what"],
   goal: ["给取数工具加上三种真实会遇到的毛病，再一道一道打开检查，看日报的结论从错变对。做完能回答两个问题：一个不报错的工具能把结论带偏到什么程度，以及为什么单开一道检查挡不住全部。",
@@ -50,7 +51,15 @@ WQ.lab({
 
   LINES: [["一号线", "line 1"], ["二号线", "line 2"], ["三号线", "line 3"]],
   DAYS: 28, BOX: 12,
-  rng(seed) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   nrm(r) { const u = Math.max(r(), 1e-12); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); },
   expo(r, mean) { return -mean * Math.log(Math.max(r(), 1e-12)); },
   build(seed) {

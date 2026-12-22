@@ -3,6 +3,7 @@
 //   metrics ：拖不良率与阈值，看准确率、查准率、查全率怎么变，并与“全判合格”比；
 //   cost    ：拖漏检与误判的代价，看最优阈值往哪边移，以及按“准确率最高”定阈值要多花多少。
 // 与 code/_ch21.py 是同一套算法（sample_scores、confusion、metrics、cost_of）。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 21.2 不良率一变，分数就变；代价一变，阈值就得动",
           "Lab 21.2 Change the defect rate and the scores change; change the costs and the threshold must move"],
@@ -51,7 +52,15 @@ WQ.lab({
           "What do a miss and a false alarm actually cost on your line? Write both numbers down, find the optimal threshold here, and compare it with the threshold you use today. If you cannot write the two numbers down, that is the first thing to go and find out."],
 
   N: 20000,
-  rng(seed) { let x = (seed * 1103515245 + 12345) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   scores(rate, sep, views) {
     const key = [rate, sep, views].join(",");

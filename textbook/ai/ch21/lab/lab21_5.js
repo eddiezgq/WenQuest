@@ -3,6 +3,7 @@
 //   chart ：一张均值图 + 极差图，注入三种异常（均值漂移、方差变大、周期性），看各要多久才报警；
 //   both  ：把同一段数据交给“控制图”和一个简单的机器学习报警器（多变量距离），比它们各抓到什么。
 // 与 code/_ch21.py 是同一套算法（run_chart、xbar_limits、alarms）。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 21.5 控制限不是规格限，控制图不是万能的",
           "Lab 21.5 Control limits are not spec limits, and the chart is not all-seeing"],
@@ -56,7 +57,15 @@ WQ.lab({
   D2: { 2: 1.128, 3: 1.693, 4: 2.059, 5: 2.326, 6: 2.534 },
   SHIFT_AT: 70,
 
-  rng(seed) { let x = (seed * 1103515245 + 12345) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   data(kind, size, nsub, seed) {
     const key = [kind, size, nsub, seed].join(",");

@@ -5,6 +5,7 @@
 // 与 code/_ch23.py 是同一套算法（lane_obs、poly_features、true_steer、leverage 的口径）：
 // 车道线在三个前视距离上的像素横坐标当观测，噪声加在**像素**上；标签是专家方向盘角；
 // 验收口径是**难例与易例等权重**——换成按回传数据的自然分布算，结论会反。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 23.5 同一笔标注预算，花在哪一批数据上",
           "Lab 23.5 One labelling budget: which data should it buy?"],
@@ -55,7 +56,15 @@ WQ.lab({
   CX: 960, F: 1200, PITCH: 0.04, HEIGHT: 1.42,
   XS: [8, 16, 28], PIXSIGMA: 1.6,
   KE: 0.16, KPSI: 0.95, KKAPPA: 1, LOOK: 12, RATIO: 15,
-  rng(seed) { let x = (seed * 1103515245 + 12345) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   scene1(n, r, kmax, esig) {                   // 一段车道保持数据：横向偏差、航向偏差、曲率
     const e = [], psi = [], kap = [];

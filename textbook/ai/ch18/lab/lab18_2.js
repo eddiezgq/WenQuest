@@ -4,6 +4,7 @@
 //   clue  ：给 k 条正确的接触、w 条错的，看还剩多少种折法、基态还在不在。
 // 全部在浏览器里现枚举现算（链长不超过 14，二十几万条走法，瞬时出结果）。
 // 与 code/_ch18.py 是同一套算法。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 18.2 接触信息值多少", "Lab 18.2 What a contact restraint is worth"],
   goal: ["亲手把一条链的所有折法枚举一遍，再一条条加上“已知接触”，看搜索空间怎样被砍掉。做完能回答三个问题：为什么“全都试一遍”行不通、一条正确的接触值多少、一条错的接触有多贵。",
@@ -86,7 +87,15 @@ WQ.lab({
     return -this.contacts(path).filter(([i, j]) => seq[i] === "H" && seq[j] === "H").length;
   },
   minOf(a) { let m = Infinity; for (const v of a) if (v < m) m = v; return m; },
-  rng(seed) { let s = seed * 2654435761 + 12345; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
 
   build(n) {
     this._cache = this._cache || new Map();     // 每个链长只枚举一次，拖滑块不会重算

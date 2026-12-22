@@ -7,6 +7,7 @@
 // 策略族只有两个参数（触发闭合的半径 close_at，取 0 就是永不闭合；绕着工件打转的幅度 hover），
 // 每个权重下都把**累计奖励最高**的那一版挑出来——这就是“优化器会做的事”。
 // 本章硬口径：凡报成绩都分**仿真**与**真机**两列，并写明真机试了多少次。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 24.4 奖励一路上升，机器人却一次也没抓住",
           "Lab 24.4 The reward keeps climbing while the robot stops grasping altogether"],
@@ -63,7 +64,15 @@ WQ.lab({
   NEP: 20,                                // 每一版试多少回合（两列都是这个数）
   WGRID: [0, 0.1, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2, 1.6, 2.0, 2.4],
 
-  rng(seed) { let x = (seed * 1103515245 + 12345) >>> 0; return () => { x = (x * 1103515245 + 12345) >>> 0; return x / 4294967296; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(r(), 1e-9), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   fk(q, l1, l2) {
     return [l1 * Math.cos(q[0]) + l2 * Math.cos(q[0] + q[1]),

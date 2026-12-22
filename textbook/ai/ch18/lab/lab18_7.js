@@ -3,6 +3,7 @@
 //   track  ：沿着序列看自评分数与真实误差，三段（核心域、连接段、尾巴）各是什么样；
 //   decide ：定一条分数门限，看”收下的残基里有多少其实是错的”与”扔掉的里有多少本来是对的“。
 // 全部按解析式与同一个随机模型现算，瞬时出结果。与 code/_ch18.py 是同一套做法。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 18.7 读懂预测结构的可信度", "Lab 18.7 Reading the confidence of a predicted structure"],
   goal: ["拿到一个预测结构和一张逐残基的自评分数图，判断哪几段能信、能拿去做什么。做完能回答三个问题：自评 90 分以上到底意味着什么、为什么没有一条门限能做到万无一失、相关性变差时这些结论怎么变。",
@@ -48,7 +49,15 @@ WQ.lab({
           "Here the true error is known; in a real project it is not. With only the self-score in hand, how would you tell whether the correlation holds this time? Write down a check you could actually run, and say what it costs."],
 
   N_CORE: 150, N_LINK: 40, N_TAIL: 30, SMOOTH: 3,
-  rng(seed) { let s = seed * 2654435761 + 97; return () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
   gauss(r) { const u = Math.max(1e-9, r()), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); },
   part(n, r, rnd, shift) {
     const m = this.SMOOTH, raw = [];

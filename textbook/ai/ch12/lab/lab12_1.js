@@ -3,6 +3,7 @@
 //   frame：改帧长与帧移，看时间分辨率与频率分辨率此消彼长（测不准：窗短则时间准、频率糊）；
 //   mel ：改梅尔滤波器的个数，看一帧 201 个频点被归并成多少维、信息丢了多少（用重建误差衡量）。
 // 信号由程序按公式合成（与书中 _ch12.py 的办法相同），不需要麦克风，也不传任何录音。
+// 随机数用 mulberry32（第 198 轮定）。
 WQ.lab({
   title: ["实验 12.1 从波形到梅尔频谱", "Lab 12.1 From waveform to mel spectrogram"],
   goal: ["改元音、噪声、帧长、帧移与梅尔滤波器个数，看同一段语音在波形、频谱、梅尔频谱三种表示下各是什么样，数据量差多少，什么信息被丢掉了。",
@@ -50,7 +51,16 @@ WQ.lab({
 
   SR: 16000,
   VOW: [[730, 1090, 2440], [270, 2290, 3010], [300, 870, 2240], [530, 1840, 2480]],
-  rand(i) { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return 2 * (x - Math.floor(x)) - 1; },
+  rng(seed) {                                 // mulberry32
+    let a = (seed * 2654435761) >>> 0;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a) >>> 0;
+      t = (((t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0) ^ t) >>> 0;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  },
+  rand(i) { return 2 * this.rng(i)() - 1; },   // 按下标取数：同一个下标永远是同一个值
   signal(api) {
     const p = api.p, n = 2048, sr = this.SR, F = this.VOW[p.vowel];
     const x = new Float64Array(n);
