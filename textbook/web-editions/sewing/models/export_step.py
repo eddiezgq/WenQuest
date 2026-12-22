@@ -79,12 +79,12 @@ def main(out):
         "TIP_TDC": P.TIP_TDC, "phc0_deg": pc, "LK": P.LK,
         "points": {
             "upper_axis": [0, HS, 0], "lower_axis": [0, YL, 0], "hook_axis": [0, YH, 0],
-            "crank_pin": [P.XN, HS + P.RN, 0], "rod_lower_pin": [P.XN, HS + P.RN - P.LN, 0],
+            "crank_pin": [P.X_ROD, HS + P.RN, 0], "rod_lower_pin": [P.X_ROD, HS + P.RN - P.LN, 0],
             "tk_crank_pin": [P.X_TK, HS - P.LK["r"] * math.cos(q), -P.LK["r"] * math.sin(q)],
             "tk_M": [P.X_TK, HS + M[1], M[0]], "tk_Q": [P.X_TK, HS + Q[1], Q[0]], "tk_eye": [P.X_TK, HS + E[1], E[0]],
             "needle_tip": [P.XN, P.TIP_TDC, 0],
         },
-        "gear_radius_mm": {"lower": 20.7, "hook": 10.3},
+        "gear_radius_mm": {"lower": P.R_GL, "hook": P.R_GH},
         "pulley_radius_mm": 22.5,
         "parts": {k: f"{k}.step" for k in parts},
     }

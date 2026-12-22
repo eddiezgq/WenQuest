@@ -39,7 +39,10 @@ YH = -(xN(206) - 8)           # 旋梭中心（针板面以下约 21 mm）
 YL = YH - 31.0                # 下轴中心（齿轮中心距 31，2:1）
 RH = 13.5
 X_TK = -34.0                  # 挑线杆所在平面的 x
-X_ROD = XN                    # 连杆与针杆同一平面
+# 连杆在针杆右侧、错开 7 mm，由针杆连接座的横销相连（第 203 轮：原来同一平面，连杆整圈穿过针杆）
+X_ROD = XN + 7.0
+X_CR = X_ROD + 4.0            # 针杆曲柄盘左端面；上轴到此为止，不伸过针杆平面
+BAR_TOP = 50.0                # 针杆上端高出连杆下销；上止点时曲柄销下缘在 LN − 3.2 = 51.8
 # 下轴大齿轮 36 齿、旋梭小齿轮 18 齿，外啮合，中心距 YH − YL = 31（第 191 轮按齿数改准）
 Z_GL, Z_GH = 36, 18
 R_GL = 31.0 * Z_GL / (Z_GL + Z_GH)     # 20.667
@@ -130,8 +133,9 @@ def body(cut_windows=False):
     b = b - box(40, 230, 162, 202, -50, -26)
     # 挑线杆伸出的槽、针杆和压脚杆的孔
     b = b - box(X_TK - 6, X_TK + 6, 95, 185, 30, 50)
-    b = b - cyl_y(40, 62, 6, x=XN, z=0)
+    b = b - cyl_y(40, 62, 7.5, x=XN, z=0)                                # 让开针夹螺钉
     b = b - cyl_y(40, 62, 6, x=XN, z=-24)
+    b = b - cyl_x(330, 376, 7, y=HS)                                     # 立柱右壁的上轴过孔
     if cut_windows:
         b = b - box(50, 130, 162, 200, 20, 50) - box(150, 228, 162, 200, 20, 50)    # 横臂前面两个窗
         b = b - box(268, 328, 20, 140, 36, 56)                                       # 立柱前面（同步带）
@@ -210,12 +214,13 @@ def tension_unit():
 
 def bushings():
     s = None
-    for x0, x1 in ((-14, -2), (8, 20), (238, 252), (322, 336)):
+    for x0, x1 in ((8, 20), (238, 252), (322, 336)):
         c = cyl_x(x0, x1, 9, y=HS) - cyl_x(x0 - 1, x1 + 1, 6.2, y=HS)
         s = c if s is None else s + c
     for x0, x1 in ((24, 34), (240, 252)):
         s = s + (cyl_x(x0, x1, 9, y=YL) - cyl_x(x0 - 1, x1 + 1, 6.2, y=YL))
-    s = s + (cyl_y(48, 60, 6.5, x=XN, z=0) - cyl_y(47, 61, 4.4, x=XN, z=0))
+    # 针杆下轴套：坐在机头底壁上，下端扩孔，上止点时针夹（高到 y = 60）不碰
+    s = s + (cyl_y(58, 75, 9, x=XN, z=0) - cyl_y(57, 76, 4.4, x=XN, z=0) - cyl_y(57, 61, 7.5, x=XN, z=0))
     return s
 
 
@@ -225,20 +230,17 @@ def bushings():
 def upper_shaft():
     """上轴组件（局部原点在上轴轴线上、x 与世界相同；绕 x 转 φ）：轴、针杆曲柄盘与平衡块、挑线曲柄、同步带轮、手轮。
     φ = 0 时针杆曲柄销朝上（+y），挑线曲柄销朝向按第 4 章（相位 d）。"""
-    shaft = cyl_x(-30, 372, 6)
-    # 针杆曲柄：曲柄盘在针杆平面右侧，曲柄销伸到 x = XN
-    disc = cyl_x(XN + 4, XN + 13, 22)
-    cw = cyl_x(XN + 4, XN + 13, 27) - cyl_x(XN + 3, XN + 14, 12)
-    cw = cw - box(XN, XN + 20, -40, 40, -40, 0)            # 平衡块在销的对面
-    cw = cw.rotate(bd.Axis.X, 0)
-    # 平衡块：半圆环，放在 −y（销在 +y）
-    cw = cyl_x(XN + 4, XN + 13, 30) - cyl_x(XN + 3, XN + 14, 13) - box(XN, XN + 20, 0, 40, -40, 40)
-    pin = cyl_x(XN - 4, XN + 5, 3.2, y=RN)
+    shaft = cyl_x(X_CR, 372, 6)
+    # 针杆曲柄：曲柄盘在连杆右侧；平衡块是半圆环，在 −y（销在 +y）
+    disc = cyl_x(X_CR, X_CR + 9, 22)
+    cw = cyl_x(X_CR, X_CR + 9, 30) - cyl_x(X_CR - 1, X_CR + 10, 13) - box(X_ROD, X_ROD + 20, 0, 40, -40, 40)
+    # 曲柄销穿过连杆大头，在针杆上方伸到挑线曲柄盘，由它带动挑线曲柄（上轴不穿过针杆平面）
+    pin = cyl_x(X_TK + 6.5, X_CR + 1, 3.2, y=RN)
     # 挑线曲柄：在挑线杆平面 X_TK，曲柄销在 (z, y) = (−r sin(d), −r cos(d))（第 4 章）
     q = LK["d"] * DEG
     pz, py = -LK["r"] * math.sin(q), -LK["r"] * math.cos(q)
-    tk_disc = cyl_x(X_TK + 3, X_TK + 9, 26)
-    tk_pin = cyl_x(X_TK - 5, X_TK + 4, 3.0, y=py, z=pz)
+    tk_disc = cyl_x(X_TK + 6.5, X_TK + 12.5, 26)           # 让开挑线连杆（x 到 X_TK + 6）
+    tk_pin = cyl_x(X_TK - 5, X_TK + 7, 3.0, y=py, z=pz)
     pulley = cyl_x(296, 316, 22) - cyl_x(299, 313, 24.5) + cyl_x(299, 313, 21)
     wheel = cyl_x(350, 368, 40) - cyl_x(349, 369, 33) + cyl_x(352, 366, 12)
     for k in range(5):
@@ -253,17 +255,16 @@ def needle_rod():
     """针杆连杆（局部原点在上端销孔，杆沿 −y，长 LN；网页按曲柄销与下销的连线转动）。"""
     L = LN
     prof = [(-7, 0), (7, 0), (4, -L), (-4, -L)]
-    s = prism(prof, XN - 3, XN + 3)
-    s = s + cyl_x(XN - 3, XN + 3, 8) + cyl_x(XN - 3, XN + 3, 5.5, y=-L)
-    s = s - cyl_x(XN - 4, XN + 4, 3.3) - cyl_x(XN - 4, XN + 4, 2.4, y=-L)
+    s = prism(prof, X_ROD - 3, X_ROD + 3)
+    s = s + cyl_x(X_ROD - 3, X_ROD + 3, 8) + cyl_x(X_ROD - 3, X_ROD + 3, 5.5, y=-L)
+    s = s - cyl_x(X_ROD - 4, X_ROD + 4, 3.3) - cyl_x(X_ROD - 4, X_ROD + 4, 2.4, y=-L)
     return s
 
 
 def needle_bar():
-    """针杆组件（局部原点在连杆下销处，上止点时；网页沿 y 平移 −xN(φ)）：针杆、连杆销座、针夹、机针。"""
-    top = 22.0
-    bar = cyl_y(-ROD_TO_CLAMP, top + 40, 3.6, x=XN)
-    stud = box(XN - 4, XN + 4, -5, 5, -6, 6) + cyl_x(XN - 3, XN + 3, 2.4)
+    """针杆组件（局部原点在连杆下销处，上止点时；网页沿 y 平移 −xN(φ)）：针杆、连杆销座与横销、针夹、机针。"""
+    bar = cyl_y(-ROD_TO_CLAMP, BAR_TOP, 3.6, x=XN)
+    stud = box(XN - 5, X_ROD - 3.3, -5, 5, -6, 6) + cyl_x(XN, X_ROD + 3, 2.4)     # 座夹在针杆上，横销伸进连杆下孔
     clamp = cyl_y(-ROD_TO_CLAMP - 7, -ROD_TO_CLAMP + 4, 4.6, x=XN) + cyl_z(0, 7, 1.8, x=XN, y=-ROD_TO_CLAMP - 2)
     shank = cyl_y(-ROD_TO_CLAMP - 22, -ROD_TO_CLAMP - 6, 1.0, x=XN)
     blade = cyl_y(-ROD_TO_CLAMP - CLAMP_TO_TIP + 2.0, -ROD_TO_CLAMP - 21, 0.45, x=XN)

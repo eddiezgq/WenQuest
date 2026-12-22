@@ -333,7 +333,7 @@ function pick(e){const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.
   me.material=me.material.clone();me.material.emissive=new THREE.Color(0x2a5f66);picked=me;
   $('info').innerHTML=`<b>${p.code}</b>　${LANG==='en'?p.en:p.zh}<br><span class="note">${T.group[p.group]}</span>`;}
 const ANCH={body:[200,-30,86],details:[300,120,60],oil:[150,172,45],face:[-66,140,0],top:[130,214,0],rear:[130,180,-42],plate:[-40,0,30],slide:[22,0,30],bush:[260,165.5,0],panes:[90,178,42],
-  upper:[200,165.5,0],rod:[-17,140,0],nbar:[-17,60,0],presser:[-17,40,-24],tklever:[-34,165,60],tklink:[-34,130,30],tension:[-36,192,60],guide:[-58,203,52],
+  upper:[200,165.5,0],rod:[-10,140,0],nbar:[-17,60,0],presser:[-17,40,-24],tklever:[-34,165,60],tklink:[-34,130,30],tension:[-36,192,60],guide:[-58,203,52],
   lower:[150,-52,0],hook:[-10,-21,14],bcase:[-17,-21,-8],bstop:[-9,-6,0],dog:[-17,-4,8],belt:[306,60,24]};
 const tagsBox=$('tags');
 function drawTags(){tagsBox.innerHTML='';if(!$('tagsOn').checked)return;const w=cv.clientWidth,h=cv.clientHeight;

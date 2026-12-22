@@ -72,3 +72,23 @@ def test_hook_point_leads_in_the_new_direction():
     assert len(wedge) > 50
     # 绕 x 转 −α：+y 处的点往 −z 走；楔体在尖端后面，即 +z 一侧
     assert wedge[:, 2].mean() > 2.0
+
+
+def test_rod_shaft_and_needle_bar_run_in_separate_planes():
+    """第 203 轮：连杆、曲柄盘在针杆右侧，上轴不穿过针杆平面（实体转一整圈查干涉用 models/check_clash.py）。"""
+    d = _mesh()
+    xn = d["meta"]["XN"]
+    bar_r = 3.6
+    rod, up, bar, bush = (_verts(d, k) for k in ("rod", "upper", "nbar", "bush"))
+    assert rod[:, 0].min() > xn + bar_r                                    # 连杆整件在针杆右侧
+    # 上轴轴身（Ø12，在轴线上）从连杆右侧才开始；针杆上方只有偏心 15.5 的曲柄销和挑线曲柄盘
+    near_axis = np.hypot(up[:, 1], up[:, 2]) < 7.0
+    assert up[near_axis & (up[:, 0] > xn - bar_r)][:, 0].min() > rod[:, 0].max()
+    # 上止点时针杆上端（局部 y，原点在下销）低于曲柄销下缘 LN − 3.2
+    src = MODEL.read_text(encoding="utf-8")
+    ln = float(re.search(r"RN, LN = [\d.]+, ([\d.]+)", src).group(1))
+    assert bar[:, 1].max() < ln - 3.2
+    # 曲柄盘（半径 22–30）所在的 x 段里没有上轴轴套
+    disc = up[(np.hypot(up[:, 1], up[:, 2]) > 21) & (up[:, 0] > xn) & (up[:, 0] < 50)]
+    near = bush[bush[:, 1] > d["meta"]["HS"] - 12]
+    assert near[:, 0].min() > disc[:, 0].max()
