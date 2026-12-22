@@ -147,7 +147,9 @@ jobs:
   # 只在动画源文件动过时才跑：平时不占推送检查的时间。
   animations:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # 120（原 60）：手动上线会把全部 42 段都渲一遍，12-22 第一次手动上线就在 60 分钟处被切断，
+    # 什么都没上线。连同下面改成并行渲染一起放宽。
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -185,22 +187,23 @@ jobs:
           else
             read -r -a files <<< "${{ steps.changed.outputs.list }}"
           fi
-          echo "共 ${#files[@]} 段"
-          fail=0
-          for f in "${files[@]}"; do
-            [ -f "$f" ] || continue
-            if docker run --rm -u root -v "$PWD/$f:/w/scene.py:ro" -w /w wq-animator:test \
-                 sh -c 'cp /w/scene.py /tmp/scene.py && cd /tmp && PYTHONPATH=/srv timeout 420 \
-                        manim -r 1280,720 --fps 30 --disable_caching --media_dir /tmp/media \
-                        -o lesson --progress_bar none scene.py Lesson >/tmp/log 2>&1 || { tail -30 /tmp/log; exit 1; }'; then
-              echo "  ok  $f"
-            else
-              echo "::error file=$f::这一段动画渲染不出来，读者打开那一节会是空的"
-              fail=1
-            fi
-          done
-          exit $fail
-
+          echo "共 ${#files[@]} 段，并行 3 段（runner 4 核）"
+          cat > /tmp/one.sh <<'EOS'
+          #!/bin/bash
+          f="$1"
+          [ -f "$f" ] || exit 0
+          if docker run --rm -u root -v "$PWD/$f:/w/scene.py:ro" -w /w wq-animator:test \
+               sh -c 'cp /w/scene.py /tmp/scene.py && cd /tmp && PYTHONPATH=/srv timeout 420 \
+                      manim -r 1280,720 --fps 30 --disable_caching --media_dir /tmp/media \
+                      -o lesson --progress_bar none scene.py Lesson >/tmp/log 2>&1 || { tail -30 /tmp/log; exit 1; }'; then
+            echo "  ok  $f"
+          else
+            echo "::error file=$f::这一段动画渲染不出来，读者打开那一节会是空的"
+            exit 1
+          fi
+          EOS
+          chmod +x /tmp/one.sh
+          printf '%s\n' "${files[@]}" | xargs -r -P 3 -I{} /tmp/one.sh {}
   books:
     runs-on: ubuntu-24.04
     outputs:
