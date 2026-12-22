@@ -1,6 +1,6 @@
 """1.1 节的示意图。
 
-图 1.1.1：智能体与环境的交互回路：传感器得到观测，智能体函数选出动作，执行器作用于环境；性能度量在回路之外评价环境状态的序列。
+图 1.1.1：智能体与环境的交互回路：传感器得到观测，智能体映射选出动作，执行器作用于环境；性能度量在回路之外评价环境状态的序列。
 图 1.1.2：人工智能、机器学习、深度学习、大模型的包含关系，各附代表性的方法。
 """
 from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch
@@ -37,7 +37,7 @@ ax.add_patch(FancyBboxPatch((0.3, 0.7), 4.4, 3.6, boxstyle="round,pad=0.02,round
 ax.text(0.5, 4.05, T("智能体", "Agent"), fontsize=12, weight="bold", color=C["z"])
 box(ax, 1.4, 3.1, 1.6, 0.7, T("传感器", "Sensors"), "#ffffff")
 box(ax, 1.4, 1.4, 1.6, 0.7, T("执行器", "Actuators"), "#ffffff")
-box(ax, 3.5, 2.25, 1.9, 1.3, T("智能体函数\n$a_t = f(o_1,\\dots,o_t)$", "Agent function\n$a_t = f(o_1,\\dots,o_t)$"),
+box(ax, 3.5, 2.25, 1.9, 1.3, T("智能体映射\n$a_t = f(o_1,\\dots,o_t)$", "Agent map\n$a_t = f(o_1,\\dots,o_t)$"),
     "#fdf3dc", fs=10)
 arrow(ax, (2.2, 3.0), (2.6, 2.6))
 arrow(ax, (2.6, 1.9), (2.2, 1.5))

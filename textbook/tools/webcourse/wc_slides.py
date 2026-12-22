@@ -33,6 +33,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import wc_config  # noqa: E402
+import wc_motion  # noqa: E402
 
 COURSE = wc_config.course_dir()
 BOOK = COURSE.parent
@@ -380,6 +381,8 @@ def media(src: dict, ctx, h=640, white=False) -> str:
         return f'<div style="height:{h}px">{CUSTOM[src["html"]]()}</div>'
     if "fig" in src:            # 教材插图 img/<名>.webp（英文版 img/en/），内联进课件
         return f'<div class="media white" style="height:{h}px"><img src="{fig_uri(src["fig"], ctx.get("lang", "zh"))}"></div>'
+    if "motion" in src:         # 页内小动画：会动的示意图，矢量、秒开（第 206 轮，wc_motion.py）
+        return f'<div class="svgbox" style="height:{h}px">{wc_motion.render(src["motion"])}</div>'
     if "svg" in src:            # 为幻灯片新画的图（SVG 原文写在 yaml 里）
         return f'<div class="svgbox" style="height:{h}px">{src["svg"]}</div>'
     if "img" in src:
@@ -650,7 +653,7 @@ function show(i,f,send){i=Math.max(0,Math.min(slides.length-1,i));
   slides.forEach((s,k)=>{s.classList.toggle('on',k===i);if(Math.abs(k-i)>1||D.heavy.includes(k)&&k!==i)s.querySelectorAll('.live').forEach(unmount);});
   slides[i].querySelectorAll('.live').forEach(mount);
   const fs=frags(i);frag=f==null?0:(f<0?fs.length:Math.min(f,fs.length));fs.forEach((x,k)=>x.classList.toggle('on',k<frag));
-  cur=i;drawNotes();document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+  cur=i;drawNotes();replay(slides[i]);document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
   document.getElementById('pg').textContent=(i+1)+' / '+slides.length;
   if(location.hash!=='#'+(i+1))history.replaceState(null,'','#'+(i+1));
   if(send!==false)bc&&bc.postMessage({i:cur,f:frag});}
@@ -689,6 +692,10 @@ function notes(){
   np=document.createElement('div');np.id='np';
   np.innerHTML='<div class="h">讲稿 Script<span>页内讲稿（讲者窗口打不开时用）；再按 N 关掉。录屏会录进去</span></div><div class="z"></div><div class="e"></div>';
   document.body.appendChild(np);drawNotes();}
+// 页内小动画（motion）要在翻到这一页时才从头放，否则第 40 页的动画在开场就播完了（第 206 轮）
+function replay(s){if(!s)return;s.querySelectorAll('.svgbox svg').forEach(sv=>{
+  try{sv.setCurrentTime(0);}catch(e){}
+  sv.querySelectorAll('animate,animateMotion,animateTransform').forEach(a=>{try{a.beginElement();}catch(e){}});});}
 function drawNotes(){if(!np)return;const n=D.notes[cur]||['',''];
   np.querySelector('.z').textContent=n[0]||'';np.querySelector('.e').textContent=n[1]||'';}
 document.getElementById('bp').onclick=prev;document.getElementById('bn').onclick=next;document.getElementById('bs').onclick=presenter;document.getElementById('bf').onclick=full;

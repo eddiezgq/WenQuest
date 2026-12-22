@@ -1,17 +1,17 @@
-# 第 1 章 人工智能是什么 · 网页互动课件（第 205 轮）
-# 每页一个意思、最多 3 条；中文在上、英文在下。版式见 textbook/tools/webcourse/wc_slides.py 的 L_*；
-# {{exN_k.键:格式}} 由本章 code/ 的算例程序算出（与正文同一个数）；{fig: …} 是本章的插图。
-# 讲稿（notes）两用：讲者窗口的提词，以及剪辑时做中英文字幕的基准文本（第 205 轮）。
+# 第 1 章 人工智能概论 · 网页互动课件（第 206 轮新标准：50—60 页、每页一件事、多动态画面、先讲生活例子）
+# 强调用「」，不要用 markdown 的星号（版式不认，会原样显示并进字幕）。
+# {{exN_k.键:格式}} 由本章 code/ 的算例程序算出（与教材正文同一个数）。
 lesson: 1
-bilingual_figs: true        # 图上中文一行、英文一行（第 205 轮 Eddie：图里缺英文）
-code: [ex1_2, ex1_3, ex1_4, ex1_5, ex1_6]
+bilingual_figs: true        # 图上中文一行、英文一行
+code: [ex1_1, ex1_2, ex1_3, ex1_4, ex1_5, ex1_6]
 
 clips:
-  # rect 把动画自带的标题裁在画面外（封面已经有标题了），只留下网络各层和累计乘加那条进度条
+  # rect 把动画自带的标题裁在画面外（封面已经有标题了）
   infer: {page: a1_5_1, rect: [0, 155, 1600, 745], fill: true}
-  percep: {page: a1_2_1}           # 感知机一次更新的几何意义（Manim，循环）
-  lab_percep: {page: lab1_2}       # 实验 1.2 感知机
-  lab_infer: {page: lab1_5}        # 实验 1.5 一次推理的时间
+  infer_full: {page: a1_5_1}
+  percep: {page: a1_2_1}
+  lab_percep: {page: lab1_2}
+  lab_infer: {page: lab1_5}
 
 slides:
   - layout: cover
@@ -19,286 +19,534 @@ slides:
     wide: true
     kicker: ["第 1 章", "Chapter 1"]
     title: ["人工智能是什么", "What artificial intelligence is"]
-    sub: ["从一次推理，看清这门课要学什么", "One forward pass, and what this course is about"]
+    sub: ["从一个能被检验的定义，到为什么这件事非 GPU 不可", "From a definition you can test, to why this needs a GPU"]
     notes:
-      - "欢迎来上这门课。第一讲我们不急着讲模型怎么训练，先回答一个更基本的问题：人工智能到底指什么。背景上这段动画，是一张图片走过一个神经网络时，乘加运算一层一层堆起来的样子。这门课的书名叫《人工智能》，但你会发现它花了整整上半部讲算力——讲 GPU、讲 CUDA、讲显存带宽。为什么？因为这段动画里堆起来的运算量，决定了这门学科在过去十几年里能走到哪一步。这一讲结束时，你会明白这句话的分量。"
-      - "Welcome to the course. In this first lecture we are not going to rush into how models are trained. We start with a more basic question: what does artificial intelligence actually mean? The animation behind me shows the multiply-adds piling up, layer by layer, as one image passes through a neural network. The book is called Artificial Intelligence, yet you will find that its whole first half is about computing power — GPUs, CUDA, memory bandwidth. Why? Because the pile of arithmetic in this animation is what decided how far this field could go in the past fifteen years. By the end of this lecture you will see why that sentence carries weight."
+      - "欢迎来上这门课的第一讲。这一讲我们做两件事：先给人工智能一个能被检验的定义，不是新闻里那种什么都能装的说法；再顺着历史走到今天，回答一个很实际的问题——为什么这件事非得用 GPU 不可。背景这段动画是本讲后半部分要讲的：认一张图，机器到底要算多少次。"
+      - "Welcome to the first lecture. We do two things: give artificial intelligence a definition you can actually test — not the kind of word the news uses for everything — and then follow the history up to today to answer a practical question: why this particular job needs a GPU. The animation behind me is from the second half: how much arithmetic it really takes to recognise one picture."
 
   - layout: question
     tag: ["先看一个具体的问题", "A concrete problem first"]
-    title: ["认出一张图片，到底要算多少次？", "How much arithmetic does recognising one image take?"]
+    title: ["认出一张图里的猫，机器要算多少次？", "How much arithmetic does it take to see a cat in a picture?"]
     facts:
-      - ["AlexNet 认一张图，乘加 {{ex1_5.macs_M:.0f}} 百万次，约 {{ex1_5.gflop_img:.2f}} GFLOP", "AlexNet: {{ex1_5.macs_M:.0f}} million multiply-adds, about {{ex1_5.gflop_img:.2f}} GFLOP per image"]
-      - ["参数 {{ex1_5.params_M:.1f}} 百万个——这还只是 2012 年的小模型", "{{ex1_5.params_M:.1f}} million parameters — and this is a small model from 2012"]
-      - ["问题：这些运算，一台服务器 CPU 要多久？一块 GPU 又要多久？", "The question: how long does a server CPU take? And a GPU?"]
+      - ["你一眼就认出来了，用了不到一秒，而且不觉得费劲", "You did it in under a second, and it felt like nothing"]
+      - ["机器做同一件事，要做 {{ex1_5.macs_M:.0f}} 百万次乘加", "A machine doing the same thing performs {{ex1_5.macs_M:.0f}} million multiply-adds"]
+      - ["问题：这些算术谁来做？要做多久？", "The question: who does all that arithmetic, and how long does it take?"]
     notes:
-      - "先摆一个能算的问题。AlexNet 是 2012 年那个让深度学习火起来的网络，按今天的标准它很小。可是认出一张图片，它要做 {{ex1_5.macs_M:.0f}} 百万次乘加，折合约 {{ex1_5.gflop_img:.2f}} GFLOP；参数有 {{ex1_5.params_M:.1f}} 百万个。注意这是推理，不是训练——训练要把这件事重复上百万遍。我的问题很简单：这些运算交给一台服务器 CPU 要多久，交给一块 GPU 又要多久？这一讲最后我们用算出来的数回答它。"
-      - "Let us start with a problem we can actually compute. AlexNet is the network that set off the deep-learning boom in 2012, and by today's standards it is small. Yet to recognise a single image it performs {{ex1_5.macs_M:.0f}} million multiply-adds, about {{ex1_5.gflop_img:.2f}} GFLOP, with {{ex1_5.params_M:.1f}} million parameters. Note that this is inference, not training — training repeats it millions of times. My question is simple: how long does that take on a server CPU, and how long on a GPU? At the end of this lecture we answer it with numbers we have computed."
-
-  - layout: figure
-    title: ["运算集中在卷积层，参数集中在全连接层", "The arithmetic is in the convolutions, the parameters in the fully connected layers"]
-    visual: {fig: fig1_5_1}
-    caption: ["同一个网络，“算得多”的层和“存得多”的层并不是同一批", "In one network, the layers that compute most and those that store most are not the same"]
-    notes:
-      - "先看这张图，它后面会反复用到。横轴是 AlexNet 的各层，蓝柱是乘加次数，橙柱是参数个数。两件事值得记住。第一，运算几乎全集中在前面的卷积层；第二，参数几乎全集中在后面的全连接层。也就是说，“算得多”的层和“存得多”的层不是同一批。这个分裂贯穿整门课：算得多的怕算力不够，存得多的怕带宽不够，而这两样是 GPU 上两种完全不同的瓶颈。第 5 章、第 8 章还会回到这张图。"
-      - "Look at this figure first; we will come back to it many times. Along the bottom are AlexNet's layers; the blue bars are multiply-adds and the orange bars are parameter counts. Two things are worth remembering. First, almost all the arithmetic sits in the early convolutional layers. Second, almost all the parameters sit in the later fully connected layers. In other words, the layers that compute the most and the layers that store the most are not the same layers. That split runs through the whole course: compute-heavy layers fear a shortage of arithmetic, memory-heavy layers fear a shortage of bandwidth, and on a GPU those are two completely different bottlenecks. Chapters 5 and 8 return to this figure."
+      - "这门课每一讲都从一个能算出答案的问题开始。今天这个问题是：认出一张图里的猫，机器要算多少次。你一眼就认出来了，不到一秒，还不觉得累。机器做同一件事，要做 {{ex1_5.macs_M:.0f}} 百万次乘加。这一讲结束时，我们会把这个数算出来，并且告诉你谁来做、要多久。"
+      - "Every lecture in this course opens with a question we can answer by computing. Today's: how much arithmetic does it take for a machine to see a cat in a picture? You did it in under a second without effort. The machine performs {{ex1_5.macs_M:.0f}} million multiply-adds for the same job. By the end of this lecture we will have computed that number, and said who does the work and how long it takes."
 
   - layout: roadmap
     title: ["本讲路线", "The road through this lecture"]
     parts:
-      - ["什么是人工智能", "What AI is"]
-      - ["三条路线", "Three traditions"]
-      - ["历史", "History"]
-      - ["三要素", "Three ingredients"]
-      - ["为什么要 GPU", "Why a GPU"]
-      - ["CUDA 的来历", "Where CUDA came from"]
-      - ["回答开头的问题", "Back to the question"]
+      - ["人工智能是什么", "What artificial intelligence is"]
+      - ["历史上的三条路线", "Three historical routes"]
+      - ["七十年，两次寒冬", "Seventy years, two winters"]
+      - ["数据、算法、算力", "Data, algorithms, compute"]
+      - ["为什么非 GPU 不可", "Why it has to be a GPU"]
+      - ["CUDA 从哪里来", "Where CUDA came from"]
     notes:
-      - "本讲七站。先把“人工智能”这个词说清楚，包括它不包括什么；再看历史上的三条技术路线，它们现在都还活着；然后用一条年表看这门学科怎么走到今天；接着讲数据、算法、算力这三要素，重点在算力；再回到开头那个问题，算清楚为什么非 GPU 不可；最后看一眼 CUDA 是怎么来的——它不是为人工智能设计的，这一点很有意思。路上有两个虚拟实验，你们当场动手。"
-      - "Seven stops. First we pin down what the phrase artificial intelligence means, including what it does not cover. Then the three technical traditions in its history, all three of which are still alive. Then a timeline of how the field got here. Then the three ingredients — data, algorithms and computing power — with the weight on computing power. Then back to our opening question, to work out why a GPU is not optional. Finally a look at where CUDA came from, which is interesting because it was not designed for artificial intelligence at all. There are two virtual labs along the way that you will run yourselves."
+      - "六站。第一站给定义。第二站看历史上人们试过的三条路，其中一条就是今天的神经网络。第三站走一遍七十年的起落。第四站讲今天这一波靠的三样东西。第五站回答开头那个问题，顺便说清为什么非 GPU 不可。第六站讲 CUDA 的来历。中间有两段动画、两个虚拟实验，我会在页面上直接演示。"
+      - "Six stops. The first gives the definition. The second looks at the three routes people tried, one of which became today's neural networks. The third walks through seventy years of rise and fall. The fourth covers the three things today's wave rests on. The fifth answers the opening question and explains why a GPU is required. The sixth is where CUDA came from. Two animations and two virtual labs along the way, which I will run right here."
 
   - layout: section
     num: "01"
-    title: ["什么是人工智能", "What artificial intelligence is"]
+    title: ["人工智能是什么", "What artificial intelligence is"]
+    notes:
+      - "第一站：先把定义立住。定义立不住，后面全是空话。"
+      - "First stop: pin down the definition. Without it, everything after is hand-waving."
 
   - layout: figure
-    title: ["一个能被检验的定义：智能体与环境", "A definition you can test: agent and environment"]
+    title: ["先说一件不用懂技术的事：自动门", "Something with no technology in it: an automatic door"]
+    visual:
+      motion:
+        kind: flow
+        boxes: [["有人走近", "Someone approaches"], ["传感器看见", "The sensor sees"], ["决定：开", "Decide: open"], ["门开了", "The door opens"]]
+        note: ["门开了，人走进去，环境变了，传感器又看见新情况——这就是一个回路", "The door opens, the person walks in, the world changes, the sensor sees something new — a loop"]
+    notes:
+      - "先说一件完全不用懂技术的事。商场门口那扇自动门：有人走近，传感器看见，门决定开，门开了人就走进去——环境变了，传感器又看见新情况。这是一个回路。请记住这个回路的形状，因为人工智能的定义就是它，只不过把“开门”换成更难的决定。"
+      - "Start with something that has no technology in it at all. The automatic door at a shop: someone approaches, the sensor sees them, the door decides to open, the person walks through — the world has changed and the sensor sees something new. It is a loop. Remember its shape, because the definition of artificial intelligence is this loop with a harder decision in the middle."
+
+  - layout: figure
+    title: ["把自动门换成任何一个智能体", "Replace the door with any agent at all"]
     visual: {fig: fig1_1_1}
-    caption: ["观测进入智能体，智能体函数选出动作，动作改变环境，新的观测再回来", "Observations go in, the agent function picks an action, the action changes the environment, new observations come back"]
+    caption: ["环境产生观测，智能体选出动作，动作改变环境；性能度量在回路之外打分", "The environment produces observations, the agent picks an action, the action changes the environment; the performance measure scores from outside"]
     notes:
-      - "“人工智能”这个词在新闻里什么都能指，所以我们要一个能被检验的定义。这张图是本书采用的那一个：有一个环境，有一个智能体；环境产生观测，智能体根据观测选出动作，动作改变环境，然后新的观测又回来。智能体做的事，数学上就是一个函数——从观测历史映射到动作。这个定义的好处是它可检验：给定环境、给定目标，你可以量一个智能体做得多好。它的代价是，它不回答“机器有没有意识”这类问题。本书全程只用这个可检验的定义。"
-      - "In the news, artificial intelligence can mean anything, so we need a definition we can actually test. This figure shows the one the book adopts. There is an environment and there is an agent. The environment produces observations; the agent picks an action from them; the action changes the environment; and new observations come back. What the agent does is, mathematically, a function — from the history of observations to an action. The merit of this definition is that it can be tested: given an environment and a goal, you can measure how well an agent does. The price is that it says nothing about whether a machine is conscious. Throughout this book we use only this testable definition."
+      - "把自动门换成扫地机器人、换成下棋程序、换成大语言模型，图还是这张图：环境产生观测，智能体选出动作，动作改变环境。多出来的一样东西在回路之外——性能度量，它给整件事打分。地扫干净了没有、棋赢了没有、回答有没有用。"
+      - "Replace the door with a cleaning robot, a chess program, a large language model: the figure is the same. The environment produces observations, the agent picks an action, the action changes the environment. One thing sits outside the loop — the performance measure, which scores the whole business. Is the floor clean, was the game won, was the answer useful."
+
+  - layout: split
+    title: ["智能体做的事，就是一个映射", "What an agent does is a map"]
+    points:
+      - ["把“看到的一切”对应到“这一步做什么”，记作 a = f(o₁,…,o_t)", "It maps everything seen so far to what to do now: a = f(o₁,…,o_t)"]
+      - ["为什么说映射不说函数：观测可以是图像、文字、声音、传感器读数，什么格式都行", "Why map, not function: an observation can be an image, text, sound, a sensor reading — any format"]
+      - ["设计一个智能体，就是找一个好的 f。剩下的问题是：什么叫好", "Designing an agent is finding a good f. What remains is: what counts as good"]
+    visual: {tex: 'a_t = f(o_1, o_2, \dots, o_t)'}
+    notes:
+      - "这一页是本讲的骨架。智能体做的事，数学上就是一个映射：把看到的一切，对应到这一步做什么。我特意说映射不说函数——函数听起来像数对数，而这里的观测可以是图像、文字、声音、传感器读数，什么格式都行，映射这个词才装得下。经典文献里把它叫 agent function，直译是智能体函数，本书用映射。设计一个智能体，就是找一个好的 f。"
+      - "This page is the skeleton of the lecture. What an agent does is, mathematically, a map: everything seen so far is carried to what to do now. I say map rather than function deliberately — function sounds like numbers to numbers, whereas an observation here can be an image, text, sound or a sensor reading, any format at all, and only map is wide enough. The classic literature calls it the agent function; this book says map. Designing an agent is finding a good f."
 
   - layout: figure
-    title: ["四个名词的包含关系，别弄混", "Four terms, and which contains which"]
+    title: ["人工智能、机器学习、深度学习、大模型", "AI, machine learning, deep learning, large models"]
     visual: {fig: fig1_1_2}
-    caption: ["人工智能 ⊃ 机器学习 ⊃ 深度学习 ⊃ 大模型；外圈还有不学习的方法", "AI ⊃ machine learning ⊃ deep learning ⊃ large models; the outer ring also holds methods that do not learn"]
+    caption: ["一层套一层：不是同义词，也不是并列关系", "Nested, not synonyms and not siblings"]
     notes:
-      - "这四个词天天混着用，这里一次说清。人工智能最大，机器学习是它的一部分，深度学习是机器学习的一部分，大模型又是深度学习的一部分。要紧的是最外面那一圈：人工智能里有一大块不学习——搜索、规划、约束求解、专家系统，这些今天仍然在用，机器人的路径规划就是。所以“人工智能”不等于“神经网络”。你们以后听人说“这不是真正的人工智能”，先问他用的是哪一圈。"
-      - "These four words get used interchangeably every day, so let us settle them once. Artificial intelligence is the largest; machine learning is part of it; deep learning is part of machine learning; and large models are part of deep learning. What matters is the outermost ring: a large part of artificial intelligence does not learn at all — search, planning, constraint solving, expert systems. All of these are still in use today; a robot's path planner is one. So artificial intelligence is not a synonym for neural networks. When someone tells you that something is not real artificial intelligence, ask first which ring they mean."
+      - "这四个词天天混着用，其实是一层套一层。人工智能最大，包括不学习的方法，比如写死的规则、搜索、推理。机器学习是其中一类：从数据里自己找 f。深度学习是机器学习的一类：用多层神经网络表示 f。大模型又是深度学习的一类。看清这张图，以后听人说话就知道他在说哪一层。"
+      - "These four words get used interchangeably and they are actually nested. Artificial intelligence is the widest and includes methods that do not learn at all: hard-coded rules, search, reasoning. Machine learning is one part of it: find f from data. Deep learning is one part of that: represent f with a many-layered neural network. Large models are one part again. With this picture you can tell which layer someone is talking about."
+
+  - layout: split
+    title: ["什么叫“好”？度量说了算", "What counts as good? The measure decides"]
+    points:
+      - ["全放行的过滤器准确率 {{ex1_1.acc_a_pct:.0f}}%，认真判的 {{ex1_1.acc_b_pct:.1f}}%", "Pass-everything is {{ex1_1.acc_a_pct:.0f}}% accurate, really-judge {{ex1_1.acc_b_pct:.1f}}%"]
+      - ["但误删一封正常邮件代价很高时，总代价是 {{ex1_1.cost_a:.0f}} 对 {{ex1_1.cost_b:.0f}}", "If deleting a good mail is costly: {{ex1_1.cost_a:.0f}} against {{ex1_1.cost_b:.0f}}"]
+      - ["换个代价设定，好坏就对调", "Change the cost and the two swap places"]
+    visual: {tex: '\mathbb{E}[U] \to \max'}
+    notes:
+      - "“好”不是模型自己说了算，是性能度量说了算。看这个例子：一个过滤器干脆全放行，准确率 {{ex1_1.acc_a_pct:.0f}}%，听起来还行；另一个认真判，准确率 {{ex1_1.acc_b_pct:.1f}}%，明显更好。可是如果误删一封正常邮件的代价很高，总代价反过来了——{{ex1_1.cost_a:.0f}} 对 {{ex1_1.cost_b:.0f}}，那个“什么都不做”的反而划算。换一个代价设定，好坏就对调。"
+      - "Good is not decided by the model but by the performance measure. Here: one filter simply passes everything and is {{ex1_1.acc_a_pct:.0f}} per cent accurate, which sounds tolerable; another really judges and reaches {{ex1_1.acc_b_pct:.1f}}, clearly better. But if deleting a legitimate mail is expensive, the totals reverse — {{ex1_1.cost_a:.0f}} against {{ex1_1.cost_b:.0f}} — and the do-nothing filter is the cheaper one. Change the cost and good and bad swap places."
+
+  - layout: figure
+    title: ["两个过滤器的总代价", "What the two filters really cost"]
+    visual:
+      motion:
+        kind: fill
+        bars: [["全放行", "pass everything", 13.2], ["认真判", "really judge", 100]]
+        unit: "% 的代价"
+        note: ["准确率高的那个代价反而高：{{ex1_1.cost_a:.0f}} 对 {{ex1_1.cost_b:.0f}}，因为它偶尔误删正常邮件", "The more accurate one costs more — {{ex1_1.cost_a:.0f}} against {{ex1_1.cost_b:.0f}} — because it sometimes deletes a good mail"]
+    notes:
+      - "把代价画出来就一目了然。全放行那个代价 {{ex1_1.cost_a:.0f}}，认真判那个 {{ex1_1.cost_b:.0f}}，差了七倍多。准确率更高的反而更贵，因为它偶尔会误删一封正常邮件，而这件事的代价被设得很高。所以做任何一个系统之前，先问清楚：谁来打分，怎么打。"
+      - "Drawn out, it is obvious. Passing everything costs {{ex1_1.cost_a:.0f}} and really judging costs {{ex1_1.cost_b:.0f}}, over seven times more. The more accurate filter is the more expensive one, because it occasionally deletes a legitimate mail and that was priced high. So before building any system, settle who scores it and how."
 
   - layout: points
-    tag: ["边界", "The edge"]
+    tag: ["把话说清楚", "Being precise"]
     title: ["这个定义不回答什么", "What this definition does not answer"]
     points:
-      - ["不回答机器有没有意识、懂不懂——本书不讨论", "Whether a machine is conscious or understands — not discussed in this book"]
-      - ["不保证“像人”：会下棋的程序不按人的方式下棋", "It does not promise human likeness: a chess program does not play like a person"]
-      - ["能检验的只有一件事：在给定环境和目标下，它做得多好", "Only one thing is testable: how well it does, in a given environment, against a given goal"]
+      - ["它不回答“机器有没有意识”、“算不算真的理解”", "It does not say whether a machine is conscious or truly understands"]
+      - ["它只管：给定环境和目标，能不能量出这个智能体做得多好", "It only asks: given an environment and a goal, can we measure how well the agent does"]
+      - ["本课全程只用这个可检验的定义——能量的才讨论", "This course uses only that testable definition — we discuss what can be measured"]
     notes:
-      - "画边界和给定义一样重要。第一，这个定义不回答机器有没有意识、懂不懂，这些问题重要，但本书没有能检验的办法，所以不讨论。第二，它不保证“像人”：会下棋的程序下棋的方式和人完全不同，但它赢。第三，能检验的只有一件事——在给定的环境和给定的目标下，它做得多好。这句话听上去平淡，但它是本书全部评价方法的根：从第 23 章的基准测试到第 26 章的医疗阈值，全是在把“做得多好”变成一个能核对的数。"
-      - "Drawing the boundary matters as much as giving the definition. First, this definition does not answer whether a machine is conscious or understands. Those questions matter, but this book has no testable way to address them, so it leaves them alone. Second, it does not promise human likeness: a chess program plays nothing like a person, and it wins. Third, exactly one thing is testable — how well it does, in a given environment, against a given goal. That sounds flat, but it is the root of every evaluation method in this book, from the benchmarks of Chapter 23 to the medical thresholds of Chapter 26, all of which turn doing well into a number you can check."
+      - "也要把话说清楚：这个定义不回答“机器有没有意识”“算不算真的理解”这类问题。它只管一件事——给定环境和目标，能不能量出这个智能体做得多好。这不是回避，是选择：能量的才好讨论，不能量的容易变成各说各话。本课全程只用这个可检验的定义。"
+      - "Let us also be precise about the limits: this definition does not answer whether a machine is conscious or truly understands. It asks one thing — given an environment and a goal, can we measure how well the agent does. That is not evasion but a choice: what can be measured can be discussed, and what cannot tends to become people talking past each other. This course uses only the testable definition."
 
   - layout: section
     num: "02"
-    title: ["三条路线", "Three traditions"]
-
-  - layout: tiles
-    title: ["三条路线，今天都还活着", "Three traditions, all three still alive"]
-    tiles:
-      - k: ["规则", "Rules"]
-        name: ["符号主义", "Symbolic"]
-        use: ["知识写成规则，靠搜索与推理；可解释，但规则要人写、写不完", "Knowledge as rules, solved by search and inference; explainable, but a human writes them and never finishes"]
-      - k: ["参数", "Weights"]
-        name: ["连接主义", "Connectionist"]
-        hot: true
-        use: ["从数据学参数；能力强，但要数据要算力，不易解释", "Learns parameters from data; powerful, but hungry for data and compute, and hard to explain"]
-      - k: ["交互", "Acting"]
-        name: ["行为主义", "Behaviour-based"]
-        use: ["在与环境的交互中学，不先建完整世界模型；机器人走这条", "Learns by interacting, without a complete world model first; the robot's route"]
+    title: ["历史上的三条路线", "Three historical routes"]
     notes:
-      - "历史上有三条路线。符号主义主张把知识写成符号和规则，靠搜索和推理求解——它可解释，缺点是规则得人写，写不完。连接主义主张从数据里学参数，神经网络属于这一支——它能力强，缺点是要数据、要算力，而且不容易解释清楚它为什么这么判。行为主义强调在与环境的交互中学，不先建一个完整的世界模型——机器人走的就是这条路。要紧的是：这三条今天都还活着，而且常常合在一起用。大模型是连接主义的，但给它接上工具、让它一步步推理，那是符号主义的思路。"
-      - "Historically there have been three traditions. The symbolic tradition writes knowledge down as symbols and rules and solves problems by search and inference; it is explainable, but a human has to write the rules, and they are never finished. The connectionist tradition learns parameters from data, and neural networks belong to it; it is powerful, but it is hungry for data and computing power, and it is hard to explain why it decided as it did. The behaviour-based tradition learns through interaction with the environment rather than building a complete world model first; this is the route robots take. The important point is that all three are alive today and are often combined. A large model is connectionist, but giving it tools and making it reason step by step is a symbolic idea."
+      - "第二站：f 从哪里来？历史上人们试过三条很不一样的路。"
+      - "Second stop: where does f come from? People tried three very different routes."
 
   - layout: figure
-    title: ["连接主义最小的那个例子：感知机", "The smallest connectionist example: the perceptron"]
-    visual: {fig: fig1_2_1}
-    caption: ["输入加权求和，加上偏置，再取符号——今天每个神经元仍是这个结构", "Weighted sum of the inputs, plus a bias, then take the sign — every neuron today still has this shape"]
+    title: ["先说学骑自行车", "Start with learning to ride a bicycle"]
+    visual:
+      motion:
+        kind: stack
+        layers: [["把要领写成规则", "Write the rules down", "符号"], ["摔几次，自己调", "Fall a few times, adjust", "连接"], ["先站住，再学走", "Balance first", "行为"]]
     notes:
-      - "连接主义最小的例子是 1957 年的感知机。结构简单得出奇：把输入各自乘一个权重加起来，加上一个偏置，再取符号，正的判一类、负的判另一类。今天神经网络里的每一个神经元，仍然是这个结构，只是把“取符号”换成了别的激活函数，再堆很多层。它还有一条漂亮的定理：只要两类数据能用一条直线分开，感知机的学习规则一定在有限步里收敛，更新次数有个上界。下一页我们让它跑给你看。"
-      - "The smallest connectionist example is the perceptron, from 1957. Its structure is surprisingly simple: multiply each input by a weight, add them up, add a bias, then take the sign — positive is one class, negative the other. Every neuron in today's neural networks still has this shape; we only replace the sign with another activation function and stack many layers. It also comes with a beautiful theorem: as long as the two classes can be separated by a straight line, the perceptron's learning rule is guaranteed to converge in a finite number of steps, with a bound on the number of updates. On the next page we let it run."
+      - "f 从哪里来？先说个人人有体会的事：学骑自行车。第一种办法，把要领写成规则——身体前倾多少度、车把转多少。你会发现根本写不全。第二种，骑上去摔几次，身体自己学会。第三种，先学会站住不倒，再学走、再学拐弯。历史上人工智能的三条路线，正好对应这三种办法。"
+      - "Where does f come from? Start with something everyone has done: learning to ride a bicycle. First approach: write the rules down — lean this many degrees, turn the bars that much. You will find they cannot be written out fully. Second: get on, fall a few times, and let the body learn. Third: first learn to balance, then to move, then to turn. The three historical routes in artificial intelligence match those three approaches exactly."
+
+  - layout: tiles
+    title: ["三条路线", "The three routes"]
+    tiles:
+      - {k: "符号", name: ["符号主义", "Symbolic"], use: ["把知识写成规则，用逻辑推理", "Knowledge as rules, reasoning by logic"]}
+      - {k: "连接", name: ["连接主义", "Connectionist"], use: ["大量简单单元连起来，从数据里学", "Many simple units connected, learning from data"], hot: true}
+      - {k: "行为", name: ["行为主义", "Behaviourist"], use: ["智能来自身体在环境中的行动", "Intelligence comes from acting in the world"]}
+    notes:
+      - "三条路线分别叫符号主义、连接主义、行为主义。分歧在于智能的根基是什么：是对符号的操作，是大量简单单元的连接，还是身体在环境中的行动。今天占上风的是中间这条——连接主义，也就是神经网络。但另外两条没有消失，今天的系统常常把三者结合起来。接下来我们把连接主义最小的那个模型，从头推一遍。"
+      - "They are called symbolic, connectionist and behaviourist. They disagree about what intelligence rests on: manipulating symbols, connecting many simple units, or a body acting in the world. The middle one — connectionism, that is, neural networks — is ahead today. The other two did not disappear, and current systems often combine all three. Next we derive the smallest connectionist model from scratch."
+
+  - layout: figure
+    title: ["感知机：1957 年，一个神经元", "The perceptron: one neuron, 1957"]
+    visual: {fig: fig1_2_1}
+    caption: ["输入各自乘一个权重加起来，加偏置，再取符号——正的一类，负的另一类", "Multiply each input by a weight, sum, add a bias, take the sign — positive one class, negative the other"]
+    notes:
+      - "连接主义最小的例子是 1957 年的感知机，结构简单得出奇：输入各自乘一个权重加起来，加上一个偏置，再取符号，正的判一类、负的判另一类。今天神经网络里的每一个神经元，仍然是这个结构，只是把“取符号”换成别的激活函数，再堆很多层。所以把这一个弄懂，后面都好办。"
+      - "The smallest connectionist example is the perceptron of 1957, and its structure is surprisingly simple: multiply each input by a weight, sum them, add a bias, take the sign — positive is one class, negative the other. Every neuron in today's networks still has this shape; we only replace the sign with another activation and stack many layers. Understand this one and the rest follows."
+
+  - layout: figure
+    title: ["它怎么学：判错一个，就朝它转一点", "How it learns: get one wrong, turn a little towards it"]
+    visual: {video: percep}
+    caption: ["每判错一个样本，权重向量就朝这个样本转过去一点，分界线跟着转", "Each misclassified sample turns the weight vector towards it, and the boundary turns with it"]
+    notes:
+      - "这是动画 1.2.1。感知机的学习规则朴素得让人意外：拿一个样本来判，判对了什么也不做；判错了，就把权重向量朝这个样本转过去一点点。分界线跟着转。一个一个样本过，转着转着就把两类分开了。注意它和今天的梯度下降不是一回事，但精神是一样的：错了就改一点。"
+      - "This is Animation 1.2.1. The perceptron's learning rule is startlingly plain: take a sample and classify it; if it is right, do nothing; if it is wrong, turn the weight vector a little towards that sample. The boundary turns with it. Going through the samples one by one, the turning eventually separates the two classes. It is not the same as today's gradient descent, but the spirit is: when wrong, adjust a little."
+
+  - layout: figure
+    title: ["一次更新的几何意义", "What one update means geometrically"]
+    visual: {fig: fig1_2_2}
+    caption: ["判错的样本把权重向量拉向自己，分界线随之转动", "The misclassified sample pulls the weight vector towards itself and the boundary turns"]
+    notes:
+      - "把这件事画在平面上就更清楚：权重向量垂直于分界线。判错的那个样本把权重向量拉向自己，分界线就跟着转了一个角度。所以“学习”在这里有一个很直观的几何意义——不是什么神秘的东西，就是转一根向量。"
+      - "Drawn in the plane it is clearer: the weight vector is perpendicular to the boundary. The misclassified sample pulls the weight vector towards itself, and the boundary turns by that much. So learning here has a plainly geometric meaning — nothing mysterious, just turning a vector."
 
   - layout: lab
-    title: ["动手试一试：感知机学一条分界线", "Try it: the perceptron learns a boundary"]
-    shot: {page: lab1_2, selector: "#lab-1-2"}
+    title: ["动手试一试：看它一步步分开", "Try it: watch it separate, step by step"]
+    shot:
+      page: lab1_2
+      selector: "#lab-1-2"
     tasks:
-      - ["点“开始”，看分界线怎样一步步转到位", "Press Start and watch the boundary swing into place"]
-      - ["把两类数据拖得更近，看收敛要多少步", "Drag the two classes closer and see how many steps convergence takes"]
-      - ["切到“异或”那一组，看它为什么永远学不会", "Switch to the XOR set and see why it can never learn it"]
+      - ["点一步一步走，看分界线怎么转", "Step through it and watch the boundary turn"]
+      - ["把两类点拉近一点，看要多走几步", "Drag the two classes closer and see how many more steps it takes"]
+      - ["拉成分不开的样子，看它永远停不下来", "Make them inseparable and watch it never stop"]
     notes:
-      - "请打开这个实验，自己拖一拖。三件事值得你亲手试：第一，点开始，看分界线怎样一步步转到位；第二，把两类数据拖得更近——间隔越小，收敛越慢，这正好对应定理里那个上界；第三，切到异或那一组。异或是感知机的死穴：四个点，两类，没有任何一条直线能把它们分开。书里用 {{ex1_2.n}} 个样本的那组数据，感知机 {{ex1_2.epochs}} 轮就收敛了；换成异或，跑满 {{ex1_2.xor_epochs}} 轮还错 {{ex1_2.xor_errors}} 个，再跑下去也一样。这件事在 1969 年几乎把这条路线判了死刑。"
-      - "Open this lab and try it yourself. Three things are worth doing by hand. First, press Start and watch the boundary swing into place. Second, drag the two classes closer together — the smaller the margin, the slower the convergence, which is exactly what the bound in the theorem says. Third, switch to the XOR set. XOR is the perceptron's fatal weakness: four points, two classes, and no straight line can separate them. On the book's {{ex1_2.n}}-sample set the perceptron converges in {{ex1_2.epochs}} passes; on XOR it still gets {{ex1_2.xor_errors}} wrong after a full {{ex1_2.xor_epochs}} passes, and running longer changes nothing. In 1969 this nearly killed the whole tradition."
+      - "第一个实验，请你自己点。三件事。第一，一步一步走，看分界线怎么转过来。第二，把两类点拉近，看步数怎么涨——这和下一页的定理对得上。第三件最有意思：把两类点拉成分不开的样子，你会看到它永远停不下来，一直转。感知机只对“能用一条直线分开”的数据有保证。"
+      - "The first lab; please click through it yourself. Three things. First, step through and watch the boundary turn. Second, drag the two classes closer and watch the step count rise — it matches the theorem on the next page. Third, the interesting one: make the classes inseparable and watch it never stop, turning forever. The perceptron only has a guarantee when a straight line can separate the data."
 
   - layout: bignum
-    title: ["两个数，一个定理，一个死穴", "Two numbers: a theorem and a dead end"]
+    title: ["它有一条漂亮的保证", "It comes with a clean guarantee"]
     nums:
-      - n: "{{ex1_2.epochs}}"
-        n_en: "passes to converge"
-        label: ["线性可分那组：{{ex1_2.n}} 个样本，{{ex1_2.epochs}} 轮收敛", "Separable set: {{ex1_2.n}} samples, converged in {{ex1_2.epochs}} passes"]
       - n: "{{ex1_2.bound:.0f}}"
-        n_en: "theoretical bound"
-        label: ["定理给的更新次数上界（R/γ）²，实际远小于它", "The theorem's bound on updates, (R/γ)²; the real count is far below it"]
-      - n: "{{ex1_2.xor_errors}}"
-        n_en: "still wrong on XOR"
-        label: ["异或：跑满 {{ex1_2.xor_epochs}} 轮，仍错 {{ex1_2.xor_errors}} 个", "XOR: {{ex1_2.xor_errors}} still wrong after {{ex1_2.xor_epochs}} passes"]
-    foot:
-      ["定理只保证“线性可分就一定收敛”，没保证“什么都学得会”——这一条今天依然成立", "The theorem guarantees convergence only if the data are linearly separable; it never promised it could learn anything — still true today"]
+        n_en: "updates at most"
+        label: ["两类能用直线分开时，更新次数不超过 (R/γ)²——这里是 {{ex1_2.bound:.0f}} 次", "If a line separates them, the updates are at most (R/γ)² — here {{ex1_2.bound:.0f}}"]
+      - n: "{{ex1_2.epochs}}"
+        n_en: "passes needed"
+        label: ["实际只走了 {{ex1_2.epochs}} 遍数据就收敛，比上界小得多", "In practice it converged in {{ex1_2.epochs}} passes, far below the bound"]
+      - n: "{{ex1_2.xor_updates}}"
+        n_en: "and still wrong"
+        label: ["换成异或那四个点，走了 {{ex1_2.xor_updates}} 次更新还是错 {{ex1_2.xor_errors}} 个——直线分不开", "On the four XOR points, {{ex1_2.xor_updates}} updates still leave {{ex1_2.xor_errors}} wrong — no line can do it"]
+    foot: ["上界只和“点离分界线多远”有关：挨得越近，要转的次数越多", "The bound depends only on how far the points sit from the boundary: closer means more turning"]
     notes:
-      - "把刚才实验里的数摆出来。线性可分那组 {{ex1_2.n}} 个样本，{{ex1_2.epochs}} 轮就收敛了；定理给的上界是 {{ex1_2.bound:.0f}} 次更新，实际用的远比它少——上界是最坏情况，不是预测。异或那组跑满 {{ex1_2.xor_epochs}} 轮仍错 {{ex1_2.xor_errors}} 个。请注意这条教训的形状，它在整门课里会反复出现：定理保证的是一个条件下的结论，不是一个无条件的承诺。感知机收敛定理从没说它什么都学得会，是后来的人读漏了条件。"
-      - "Here are the numbers from the lab. On the separable set of {{ex1_2.n}} samples it converged in {{ex1_2.epochs}} passes. The theorem's bound is {{ex1_2.bound:.0f}} updates, far above what was actually needed — a bound is a worst case, not a prediction. On XOR it still had {{ex1_2.xor_errors}} wrong after {{ex1_2.xor_epochs}} passes. Notice the shape of this lesson, because it recurs throughout the course: a theorem guarantees a conclusion under a condition; it is not an unconditional promise. The perceptron convergence theorem never claimed the thing could learn anything — later readers simply dropped the condition."
+      - "感知机有一条漂亮的定理：只要两类数据能用一条直线分开，更新次数一定有上界，这里算出来是 {{ex1_2.bound:.0f}} 次。实际只走了 {{ex1_2.epochs}} 遍数据就收敛，比上界宽松得多。第三个数是它的命门：异或那四个点，走了 {{ex1_2.xor_updates}} 次更新还是错 {{ex1_2.xor_errors}} 个，因为一条直线永远分不开它们。"
+      - "The perceptron has a clean theorem: if a straight line separates the two classes, the number of updates is bounded, here {{ex1_2.bound:.0f}}. In practice it converged in {{ex1_2.epochs}} passes, far inside the bound. The third number is its weakness: on the four XOR points, {{ex1_2.xor_updates}} updates still leave {{ex1_2.xor_errors}} misclassified, because no straight line can separate them."
+
+  - layout: figure
+    title: ["那个要了它命的例子", "The example that finished it"]
+    visual: {fig: fig1_2_3}
+    caption: ["左：零件检验，直线能分开；右：异或的四个点，任何直线都分不开", "Left: parts inspection, a line separates them; right: the four XOR points, no line can"]
+    notes:
+      - "左边是能分开的情形，右边就是那四个点。1969 年，明斯基和派普特把这件事写成书，结论是单层感知机连异或都做不了。这本书影响极大，连接主义的经费随之断掉，第一次寒冬来了。有意思的是：多加一层就能解决，当时的人并非不知道，只是没有办法训练多层网络——那要等到反向传播。"
+      - "The left is the separable case; the right is those four points. In 1969 Minsky and Papert wrote this up, concluding that a single-layer perceptron cannot even do exclusive-or. The book was hugely influential, funding for connectionism dried up, and the first winter arrived. The interesting part: one more layer solves it, and people knew that — they simply had no way to train a multilayer network. That waited for backpropagation."
 
   - layout: section
     num: "03"
-    title: ["历史：从一次会议到大模型", "History: from one meeting to large models"]
+    title: ["七十年，两次寒冬", "Seventy years, two winters"]
+    notes:
+      - "第三站：走一遍这七十年。看热闹也看门道——看它为什么热、为什么冷。"
+      - "Third stop: seventy years at a glance — why it heated up, and why it went cold."
 
   - layout: figure
-    title: ["七十年，三起两落", "Seventy years, three rises and two winters"]
+    title: ["一条时间线，四条线索", "One timeline, four threads"]
     visual: {fig: fig1_3_1}
-    caption: ["按三条路线与里程碑排开的年表（1943—2024）", "A timeline of the three traditions and the milestones, 1943–2024"]
+    caption: ["1943—2024，灰底的两段是两次低谷", "1943 to 2024; the two grey bands are the winters"]
     notes:
-      - "这张年表上有 {{ex1_3.n_events}} 个事件，按三条路线分行排开。你不需要背它，只要看出形状：三起两落。1956 年达特茅斯会议起名字，六十年代热，七十年代冷；八十年代专家系统热，九十年代又冷；2012 年起到今天是第三次热。从达特茅斯到 AlexNet，中间隔了 {{ex1_3.gap_dartmouth_alexnet}} 年。两次寒冬的原因很像：承诺跑在能力前面，钱跟着承诺来，兑现不了就撤。这件事值得今天的人想一想。"
-      - "This timeline carries {{ex1_3.n_events}} events, laid out in rows by tradition. You do not need to memorise it; just see the shape — three rises and two winters. The Dartmouth meeting named the field in 1956; the sixties were hot and the seventies cold. Expert systems were hot in the eighties and cold again in the nineties. The third rise runs from 2012 to today. From Dartmouth to AlexNet is {{ex1_3.gap_dartmouth_alexnet}} years. The two winters had similar causes: promises ran ahead of capability, money followed the promises, and when they were not met the money left. That is worth thinking about today."
+      - "这是本章的时间线，从 1943 年第一个神经元模型到今天，按四条线索着色。灰底那两段是两次寒冬。看这张图最该注意的不是哪一年出了什么，而是节奏：每一次高潮都伴随过度承诺，每一次寒冬都是承诺兑现不了。这个规律今天仍然适用——包括现在这一波。"
+      - "This is the chapter's timeline, from the first neuron model in 1943 to today, coloured by four threads. The two grey bands are the winters. What to notice is not which year produced what, but the rhythm: every peak came with overpromising, and every winter came when the promises could not be kept. The pattern still applies — including to the current wave."
+
+  - layout: bignum
+    title: ["三个间隔，说明这件事有多慢", "Three gaps, and how slow this really was"]
+    nums:
+      - n: "{{ex1_3.gap_dartmouth_alexnet}}"
+        n_en: "years"
+        label: ["从达特茅斯会议提出“人工智能”到 AlexNet", "From the Dartmouth workshop naming the field to AlexNet"]
+      - n: "{{ex1_3.gap_perceptron_alexnet}}"
+        n_en: "years"
+        label: ["从感知机到 AlexNet——同一个想法，等了半个世纪", "From the perceptron to AlexNet: the same idea, half a century later"]
+      - n: "{{ex1_3.gap_bp_alexnet}}"
+        n_en: "years"
+        label: ["从反向传播被普及到 AlexNet——方法早就有了", "From backpropagation becoming known to AlexNet: the method was already there"]
+    foot: ["方法不是突然冒出来的；是别的东西终于跟上了", "The methods did not appear suddenly; something else finally caught up"]
+    notes:
+      - "三个间隔。从达特茅斯会议第一次提出“人工智能”这个词，到 AlexNet，隔了 {{ex1_3.gap_dartmouth_alexnet}} 年。从感知机到 AlexNet，{{ex1_3.gap_perceptron_alexnet}} 年。从反向传播被普及到 AlexNet，{{ex1_3.gap_bp_alexnet}} 年。请注意最后这个数：方法早就有了，等了二十六年。等什么？这就是第四站要回答的。"
+      - "Three gaps. From the Dartmouth workshop that coined the term to AlexNet: {{ex1_3.gap_dartmouth_alexnet}} years. From the perceptron to AlexNet: {{ex1_3.gap_perceptron_alexnet}}. From backpropagation becoming widely known to AlexNet: {{ex1_3.gap_bp_alexnet}}. Note that last one: the method existed and waited twenty-six years. Waited for what? That is the fourth stop."
 
   - layout: figure
-    title: ["2012 年发生了什么：一张图上的断点", "What happened in 2012: a break in one curve"]
-    visual: {fig: fig1_3_2}
-    caption: ["ImageNet 历年冠军的前五错误率；{{ex1_3.first_below_human}} 年首次低于人的 {{ex1_3.human}}%", "Top-five error of the ImageNet winners; {{ex1_3.first_below_human}} was the first year below the human {{ex1_3.human}}%"]
+    title: ["2012 年发生了什么", "What happened in 2012"]
+    visual:
+      motion:
+        kind: plot
+        pts: [[2010, 28.2], [2011, 25.8], [2012, 15.3], [2013, 11.7], [2014, 6.7], [2015, 3.57]]
+        xlab: ["年份", "Year"]
+        ylab: ["前五错误率 %", "Top-5 error %"]
+        mark: [2012, 15.3, "AlexNet：一年掉 {{ex1_3.rel_vs_2011_pct:.0f}}%", "AlexNet: {{ex1_3.rel_vs_2011_pct:.0f}}% in one year"]
     notes:
-      - "如果只看一张图来理解 2012，就看这张。纵轴是 ImageNet 竞赛冠军的前五错误率。2011 年是 {{ex1_3.e2011}}%，2012 年 AlexNet 把它压到 {{ex1_3.e2012}}%——一年降了十个百分点，而前几年每年才降一点点。这个断点就是深度学习起飞的那一刻。再往后看：到 {{ex1_3.first_below_human}} 年，机器第一次低于人的 {{ex1_3.human}}%。但请记住一件事，这门课后面会反复强调：这条曲线量的是这个竞赛的这个指标，不是“看图这件事”。第 23 章会告诉你，这两者差得有多远。"
-      - "If you look at only one figure to understand 2012, look at this one. The vertical axis is the top-five error of the ImageNet winners. In 2011 it was {{ex1_3.e2011}} per cent; in 2012 AlexNet pushed it to {{ex1_3.e2012}} — ten points in a single year, where the previous years had moved by a little at a time. That break is the moment deep learning took off. Look further along: by {{ex1_3.first_below_human}} the machine first went below the human {{ex1_3.human}} per cent. But remember one thing that this course will keep insisting on: this curve measures one metric in one competition, not the act of seeing. Chapter 23 will show you how far apart those two are."
+      - "这条线就是 2012 年的分水岭。2010 到 2011 年，错误率从 {{ex1_3.e2010}}% 降到 {{ex1_3.e2011}}%，一年降 {{ex1_3.rel_10_11_pct:.1f}}%，是正常的进步速度。2012 年 AlexNet 一下降到 {{ex1_3.e2012}}%，比上一年降了 {{ex1_3.rel_vs_2011_pct:.0f}}%，比当年第二名低 {{ex1_3.rel_vs_second_pct:.0f}}%。这种幅度在一个成熟的竞赛里是不正常的，所有人都注意到了。"
+      - "This line is the 2012 watershed. From 2010 to 2011 the error fell from {{ex1_3.e2010}} to {{ex1_3.e2011}} per cent, {{ex1_3.rel_10_11_pct:.1f}} per cent in a year — a normal rate of progress. In 2012 AlexNet dropped it to {{ex1_3.e2012}}, {{ex1_3.rel_vs_2011_pct:.0f}} per cent below the previous year and {{ex1_3.rel_vs_second_pct:.0f}} below that year's runner-up. A jump of that size in a mature competition is not normal, and everyone noticed."
+
+  - layout: figure
+    title: ["三年后，机器超过了人", "Three years later, machines passed people"]
+    visual: {fig: fig1_3_2}
+    caption: ["{{ex1_3.first_below_human}} 年错误率 {{ex1_3.e2015}}%，低于人类水平 {{ex1_3.human}}%；三年里降到 {{ex1_3.factor:.1f}} 分之一", "In {{ex1_3.first_below_human}} the error reached {{ex1_3.e2015}}%, below the human {{ex1_3.human}}%; a factor of {{ex1_3.factor:.1f}} in three years"]
+    notes:
+      - "接着的三年更快。{{ex1_3.first_below_human}} 年错误率降到 {{ex1_3.e2015}}%，第一次低于人类水平的 {{ex1_3.human}}%。从 2012 到 2015，错误率降到原来的 {{ex1_3.factor:.1f}} 分之一，年均下降 {{ex1_3.annual_pct:.0f}}%。要说清楚：这是在这一个特定任务上超过人，不是全面超过人。但它足以让所有人改变押注的方向。"
+      - "The next three years were faster still. By {{ex1_3.first_below_human}} the error reached {{ex1_3.e2015}} per cent, below the human level of {{ex1_3.human}} for the first time. From 2012 to 2015 it fell by a factor of {{ex1_3.factor:.1f}}, about {{ex1_3.annual_pct:.0f}} per cent a year. To be precise: that is surpassing people on one specific task, not in general. But it was enough to change where everyone placed their bets."
 
   - layout: section
     num: "04"
-    title: ["数据、算法、算力", "Data, algorithms, computing power"]
+    title: ["数据、算法、算力", "Data, algorithms, compute"]
+    notes:
+      - "第四站：等了二十六年，到底在等什么。"
+      - "Fourth stop: what those twenty-six years were waiting for."
 
   - layout: figure
-    title: ["三要素：缺一个都不行", "Three ingredients: you cannot drop one"]
-    visual: {fig: fig1_4_1}
-    caption: ["三者各自提供什么，又怎样共同决定模型的能力", "What each one supplies, and how together they set what a model can do"]
+    title: ["盖楼要三样：图纸、材料、工人", "Building needs three things: drawings, materials, workers"]
+    visual:
+      motion:
+        kind: flow
+        boxes: [["图纸 算法", "Drawings / algorithms"], ["材料 数据", "Materials / data"], ["工人 算力", "Workers / compute"], ["房子 模型", "The house / the model"]]
+        note: ["三样缺一样，楼就盖不起来——而 1986 年只有图纸", "Missing any one and nothing gets built — and in 1986 there were only drawings"]
     notes:
-      - "为什么偏偏是 2012 年？三件东西同时到位了。数据：ImageNet 提供了上百万张标注图片，这在十年前没有。算法：卷积网络、ReLU、Dropout 这些想法都已经有了。算力：两块消费级显卡，能在几天里把这个网络训完。三者缺一不可——同样的算法在 1998 年就有了，缺的是另外两样。这门课的上半部讲算力，但请记住它只是三分之一；第 17 章讲数据，第 2 到 4 章讲算法。"
-      - "Why 2012 in particular? Three things arrived at once. Data: ImageNet supplied over a million labelled images, which did not exist ten years earlier. Algorithms: convolutional networks, ReLU and dropout were all already on the table. Computing power: two consumer graphics cards could train the network in a few days. You cannot drop any one of them — the same algorithm existed in 1998, and what was missing was the other two. The first half of this course is about computing power, but remember it is only one third of the story; Chapter 17 is about data and Chapters 2 to 4 about algorithms."
+      - "打个比方：盖楼要三样东西，图纸、材料、工人。少哪一样都盖不起来。人工智能也是三样：算法是图纸，数据是材料，算力是工人。1986 年反向传播普及的时候，图纸已经画好了，可是材料和工人都不够。等到 2012 年，三样终于凑齐。"
+      - "An analogy: building needs drawings, materials and workers, and missing any one means nothing gets built. Artificial intelligence needs three too: algorithms are the drawings, data the materials, compute the workers. When backpropagation spread in 1986 the drawings were ready, but there were neither materials nor workers. By 2012 all three had arrived."
+
+  - layout: figure
+    title: ["三样各自提供什么", "What each of the three provides"]
+    visual: {fig: fig1_4_1}
+    caption: ["数据给出“要学什么”，算法给出“怎么表示和怎么学”，算力决定“能学多大”", "Data says what to learn, algorithms say how to represent and how to learn, compute decides how big"]
+    notes:
+      - "说得更准一点。数据给出“要学什么”——ImageNet 有一百多万张标好的图，这在 1986 年不可想象。算法给出“怎么表示、怎么学”——多层网络加反向传播。算力决定“能学多大”——有多少次运算可以花。这一讲剩下的部分都在讲第三样，因为它是这门课的主题。"
+      - "More precisely. Data says what to learn — ImageNet has over a million labelled images, unimaginable in 1986. Algorithms say how to represent and how to learn — many layers plus backpropagation. Compute decides how big — how much arithmetic you can afford to spend. The rest of this lecture is about the third, because it is this course's subject."
 
   - layout: split
-    title: ["训练要多少算力：一个够用的估算", "How much computing a training run takes: an estimate that is good enough"]
+    title: ["训练要花多少算力，一个公式就能估", "One formula estimates the compute a training run costs"]
     points:
-      - ["N 是参数量，D 是训练词元数；6 来自前向约 2 次、反向约 4 次", "N is the parameter count, D the training tokens; the 6 is about 2 operations forward and 4 back"]
-      - ["拿 GPT-3 验：与论文公布的训练算力差 {{ex1_4.err_gpt3_pct:.1f}}%", "Checked against GPT-3: within {{ex1_4.err_gpt3_pct:.1f}}% of the compute the paper reports"]
-      - ["算 Llama 3 405B：按论文的卡数与利用率要 {{ex1_4.T_llama_days:.0f}} 天", "Llama 3 405B: {{ex1_4.T_llama_days:.0f}} days at the paper's card count and utilisation"]
-    visual:
-      tex: "C \\approx 6ND"
-  - layout: bignum
-    title: ["算力增长得比摩尔定律快得多", "Computing for training has grown far faster than Moore's law"]
-    nums:
-      - n: "{{ex1_4.ten_dl:,.0f}}×"
-        n_en: "in ten years"
-        label: ["按每年 {{ex1_4.f_dl:.0f}} 倍算，十年的倍数", "Ten years at {{ex1_4.f_dl:.0f}}× a year"]
-      - n: "{{ex1_4.ten_moore:.0f}}×"
-        n_en: "Moore's law"
-        label: ["两年翻一番，十年只有 {{ex1_4.ten_moore:.0f}} 倍", "Doubling every two years gives only {{ex1_4.ten_moore:.0f}}× in ten"]
-      - n: "{{ex1_4.tpp_llama:.0f}}"
-        n_en: "tokens per parameter"
-        label: ["Llama 3 每个参数配 {{ex1_4.tpp_llama:.0f}} 个词元，GPT-3 只有 {{ex1_4.tpp_gpt3:.1f}}", "Llama 3 trains on {{ex1_4.tpp_llama:.0f}} tokens per parameter; GPT-3 only {{ex1_4.tpp_gpt3:.1f}}"]
-    foot:
-      ["这种倍数不可能一直走下去——第 32 章专门算这笔账", "Such multiples cannot continue indefinitely — Chapter 32 works through that account"]
+      - ["C ≈ 6ND：参数量 N 乘词元数 D 再乘 6", "C ≈ 6ND: parameters times tokens times six"]
+      - ["拿 GPT-3 验证：公式给 {{ex1_4.C_gpt3_e}}，论文报告的值差 {{ex1_4.err_gpt3_pct:.1f}}%", "Checked on GPT-3: the formula gives {{ex1_4.C_gpt3_e}}, within {{ex1_4.err_gpt3_pct:.1f}}% of the paper"]
+      - ["那个 6 不是凑的：前向约 2、反向约 4，第 2 讲会数给你看", "The six is not fudged: about two forward and four backward, counted in lecture two"]
+    visual: {tex: 'C \approx 6ND'}
     notes:
-      - "把两条增长放在一起看。训练算力按每年约 {{ex1_4.f_dl:.0f}} 倍增长，十年就是 {{ex1_4.ten_dl:,.0f}} 倍；摩尔定律两年翻一番，十年只有 {{ex1_4.ten_moore:.0f}} 倍。差了四个数量级——多出来的部分，靠的是堆卡、靠专用硬件、靠更会用硬件的算法，这门课上半部讲的就是这些。第三个数也值得看：Llama 3 每个参数配了 {{ex1_4.tpp_llama:.0f}} 个训练词元，而 GPT-3 只有 {{ex1_4.tpp_gpt3:.1f}} 个——同样叫“大模型”，配方差得很远。最后提醒一句：这种倍数不可能一直走下去，第 32 章会用真实年表算这笔账，而且算出来的结论可能和你想的不一样。"
-      - "Put the two growth rates side by side. Training compute has grown at roughly {{ex1_4.f_dl:.0f}}× a year, which is {{ex1_4.ten_dl:,.0f}}× over ten years. Moore's law, doubling every two years, gives only {{ex1_4.ten_moore:.0f}}× in the same period. That is four orders of magnitude of difference, and the excess comes from piling up cards, from specialised hardware, and from algorithms that use the hardware better — which is what the first half of this course is about. The third number is worth a look too: Llama 3 was trained on {{ex1_4.tpp_llama:.0f}} tokens per parameter, GPT-3 on only {{ex1_4.tpp_gpt3:.1f}}. Both are called large models, yet the recipes differ enormously. One warning: such multiples cannot continue forever. Chapter 32 works through that account on a real timeline, and the conclusion may not be the one you expect."
+      - "有一个好用的估算公式：训练一个模型要花的运算次数，大约等于参数量乘以训练词元数再乘以 6。拿 GPT-3 验一下：公式给 {{ex1_4.C_gpt3_e}} 次浮点运算，和论文报告的值只差 {{ex1_4.err_gpt3_pct:.1f}}%。换 LLaMA 3 也只差 {{ex1_4.err_llama_pct:.2f}}%。那个 6 不是凑出来的，第 2 讲我们会把它数出来。"
+      - "There is a handy estimate: the arithmetic a training run costs is about the parameter count times the number of training tokens times six. Check it on GPT-3: the formula gives {{ex1_4.C_gpt3_e}} floating-point operations, within {{ex1_4.err_gpt3_pct:.1f}} per cent of the paper. On LLaMA 3 it is within {{ex1_4.err_llama_pct:.2f}}. The six is not fudged; lecture two counts it out."
+
+  - layout: figure
+    title: ["一张卡 {{ex1_4.T1_years:.0f}} 年，一千张卡 {{ex1_4.T_1024_days:.0f}} 天", "{{ex1_4.T1_years:.0f}} years on one card, {{ex1_4.T_1024_days:.0f}} days on a thousand"]
+    visual:
+      motion:
+        kind: race
+        items: [["{{ex1_4.n_a:,}} 张 A100", "{{ex1_4.n_a:,}} A100s", 28.5], ["1 张 A100", "one A100", 365]]
+        unit: " 天 days"
+        note: ["{{ex1_4.T1_years:.0f}} 年画不下，这里只画一年——并行不是锦上添花，是唯一的办法", "{{ex1_4.T1_years:.0f}} years will not fit; one year is drawn. Parallelism is not a bonus, it is the only way"]
+    notes:
+      - "把这个算力换成时间。训练 GPT-3 这么多运算，用一张 A100、按 {{ex1_4.u_pct:.0f}}% 的利用率算，要 {{ex1_4.T1_years:.0f}} 年——没人等得起。用 {{ex1_4.n_a:,}} 张卡，{{ex1_4.T_1024_days:.0f}} 天。所以在这个领域，并行不是锦上添花，是唯一能把事情做成的办法。这也是这门课为什么整本上篇都在讲并行。"
+      - "Turn that compute into time. GPT-3's arithmetic on a single A100 at {{ex1_4.u_pct:.0f}} per cent utilisation takes {{ex1_4.T1_years:.0f}} years — nobody can wait. On {{ex1_4.n_a:,}} cards it is {{ex1_4.T_1024_days:.0f}} days. In this field parallelism is not a bonus; it is the only way the job gets done at all. It is also why the whole first part of this course is about parallelism."
+
+  - layout: figure
+    title: ["算力的增长，比摩尔定律快得多", "Compute grew far faster than Moore's law"]
+    visual: {fig: fig1_4_2}
+    caption: ["摩尔定律每年约 {{ex1_4.f_moore:.2f}} 倍；这十几年训练算力每年约 {{ex1_4.f_dl}} 倍——十年差 {{ex1_4.ten_dl:,.0f}} 倍对 {{ex1_4.ten_moore:.0f}} 倍", "Moore's law is about {{ex1_4.f_moore:.2f}}× a year; training compute has been about {{ex1_4.f_dl}}× — over a decade, {{ex1_4.ten_dl:,.0f}}× against {{ex1_4.ten_moore:.0f}}×"]
+    notes:
+      - "这张图是对数坐标，所以直线代表指数增长。摩尔定律每年约 {{ex1_4.f_moore:.2f}} 倍，十年 {{ex1_4.ten_moore:.0f}} 倍。而这十几年训练算力每年约 {{ex1_4.f_dl}} 倍，十年 {{ex1_4.ten_dl:,.0f}} 倍。差了三万倍。请记住：多出来的那部分不是芯片变快了，是人们用了更多的芯片、更长的时间、更多的钱。"
+      - "This is a log scale, so a straight line means exponential growth. Moore's law is about {{ex1_4.f_moore:.2f}} times a year, {{ex1_4.ten_moore:.0f}} over a decade. Training compute has run at about {{ex1_4.f_dl}} times a year, {{ex1_4.ten_dl:,.0f}} over a decade — thirty thousand times more. Remember where the excess comes from: not from faster chips, but from using more chips, for longer, at greater cost."
+
+  - layout: figure
+    title: ["从 AlexNet 到今天，算力涨了多少", "How much the compute grew from AlexNet to now"]
+    visual:
+      motion:
+        kind: fill
+        bars: [["AlexNet 2012", "AlexNet 2012", 0.0001], ["GPT-3 2020", "GPT-3 2020", 0.4], ["LLaMA 3 2024", "LLaMA 3 2024", 100]]
+        unit: "%"
+        note: ["按 LLaMA 3 为 100% 画：AlexNet 那一条根本看不见，差 {{ex1_4.ratio_llama_alex_e}} 倍", "Drawn with LLaMA 3 as 100%: the AlexNet bar is invisible — a factor of {{ex1_4.ratio_llama_alex_e}}"]
+    notes:
+      - "换个画法你更有体会。以 LLaMA 3 的训练算力为满格，GPT-3 只有百分之零点四，AlexNet 那一条根本画不出来——它和 LLaMA 3 差 {{ex1_4.ratio_llama_alex_e}} 倍，和 GPT-3 差 {{ex1_4.ratio_gpt3_alex_e}} 倍。十二年，这就是这个领域的尺度变化。"
+      - "Drawn another way it lands harder. Take LLaMA 3's training compute as full scale: GPT-3 is four tenths of one per cent and the AlexNet bar cannot be drawn at all — it is {{ex1_4.ratio_llama_alex_e}} times smaller than LLaMA 3 and {{ex1_4.ratio_gpt3_alex_e}} times smaller than GPT-3. Twelve years; that is the change of scale in this field."
+
+  - layout: points
+    tag: ["小心", "A caution"]
+    title: ["三样缺一不可，但不是越多越好", "All three are needed, and more is not always better"]
+    points:
+      - ["算力堆上去，数据跟不上，模型也学不好——第 32 章会算这笔账", "Pile on compute without data and the model still will not learn — Chapter 32 does this accounting"]
+      - ["这一波的增速不可能一直持续：电、芯片、钱都有上限", "The current growth rate cannot continue: power, chips and money all have ceilings"]
+      - ["所以把现有算力用好，比买更多卡更要紧——这是本课的立场", "So using the compute you have matters more than buying more — that is this course's position"]
+    notes:
+      - "也要泼一点冷水。第一，三样是互相制约的，光堆算力、数据跟不上，模型照样学不好，这笔账第 32 章会算。第二，这一波的增速不可能一直持续下去，电、芯片、钱都有上限。第三，所以本课的立场是：把手上这块卡用好，比再买一块更要紧。接下来五站就是教这件事。"
+      - "A dose of cold water too. First, the three constrain each other: pile on compute without the data and the model still will not learn — Chapter 32 does that accounting. Second, the current growth rate cannot continue; power, chips and money all have ceilings. Third, therefore this course's position: using the card you have well matters more than buying another. The next five stops teach exactly that."
 
   - layout: section
     num: "05"
-    title: ["为什么非 GPU 不可", "Why a GPU is not optional"]
+    title: ["为什么非 GPU 不可", "Why it has to be a GPU"]
+    notes:
+      - "第五站，回到开头那个问题。"
+      - "Fifth stop: back to the opening question."
+
+  - layout: figure
+    title: ["一个博士，还是一百个小学生", "One professor, or a hundred schoolchildren"]
+    visual:
+      motion:
+        kind: stack
+        layers: [["一个博士：一道难题做得又快又好", "One professor: one hard problem, fast and well", "CPU"], ["一百个小学生：一百道加法同时做", "A hundred children: a hundred sums at once", "GPU"]]
+    notes:
+      - "先打个比方。有一个博士和一百个小学生。给一道很难的题，博士快得多。可要是给一万道两位数加法，一百个小学生同时做，博士拍马也赶不上。CPU 是那个博士，GPU 是那一百个小学生。接下来我们看，认一张图到底是哪种活。"
+      - "An analogy first. You have one professor and a hundred schoolchildren. Give them one hard problem and the professor is far faster. Give them ten thousand two-digit additions and the hundred children, working at once, leave the professor far behind. A CPU is the professor; a GPU is the hundred children. Next we see which kind of job recognising a picture is."
+
+  - layout: figure
+    title: ["AlexNet：运算在卷积层，参数在全连接层", "AlexNet: the arithmetic is in the convolutions, the parameters in the dense layers"]
+    visual: {fig: fig1_5_1}
+    caption: ["一张图 {{ex1_5.macs_M:.0f}} 百万次乘加，卷积占 {{ex1_5.conv_macs_pct:.1f}}%；参数 {{ex1_5.params_M:.1f}} 百万，全连接占 {{ex1_5.fc_params_pct:.1f}}%", "{{ex1_5.macs_M:.0f}} million multiply-adds per image, {{ex1_5.conv_macs_pct:.1f}}% in convolutions; {{ex1_5.params_M:.1f}} million parameters, {{ex1_5.fc_params_pct:.1f}}% in the dense layers"]
+    notes:
+      - "这是 AlexNet 各层的账。一张图 {{ex1_5.macs_M:.0f}} 百万次乘加，其中 {{ex1_5.conv_macs_pct:.1f}}% 在卷积层；参数一共 {{ex1_5.params_M:.1f}} 百万，其中 {{ex1_5.fc_params_pct:.1f}}% 在全连接层。注意这个错位：算得多的地方参数少，参数多的地方算得少。这个错位会在第 2 讲、第 9 讲反复出现，是很多工程决定的根据。"
+      - "This is AlexNet layer by layer. {{ex1_5.macs_M:.0f}} million multiply-adds per image, {{ex1_5.conv_macs_pct:.1f}} per cent of them in the convolutions; {{ex1_5.params_M:.1f}} million parameters, {{ex1_5.fc_params_pct:.1f}} per cent in the dense layers. Note the mismatch: where the arithmetic is, the parameters are few, and where the parameters are, the arithmetic is little. It returns in lectures two and nine and underlies many engineering decisions."
+
+  - layout: figure
+    title: ["看一次推理是怎么堆起来的", "Watch one inference accumulate"]
+    visual: {video: infer_full}
+    caption: ["一层一层累加，到最后是 {{ex1_5.macs_M:.0f}} 百万次乘加", "Layer by layer, up to {{ex1_5.macs_M:.0f}} million multiply-adds"]
+    notes:
+      - "这是动画 1.5.1。看着它一层一层累加：输入是一张 224 乘 224 的彩色图，经过每一层，乘加次数不断堆上去，到最后是 {{ex1_5.macs_M:.0f}} 百万次。光第一个卷积层就 {{ex1_5.conv1_macs_M:.0f}} 百万次，因为它要在 {{ex1_5.outs_conv1:,}} 个位置上各做一次 {{ex1_5.len_conv1}} 长的点积。"
+      - "This is Animation 1.5.1. Watch it accumulate layer by layer: the input is a 224 by 224 colour image, and through each layer the multiply-add count climbs to {{ex1_5.macs_M:.0f}} million. The first convolution alone is {{ex1_5.conv1_macs_M:.0f}} million, because it performs a dot product of length {{ex1_5.len_conv1}} at each of {{ex1_5.outs_conv1:,}} positions."
 
   - layout: split
-    title: ["CPU 和 GPU 的取向不同", "CPU and GPU are built for different things"]
+    title: ["一个核心对一万六千条通道", "One core against sixteen thousand lanes"]
     points:
-      - ["CPU：少量复杂大核 + 大缓存，为的是把一个线程跑快", "CPU: a few complex cores and large caches, to make one thread fast"]
-      - ["GPU：成千上万个简单核，为的是同时跑很多线程", "GPU: thousands of simple cores, to run very many threads at once"]
-      - ["{{ex1_5.cpu_cores}} 核 CPU 峰值 {{ex1_5.P_cpu_T:.1f}} TFLOPS；H100 半精度 {{ex1_5.P_h16_T:.0f}} TFLOPS", "A {{ex1_5.cpu_cores}}-core CPU peaks at {{ex1_5.P_cpu_T:.1f}} TFLOPS; an H100 at half precision, {{ex1_5.P_h16_T:.0f}}"]
-    visual: {fig: fig1_5_2}
+      - ["CPU 一个核心 {{ex1_5.P_core_G:.0f}} GFLOPS，{{ex1_5.cpu_cores}} 核合计 {{ex1_5.P_cpu_T:.1f}} TFLOPS", "One CPU core is {{ex1_5.P_core_G:.0f}} GFLOPS; {{ex1_5.cpu_cores}} cores total {{ex1_5.P_cpu_T:.1f}} TFLOPS"]
+      - ["H100 单精度 {{ex1_5.P_h32_T:.0f}} TFLOPS，半精度张量核心 {{ex1_5.P_h16_T:.1f}} TFLOPS", "An H100 is {{ex1_5.P_h32_T:.0f}} TFLOPS single precision and {{ex1_5.P_h16_T:.1f}} on half-precision tensor cores"]
+      - ["这个差距不靠“单个更快”，靠“数量多”——关键是活能不能拆开", "The gap is not from faster units but from more of them — so the job must split"]
+    visual: {tex: '\text{吞吐} = \text{并行度} \times \text{单位速度}'}
     notes:
-      - "现在回到开头那个问题。关键不在“GPU 比较快”这种说法，而在两种芯片是为不同的事设计的。CPU 把晶体管花在少量复杂的大核和大缓存上，目标是让一个线程尽快跑完——它要应付分支多、依赖长的程序。GPU 把晶体管花在成千上万个简单核上，目标是同时跑很多个互不相干的线程——它要应付的是同一个操作重复几百万遍。神经网络恰好是后一种。数字上：一颗 {{ex1_5.cpu_cores}} 核的服务器 CPU 峰值约 {{ex1_5.P_cpu_T:.1f}} TFLOPS，一块 H100 的半精度张量核心峰值约 {{ex1_5.P_h16_T:.0f}} TFLOPS。差了约八十倍。"
-      - "Now back to our opening question. The point is not that a GPU is faster; it is that the two chips are built for different jobs. A CPU spends its transistors on a few complex cores and large caches, aiming to finish one thread as soon as possible — it has to cope with branchy code and long dependency chains. A GPU spends its transistors on thousands of simple cores, aiming to run very many independent threads at once — it has to cope with the same operation repeated millions of times. A neural network happens to be the second kind of job. In numbers: a {{ex1_5.cpu_cores}}-core server CPU peaks at about {{ex1_5.P_cpu_T:.1f}} TFLOPS, while an H100's half-precision tensor cores peak at about {{ex1_5.P_h16_T:.0f}}. That is a factor of roughly eighty."
+      - "把数摆出来。CPU 一个核心 {{ex1_5.P_core_G:.0f}} GFLOPS，{{ex1_5.cpu_cores}} 个核心合计 {{ex1_5.P_cpu_T:.1f}} TFLOPS。H100 单精度 {{ex1_5.P_h32_T:.0f}} TFLOPS，用半精度张量核心是 {{ex1_5.P_h16_T:.1f}}。差了八十倍。但要听清楚：这个差距不是靠单个单元更快，是靠数量多。所以前提是活能拆开——而认一张图恰好能拆成几亿个互不相干的乘加。"
+      - "The numbers. One CPU core is {{ex1_5.P_core_G:.0f}} GFLOPS and {{ex1_5.cpu_cores}} cores total {{ex1_5.P_cpu_T:.1f}} TFLOPS. An H100 is {{ex1_5.P_h32_T:.0f}} TFLOPS in single precision and {{ex1_5.P_h16_T:.1f}} on half-precision tensor cores — eighty times more. But hear it precisely: the gap comes from number, not from faster units. So the job has to split — and recognising one picture splits into hundreds of millions of independent multiply-adds."
+
+  - layout: figure
+    title: ["同一张图，谁快", "The same picture: who is faster"]
+    visual:
+      motion:
+        kind: race
+        items: [["GPU 张量核心", "GPU tensor cores", 1.46], ["CPU 全部 {{ex1_5.cpu_cores}} 核", "CPU, all {{ex1_5.cpu_cores}} cores", 117.9], ["CPU 单核", "CPU, one core", 7546]]
+        unit: " µs"
+        note: ["单核到 GPU：快 {{ex1_5.speed_h16_core:,.0f}} 倍", "From one core to the GPU: {{ex1_5.speed_h16_core:,.0f}} times"]
+    notes:
+      - "同一张图，三种算法。CPU 单核 {{ex1_5.t_core_ms:.1f}} 毫秒，全部 {{ex1_5.cpu_cores}} 核 {{ex1_5.t_cpu_us:.0f}} 微秒，H100 的半精度张量核心 {{ex1_5.t_h16_us:.2f}} 微秒。单核到 GPU，快 {{ex1_5.speed_h16_core:,.0f}} 倍。这就是开头那个问题的答案的一半——另一半是，这个数是理想值，实际跑不到，为什么跑不到是第 3 讲的事。"
+      - "The same picture, three ways. One CPU core: {{ex1_5.t_core_ms:.1f}} milliseconds. All {{ex1_5.cpu_cores}} cores: {{ex1_5.t_cpu_us:.0f}} microseconds. An H100's half-precision tensor cores: {{ex1_5.t_h16_us:.2f}}. From one core to the GPU, {{ex1_5.speed_h16_core:,.0f}} times. That is half the answer to the opening question. The other half is that this figure is ideal and reality falls short — why, is lecture three."
+
+  - layout: figure
+    title: ["两种设计取向", "Two design orientations"]
+    visual: {fig: fig1_5_2}
+    caption: ["CPU 把面积给缓存和控制，让一个线程快；GPU 把面积给运算单元和带宽，让总量大", "A CPU spends area on cache and control to make one thread fast; a GPU spends it on arithmetic units and bandwidth to make the total large"]
+    notes:
+      - "为什么会差这么多？因为两者为不同的目标设计。CPU 把绝大部分芯片面积给了缓存、分支预测、乱序执行——这些东西一次浮点运算都不做，存在的意义是别让那个核心闲着等。GPU 反过来，把面积几乎全给了运算单元和高带宽显存。不是谁先进，是取向不同。"
+      - "Why such a gap? Because the two are built for different goals. A CPU gives most of its area to caches, branch prediction and out-of-order execution — none of which performs a floating-point operation; they exist to keep one core from waiting. A GPU does the opposite, giving nearly all its area to arithmetic units and high-bandwidth memory. Neither is more advanced; they are oriented differently."
 
   - layout: lab
-    title: ["动手试一试：一次推理要多久", "Try it: how long one forward pass takes"]
-    shot: {page: lab1_5, selector: "#lab-1-5"}
+    title: ["动手试一试：换台机器，时间差多少", "Try it: change the machine, see the time change"]
+    shot:
+      page: lab1_5
+      selector: "#lab-1-5"
     tasks:
-      - ["比较同一张图在 CPU 和 GPU 上的时间", "Compare the time for the same image on CPU and on GPU"]
-      - ["把批大小调大，看 GPU 的优势怎样显出来", "Raise the batch size and watch the GPU's advantage appear"]
-      - ["把利用率调到现实值，看“峰值”有多不可信", "Set utilisation to a realistic value and see how little the peak figure means"]
+      - ["在 CPU 单核、多核、GPU 之间切换，看时间差几个数量级", "Switch between one core, many cores and the GPU"]
+      - ["把批大小调大：看每张图的时间怎么降下来", "Raise the batch size and watch the per-image time fall"]
+      - ["调到利用率 {{ex1_5.u_lo_pct:.0f}}%：这才是真机器的样子", "Set the utilisation to {{ex1_5.u_lo_pct:.0f}}% — that is what a real machine looks like"]
     notes:
-      - "第二个实验，请自己拖。三件事：第一，比较同一张图在 CPU 和 GPU 上要多久；第二，把批大小调大——这是关键，一张图喂不饱 GPU，GPU 的本事要在同时算很多张时才显出来；第三，也是最要紧的，把利用率从 100% 调到现实值。峰值性能是厂商按理想情况标的，真实负载通常只跑到峰值的一小部分。这门课后面所有拿峰值算出来的数，都要记得打这个折。"
-      - "The second lab; please drag the sliders yourself. Three things. First, compare how long the same image takes on the CPU and on the GPU. Second, raise the batch size — this is the key one, because a single image cannot keep a GPU busy, and its strength only shows when many images are computed at once. Third, and most important, move utilisation from a hundred per cent down to a realistic value. Peak performance is quoted by vendors under ideal conditions; real workloads usually reach only a fraction of it. Every figure in this course that is computed from a peak number has to be discounted this way."
+      - "第二个实验。三件事。第一，在单核、多核、GPU 之间切换，感受几个数量级的差别。第二，把批大小调大，看每张图的时间怎么降——这是推理服务最基本的一招，第 9 讲会细讲。第三件最该做：把利用率从 100% 调到 {{ex1_5.u_lo_pct:.0f}}%，这才是真机器的样子；为什么只有三成，是第 3 讲整讲要回答的。"
+      - "The second lab. Three things. First, switch between one core, many cores and the GPU, and feel the orders of magnitude. Second, raise the batch size and watch the per-image time fall — the most basic move in serving, covered in lecture nine. Third, the one to do: set the utilisation from a hundred per cent down to {{ex1_5.u_lo_pct:.0f}}, which is what a real machine looks like. Why only thirty per cent is what lecture three answers."
 
   - layout: chain
-    title: ["一张图：从 CPU 到 GPU 的四步", "One image: four steps from CPU to GPU"]
+    title: ["搬数据才是真正的坎", "Moving the data is the real obstacle"]
     steps:
-      - ["CPU 单核一张图\n{{ex1_5.t_cpu_us:.0f}} µs", "CPU core, one image\n{{ex1_5.t_cpu_us:.0f}} µs"]
-      - ["H100 一张图\n{{ex1_5.t_h16_us:.2f}} µs", "H100, one image\n{{ex1_5.t_h16_us:.2f}} µs"]
-      - ["快约 {{ex1_5.speed_h16_core:,.0f}} 倍\n（单核 vs 整卡）", "about {{ex1_5.speed_h16_core:,.0f}}×\n(one core vs whole card)"]
-      - ["训练一遍\n{{ex1_5.t_core_days:.0f}} 天 → {{ex1_5.t_ideal_days:.1f}} 天", "One training run\n{{ex1_5.t_core_days:.0f}} days → {{ex1_5.t_ideal_days:.1f}} days"]
+      - ["{{ex1_5.n:,}} 阶矩阵乘法\n{{ex1_5.W_mm_G:.0f}} GFLOP", "A {{ex1_5.n:,}}-order matmul\n{{ex1_5.W_mm_G:.0f}} GFLOP"]
+      - ["只需搬 {{ex1_5.Q_mm_MB:.0f}} MB\n强度 {{ex1_5.I_mm:.0f}} FLOP/B", "Only {{ex1_5.Q_mm_MB:.0f}} MB moved\nintensity {{ex1_5.I_mm:.0f}} FLOP/B"]
+      - ["H100 的平衡点\n{{ex1_5.bal_h16:.0f}} FLOP/B", "The H100's balance point\n{{ex1_5.bal_h16:.0f}} FLOP/B"]
+      - ["逐词生成\n强度只有 1", "One token at a time\nintensity 1"]
     hot: [3]
     mark: ["这一讲的落点", "where this lecture lands"]
-    foot:
-      ["这是理想上限，没算数据搬运、没算利用率——真实只会更慢", "These are ideal upper bounds: no data movement, no utilisation discount; reality is slower"]
+    foot: ["强度够不够，决定你买的算力能不能花出去", "Whether the intensity suffices decides whether the compute you bought can be spent"]
     notes:
-      - "把算出来的数连起来看。认一张图，CPU 单核要 {{ex1_5.t_cpu_us:.0f}} 微秒，H100 的半精度张量核心只要 {{ex1_5.t_h16_us:.2f}} 微秒——约 {{ex1_5.speed_h16_core:,.0f}} 倍，注意这是单核对整卡，不是公平比较，但它说明的是量级。再看训练：同一个工作量，单核要 {{ex1_5.t_core_days:.0f}} 天，整卡 {{ex1_5.t_ideal_days:.1f}} 天。一个月和两天的差别，就是“做得成”和“做不成”的差别。最后这一行请记牢：这些都是理想上限，没算数据搬运、没算利用率，真实只会更慢——这门课从第 3 章起就在教你怎么把这个折扣算进去。"
-      - "Let us string the numbers together. To recognise one image, a single CPU core takes {{ex1_5.t_cpu_us:.0f}} microseconds; an H100's half-precision tensor cores take {{ex1_5.t_h16_us:.2f}}. That is about {{ex1_5.speed_h16_core:,.0f}}×. Note that this compares one core with a whole card, so it is not a fair comparison, but it does show the order of magnitude. Now training: the same workload takes {{ex1_5.t_core_days:.0f}} days on one core and {{ex1_5.t_ideal_days:.1f}} days on the card. The difference between a month and two days is the difference between a project that happens and one that does not. And take the last line seriously: these are ideal upper bounds with no data movement and no utilisation discount, so reality is slower. From Chapter 3 onwards this course teaches you how to put that discount in."
+      - "最后一个概念，也是全书的主线。H100 有一个平衡点：每从显存读一个字节，至少要做 {{ex1_5.bal_h16:.0f}} 次运算，才算把算力用上。大矩阵乘法强度 {{ex1_5.I_mm:.0f}}，远远过关。可是大模型逐词生成时，强度只有 1 上下——差了 {{ex1_5.bal_h16:.0f}} 倍，算力有九成九几花不出去。这就是上篇后面几讲要对付的事。"
+      - "One last concept, and the spine of the whole book. An H100 has a balance point: you must perform at least {{ex1_5.bal_h16:.0f}} operations per byte read from memory before the arithmetic is really used. A large matrix product has intensity {{ex1_5.I_mm:.0f}}, far past it. But a large model generating one token at a time has an intensity around one — short by a factor of {{ex1_5.bal_h16:.0f}}, and over ninety-nine per cent of the arithmetic cannot be spent. That is what the next lectures are for."
 
-  - layout: bignum
-    title: ["还有第二个瓶颈：搬数据", "And a second bottleneck: moving the data"]
-    nums:
-      - n: "{{ex1_5.bal_h16:.0f}}"
-        n_en: "FLOP per byte"
-        label: ["H100 要每读一个字节做 {{ex1_5.bal_h16:.0f}} 次运算，才不浪费算力", "On an H100 you need {{ex1_5.bal_h16:.0f}} operations per byte read to keep the maths busy"]
-      - n: "{{ex1_5.bal_cpu:.0f}}"
-        n_en: "on the CPU"
-        label: ["同一个比值在 CPU 上只有 {{ex1_5.bal_cpu:.0f}}", "The same ratio on the CPU is only {{ex1_5.bal_cpu:.0f}}"]
-      - n: "{{ex1_5.t_tok_mem_ms:.1f}} ms"
-        n_en: "memory-bound"
-        label: ["生成一个词元：算只要 {{ex1_5.t_tok_compute_us:.0f}} µs，读权重却要 {{ex1_5.t_tok_mem_ms:.1f}} ms", "One token: {{ex1_5.t_tok_compute_us:.0f}} µs of arithmetic, but {{ex1_5.t_tok_mem_ms:.1f}} ms to read the weights"]
-    foot:
-      ["算力越强，这个比值越高，“搬不过来”就越容易成为真正的瓶颈", "The stronger the arithmetic, the higher this ratio, and the more often moving data is the real limit"]
+  - layout: figure
+    title: ["搬一次权重，够算多少？", "How much arithmetic does one trip for the weights buy?"]
+    visual:
+      motion:
+        kind: fill
+        bars: [["算一个词元要的时间", "Time to compute one token", 0.34], ["读一遍权重要的时间", "Time to read the weights once", 100]]
+        unit: "%"
+        note: ["读权重比算慢 {{ex1_5.ratio_mem_compute:.0f}} 倍——这就是逐词生成慢的全部原因", "Reading the weights is {{ex1_5.ratio_mem_compute:.0f}}× the computing — the whole reason decoding is slow"]
     notes:
-      - "这一页是整讲最容易被忽略、也最要紧的一页。光有算力不够，数据得搬得过来。H100 上这个平衡点是每读一个字节要做 {{ex1_5.bal_h16:.0f}} 次运算，低于这个数，运算单元就在等内存；同一个比值在 CPU 上只有 {{ex1_5.bal_cpu:.0f}}。看最后一个数：用一个 70 亿参数的模型生成一个词元，纯算只要 {{ex1_5.t_tok_compute_us:.0f}} 微秒，可把 {{ex1_5.W_tok_G:.0f}} GB 的权重从显存读一遍要 {{ex1_5.t_tok_mem_ms:.1f}} 毫秒——差了两百多倍。也就是说，大模型推理慢，不是因为算不过来，是因为搬不过来。这件事第 3 章会用屋顶线模型讲透，第 9 章会讲怎么对付它。"
-      - "This is the page most easily overlooked and the most important in the lecture. Arithmetic alone is not enough; the data has to arrive. On an H100 the balance point is {{ex1_5.bal_h16:.0f}} operations per byte read — below that, the arithmetic units sit waiting for memory. The same ratio on the CPU is only {{ex1_5.bal_cpu:.0f}}. Look at the last number: generating one token from a seven-billion-parameter model takes {{ex1_5.t_tok_compute_us:.0f}} microseconds of arithmetic, but reading {{ex1_5.W_tok_G:.0f}} gigabytes of weights out of memory takes {{ex1_5.t_tok_mem_ms:.1f}} milliseconds — more than two hundred times longer. In other words, large-model inference is slow not because the sums are hard but because the data cannot be moved fast enough. Chapter 3 explains this with the roofline model and Chapter 9 shows what to do about it."
+      - "把这件事画出来。70 亿参数的模型生成一个词元，纯计算要 {{ex1_5.t_tok_compute_us:.1f}} 微秒；可是为了这一次计算，得把全部权重从显存读一遍，要 {{ex1_5.t_tok_mem_ms:.2f}} 毫秒——慢 {{ex1_5.ratio_mem_compute:.0f}} 倍。所以逐词生成时，GPU 绝大部分时间在等数据，不在算。记住这个形状，第 9 讲全是在对付它。"
+      - "Drawn out: for a seven-billion-parameter model to generate one token, the arithmetic alone takes {{ex1_5.t_tok_compute_us:.1f}} microseconds, but every weight must be read from memory for that one step, which takes {{ex1_5.t_tok_mem_ms:.2f}} milliseconds — {{ex1_5.ratio_mem_compute:.0f}} times longer. So while generating tokens the GPU spends almost all its time waiting for data rather than computing. Remember the shape; lecture nine is entirely about it."
+
+  - layout: figure
+    title: ["把批攒大，就能摊开这笔开销", "Batch the requests and that cost is shared"]
+    visual: {fig: fig1_5_3}
+    caption: ["同时为 B 条序列各生成一个词元：两条线的交点在 B ≈ {{ex1_5.batch_balance:.0f}}", "Generating one token for B sequences at once: the two lines cross at B ≈ {{ex1_5.batch_balance:.0f}}"]
+    notes:
+      - "对策也在这张图上。既然读一遍权重这么贵，那就一次多服务几个人：同时为 B 条序列各生成一个词元，权重只读一遍，摊到 B 个人头上。两条线的交点在 B 约等于 {{ex1_5.batch_balance:.0f}}——批大到这个程度，才算把卡喂饱。这就是今天所有推理服务都在攒批的原因。"
+      - "The remedy is in this figure. Since reading the weights is so expensive, serve more people per trip: generate one token for B sequences at once and the weights are read once, shared across B. The two lines cross at B of about {{ex1_5.batch_balance:.0f}} — only at that batch size is the card properly fed. It is why every serving system today batches requests."
 
   - layout: section
     num: "06"
-    title: ["CUDA 的来历", "Where CUDA came from"]
+    title: ["CUDA 从哪里来", "Where CUDA came from"]
+    notes:
+      - "第六站，最后一站：这块为画画设计的芯片，怎么变成算数学的。"
+      - "Sixth and last stop: how a chip built for drawing became a chip for mathematics."
+
+  - layout: figure
+    title: ["本来是给游戏画画的", "It was built to draw games"]
+    visual:
+      motion:
+        kind: flow
+        boxes: [["给每个像素算颜色", "Colour each pixel"], ["几百万个像素", "Millions of pixels"], ["互不相干", "None depends on another"], ["正好能并行", "Perfect for parallelism"]]
+        note: ["画面上的像素和网络里的乘加，是同一种活", "Pixels on a screen and multiply-adds in a network are the same kind of job"]
+    notes:
+      - "GPU 本来是给游戏画画的：屏幕上几百万个像素，每个都要算颜色，而且互不相干，天生适合并行。有人发现，神经网络里那几亿次乘加也是这个形状——互不相干、同样的运算、大量重复。于是就有人想办法把数学问题伪装成画图问题，塞进去算。"
+      - "A GPU was built to draw games: millions of pixels on a screen, each needing a colour, none depending on another — naturally parallel. Someone noticed that the hundreds of millions of multiply-adds in a neural network have the same shape: independent, identical operations, repeated in bulk. So people began disguising mathematical problems as drawing problems to smuggle them onto the card."
+
+  - layout: figure
+    title: ["CUDA 做的事：不用再伪装了", "What CUDA did: no more disguises"]
+    visual: {fig: fig1_6_1}
+    caption: ["主机启动核函数，网格里有块，块里有线程，每个线程算出自己负责的那个元素", "The host launches a kernel; a grid of blocks, a block of threads, each thread computing its own element"]
+    notes:
+      - "2007 年 CUDA 出来，这件事不用再伪装了：你直接写一个函数，说清要开多少线程，每个线程按自己的编号算自己那一份。这个模型简单到一页纸能讲完，却是整个深度学习时代的地基。第 4 讲我们会动手写。"
+      - "CUDA arrived in 2007 and the disguise became unnecessary: you write a function, say how many threads to create, and each thread computes its own share from its own index. The model fits on one page and is the foundation of the entire deep-learning era. We write one by hand in lecture four."
+
+  - layout: figure
+    title: ["最简单的核函数，也有算不过的账", "Even the simplest kernel has an account it cannot beat"]
+    visual:
+      motion:
+        kind: fill
+        bars: [["纯计算的时间", "The arithmetic itself", 0.42], ["搬数据的时间", "Moving the data", 100]]
+        unit: "%"
+        note: ["{{ex1_6.n_e}} 个数相加：强度只有 {{ex1_6.I:.3f}} FLOP/B，搬数据慢 {{ex1_6.t_mem_us:.0f}}/{{ex1_6.t_comp_us:.2f}} 倍", "Adding {{ex1_6.n_e}} numbers: intensity {{ex1_6.I:.3f}} FLOP/B, and the data costs {{ex1_6.t_mem_us:.0f}} µs against {{ex1_6.t_comp_us:.2f}}"]
+    notes:
+      - "拿最简单的例子算笔账：{{ex1_6.n_e}} 个数相加，开 {{ex1_6.blocks:,}} 个线程块。纯计算只要 {{ex1_6.t_comp_us:.2f}} 微秒，可是搬这 {{ex1_6.Q_GB:.1f}} GB 数据要 {{ex1_6.t_mem_us:.0f}} 微秒，差两百多倍。强度只有 {{ex1_6.I:.3f}}。所以哪怕是最简单的核函数，瓶颈也在访存，不在算。这句话会贯穿整门课。"
+      - "Do the accounting on the simplest example: adding {{ex1_6.n_e}} numbers with {{ex1_6.blocks:,}} blocks. The arithmetic takes {{ex1_6.t_comp_us:.2f}} microseconds, while moving the {{ex1_6.Q_GB:.1f}} GB of data takes {{ex1_6.t_mem_us:.0f}} — over two hundred times more. The intensity is {{ex1_6.I:.3f}}. So even the simplest kernel is limited by memory, not arithmetic. That sentence runs through the whole course."
 
   - layout: figure
     title: ["十二年，三条线没有一起走", "Twelve years, and the three lines did not move together"]
     visual: {fig: fig1_6_2}
-    caption: ["GTX 580 → A100 → H100：单精度、张量核心与显存带宽，三者增速不同", "GTX 580 to A100 to H100: single precision, tensor cores and memory bandwidth grew at different rates"]
+    caption: ["单精度涨 {{ex1_6.r_fp32:.0f}} 倍，张量核心涨 {{ex1_6.r_tensor:.0f}} 倍，带宽只涨 {{ex1_6.r_bw:.1f}} 倍", "Single precision {{ex1_6.r_fp32:.0f}}×, tensor cores {{ex1_6.r_tensor:.0f}}×, bandwidth only {{ex1_6.r_bw:.1f}}×"]
     notes:
-      - "CUDA 是 2007 年发布的，当时的目标不是人工智能，是让科学计算的人能用显卡算物理、算流体。深度学习是搭上了这班车——AlexNet 用的就是 CUDA。这张图是 GTX 580 到 H100 这 {{ex1_6.years}} 年的三条线：单精度峰值每年 {{ex1_6.g_fp32:.2f}} 倍，张量核心每年 {{ex1_6.g_tensor:.2f}} 倍，而显存带宽只有每年 {{ex1_6.g_bw:.2f}} 倍。三条线不是一起走的——算力涨了 {{ex1_6.r_tensor:.0f}} 倍，带宽只涨了 {{ex1_6.r_bw:.0f}} 倍。这正是上一页那个瓶颈越来越突出的原因，而且它还会继续恶化。"
-      - "CUDA was released in 2007, and its goal was not artificial intelligence; it was to let computational scientists run physics and fluid dynamics on graphics cards. Deep learning caught that train — AlexNet was written in CUDA. This figure shows three lines over the {{ex1_6.years}} years from the GTX 580 to the H100: single-precision peak grew {{ex1_6.g_fp32:.2f}}× a year, tensor cores {{ex1_6.g_tensor:.2f}}× a year, and memory bandwidth only {{ex1_6.g_bw:.2f}}× a year. The three lines did not move together — arithmetic rose by a factor of {{ex1_6.r_tensor:.0f}} and bandwidth by only {{ex1_6.r_bw:.0f}}. That is exactly why the bottleneck on the previous page keeps getting worse, and it will go on getting worse."
+      - "这张图解释了全书上篇为什么存在。从 GTX 580 到 H100 的十二年，单精度算力涨了 {{ex1_6.r_fp32:.0f}} 倍，张量核心涨了 {{ex1_6.r_tensor:.0f}} 倍，可是显存带宽只涨了 {{ex1_6.r_bw:.1f}} 倍。三条线的斜率差这么多，后果就是下一页那个数。"
+      - "This figure explains why the first part of this book exists. Over the twelve years from the GTX 580 to the H100, single-precision throughput grew {{ex1_6.r_fp32:.0f}}-fold and tensor cores {{ex1_6.r_tensor:.0f}}-fold, while memory bandwidth grew only {{ex1_6.r_bw:.1f}}-fold. Slopes that different produce the number on the next page."
+
+  - layout: split
+    title: ["门槛涨了三十六倍", "The threshold rose thirty-sixfold"]
+    points:
+      - ["GTX 580 的平衡点 {{ex1_6.bal580:.1f}} FLOP/B，H100 半精度是 {{ex1_6.bal_h16:.0f}}", "The GTX 580's balance point was {{ex1_6.bal580:.1f}} FLOP/B; the H100's in half precision is {{ex1_6.bal_h16:.0f}}"]
+      - ["也就是说：以前够用的写法，现在不够用了", "Code that was good enough then is not good enough now"]
+      - ["所以越来越多的运算掉到门槛下面，变成受带宽限制", "So more and more operations fall below the line and become bandwidth-bound"]
+    visual: {tex: '\frac{P}{\beta}:\ 8.2 \to 295'}
+    notes:
+      - "后果就是这个数：每读一个字节至少要做多少次运算才不浪费算力——GTX 580 时代是 {{ex1_6.bal580:.1f}}，H100 半精度是 {{ex1_6.bal_h16:.0f}}，涨了三十六倍。意思是，十二年前够用的写法，今天不够用了；越来越多的运算掉到门槛下面，变成受带宽限制。本课上篇后面九讲，都是在对付这一件事。"
+      - "And here is the consequence: how many operations you must perform per byte read before the arithmetic stops being wasted. In the GTX 580 era it was {{ex1_6.bal580:.1f}}; on an H100 in half precision it is {{ex1_6.bal_h16:.0f}}, thirty-six times higher. Code that sufficed twelve years ago does not suffice now, and more and more operations fall below the line into being bandwidth-bound. The next nine lectures are all about this one thing."
+
+  - layout: figure
+    title: ["这门课要带你走的路", "The road this course takes"]
+    visual: {fig: fig1_7_1}
+    caption: ["上篇讲算力怎样支撑人工智能，下篇讲人工智能怎样改变各个领域", "The first part is how compute supports AI; the second is how AI changes each field"]
+    notes:
+      - "最后看一眼全书的地图。上篇讲算力怎样支撑人工智能——从硬件到 CUDA、到矩阵乘法、到大模型的训练和推理。下篇讲人工智能怎样改变各个领域。两篇互相回扣：你在下篇看到某个应用跑得慢，回到上篇总能找到原因。"
+      - "Finally, the map of the whole book. The first part is how compute supports artificial intelligence — from hardware to CUDA to matrix multiplication to training and serving large models. The second is how artificial intelligence changes each field. The two refer back to each other: when something in the second part runs slowly, the reason is always somewhere in the first."
 
   - layout: answer
     tag: ["回到开头那个问题", "Back to the opening question"]
-    title: ["认一张图：CPU {{ex1_5.t_cpu_us:.0f}} µs，GPU {{ex1_5.t_h16_us:.2f}} µs", "One image: {{ex1_5.t_cpu_us:.0f}} µs on the CPU, {{ex1_5.t_h16_us:.2f}} µs on the GPU"]
+    title: ["{{ex1_5.macs_M:.0f}} 百万次乘加，GPU 上 {{ex1_5.t_h16_us:.2f}} 微秒", "{{ex1_5.macs_M:.0f}} million multiply-adds, {{ex1_5.t_h16_us:.2f}} µs on a GPU"]
     rows:
-      - [["一张图的乘加 / 参数", "Multiply-adds / parameters per image"], ["{{ex1_5.macs_M:.0f}} 百万 / {{ex1_5.params_M:.1f}} 百万", "{{ex1_5.macs_M:.0f}}M / {{ex1_5.params_M:.1f}}M"]]
-      - [["训练一遍：单核 / 整卡", "One training run: one core / one card"], ["{{ex1_5.t_core_days:.0f}} 天 / {{ex1_5.t_ideal_days:.1f}} 天", "{{ex1_5.t_core_days:.0f}} days / {{ex1_5.t_ideal_days:.1f}} days"]]
-      - [["真正的瓶颈", "The real bottleneck"], ["读权重 {{ex1_5.t_tok_mem_ms:.1f}} ms ≫ 算 {{ex1_5.t_tok_compute_us:.0f}} µs", "Reading weights {{ex1_5.t_tok_mem_ms:.1f}} ms ≫ arithmetic {{ex1_5.t_tok_compute_us:.0f}} µs"]]
+      - [["认一张图：乘加次数", "One image: multiply-adds"], ["{{ex1_5.macs_M:.0f}} 百万 million", "{{ex1_5.macs_M:.0f}} million"]]
+      - [["CPU 单核 / 全核 / GPU", "One core / all cores / GPU"], ["{{ex1_5.t_core_ms:.1f}} ms / {{ex1_5.t_cpu_us:.0f}} µs / {{ex1_5.t_h16_us:.2f}} µs", "{{ex1_5.t_core_ms:.1f}} ms / {{ex1_5.t_cpu_us:.0f}} µs / {{ex1_5.t_h16_us:.2f}} µs"]]
+      - [["训练一遍 AlexNet：单核 / 理想 GPU", "Training AlexNet: one core / ideal GPU"], ["{{ex1_5.t_core_days:.0f}} 天 / {{ex1_5.t_ideal_days:.1f}} 天", "{{ex1_5.t_core_days:.0f}} days / {{ex1_5.t_ideal_days:.1f}} days"]]
     side:
       big: "{{ex1_5.speed_h16_core:,.0f}}×"
-      text: ["这就是为什么这本《人工智能》要用上半部讲算力", "This is why a book called Artificial Intelligence spends its first half on computing power"]
-    foot:
-      ["所有这些数都由本章的程序算出，你可以自己跑一遍、改参数再跑", "Every number here comes from this chapter's own programs; run them yourself and change the inputs"]
+      text: ["单核到 GPU 的差距；但这是理想值，真机器只跑出三成——为什么，下一讲开始讲", "One core to GPU; but that is ideal, and a real machine reaches a third of it. Why, starts next lecture"]
+    foot: ["所有这些数都由本章的程序算出，你可以自己跑一遍、改参数再跑", "Every number here comes from this chapter's own programs; run them yourself and change the inputs"]
     notes:
-      - "回答开头那个问题。认一张图，CPU 单核 {{ex1_5.t_cpu_us:.0f}} 微秒，H100 {{ex1_5.t_h16_us:.2f}} 微秒；训练一遍，单核 {{ex1_5.t_core_days:.0f}} 天，整卡 {{ex1_5.t_ideal_days:.1f}} 天。而真正的瓶颈往往不是算，是搬：生成一个词元，读权重 {{ex1_5.t_tok_mem_ms:.1f}} 毫秒，算只要 {{ex1_5.t_tok_compute_us:.0f}} 微秒。这三行就是这本书为什么要用上半部讲算力的全部理由。最后一句最要紧：这些数没有一个是我拍脑袋写上去的，全由本章的程序算出来，程序在书里，你可以自己跑、改参数再跑。整门课都按这个规矩来。"
-      - "Back to the opening question. To recognise one image: {{ex1_5.t_cpu_us:.0f}} microseconds on a single CPU core, {{ex1_5.t_h16_us:.2f}} on an H100. One training run: {{ex1_5.t_core_days:.0f}} days on a core, {{ex1_5.t_ideal_days:.1f}} on the card. And the real bottleneck is often not the arithmetic but the movement: generating one token takes {{ex1_5.t_tok_mem_ms:.1f}} milliseconds to read the weights against {{ex1_5.t_tok_compute_us:.0f}} microseconds of arithmetic. Those three lines are the whole reason this book spends its first half on computing power. The last line matters most: not one of these numbers was made up. They all come from this chapter's own programs, the programs are in the book, and you can run them and change the inputs. The entire course works this way."
+      - "回答开头那个问题。认一张图 {{ex1_5.macs_M:.0f}} 百万次乘加；CPU 单核 {{ex1_5.t_core_ms:.1f}} 毫秒，全核 {{ex1_5.t_cpu_us:.0f}} 微秒，GPU {{ex1_5.t_h16_us:.2f}} 微秒，差 {{ex1_5.speed_h16_core:,.0f}} 倍。训练一遍 AlexNet，单核要 {{ex1_5.t_core_days:.0f}} 天，理想 GPU 只要 {{ex1_5.t_ideal_days:.1f}} 天。但请记住最后这句：这是理想值，真机器只跑出三成多。为什么只有三成，从下一讲开始讲。"
+      - "Back to the opening question. Recognising one image is {{ex1_5.macs_M:.0f}} million multiply-adds: {{ex1_5.t_core_ms:.1f}} milliseconds on one CPU core, {{ex1_5.t_cpu_us:.0f}} microseconds on all of them, {{ex1_5.t_h16_us:.2f}} on a GPU — a factor of {{ex1_5.speed_h16_core:,.0f}}. Training AlexNet once takes {{ex1_5.t_core_days:.0f}} days on one core and {{ex1_5.t_ideal_days:.1f}} on an ideal GPU. But remember the last sentence: that is ideal, and a real machine reaches only a third of it. Why only a third is where the next lecture starts."
 
   - layout: summary
     title: ["本讲小结", "Summary"]
     points:
-      - ["定义要可检验：给定环境和目标，量它做得多好", "Use a testable definition: in a given environment, against a given goal, measure how well it does"]
-      - ["三条路线今天都还活着，而且常常合用", "All three traditions are alive today, and are often combined"]
-      - ["算力有两个瓶颈：算得过来，还要搬得过来", "Computing has two bottlenecks: doing the arithmetic, and moving the data"]
-    after:
-      ["作业 1 · 测验 · 虚拟实验 1.2、1.5 的报告 —— 在问渠学习平台完成", "Assignment 1 · quiz · reports for labs 1.2 and 1.5 — on the WenQuest platform"]
+      - ["智能体做的事是一个映射：把任何格式的观测，对应到一个动作；好不好由性能度量说了算", "An agent is a map: observations in any format to an action; good is decided by the performance measure"]
+      - ["这一波靠三样——数据、算法、算力；算力这一样是本课的主题", "This wave rests on three things — data, algorithms, compute; compute is this course's subject"]
+      - ["算力能不能花出去，取决于每搬一个字节做多少次运算；门槛十二年涨了三十六倍", "Whether compute can be spent depends on operations per byte; that threshold rose thirty-sixfold in twelve years"]
+    after: ["作业 1 · 测验 · 虚拟实验 1.2、1.5 的报告 —— 在问渠学习平台完成", "Assignment 1 · quiz · reports for virtual labs 1.2 and 1.5 — on the WenQuest platform"]
     notes:
-      - "本讲三句话。第一，用可检验的定义：给定环境、给定目标，量它做得多好；做不到这一点的争论，本书不参加。第二，三条路线今天都还活着，而且常常合在一起用，别把人工智能等同于神经网络。第三，算力有两个瓶颈，算得过来还要搬得过来，而且后者越来越要紧。作业、测验和两个实验的报告在学习平台上完成。下一讲我们从零搭一个最小的神经网络，一边搭一边看它的每一步在 GPU 上是怎么跑的。"
-      - "Three sentences. First, use a testable definition: in a given environment, against a given goal, measure how well it does; this book stays out of arguments that cannot meet that bar. Second, all three traditions are alive today and are often combined, so do not equate artificial intelligence with neural networks. Third, computing has two bottlenecks — doing the arithmetic and moving the data — and the second matters more and more. The assignment, the quiz and the reports for the two labs are on the learning platform. In the next lecture we build a minimal neural network from scratch and watch, step by step, how each piece runs on a GPU."
+      - "三条。第一，智能体做的事是一个映射，把任何格式的观测对应到一个动作；好不好由性能度量说了算，度量定错了，模型再准也没用。第二，这一波靠数据、算法、算力三样，算力是本课的主题。第三，算力能不能花出去，取决于每搬一个字节做多少次运算，这个门槛十二年涨了三十六倍——下一讲我们就从这里出发。课后请完成作业 1、测验，和两个虚拟实验的报告。"
+      - "Three points. First, an agent is a map, carrying observations in any format to an action, and whether it is good is decided by the performance measure — get the measure wrong and accuracy will not save you. Second, this wave rests on data, algorithms and compute, and compute is this course's subject. Third, whether that compute can be spent depends on how many operations you do per byte moved, a threshold that rose thirty-sixfold in twelve years — and that is where the next lecture starts. For homework: assignment 1, the quiz, and the reports for the two virtual labs."

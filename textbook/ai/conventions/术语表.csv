@@ -1,7 +1,7 @@
 首次出现章,中文,English,备注
 1,人工智能,artificial intelligence (AI),
 1,智能体,agent,
-1,智能体函数,agent function,
+1,智能体映射,agent map,经典文献作 agent function（智能体函数）；本书用“映射”，因为观测可以是任何格式的数据
 1,性能度量,performance measure,
 1,理性智能体,rational agent,
 1,混淆矩阵,confusion matrix,

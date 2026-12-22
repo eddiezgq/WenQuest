@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_the_engine_is_the_one_the_textbooks_use():
-    for name in ("wc_slides.py", "wc_config.py"):
+    for name in ("wc_slides.py", "wc_config.py", "wc_motion.py"):
         mine = (ROOT / "services/gateway/app/production" / name).read_text(encoding="utf-8")
         theirs = (ROOT / "textbook/tools/webcourse" / name).read_text(encoding="utf-8")
         assert mine == theirs, f"copy textbook/tools/webcourse/{name} to services/gateway/app/production/ again"
