@@ -81,7 +81,7 @@
 2,自动微分,automatic differentiation,
 2,计算图,computational graph,
 2,前向传播,forward pass; forward propagation,
-2,伴随值,adjoint,
+2,伴随值,adjoint value,反向传播里每个节点的 ∂ℒ/∂·，数学篇 M2 称“伴随”
 2,激活值,activations,反向传播时要保存的前向中间结果
 2,动态图,dynamic graph; define-by-run,
 2,梯度消失,vanishing gradient,
@@ -132,7 +132,7 @@
 3,阿姆达尔定律,Amdahl's law,
 3,古斯塔夫森定律,Gustafson's law,
 3,延迟,latency,
-3,吞吐率,throughput,
+3,吞吐率,throughput (rate),单位时间完成多少；与第 20 章计件的“吞吐量”同英文、不同口径
 3,乱序执行,out-of-order execution,
 3,分支预测,branch prediction,
 3,利特尔定律,Little's law,
@@ -206,7 +206,7 @@
 6,分层屋顶线,hierarchical roofline,
 7,尾处理,epilogue,矩阵乘法结果写回前顺带做的逐元素运算（加偏置、激活函数等）
 7,等步长批量矩阵乘法,strided batched GEMM,
-7,工作区,workspace,库函数临时借用的显存
+7,工作区,workspace (scratch memory),库函数临时借用的显存；与第 24 章机器人的“工作空间”同英文、不同概念
 7,布局,layout,CuTe：坐标到位置的映射（形状 + 步长）
 7,急切执行,eager execution,
 7,分派器,dispatcher,
@@ -229,7 +229,7 @@
 8,比例因子,scale,
 8,零点,zero point,
 8,逐通道量化,per-channel quantization,
-8,校准,calibration,
+8,校准,calibration (probability),把分数变成能当概率读的数
 8,训练后量化,post-training quantization (PTQ),
 8,量化感知训练,quantization-aware training (QAT),
 8,伪量化,fake quantization,
@@ -330,7 +330,7 @@
 13,直接偏好优化,direct preference optimization (DPO),把奖励与策略合成一个目标
 13,检索增强生成,retrieval-augmented generation (RAG),先检索再生成
 13,思维链,chain of thought (CoT),让模型写出中间推理步骤
-13,拒答,abstention,不确定时回答“没有规定”
+13,拒答,abstention (say so),不确定时回答“没有规定”；第 31.8 节把它做成系统动作，称“弃权”
 13,推理模型,reasoning model,用强化学习把长思维链训进模型
 M1,向量,vector,
 M1,矩阵,matrix,
@@ -472,7 +472,7 @@ M4,梯度裁剪,gradient clipping,
 18,批次效应,batch effect,不同批次实验在数据上留下的整体偏移
 19,库朗数,Courant number,C = uΔt/Δx；显式格式要求不超过 1
 19,数据同化,data assimilation,把观测与上一次预报拼成初始场
-19,再分析资料,reanalysis,用一套固定的同化系统把历史重算一遍
+19,再分析资料,reanalysis dataset,用一套固定的同化系统把历史重算一遍得到的那套数据
 19,自回归推进,autoregressive rollout,把上一步的输出当下一步的输入
 19,集合预报,ensemble forecast,一组略有差别的预报，用来给概率
 19,离散度,spread,集合成员之间的散开程度
@@ -492,7 +492,7 @@ M4,梯度裁剪,gradient clipping,
 20,主动学习,active learning,
 20,候选数,candidate count,与“发现数”相对
 20,可分辨性,distinguishability,描述子能否分开两个不同结构
-20,吞吐量,throughput,与“收益”相对
+20,吞吐量,throughput (count),一段时间里一共做成多少，与“收益”相对
 20,不变性,invariance,
 20,等变性,equivariance,
 20,机器学习势,machine-learning interatomic potential,
@@ -547,20 +547,20 @@ M4,梯度裁剪,gradient clipping,
 22,申报偏置,declaration bias,成本最优与误差最优不在同一处
 22,经济调度,economic dispatch,
 22,能效比,coefficient of performance (COP),制冷量与耗电之比
-22,再分析,reanalysis,不是预报；据此算出的误差是下界
+22,再分析,reanalysis,把历史重算一遍这件事本身；不是预报，据此算出的误差是下界
 22,自由边界,free boundary,等离子体仿真器的一类
 22,撕裂模,tearing mode,一类等离子体不稳定性
 23,运行设计域,operational design domain (ODD),分级标准的配套定义；凡写等级必写它
 23,动态驾驶任务,dynamic driving task (DDT),实时操作与战术功能，拆成 6 项子任务
 23,鸟瞰图,bird's-eye view (BEV),把图像摊到俯视网格上
-23,标定,calibration,本章指相机外参；残差会随距离放大
+23,标定,calibration (camera extrinsics),本章指相机外参；残差会随距离放大。与第 8 章概率“校准”同英文、不同概念
 23,新息,innovation,观测与预测之差，门限按它的分布标
 23,野值,outlier,
 23,端到端,end-to-end,从传感器直接学到控制量
 23,分模块,modular pipeline,感知—预测—规划—控制
 23,冲击度,jerk,加速度的变化率，舒适性指标
 23,脱离,disengagement,加州测试法规的法定定义；判定权在厂家
-23,暴露量,exposure,事故率的分母；没有它就不能比
+23,暴露量,exposure (denominator),事故率的分母；没有它就不能比。与第 32 章就业的“暴露度”同英文、不同概念
 23,前兆指标,leading indicator,事故之前就变坏的指标
 23,杠杆值,leverage,"线性模型里衡量一条样本有多""新"""
 23,分布外,out-of-distribution,训练数据没覆盖到的工况
@@ -572,7 +572,7 @@ M4,梯度裁剪,gradient clipping,
 24,遥操作,teleoperation,
 24,域随机化,domain randomization,训练时把物理参数在一个范围里随机抽
 24,正运动学,forward kinematics,
-24,工作空间,workspace,
+24,工作空间,workspace (reachable set),机械臂末端能到达的那一片空间；与第 7 章显存的“工作区”同英文、不同概念
 24,关节限位,joint limit,
 24,奖励塑形,reward shaping,会改变最优行为
 24,位姿,pose,
@@ -592,7 +592,6 @@ M4,梯度裁剪,gradient clipping,
 25,车辆路径问题,vehicle routing problem (VRP),旅行商问题加载重约束
 25,装箱下界,bin-packing lower bound,总需求除以载重上限向上取整
 25,帕累托前沿,Pareto front,两种代价之间不可同时改进的那一组解
-25,利特尔法则,Little's law,L = λW，恒等式
 25,排队公式,queueing formula,只在假设成立时准
 25,严格平稳,strictly stationary,利特尔法则的第二条适用条件
 25,恒等式,identity,无条件成立，不是估算
@@ -607,7 +606,6 @@ M4,梯度裁剪,gradient clipping,
 26,阴性预测值,negative predictive value (NPV),
 26,约登指数,Youden index,
 26,期望校准误差,expected calibration error (ECE),
-26,可靠性曲线,reliability diagram,
 26,温度缩放,temperature scaling,只有一个参数，治拉伸不治平移
 26,区分度,discrimination,与校准是两件事
 26,显著图,saliency map,
@@ -677,7 +675,7 @@ M4,梯度裁剪,gradient clipping,
 29,重评漂移,re-scoring drift,
 29,学习分析,learning analytics,
 29,误扰率,false alarm rate,
-31,弃权,abstention,
+31,弃权,abstention (hand off),把这一单交给人工，而不是答错；与第 13 章的“拒答”是同一件事的两种做法
 31,梯度反演,gradient inversion,
 31,梯度遮蔽,obfuscated gradients,
 31,对抗训练,adversarial training,
@@ -705,7 +703,7 @@ M4,梯度裁剪,gradient clipping,
 32,外推,extrapolation,把拟合用到数据范围之外
 32,自助法,bootstrap,重采样估计不确定度
 32,决定系数,coefficient of determination (R²),对数空间的 R² 不等于线性空间的准确度
-32,暴露度,exposure,岗位任务里技术够得着的工时占比；是上界，不是替代率
+32,暴露度,exposure (task-hours),岗位任务里技术够得着的工时占比；是上界，不是替代率
 32,可分离性,separability,任务能否单独切出来交给机器
 32,质量门槛,quality threshold,机器要达到什么质量才算真能接手
 32,组织摩擦,organisational friction,流程、合规、培训改过来要花的时间
