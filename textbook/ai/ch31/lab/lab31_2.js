@@ -39,7 +39,7 @@ WQ.lab({
     { id: "same", text: ["第一个场景，把两组基率都拖到 0.30、噪声留 1.0、align 留 0：三条判据的差各是多少？这就是“公平很容易”的那种情形。",
                          "In the first scene set both base rates to 0.30, noise 1.0, align 0: what are the three gaps? This is the case where fairness looks easy."],
       demo: { scene: "gap", set: { base_a: 0.30, base_b: 0.30, noise_b: 1.0, thr_a: 0.50, align: 0 }, press: [] } },
-    { id: "split", text: ["把乙组基率拖到 0.55，别的不动：三条差各变成多少？注意**算法一个字都没改**，变的只是两组人本身。",
+    { id: "split", need: ["base_b"], text: ["把乙组基率拖到 0.55，别的不动：三条差各变成多少？注意**算法一个字都没改**，变的只是两组人本身。",
                           "Raise the second group's base rate to 0.55 and change nothing else: what are the three gaps now? The algorithm did not change at all — only the two populations did."],
       demo: { scene: "gap", set: { base_a: 0.30, base_b: 0.55, noise_b: 1.0, thr_a: 0.50, align: 0 }, press: [] } },
     { id: "dp", text: ["切到第二个场景，align 选 1（对齐统计均等）：乙组的阈值被挪到哪里了？机会均等差变成多少？想一想这个代价落在谁头上。",

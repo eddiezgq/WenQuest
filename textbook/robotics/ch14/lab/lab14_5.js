@@ -37,7 +37,7 @@ WQ.lab({
       demo: { scene: "ur", set: { px: -0.4976, py: -0.442, pz: 0.2351, yaw: 75, pitch: 0, roll: -90, k: 3 }, press: [], wait: 1 } },
     { id: "down", robot: true, text: ["在同一目标下选一组肘下的解。", "At the same target pick an elbow-down solution."],
       demo: { scene: "ur", set: { px: -0.4976, py: -0.442, pz: 0.2351, yaw: 75, pitch: 0, roll: -90, k: 2 }, press: [], wait: 1 } },
-    { id: "flip", robot: true, text: ["选出肩、肘标签与 θ* 相同而手腕翻过来的一组（第 1 组）：θ₅ 变号、θ₆ 相差 180°。", "Pick the solution with the same shoulder and elbow labels as θ* but the wrist flipped (number 1): θ₅ changes sign, θ₆ moves by 180°."],
+    { id: "flip", need: ["k"], robot: true, text: ["选出肩、肘标签与 θ* 相同而手腕翻过来的一组（第 1 组）：θ₅ 变号、θ₆ 相差 180°。", "Pick the solution with the same shoulder and elbow labels as θ* but the wrist flipped (number 1): θ₅ changes sign, θ₆ moves by 180°."],
       demo: { scene: "ur", set: { px: -0.4976, py: -0.442, pz: 0.2351, yaw: 75, pitch: 0, roll: -90, k: 1 }, press: [], wait: 1 } },
     { id: "shoulder", robot: true, text: ["把法兰中心移近基座轴线，使肩 A、肩 B 两组的 θ₁ 相差小于 40°（接近肩部奇异）。", "Bring the flange centre near the base axis until θ₁ of shoulders A and B differ by less than 40° (near the shoulder singularity)."],
       demo: { scene: "ur", set: { px: -0.1047, py: -0.093, pz: 0.2351, yaw: 75, pitch: 0, roll: -90, k: 1 }, press: [], wait: 1 } },

@@ -30,11 +30,11 @@ WQ.lab({
   tasks: [
     { id: "naive", text: ["把块设为 2^0（不分块）：计算强度是多少？与算例 5.7.2 比较。", "Set the tile to 2^0 (no tiling): what is the intensity? Compare with Example 5.7.2."],
       demo: { scene: "smem", set: { lgN: 12, lgB: 0, lgK: 5, lgT: 0, stages: 1 }, press: [] } },
-    { id: "t32", text: ["块 32×32、步长 32：显存读量是不分块时的几分之一？每次乘加读几次共享内存？", "32×32 tiles, K step 32: what fraction of the naive traffic? Shared reads per FMA?"],
+    { id: "t32", need: ["lgB", "lgK"], text: ["块 32×32、步长 32：显存读量是不分块时的几分之一？每次乘加读几次共享内存？", "32×32 tiles, K step 32: what fraction of the naive traffic? Shared reads per FMA?"],
       demo: { scene: "smem", set: { lgN: 12, lgB: 5, lgK: 5, lgT: 0, stages: 1 }, press: [] } },
     { id: "watch", text: ["n 取 2^8，按“开始”，看线程块沿 K 一步步装入 A、B 的块，直到最后一步。", "With n = 2^8 press Start and watch the block load tiles of A and B step by step to the end."],
       demo: { scene: "smem", set: { lgN: 8, lgB: 5, lgK: 5, lgT: 0, stages: 1, speed: 4 }, press: ["start"] } },
-    { id: "reg", text: ["块 128×128、步长 8、每个线程 8×8：每次乘加读共享内存的次数降到预算（0.25）以内了吗？", "128×128 tiles, K step 8, 8×8 per thread: are shared reads per FMA within the budget (0.25)?"],
+    { id: "reg", need: ["lgB", "lgK", "lgT"], text: ["块 128×128、步长 8、每个线程 8×8：每次乘加读共享内存的次数降到预算（0.25）以内了吗？", "128×128 tiles, K step 8, 8×8 per thread: are shared reads per FMA within the budget (0.25)?"],
       demo: { scene: "reg", set: { lgN: 12, lgB: 7, lgK: 3, lgT: 3, stages: 1 }, press: [] } },
     { id: "ridge", text: ["加大块，直到计算强度越过 A10 单精度的屋脊（52 FLOP/B）。这时线程数与共享内存是否还在上限之内？", "Grow the tile until the intensity passes the A10 FP32 ridge (52 FLOP/B). Are threads and shared memory still within limits?"],
       demo: { scene: "reg", set: { lgN: 12, lgB: 8, lgK: 3, lgT: 3, stages: 1 }, press: [] } },

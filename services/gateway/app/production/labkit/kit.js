@@ -31,11 +31,17 @@ function el(tag, cls, text) {
   if (text !== undefined) e.textContent = text;
   return e;
 }
+// Text into an element; **emphasis** in the lab's texts becomes bold instead of showing the asterisks (round 204).
+function rich(e, str) {
+  e.textContent = "";
+  String(str == null ? "" : str).split(/\*\*([^*]+)\*\*/).forEach((x, i) => { if (x) e.appendChild(i % 2 ? el("b", "", x) : document.createTextNode(x)); });
+  return e;
+}
 function biText(e, pair) {   // an element whose text follows the language switch
   e.dataset.zh = Array.isArray(pair) ? pair[0] : pair;
   e.dataset.en = Array.isArray(pair) ? (pair[1] || pair[0]) : pair;
   e.classList.add("bi");
-  e.textContent = lang === "en" ? e.dataset.en : e.dataset.zh;
+  rich(e, lang === "en" ? e.dataset.en : e.dataset.zh);
   return e;
 }
 
@@ -663,7 +669,9 @@ function paintTasks() {
       const b = el("span", "box", t.ok ? "✓" : ""); b.setAttribute("aria-hidden", "true");
       const s = el("span", "t");
       if (t.robot) s.appendChild(el("span", "tag", T("机器人", "Robot")));
-      s.appendChild(document.createTextNode(P(t.text)));
+      s.append(...rich(el("span"), P(t.text)).childNodes);
+      const tip = t.pre && !t.ok ? moveHint(L, t) : "";
+      if (tip) s.appendChild(el("span", "tip", tip));
       li.append(b, s);
       ul.appendChild(li);
     });
@@ -672,10 +680,28 @@ function paintTasks() {
   const pr = $("progress");
   if (pr) pr.textContent = n ? T(`已完成 ${k} / ${n} 个任务`, `${k} / ${n} tasks done`) : "";
 }
+// 第 204 轮：没动手不打勾。A task whose condition already holds before the student has touched anything ("pre") ticks only
+// after one of the parameters it is about has been moved in this scene: t.need, or else the parameters its demo sets.
+const needs = (t) => (t.need || Object.keys((t.demo || {}).set || {}));
+function moveHint(L, t) {
+  const short = (n) => n.split(/\s*(?:[（(]|[：:]\s*\d)/)[0] || n;   // "格式（0 FP32 · 1 …）" → "格式"
+  const names = needs(t).map((k) => L.def.params.find((p) => p.id === k)).filter(Boolean).slice(0, 2);
+  if (!names.length) return "";
+  return T(`先拖一下${names.map((p) => `“${short(p.name[0])}”`).join("或")}，再调回来对比`,
+    `First move ${names.map((p) => `“${short(p.name[1])}”`).join(" or ")}, then set it back and compare`);
+}
+function early(L, t) {   // true: the condition holds, but the student has not done this task
+  if (L.def.view === "plc") return false;   // PLC labs are judged by running the student's program
+  if (L.circuit && document.activeElement && document.activeElement.tagName === "IFRAME") L.acted = true;   // clicks inside the circuit
+  if (!L.acted && !t.pre) { t.pre = true; paintTasks(); }
+  if (!t.pre) return false;
+  const n = needs(t);
+  return n.length ? !n.some((k) => L.moved.has(k)) : !L.acted;
+}
 function done(lab, id) {
   const L = LABS[lab];
   const t = L && L.def.tasks.find((x) => x.id === id);
-  if (!t || t.ok) return;
+  if (!t || t.ok || early(L, t)) return;
   t.ok = true; saved[lab + ":" + id] = true; store.set(KEY + "-tasks", saved); paintTasks();
   try {
     const tot = L.def.tasks.length, k = L.def.tasks.filter((x) => x.ok).length;
@@ -686,7 +712,7 @@ function done(lab, id) {
 // ---------- language ----------
 function applyLang() {
   document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
-  document.querySelectorAll(".bi").forEach((e) => { e.textContent = lang === "en" ? e.dataset.en : e.dataset.zh; });
+  document.querySelectorAll(".bi").forEach((e) => { rich(e, lang === "en" ? e.dataset.en : e.dataset.zh); });
   $("lang").textContent = lang === "en" ? "中文" : "EN";
   ORDER.forEach((id) => { const L = LABS[id]; paintParams(L); paintProblem(L); readouts(L); });
   LANG_HOOKS.forEach((f) => { try { f(); } catch (e) { /* a lab's own repaint */ } });
@@ -716,11 +742,12 @@ function paintParams(L) {
 function paintProblem(L) {
   const pr = L.sceneDef.problem;
   L.dom.problem.hidden = !pr;
-  if (pr) { L.dom.problem.innerHTML = ""; L.dom.problem.append(el("b", "", P(pr.title)), el("span", "", P(pr.text))); }
+  if (pr) { L.dom.problem.innerHTML = ""; L.dom.problem.append(el("b", "", P(pr.title)), rich(el("span"), P(pr.text))); }
 }
 function setScene(L, sid) {
   const sc = L.def.scenes.find((s) => s.id === sid) || L.def.scenes[0];
   L.api.scene = sc.id; L.sceneDef = sc;
+  L.acted = false; L.moved.clear();
   L.dom.chips.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scene === sc.id)));
   L.def.params.forEach((p) => {
     const o = Object.assign({}, p, (sc.params || {})[p.id] || {});
@@ -854,7 +881,7 @@ function build(id, def) {
   const physics = def.view === "physics";   // 第 41 轮：MuJoCo 物理仿真（浏览器版，官方 @mujoco/mujoco）
   const is3d = def.view === "3d" || plc3d || physics;
   const ctx = is3d ? null : canvas.getContext("2d");
-  const L = { id, def, broken: false, state: {}, sceneDef: def.scenes[0], is3d, physics, ready: !is3d && !circuit, circuit,
+  const L = { id, def, broken: false, acted: false, moved: new Set(), state: {}, sceneDef: def.scenes[0], is3d, physics, ready: !is3d && !circuit, circuit,
     dom: { tab, tabDone: tab.querySelector(".done"), sec, canvas, chips, params, read, tasks, err, problem } };
   const api = {
     ctx, canvas, w: 0, h: 0, p: {}, scene: def.scenes[0].id, t: 0, running: false,
@@ -883,7 +910,7 @@ function build(id, def) {
   // controls
   chips.forEach((b) => b.addEventListener("click", () => setScene(L, b.dataset.scene)));
   Object.entries(params).forEach(([pid, c]) => c.input.addEventListener("input", () => {
-    api.p[pid] = +c.input.value; paintParams(L);
+    api.p[pid] = +c.input.value; L.acted = true; L.moved.add(pid); paintParams(L);
     safe(L, () => def.change && def.change(api, L.state, pid));
     if (!api.running) reset(L); else readouts(L);
   }));
@@ -893,7 +920,7 @@ function build(id, def) {
     let downId = null;
     const at = (ev) => { const r = canvas.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
     const send = (kind, ev) => { const [x, y] = at(ev); safe(L, () => def.pointer(kind, x, y, api, L.state)); readouts(L); };
-    canvas.addEventListener("pointerdown", (ev) => { downId = ev.pointerId; try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* old browser */ } send("down", ev); });
+    canvas.addEventListener("pointerdown", (ev) => { downId = ev.pointerId; L.acted = true; try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* old browser */ } send("down", ev); });
     canvas.addEventListener("pointermove", (ev) => { if (downId === ev.pointerId) send("move", ev); });
     const up = (ev) => { if (downId === ev.pointerId) { downId = null; send("up", ev); } };
     canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
@@ -901,6 +928,7 @@ function build(id, def) {
   // "start" and "reset" are built in; any other button calls def.action(id, api, state).
   bar.querySelectorAll("[data-action]").forEach((b) => b.addEventListener("click", () => {
     const a = b.dataset.action;
+    if (a !== "reset") L.acted = true;
     if (a === "start") start(L);
     else if (a === "reset") reset(L);
     else if (a === "run" && def.view === "plc") { safe(L, () => def.start && def.start(L.api, L.state)); L.api.running = !!(L.plc && L.plc.rt && !L.plc.rt.error); }
@@ -1170,6 +1198,7 @@ function check(def) {   // clear messages for the lab author (the checker report
     `param ${p.id}: needs id, name [zh, en], min < max, value`));
   need(Array.isArray(def.tasks) && def.tasks.length >= 2 && def.tasks.length <= 6, "tasks: 2-6 tasks");
   def.tasks.forEach((t) => need(t.id && Array.isArray(t.text), "every task needs id and text [zh, en]"));
+  def.tasks.forEach((t) => (t.need || []).forEach((k) => need(def.params.some((p) => p.id === k), `task ${t.id}: need names an unknown param ${k}`)));
   need(typeof def.draw === "function" || (def.view === "plc" && def.plant && def.plant.build3d) || def.view === "physics", "draw(api, state) is required");
   if (def.view === "physics") need(def.physics && typeof def.physics.xml === "function", "physics.xml(api) must return the MJCF model");
 }
@@ -1222,7 +1251,7 @@ window.WQ = {
     (d.press || ["start"]).forEach((a) => { const b = L.dom.sec.querySelector(`[data-action="${a}"]`); if (b) b.click(); });
     return d.wait || 5;
   },
-  reset(id) { const L = LABS[id]; if (L) { L.def.tasks.forEach((t) => { t.ok = false; }); paintTasks(); reset(L); } },
+  reset(id) { const L = LABS[id]; if (L) { L.def.tasks.forEach((t) => { t.ok = false; }); L.acted = false; L.moved.clear(); paintTasks(); reset(L); } },
   show,
 };
 

@@ -37,7 +37,7 @@ WQ.lab({
     { id: "first", text: ["第一个场景，探索比例 0、轮数拖到 1：记下第 1 轮的覆盖率、基尼系数，以及那门好课的排名。这是基准。",
                           "In the first scene with no exploration, set the rounds to 1 and record coverage, the Gini and the good course's rank. This is the baseline."],
       demo: { scene: "rounds", set: { ex: 0, rounds: 1, k: 10 }, press: [] } },
-    { id: "stuck", text: ["轮数拖到 8：覆盖率降了多少、基尼系数升了多少？再看那门好课的排名——**8 轮一共动了几名**？它是慢慢下沉，还是一开始就在底部？",
+    { id: "stuck", need: ["rounds"], text: ["轮数拖到 8：覆盖率降了多少、基尼系数升了多少？再看那门好课的排名——**8 轮一共动了几名**？它是慢慢下沉，还是一开始就在底部？",
                           "Drag the rounds to 8: how far has coverage fallen and the Gini risen? Now read the good course's rank — how many places did it move in eight rounds? Is it sinking, or was it at the bottom all along?"],
       demo: { scene: "rounds", set: { ex: 0, rounds: 8, k: 10 }, press: [] } },
     { id: "slots", text: ["探索还是 0，把曝光位数从 10 加到 20 条：位置多一倍，覆盖率不再往下走了吗？那门好课动了吗？多给位置能不能代替探索？",

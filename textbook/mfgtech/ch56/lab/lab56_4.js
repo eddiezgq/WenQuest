@@ -77,7 +77,7 @@ WQ.lab({
       demo: { scene: "shaft", set: { ax: 1, t: 0.1 }, press: [], wait: 1 } },
     { id: "runout", text: ["齿顶圆跳动：三种基准方案中，由基准引起的部分哪一种不超过公差 0.03 的 1/3？", "Tip runout: which datum scheme keeps the datum part within 1/3 of the 0.03 tolerance?"],
       demo: { scene: "shaft", set: { sch: 0, tir: 0.03 }, press: [], wait: 1 } },
-    { id: "vblock", text: ["铣键槽：α = 90°、Td = 0.05，槽深从哪里量定位误差最小？是否小于槽深公差的 1/3？", "Keyway: α = 90°, Td = 0.05 — which depth reference gives the least error? Is it below 1/3 of 0.1?"],
+    { id: "vblock", need: ["meas"], text: ["铣键槽：α = 90°、Td = 0.05，槽深从哪里量定位误差最小？是否小于槽深公差的 1/3？", "Keyway: α = 90°, Td = 0.05 — which depth reference gives the least error? Is it below 1/3 of 0.1?"],
       demo: { scene: "key", set: { alpha: 90, td: 0.05, meas: 0 }, press: [], wait: 1 } },
     { id: "flange", text: ["输出法兰：分两次装夹（卡盘跳动 0.03）和一次装夹，同轴度各能做到多少？哪一种满足 Ø0.02？", "Flange: coaxiality with two set-ups (chuck 0.03) and with one? Which meets Ø0.02?"],
       demo: { scene: "flange", set: { fl: 0 }, press: [], wait: 1 } },

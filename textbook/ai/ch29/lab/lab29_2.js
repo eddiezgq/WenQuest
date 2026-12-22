@@ -48,7 +48,7 @@ WQ.lab({
     { id: "slip", text: ["把失手率拖到 0.25、N 拖到 5：假未掌握率是多少？会了的学生里，有多少被这条规矩一直留下刷题？",
                          "Set the slip rate to 0.25 and N to 5: what is false non-mastery? How many students who know the skill are kept doing practice?"],
       demo: { scene: "run", set: { guess: 0.22, slip: 0.25, learn: 0.12, nrun: 5, thr: 0.95 }, press: [] } },
-    { id: "post", text: ["切到第二个场景，阈值拖到 0.95（其余默认、N = 3）：后验判据平均用几题、假掌握率与假未掌握率各是多少？和连对 3 题比，三个数差多少？",
+    { id: "post", need: ["thr"], text: ["切到第二个场景，阈值拖到 0.95（其余默认、N = 3）：后验判据平均用几题、假掌握率与假未掌握率各是多少？和连对 3 题比，三个数差多少？",
                          "Switch scenes and set the threshold to 0.95, rest default and N = 3: how many items does it use, and what are the two errors? Against 3 in a row, how far apart are the three numbers?"],
       demo: { scene: "post", set: { guess: 0.22, slip: 0.08, learn: 0.12, nrun: 3, thr: 0.95 }, press: [] } },
     { id: "match", text: ["第二个场景，N 留在 4，把阈值拖到 0.98：两种判据的假掌握率相近吗？这时它们用的题数与假未掌握率差多少？这说明两条规矩是同一条取舍曲线上的两点，还是一条明显优于另一条？",

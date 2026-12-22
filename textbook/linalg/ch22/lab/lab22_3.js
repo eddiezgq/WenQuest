@@ -28,7 +28,7 @@ WQ.lab({
   ],
   buttons: [{ id: "reset", name: ["重置", "Reset"] }],
   tasks: [
-    { id: "nat", robot: true, text: ["网格 m = 10，自然排序：L 有多少非零元？是 A 的下三角的几倍？", "Grid m = 10, natural order: how many nonzeros does L have? How many times the lower triangle of A?"],
+    { id: "nat", need: ["ord", "m"], robot: true, text: ["网格 m = 10，自然排序：L 有多少非零元？是 A 的下三角的几倍？", "Grid m = 10, natural order: how many nonzeros does L have? How many times the lower triangle of A?"],
       demo: { scene: "grid", set: { m: 10, ord: 0, k: 100 }, press: [] } },
     { id: "better", robot: true, text: ["网格 m = 10：找一种排序，使 nnz(L) 不到自然排序的 70%。", "Grid m = 10: find an order with nnz(L) below 70% of the natural order's."],
       demo: { scene: "grid", set: { m: 10, ord: 2, k: 100 }, press: [] } },

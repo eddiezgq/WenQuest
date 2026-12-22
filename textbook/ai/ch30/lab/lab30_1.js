@@ -45,7 +45,7 @@ WQ.lab({
     { id: "adapt", text: ["方案换成 3（自适应）：三个数各是多少？“总平均最低”与“最差那一组最低”这两行读数，指的还是同一个方案吗？",
                           "Switch to controller 3 (adaptive): what are the three numbers? Do the readouts for lowest overall mean and lowest worst-group delay still name the same scheme?"],
       demo: { scene: "ctrl", set: { sat: 0.72, ctl: 3, split: 0.77 }, press: [] } },
-    { id: "base", text: ["切到第二个场景，饱和度 0.72、主路绿信比停在 0.77（按流量比）：把三个数抄下来，这是后面所有变化的基准。",
+    { id: "base", need: ["split"], text: ["切到第二个场景，饱和度 0.72、主路绿信比停在 0.77（按流量比）：把三个数抄下来，这是后面所有变化的基准。",
                          "Switch to the second scene with saturation 0.72 and the green split at 0.77 (flow ratio): copy the three numbers as the baseline for every change that follows."],
       demo: { scene: "split", set: { sat: 0.72, ctl: 1, split: 0.77 }, press: [] } },
     { id: "bias", text: ["把主路绿信比拖到 0.90：主路延误变化多少百分比、支路变化多少？支路涨的与主路降的，哪个量更大？总平均呢？",

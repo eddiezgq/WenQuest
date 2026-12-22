@@ -49,6 +49,66 @@ def test_a_task_that_cannot_be_done_is_caught():
     assert any("'strap'" in p for p in r["problems"])
 
 
+MINI = """WQ.lab({
+  title: ["小实验", "Mini"], scenes: [{ id: "a", name: ["甲", "A"] }, { id: "b", name: ["乙", "B"], params: { x: { value: 7 } } }],
+  params: [{ id: "x", name: ["速度（m/s）", "speed (m/s)"], min: 0, max: 10, step: 1, value: 5 },
+           { id: "y", name: ["颜色", "colour"], min: 0, max: 10, step: 1, value: 1 }],
+  tasks: [{ id: "default", text: ["速度取 **5**", "speed **5**"], demo: { scene: "a", set: { x: 5 }, wait: 1 } },
+          { id: "seven", text: ["第二个场景，速度取 7", "speed 7 in scene 2"], demo: { scene: "b", set: { x: 7 }, wait: 1 } },
+          { id: "move", text: ["速度取 9", "speed 9"], demo: { scene: "a", set: { x: 9 }, wait: 1 } }],
+  readouts(api) { return [["v", api.p.x]]; },
+  draw(api) {
+    api.rect(0, 0, 200, 100, { fill: "#234" }); api.ctx.fillStyle = "#c33"; api.ctx.fillRect(20, 20, 60, 60); api.ctx.fillStyle = "#3c3"; api.ctx.fillRect(100 + api.p.x * 5, 20, 40, 60);
+    if (api.scene === "a" && api.p.x === 5) api.done("default");
+    if (api.scene === "b" && api.p.x === 7) api.done("seven");
+    if (api.p.x === 9) api.done("move");
+  },
+});"""
+
+
+def test_a_task_met_by_the_defaults_waits_for_the_student():
+    """Round 204: nothing ticks before the student moves the control the task is about; an unrelated slider does not count."""
+    from playwright.sync_api import sync_playwright
+
+    html = labs.page([("2.1", MINI)], course=COURSE, chapter=CHAPTER)
+    drag = """([p, v]) => { const i = document.querySelector(`#lab-2-1 [data-param="${p}"]`); i.value = v; i.dispatchEvent(new Event("input")); }"""
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        page = b.new_page(locale="zh-CN")
+        page.set_content(html)
+
+        def ticked():
+            page.wait_for_timeout(300)
+            return {k for k, v in page.evaluate("() => WQ.status().labs['2-1'].tasks").items() if v}
+
+        assert ticked() == set()
+        assert page.locator(".tasks li .t b").all_inner_texts() == ["5"] and "**" not in page.inner_text("body")
+        assert page.locator(".tasks .tip").all_inner_texts() == ["先拖一下“速度”，再调回来对比"]
+        page.evaluate(drag, ["y", 3])
+        assert ticked() == set()          # a slider the task is not about
+        page.evaluate(drag, ["x", 4])
+        assert ticked() == set()
+        page.evaluate(drag, ["x", 5])
+        assert ticked() == {"default"}    # moved it, set it back
+        page.click('#lab-2-1 [data-scene="b"]')
+        assert ticked() == {"default"}    # looking at another scene is not doing its task
+        page.click("#lang")
+        assert page.locator(".tasks .tip").all_inner_texts() == ["First move “speed”, then set it back and compare"]
+        page.evaluate(drag, ["x", 9])
+        assert ticked() == {"default", "move"}   # not met by the defaults: ticks as before
+        page.evaluate(drag, ["x", 7])
+        assert ticked() == {"default", "move", "seven"}
+        b.close()
+    r = check(MINI)
+    assert r["tasks"] == {"default": True, "seven": True, "move": True}, r["problems"]
+
+
+def test_a_task_that_ticks_by_itself_is_caught():
+    """A lab that gets round the kit (here: it marks itself as touched) is reported by the checker."""
+    r = check(EXAMPLE.replace("  draw(api, s) {", "  draw(api, s) { if (api.t === 0 && !s.k) { s.k = 1; document.querySelectorAll('#lab-2-1 input').forEach((i) => i.dispatchEvent(new Event('input'))); api.done('safe'); }"))
+    assert not r["ok"] and any("by themselves" in p for p in r["problems"]), r["problems"]
+
+
 def test_network_is_blocked():
     # The static check stops this before it runs; here the page itself must not reach anything either.
     code = EXAMPLE + "\nconst img = new Image(); img.src = 'ht' + 'tp://example.com/x.png';"

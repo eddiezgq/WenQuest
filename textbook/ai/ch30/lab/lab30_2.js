@@ -51,7 +51,7 @@ WQ.lab({
     { id: "time", text: ["回到已知 4 个点，空间并格 1，只把时间并格拖到 6：唯一比例和 4 个点的原始值比差多少？空间与时间，哪个维度起作用？为什么这座城里是这样？",
                          "Back to 4 known points with space merge 1, merge only time to 6: how far is the unique share from the original 4-point value? Which dimension matters, and why in this city?"],
       demo: { scene: "ident", set: { npts: 4, space: 1, time: 6, lgeps: 0, prot: 1 }, press: [] } },
-    { id: "dp1", text: ["切到第二个场景，ε 取 1（对数 0）、保护对象选 1（一条记录）：大格子和小格子的相对误差各是多少？差几倍？",
+    { id: "dp1", need: ["lgeps", "prot"], text: ["切到第二个场景，ε 取 1（对数 0）、保护对象选 1（一条记录）：大格子和小格子的相对误差各是多少？差几倍？",
                         "Switch to the second scene with epsilon 1 (log 0) and protection 1 (one record): what are the relative errors of large and small cells, and how many times apart?"],
       demo: { scene: "dp", set: { npts: 4, space: 1, time: 1, lgeps: 0, prot: 1 }, press: [] } },
     { id: "dpT", text: ["保护对象改成 2（一个人的全部点），ε 仍取 1：大格子的相对误差变成多少？统计量还能用吗？",

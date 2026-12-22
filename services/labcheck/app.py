@@ -205,6 +205,16 @@ async def run(html: str, lab: str) -> dict:
                 problems.append("the lab stopped with an error while starting")
             sec = f"#lab-{lab}"
             await page.evaluate(f"() => {{ WQ.speed = {SPEED}; WQ.show('{lab}'); WQ.reset('{lab}'); }}")
+            # 0. nothing is ticked before the student does something: open the lab, look at every scene, touch no control
+            await page.wait_for_timeout(600)
+            for sc in info["scenes"]:
+                await page.click(f'{sec} [data-scene="{sc}"]')
+                await page.wait_for_timeout(500)
+            st = (await page.evaluate("() => WQ.status()"))["labs"][lab]
+            early = [t for t, ok in st["tasks"].items() if ok]
+            if early:
+                problems.append(f"task(s) {early} tick by themselves when the lab is opened, before the student has moved a control")
+            await page.evaluate(f"() => WQ.reset('{lab}')")
             # 1-2. every scene draws; every slider can move
             for sc in info["scenes"]:
                 await page.click(f'{sec} [data-scene="{sc}"]')

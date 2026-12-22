@@ -629,6 +629,10 @@ WQ.lab({
       demo: { scene: "robot", set: { paramId: value, ... }, press: ["start"], wait: 3 } },
   ],                                     // demo = how to complete it; the checker does exactly this and
                                          // waits `wait` seconds of lab time, then the task MUST be ticked
+                                         // A task must ask for something to DO: choose slider defaults that do not
+                                         // already satisfy it. The checker rejects a lab whose task ticks before any
+                                         // control is moved. If the default is the point (a baseline), the kit asks the
+                                         // student to move a slider of demo.set (or of need: ["paramId"]) and set it back.
   think: [zh, en],                       // a question to think about (optional)
   reset(api, state) { ... },             // set up `state` (a plain object) from api.p; called on load,
                                          // scene change, slider change while stopped, and "reset"

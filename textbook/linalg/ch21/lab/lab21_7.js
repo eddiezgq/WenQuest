@@ -27,7 +27,7 @@ WQ.lab({
   ],
   buttons: [{ id: "opt", name: ["最优步长（再拖步长滑块即取消）", "Optimal step (moving the step slider cancels it)"] }, { id: "reset", name: ["重置", "Reset"] }],
   tasks: [
-    { id: "grad", robot: true, text: ["把检验点放到任意位置，比较解析梯度（红）与有限差分（灰）。两者相差多少？", "Put the probe anywhere and compare the analytic gradient (red) with finite differences (grey). How far apart are they?"],
+    { id: "grad", need: ["u", "v"], robot: true, text: ["把检验点放到任意位置，比较解析梯度（红）与有限差分（灰）。两者相差多少？", "Put the probe anywhere and compare the analytic gradient (red) with finite differences (grey). How far apart are they?"],
       demo: { scene: "cal", set: { f: 0, eta: 0.5, k: 20, u: 0.8, v: -0.6 }, press: [] } },
     { id: "diverge", robot: true, text: ["f = 0：加大步长，找出梯度下降开始发散的步长（迭代 20 步以上），与 1/λ_max 比较。", "f = 0: increase the step until gradient descent diverges (20 or more iterations); compare with 1/λ_max."],
       demo: { scene: "cal", set: { f: 0, eta: 1.02, k: 30, u: 0.8, v: -0.6 }, press: [] } },

@@ -23,7 +23,7 @@ WQ.lab({
   buttons: [{ id: "start", name: ["行驶", "Drive"], primary: true }, { id: "reset", name: ["重置", "Reset"] }],
   legend: [{ name: ["真实值", "true"], color: "#d62728" }, { name: ["由数据求出", "from data"], color: "#1f77b4" }],
   tasks: [
-    { id: "speed", robot: true, text: ["把 t₀ 调到 2 s（比例 0.5），读出由数据求出的速度，使它与真实速度相差不到 0.08 m/s。", "Set t₀ to 2 s (fraction 0.5) and read the speed from the data, within 0.08 m/s of the true speed."],
+    { id: "speed", need: ["t0"], robot: true, text: ["把 t₀ 调到 2 s（比例 0.5），读出由数据求出的速度，使它与真实速度相差不到 0.08 m/s。", "Set t₀ to 2 s (fraction 0.5) and read the speed from the data, within 0.08 m/s of the true speed."],
       demo: { scene: "agv", set: { Ts: 20, e: 0.5, t0: 0.5 }, press: [], wait: 1 } },
     { id: "back", robot: true, text: ["按“行驶”跑完 4 s，确认把速度累加回去得到的距离与编码器最后的读数一致（相差小于 1 mm）。", "Press Drive and run the full 4 s; check that the speeds added back give the final encoder reading (within 1 mm)."],
       demo: { scene: "agv", set: { Ts: 20, e: 0.5 }, press: ["start"], wait: 16 } },
