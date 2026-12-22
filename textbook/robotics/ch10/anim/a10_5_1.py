@@ -46,6 +46,41 @@ def proj(k, q):
     return c + K * np.array([q[0] - XC - 0.25 * dz, q[1] - YC + 0.35 * dz, 0])
 
 
+GLYPHS = {}                                    # 字模与符号只做一次，逐帧复制
+
+
+def tex(s, size, col):
+    key = (s, size, col)
+    if key not in GLYPHS:
+        GLYPHS[key] = MathTex(s, font_size=size, color=col)
+    return GLYPHS[key].copy()
+
+
+def digits(text, size, col):
+    """普通文字的数值串，用做好的字模拼出来：逐帧重排几条公式要 7 分钟以上，超过服务器 420 秒的上限。"""
+    g, x = VGroup(), 0.0
+    for ch in text:
+        key = (ch, size, col)
+        if key not in GLYPHS:
+            full = Text("0" + (ch if ch != " " else "") + "0", font=CJK, font_size=size, color=col)
+            adv = full[-1].get_center()[0] - full[0].get_center()[0]
+            zero = Text("00", font=CJK, font_size=size)
+            if ch == " ":
+                GLYPHS[key] = (None, 0.45 * adv)
+            else:                              # 相对前一个 0 的位置，基线自然对齐
+                pitch = zero[1].get_center()[0] - zero[0].get_center()[0]
+                GLYPHS[key] = (full[1].copy().shift(-full[0].get_center()), adv - pitch)
+        m, adv = GLYPHS[key]
+        if m is not None:
+            g.add(m.copy().shift(RIGHT * x))
+        x += adv
+    return g
+
+
+def num(sym, text, size, col):
+    return VGroup(tex(sym, size, col), digits(text, size * 0.62, col)).arrange(RIGHT, buff=0.08)
+
+
 class Lesson(Base):
     def construct(self):
         self.title("10.5", "同一支箭头，四组分量", "One arrow, four sets of components")
@@ -70,17 +105,18 @@ class Lesson(Base):
                 for i, (e, lab) in enumerate(zip(es, labs)):
                     tip = proj(k, p + 0.036 * e)
                     g.add(Arrow(P, tip, buff=0, color=cols[i], stroke_width=3, max_tip_length_to_length_ratio=0.25),
-                          MathTex(lab, font_size=22, color=cols[i]).move_to(P + (tip - P) * 1.5))
+                          tex(lab, 22, cols[i]).move_to(P + (tip - P) * 1.5))
                 g.add(Arrow(P, proj(k, p + 0.6 * v), buff=0, color=C_V, stroke_width=5, max_tip_length_to_length_ratio=0.18),
                       Arrow(P, proj(k, p + 0.4 * a), buff=0, color=C_A, stroke_width=5, max_tip_length_to_length_ratio=0.18),
                       Dot(P, radius=0.05, color=WHITE))
                 for j, (q, name, col) in enumerate(((v, "v", C_V), (a, "a", C_A))):
                     comps = [float(q @ e) + 0.0 for e in es]
-                    txt = ",\\ ".join("%.3f" % (0.0 if abs(c) < 5e-4 else c) for c in comps)
-                    g.add(MathTex(name + r":\ (" + txt + ")", font_size=21, color=col)
+                    txt = ",  ".join("%.3f" % (0.0 if abs(c) < 5e-4 else c) for c in comps)
+                    # 逐帧变的数用普通文字：放进公式里每一帧都要重排几条 LaTeX，超过服务器 420 秒的上限
+                    g.add(num(name, ":  (" + txt + ")", 21, col)
                           .move_to(CENTERS[k] + RIGHT * 1.95 + UP * (1.42 - 0.32 * j)))
-            g.add(MathTex(r"|\boldsymbol v| = %.3f\ \mathrm{m/s}" % float(np.linalg.norm(v)), font_size=24, color=C_V).move_to(np.array([0, 0.95, 0])),
-                  MathTex(r"|\boldsymbol a| = %.3f\ \mathrm{m/s^2}" % float(np.linalg.norm(a)), font_size=24, color=C_A).move_to(np.array([0, 0.6, 0])))
+            g.add(num(r"|\boldsymbol v|", " = %.3f m/s" % float(np.linalg.norm(v)), 24, C_V).move_to(np.array([0, 0.95, 0])),
+                  num(r"|\boldsymbol a|", " = %.3f m/s²" % float(np.linalg.norm(a)), 24, C_A).move_to(np.array([0, 0.6, 0])))
             return g
 
         dyn = always_redraw(draw)

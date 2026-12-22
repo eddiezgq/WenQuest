@@ -151,7 +151,7 @@ jobs:
   # 只在动画源文件动过时才跑：平时不占推送检查的时间。
   animations:
     runs-on: ubuntu-24.04
-    # 300：全书 42 段在 runner 上并行渲也要两个多小时（12-22 实测，60 和 120 分钟两档都被切断）。
+    # 300：全书 376 段在 runner 上并行渲也要两个多小时（12-22 实测，60 和 120 分钟两档都被切断）。
     # 平时根本跑不到这个量——只有改了 wq_anim 或 manim 版本，或手动勾了 render_all_animations 才全渲。
     timeout-minutes: 300
     steps:
@@ -195,6 +195,10 @@ jobs:
           else
             read -r -a files <<< "${{ steps.changed.outputs.list }}"
           fi
+          # 只渲有 Lesson 场景的：_sync.py（同步数值）、v*.py（三维动画，教材构建时渲）不是 Manim 动画，拿来渲必报错
+          keep=(); for f in "${files[@]}"; do if [ -f "$f" ] && grep -q '^class Lesson' "$f"; then keep+=("$f"); fi; done
+          files=("${keep[@]}")
+          if [ "${#files[@]}" = 0 ]; then echo "没有要渲的动画"; exit 0; fi
           echo "共 ${#files[@]} 段，并行 3 段（runner 4 核）"
           cat > /tmp/one.sh <<'EOS'
           #!/bin/bash

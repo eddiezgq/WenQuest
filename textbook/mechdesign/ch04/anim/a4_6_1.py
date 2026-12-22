@@ -48,7 +48,7 @@ class Lesson(Base):
         rd = always_redraw(lambda: VGroup(
             zh(f"孔径 d = {d.get_value():.2f} mm", 26, STEEL),
             zh(f"位置度公差 t = Ø{t_of(d.get_value()):.2f} mm", 26, YELLOW),
-            zh(f"补偿 d − 11 = {d.get_value() - MMC:.2f} mm", 26, WHITE),
+            zh(f"补偿 d − 11 = {max(0.0, d.get_value() - MMC):.2f} mm", 26, WHITE),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.3).to_edge(RIGHT, buff=0.6).shift(UP * 0.6))
         self.play(FadeIn(rd))
         self.play(d.animate.set_value(LMC), run_time=3)

@@ -15,7 +15,10 @@ class Lesson(Base):
         box = VGroup(front, top, side)
         self.play(Create(box))
         self.caption("一个自由的工件有六个自由度：沿 x、y、z 移动，绕 x、y、z 转动", "A free workpiece has six degrees of freedom: three translations and three rotations")
-        counter = readout("限制的自由度", "0")
+        def count(n):        # 中文不能放进公式（LaTeX 不认），用普通文字
+            return bi([f"限制的自由度 = {n}", f"freedoms removed = {n}"], 28)
+
+        counter = count(0)
         counter.to_corner(UR)
         self.play(FadeIn(counter))
         steps = [(3, "底面三点（不共线，围成三角形）：限制沿 z 移动、绕 x 和绕 y 转动", "Three points below (not in a line, forming a triangle): z, rotations about x and y", BLUE, f0 + RIGHT * 2.2 + DOWN * 0.25),
@@ -32,7 +35,7 @@ class Lesson(Base):
                 dots = VGroup(*[Dot(pos + RIGHT * 0.6 * (i - (n - 1) / 2), color=col, radius=0.12) for i in range(n)])
             self.play(FadeIn(dots, scale=1.5))
             total += n
-            self.play(Transform(counter, readout("限制的自由度", str(total)).to_corner(UR)))
+            self.play(Transform(counter, count(total).to_corner(UR)))
             self.caption(zh_t, en_t)
         self.caption("六个点各限制一个自由度，工件位置唯一确定：完全定位", "Six points, one freedom each: the position is fully determined")
         self.card([["支承点按“3–2–1”布置：面积最大的面三点，最长的面两点，另一面一点", "Arrange 3–2–1: three on the largest face, two on the longest, one on the third"],
