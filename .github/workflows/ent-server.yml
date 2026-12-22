@@ -293,4 +293,9 @@ jobs:
           ls -1t /opt/wenquest/qms-tenants/deevet/backups 2>/dev/null | head -3
           du -sh /opt/wenquest/qms-tenants/deevet 2>/dev/null
           grep -E '^WQO_(INSTALL|INSTALLED|AI_PROVIDER|TENANT|KEEP)=' /opt/wenquest/qms-tenants/deevet/.env
+          echo "crontab:"; crontab -l | sed 's/^/  /'
+          echo "cron.log:"; tail -n 12 /opt/wenquest/qms-tenants/deevet/backups/cron.log | cut -c1-240; ls -la /opt/wenquest/qms-tenants/deevet/backups
+          echo "demo backups:"; ls -1t /opt/wenquest/qms/backups 2>/dev/null | head -4; tail -n 4 /opt/wenquest/qms/backups/backup.log 2>/dev/null | cut -c1-240
+          systemctl is-active cron 2>/dev/null || true; date
+          echo "ai key set: $(grep -cE '^WQO_(ANTHROPIC|DEEPSEEK)_API_KEY=.+' /opt/wenquest/qms-tenants/deevet/.env || true)"
           SH
