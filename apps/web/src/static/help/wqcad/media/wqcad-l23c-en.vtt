@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.732 --> 00:00:04.582
+A sketch with one 1000 mm line, the centreline of the beam
+
+00:00:04.582 --> 00:00:16.582
+Select it, Weldments → Structural Member. Type: I-beam; standard: GB/T 706-2026
+
+00:00:18.057 --> 00:00:28.957
+Size 20a. There are 339 GB sizes of I-beams, channels and angles
+
+00:00:28.957 --> 00:00:34.131
+The end face: sloping flanges with rounded roots and edges, as in the standard
+
+00:00:34.131 --> 00:00:41.520
+Section area 35.55 cm². One metre at 7.85 g/cm³ weighs 27.91 kg; the standard says 27.9

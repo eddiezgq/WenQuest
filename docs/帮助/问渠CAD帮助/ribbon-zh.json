@@ -245,6 +245,23 @@
      ]
     },
     {
+     "label": "设计库",
+     "items": [
+      {
+       "cmd": "WQ_ShaftWizard",
+       "label": "设计库「轴」"
+      },
+      {
+       "cmd": "PartDesign_InvoluteGear",
+       "label": "设计库「齿轮」"
+      },
+      {
+       "cmd": "PartDesign_Sprocket",
+       "label": "设计库「链轮」"
+      }
+     ]
+    },
+    {
      "cmd": "PartDesign_Body",
      "label": "新建实体"
     },
@@ -500,6 +517,19 @@
     {
      "cmd": "WQ_Sketch3D",
      "label": "3D 草图"
+    },
+    {
+     "label": "草图图片",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "草图图片"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "图片定比例"
+      }
+     ]
     },
     {
      "label": "选择过滤器",
@@ -833,12 +863,28 @@
      "label": "出气口"
     },
     {
+     "cmd": "WQ_FillPack",
+     "label": "保压冷却"
+    },
+    {
      "cmd": "WQ_FillRun",
      "label": "计算"
     },
     {
      "cmd": "WQ_FillStop",
      "label": "停止"
+    },
+    {
+     "cmd": "WQ_FillChannels",
+     "label": "水路"
+    },
+    {
+     "cmd": "WQ_FillCool",
+     "label": "模具冷却"
+    },
+    {
+     "cmd": "WQ_FillWarp",
+     "label": "翘曲"
     },
     {
      "cmd": "WQ_FillResults",
@@ -907,6 +953,10 @@
     {
      "cmd": "WQ_Appearance",
      "label": "外观"
+    },
+    {
+     "cmd": "WQ_Decal",
+     "label": "贴图"
     },
     {
      "cmd": "WQ_Render",
@@ -1528,6 +1578,19 @@
      "label": "3D 草图"
     },
     {
+     "label": "草图图片",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "草图图片"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "图片定比例"
+      }
+     ]
+    },
+    {
      "label": "选择过滤器",
      "items": [
       {
@@ -1674,6 +1737,10 @@
     {
      "cmd": "WQ_Appearance",
      "label": "外观"
+    },
+    {
+     "cmd": "WQ_Decal",
+     "label": "贴图"
     },
     {
      "cmd": "WQ_Render",
@@ -2301,6 +2368,19 @@
     {
      "cmd": "WQ_Sketch3D",
      "label": "3D 草图"
+    },
+    {
+     "label": "草图图片",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "草图图片"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "图片定比例"
+      }
+     ]
     },
     {
      "label": "选择过滤器",

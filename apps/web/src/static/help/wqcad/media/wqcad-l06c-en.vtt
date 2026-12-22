@@ -1,0 +1,22 @@
+WEBVTT
+
+00:00:00.777 --> 00:00:06.352
+A circle on the top face locates the hole. Select its sketch, Features → Hole Wizard
+
+00:00:06.352 --> 00:00:14.980
+Thread type: ISO metric regular; size M8
+
+00:00:14.980 --> 00:00:21.377
+GB/T 152.3 for socket head screws: Φ15, 9 deep, filled in for you
+
+00:00:21.377 --> 00:00:27.776
+GB/T 152.4 for hex bolts: Φ18. The standard gives no depth; enter your own
+
+00:00:27.776 --> 00:00:34.177
+GB/T 152.2 for countersunk screws: Φ17.3, 90°
+
+00:00:34.177 --> 00:00:43.577
+Pipe threads: thread type BSP is the G thread of GB/T 7307; choose size 1/2
+
+00:00:43.577 --> 00:00:52.560
+G1/2: major diameter 20.955, as in the standard

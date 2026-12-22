@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.739 --> 00:00:06.378
+An aluminium cover with its appearance set. Click the front face, then Render → Decal
+
+00:00:06.378 --> 00:00:16.428
+Choose the picture: a logo as a PNG with a transparent background
+
+00:00:16.428 --> 00:00:26.200
+Width 60, height follows the picture; rotate −90° to set it upright, then move it down
+
+00:00:26.200 --> 00:00:34.227
+The logo sits on the face and the part's colour shows through the transparent areas. Shape, volume and weight stay the same
+
+00:00:34.227 --> 00:00:46.227
+Render → Render: the scene list has six photographed environments; choose HDRI: Workshop
+
+00:01:05.097 --> 00:01:17.097
+The background and reflections come from the photographed workshop, and the logo is rendered too. Env. rotation turns the reflections; Env. brightness sets how bright they are

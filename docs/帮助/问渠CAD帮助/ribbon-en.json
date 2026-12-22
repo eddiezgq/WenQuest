@@ -245,6 +245,23 @@
      ]
     },
     {
+     "label": "Design Library",
+     "items": [
+      {
+       "cmd": "WQ_ShaftWizard",
+       "label": "Shaft (Design Library)"
+      },
+      {
+       "cmd": "PartDesign_InvoluteGear",
+       "label": "Gear (Design Library)"
+      },
+      {
+       "cmd": "PartDesign_Sprocket",
+       "label": "Sprocket (Design Library)"
+      }
+     ]
+    },
+    {
      "cmd": "PartDesign_Body",
      "label": "New Body"
     },
@@ -500,6 +517,19 @@
     {
      "cmd": "WQ_Sketch3D",
      "label": "3D Sketch"
+    },
+    {
+     "label": "Sketch Picture",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "Sketch Picture"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "Scale Picture"
+      }
+     ]
     },
     {
      "label": "Selection Filter",
@@ -833,12 +863,28 @@
      "label": "Vent"
     },
     {
+     "cmd": "WQ_FillPack",
+     "label": "Pack / Cool"
+    },
+    {
      "cmd": "WQ_FillRun",
      "label": "Run"
     },
     {
      "cmd": "WQ_FillStop",
      "label": "Stop"
+    },
+    {
+     "cmd": "WQ_FillChannels",
+     "label": "Cooling Channels"
+    },
+    {
+     "cmd": "WQ_FillCool",
+     "label": "Mold Cooling"
+    },
+    {
+     "cmd": "WQ_FillWarp",
+     "label": "Warpage"
     },
     {
      "cmd": "WQ_FillResults",
@@ -907,6 +953,10 @@
     {
      "cmd": "WQ_Appearance",
      "label": "Appearances"
+    },
+    {
+     "cmd": "WQ_Decal",
+     "label": "Decal"
     },
     {
      "cmd": "WQ_Render",
@@ -1528,6 +1578,19 @@
      "label": "3D Sketch"
     },
     {
+     "label": "Sketch Picture",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "Sketch Picture"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "Scale Picture"
+      }
+     ]
+    },
+    {
      "label": "Selection Filter",
      "items": [
       {
@@ -1674,6 +1737,10 @@
     {
      "cmd": "WQ_Appearance",
      "label": "Appearances"
+    },
+    {
+     "cmd": "WQ_Decal",
+     "label": "Decal"
     },
     {
      "cmd": "WQ_Render",
@@ -2301,6 +2368,19 @@
     {
      "cmd": "WQ_Sketch3D",
      "label": "3D Sketch"
+    },
+    {
+     "label": "Sketch Picture",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "Sketch Picture"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "Scale Picture"
+      }
+     ]
     },
     {
      "label": "Selection Filter",
