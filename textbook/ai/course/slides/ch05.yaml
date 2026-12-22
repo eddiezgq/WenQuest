@@ -1,0 +1,221 @@
+# 第 5 章 并行算法与矩阵乘法优化 · 网页互动课件（第 206 轮）
+# 每页一个意思、最多 3 条；中文在上、英文在下。强调用「」，不要用 markdown 的星号。
+lesson: 5
+bilingual_figs: true
+code: [ex5_1, ex5_2, ex5_3, ex5_4, ex5_5, ex5_6, ex5_7, ex5_8, ex5_9, ex5_10, ex5_11]
+
+clips:
+  tile_cover: {page: a5_8_1, rect: [0, 155, 1600, 745], fill: true}
+  reduce: {page: a5_2_1}           # 动画 5.2.1 归约：从朴素到线程束洗牌
+  tile: {page: a5_8_1}             # 动画 5.8.1 共享内存分块：一块数据读进来用很多次
+
+slides:
+  - layout: cover
+    video: tile_cover
+    wide: true
+    kicker: ["第 5 章", "Chapter 5"]
+    title: ["同一个矩阵乘法，差两百倍", "The same matrix product, two hundred times apart"]
+    sub: ["从朴素实现一步步推到张量核心", "From the naive kernel, step by step, to the tensor cores"]
+    notes:
+      - "第五讲，这门课技术上最硬的一讲，也是最有成就感的一讲。上一讲我们写出了能跑的核函数，这一讲把一个核函数从“能跑”推到“跑满”。主角是矩阵乘法，因为第二讲已经算过，深度学习九成九的运算量都在它身上。背景这段动画就是本讲的第一招：共享内存分块——把一小块数据搬到片上，反复用很多次，而不是每次都回显存取。整讲我们会走四步，每一步都把计算强度往上抬，最后看离 cuBLAS 还有多远。"
+      - "Lecture five, the most technical of the course and the most satisfying. Last time we wrote a kernel that works; this time we push one kernel from working to saturating the card. The subject is matrix multiplication, because lecture two showed that ninety-nine per cent of deep learning's arithmetic lives there. The animation behind me is the first move: shared-memory tiling — bring a tile on chip and use it many times instead of going back to device memory for every number. We take four steps, each raising the arithmetic intensity, and finish by measuring the distance to cuBLAS."
+
+  - layout: question
+    tag: ["先看一个具体的问题", "A concrete problem first"]
+    title: ["{{ex5_7.n:,}} 阶矩阵相乘：{{ex5_7.t_naive_ms:.0f}} ms 还是 {{ex5_7.t_min_ms:.1f}} ms？", "Multiplying {{ex5_7.n:,}}-order matrices: {{ex5_7.t_naive_ms:.0f}} ms or {{ex5_7.t_min_ms:.1f}}?"]
+    facts:
+      - ["同一台机器、同一个结果，运算量都是 {{ex5_7.GFLOP:.0f}} GFLOP", "Same machine, same result, {{ex5_7.GFLOP:.0f}} GFLOP either way"]
+      - ["朴素实现 {{ex5_7.t_naive_ms:.0f}} ms；按峰值算，下限只要 {{ex5_7.t_min_ms:.1f}} ms", "The naive kernel takes {{ex5_7.t_naive_ms:.0f}} ms; at peak the floor is {{ex5_7.t_min_ms:.1f}}"]
+      - ["问题：这两百多倍，是一步步怎么拿到的？", "The question: how is that factor of two hundred won, step by step?"]
+    notes:
+      - "问题很具体。两个 {{ex5_7.n:,}} 阶的矩阵相乘，运算量是 {{ex5_7.GFLOP:.0f}} GFLOP，这个数无论怎么写都一样。可是最朴素的那个写法——三重循环直译成 CUDA——要 {{ex5_7.t_naive_ms:.0f}} 毫秒；而按这块卡的峰值算力算，下限只有 {{ex5_7.t_min_ms:.1f}} 毫秒。两百多倍的差距，不在算法，在访存。这一讲就是把这两百倍拆成四步，每一步讲清楚它为什么有效、能带来多少。走完这四步，你写的核函数能到峰值的六七成；剩下那一截为什么拿不到，最后一节会老实交代。"
+      - "A very concrete problem. Two matrices of order {{ex5_7.n:,}}: {{ex5_7.GFLOP:.0f}} GFLOP of arithmetic however you write it. The most naive version — the triple loop translated straight into CUDA — takes {{ex5_7.t_naive_ms:.0f}} milliseconds, while the floor set by this card's peak is {{ex5_7.t_min_ms:.1f}}. The factor of two hundred is not in the algorithm; it is in memory access. This lecture breaks it into four steps and explains why each works and what it buys. After the four, your kernel reaches sixty or seventy per cent of peak; why the rest is hard to get is answered honestly in the last section."
+
+  - layout: roadmap
+    title: ["本讲路线", "The road through this lecture"]
+    parts:
+      - ["先把常见模式过一遍", "The common patterns first"]
+      - ["矩阵乘法之一：朴素", "Matmul one: the naive kernel"]
+      - ["之二：共享内存分块", "Two: shared-memory tiling"]
+      - ["之三：寄存器分块与双缓冲", "Three: register tiling and double buffering"]
+      - ["之四：张量核心", "Four: the tensor cores"]
+      - ["离峰值还有多远", "How far from peak"]
+    notes:
+      - "六站。第一站快速过一遍 GPU 上最常用的几个模式：归约、前缀和、直方图、稀疏、卷积——它们各自有一条值得记住的教训。第二到第五站是本讲的主线：矩阵乘法的四步优化，一步一个台阶。第六站把四步放在一张图上，看离峰值和离 cuBLAS 各有多远，并且老实说清楚差距在哪。两段动画、一个实验。"
+      - "Six stops. The first runs quickly through the patterns used most on a GPU — reduction, prefix sum, histogram, sparse products, convolution — each with one lesson worth keeping. Stops two to five are the spine: four steps of matrix-multiplication optimisation, one rung at a time. The sixth puts all four on one diagram, measures the distance to peak and to cuBLAS, and says honestly where the gap comes from. Two animations and one lab."
+
+  - layout: section
+    num: "01"
+    title: ["先把常见模式过一遍", "The common patterns first"]
+    notes:
+      - "第一站：几个模式，每个一条教训。"
+      - "First stop: a few patterns, one lesson each."
+
+  - layout: figure
+    title: ["归约：同一件事，三种写法差四倍", "Reduction: the same job, three ways, four times apart"]
+    visual: {fig: fig5_2_1}
+    caption: ["朴素写法指令效率只有 {{ex5_2.v1_eff:.1f}}%；改掉分化后 {{ex5_2.v2_eff:.1f}}%；用线程束洗牌，发的指令从 {{ex5_2.v1_issued}} 条降到 {{ex5_2.v3_issued}} 条", "The naive version issues instructions at {{ex5_2.v1_eff:.1f}}% efficiency; fixing divergence gives {{ex5_2.v2_eff:.1f}}%; warp shuffles cut {{ex5_2.v1_issued}} instructions to {{ex5_2.v3_issued}}"]
+    notes:
+      - "归约就是把一堆数加成一个数，看着最简单，却是检验 GPU 功力的经典题。第一版照着树形归约直译：每一轮一半线程干活，另一半闲着——而且闲的那一半和干活的那一半在同一个线程束里，正是上一讲说的分化，指令效率只有 {{ex5_2.v1_eff:.1f}}%。第二版只改了一行：把“隔一个取一个”改成“前一半加后一半”，这样闲的线程整束整束地闲，效率升到 {{ex5_2.v2_eff:.1f}}%。第三版用线程束洗牌指令，束内直接交换寄存器，连共享内存都不用，发的指令从 {{ex5_2.v1_issued}} 条降到 {{ex5_2.v3_issued}} 条。同一个算法，三种写法，差四倍。"
+      - "Reduction sums many numbers into one. It looks trivial and it is the classic test of GPU skill. The first version translates the tree directly: each round half the threads work and half idle — and the idle half sits in the same warp as the working half, which is last lecture's divergence, giving {{ex5_2.v1_eff:.1f}} per cent instruction efficiency. The second version changes one line: instead of taking every other element, add the second half to the first, so idle threads idle whole warps at a time, and efficiency rises to {{ex5_2.v2_eff:.1f}}. The third uses warp shuffles to exchange registers inside the warp with no shared memory at all, cutting {{ex5_2.v1_issued}} instructions to {{ex5_2.v3_issued}}. One algorithm, three ways, a factor of four."
+
+  - layout: figure
+    title: ["看一遍归约是怎么收拢的", "Watch the reduction fold"]
+    visual: {video: reduce}
+    caption: ["每一轮长度减半；关键不是算得多快，而是「谁和谁在同一束里」", "Each round halves the length; what matters is not the arithmetic but who shares a warp with whom"]
+    notes:
+      - "这是动画 5.2.1。看着它收拢的过程，注意两件事。第一，归约的总工作量是固定的，不管怎么写都是那么多次加法；变化的只是指令怎么发、线程束忙不忙。第二，每一轮之后要同步一次——同一个块里的线程必须都写完才能进下一轮，这就是上一讲说的块内同步。到最后一轮只剩一个线程束时，连同步都不用了，这正是洗牌版本快的原因之一。这个“先块内归约、再块间汇总”的两级结构，在 GPU 上到处都是，第 8 章的层归一化、softmax 用的全是它。"
+      - "This is Animation 5.2.1. Watch it fold and notice two things. First, the total work is fixed — the same number of additions however you write it; what changes is how instructions are issued and whether warps are busy. Second, each round needs a synchronisation: every thread in the block must finish writing before the next round, the block-level barrier from last lecture. In the final round, when only one warp is left, no synchronisation is needed at all, which is part of why the shuffle version is fast. This two-level shape — reduce within a block, then combine across blocks — is everywhere on a GPU; Chapter 8's layer normalisation and softmax are both built from it."
+
+  - layout: split
+    title: ["另外三个模式，各一条教训", "Three more patterns, one lesson each"]
+    points:
+      - ["前缀和：多做加法反而快，因为步数只有一半（{{ex5_3.hs_steps}} 步对 {{ex5_3.bl_steps}} 步）", "Prefix sum: more additions, fewer steps ({{ex5_3.hs_steps}} against {{ex5_3.bl_steps}}), and faster"]
+      - ["直方图：真实图片只落在 {{ex5_4.nbins_cam:.0f}} 个格子里，私有化省 {{ex5_4.cam_saving:.1f}} 倍原子操作", "Histogram: real images fill {{ex5_4.nbins_cam:.0f}} bins; privatising saves {{ex5_4.cam_saving:.1f}}× the atomics"]
+      - ["稀疏乘向量：强度 {{ex5_6.I:.2f}}，扇区只用上 {{ex5_6.sc_eff:.0f}}%，天生受带宽限制", "Sparse matrix-vector: intensity {{ex5_6.I:.2f}}, {{ex5_6.sc_eff:.0f}}% of a sector used, bandwidth-bound"]
+    visual: {tex: 'W \uparrow,\ S \downarrow \;\Rightarrow\; t \downarrow'}
+    notes:
+      - "三个模式，三条教训，都很反直觉。前缀和：有一种算法总加法次数只要 {{ex5_3.bl_adds_M:.1f}} 百万，另一种要 {{ex5_3.hs_adds_M:.1f}} 百万，可在 GPU 上是后者快——因为它的步数只有前者的一半，而 GPU 不缺算力、缺的是步与步之间的等待。这就是并行算法和串行算法的根本差别：串行看总工作量，并行看关键路径。直方图：真实照片的像素值其实很集中，{{ex5_4.n_M:.1f}} 百万个像素只落在 {{ex5_4.nbins_cam:.0f}} 个格子里，所有线程挤在这几个地址上做原子操作，慢得要命；每个块先在共享内存里私有统计再汇总，原子操作少 {{ex5_4.cam_saving:.1f}} 倍。稀疏矩阵乘向量：强度只有 {{ex5_6.I:.2f}}，而且取一个数就要启动一个完整的内存扇区，有效利用率 {{ex5_6.sc_eff:.0f}}%——这类运算天生就在屋顶线的斜坡上，别指望用上算力。"
+      - "Three patterns, three counter-intuitive lessons. Prefix sum: one algorithm needs {{ex5_3.bl_adds_M:.1f}} million additions and another {{ex5_3.hs_adds_M:.1f}} million, and on a GPU the second is faster — because its step count is half, and a GPU is not short of arithmetic, it is short of patience between steps. That is the basic difference between parallel and serial algorithms: serial counts work, parallel counts the critical path. Histogram: real photographs are concentrated, {{ex5_4.n_M:.1f}} million pixels landing in {{ex5_4.nbins_cam:.0f}} bins, so every thread queues on a few addresses with atomics; privatise per block in shared memory and merge, and the atomics drop {{ex5_4.cam_saving:.1f}}-fold. Sparse matrix-vector: intensity {{ex5_6.I:.2f}}, and fetching one number costs a whole memory sector of which {{ex5_6.sc_eff:.0f}} per cent is used — such operations live on the roofline's slope and will never use the arithmetic."
+
+  - layout: figure
+    title: ["卷积：用九倍的数据换一次矩阵乘法，值不值", "Convolution: nine times the data to buy one matrix product — worth it?"]
+    visual: {fig: fig5_5_1}
+    caption: ["im2col 把输入从 {{ex5_5.in_MB:.1f}} MB 展成 {{ex5_5.col_MB:.1f}} MB（{{ex5_5.blowup:.0f}} 倍）；张量核心上这一层只要 {{ex5_5.t_tensor_us:.0f}} µs，而展开本身要 {{ex5_5.t_col_us:.0f}} µs", "im2col expands {{ex5_5.in_MB:.1f}} MB into {{ex5_5.col_MB:.1f}} MB ({{ex5_5.blowup:.0f}}×); on tensor cores the layer takes {{ex5_5.t_tensor_us:.0f}} µs while the expansion alone takes {{ex5_5.t_col_us:.0f}}"]
+    notes:
+      - "第二讲说过 im2col：把卷积变成矩阵乘法。这里把账算清楚，结论会让你意外。输入 {{ex5_5.in_MB:.1f}} MB 展开成 {{ex5_5.col_MB:.1f}} MB，整整 {{ex5_5.blowup:.0f}} 倍。好处是接下来可以直接调用高度优化的矩阵乘法，在张量核心上这一层只要 {{ex5_5.t_tensor_us:.0f}} 微秒。坏处是：展开这一步本身要 {{ex5_5.t_col_us:.0f}} 微秒，是矩阵乘法的六倍多。也就是说，当矩阵乘法被优化到极致之后，“为了用它而做的准备工作”反而成了瓶颈。真正的实现因此走了第三条路：隐式 im2col——不真的展开，在读数据的时候按展开后的顺序去取。这个思路在第 8 章会反复出现：不要为了迁就一个快的算子而付出搬数据的代价。"
+      - "Lecture two introduced im2col, turning convolution into a matrix product. Here is the accounting, and the conclusion may surprise you. The input expands from {{ex5_5.in_MB:.1f}} MB to {{ex5_5.col_MB:.1f}} MB, a full {{ex5_5.blowup:.0f}} times. The benefit is that a highly optimised matrix product can then be called, and on tensor cores the layer takes {{ex5_5.t_tensor_us:.0f}} microseconds. The cost: the expansion itself takes {{ex5_5.t_col_us:.0f}} microseconds, over six times the product. Once matrix multiplication is optimised to the limit, the preparation for using it becomes the bottleneck. Real implementations therefore take a third road, implicit im2col: never materialise the expansion, and read the data in the expanded order instead. The idea returns in Chapter 8 — do not pay to move data just to please a fast operator."
+
+  - layout: section
+    num: "02"
+    title: ["矩阵乘法之一：朴素", "Matmul one: the naive kernel"]
+    notes:
+      - "第二站：先把最朴素的那一版写出来，再看它错在哪。"
+      - "Second stop: write the naive version, then see what is wrong with it."
+
+  - layout: split
+    title: ["朴素版：每算一次乘加，就去显存取两个数", "The naive kernel fetches two numbers from device memory per multiply-add"]
+    points:
+      - ["计算强度 {{ex5_7.I_naive:.2f}} FLOP/B，总共要搬 {{ex5_7.naive_GB:.0f}} GB", "Intensity {{ex5_7.I_naive:.2f}} FLOP/B and {{ex5_7.naive_GB:.0f}} GB moved in total"]
+      - ["按带宽算，它的上限只有 {{ex5_11.bound_naive:.2f}} TFLOPS——峰值的半个百分点", "By bandwidth its ceiling is {{ex5_11.bound_naive:.2f}} TFLOPS: half a per cent of peak"]
+      - ["拐点在 {{ex5_7.ridge}} FLOP/B，它差了两百多倍", "The ridge is at {{ex5_7.ridge}} FLOP/B; it is two hundred times short"]
+    visual: {tex: 'I = \frac{2n^3}{4 \cdot 2n^3} = 0.25\ \text{FLOP/B}'}
+    notes:
+      - "朴素版就是把数学定义直译：一个线程负责结果矩阵的一个元素，沿着 K 方向循环，每次从显存读 A 的一个数、B 的一个数，乘起来累加。写法没有任何错误，结果完全正确，慢得惊人。为什么？看强度：每做一次乘加（两次浮点运算），要读两个四字节的数，强度是 {{ex5_7.I_naive:.2f}} FLOP 每字节。{{ex5_7.n:,}} 阶的矩阵，总共要从显存搬 {{ex5_7.naive_GB:.0f}} GB——而两个矩阵加起来才 {{ex5_7.min_MB:.0f}} MB，也就是说同一个数被反复读了几千遍。按带宽算，它的上限只有 {{ex5_11.bound_naive:.2f}} TFLOPS，而卡的峰值是 {{ex5_7.peak_TF}}。这就是“两百倍”的来源：不是算得慢，是同一个数读了几千遍。"
+      - "The naive kernel translates the definition literally: one thread per output element, looping along K, reading one number of A and one of B from device memory each time and accumulating. Nothing is wrong and the result is exactly right; it is astonishingly slow. Why? Look at the intensity: one multiply-add, two floating-point operations, needs two four-byte reads — {{ex5_7.I_naive:.2f}} FLOP per byte. At order {{ex5_7.n:,}} that is {{ex5_7.naive_GB:.0f}} GB fetched from device memory, while the two matrices together are only {{ex5_7.min_MB:.0f}} MB: the same numbers are read thousands of times. By bandwidth the ceiling is {{ex5_11.bound_naive:.2f}} TFLOPS against the card's {{ex5_7.peak_TF}}. That is where the two hundred comes from — not slow arithmetic, but reading the same number thousands of times."
+
+  - layout: section
+    num: "03"
+    title: ["之二：共享内存分块", "Two: shared-memory tiling"]
+    notes:
+      - "第三站：第一招，也是最重要的一招。"
+      - "Third stop: the first move, and the most important one."
+
+  - layout: figure
+    title: ["搬一块上来，用很多次", "Bring a tile up, and use it many times"]
+    visual: {video: tile}
+    caption: ["32×32 的分块：每个数从显存读一次，在片上被用 32 次，强度从 {{ex5_8.I_1:.2f}} 升到 {{ex5_8.I_32:.2f}} FLOP/B", "A 32×32 tile: each number is read once and used 32 times on chip, taking the intensity from {{ex5_8.I_1:.2f}} to {{ex5_8.I_32:.2f}} FLOP/B"]
+    notes:
+      - "这是动画 5.8.1。想法很简单：既然同一个数要被用很多次，就别每次都去显存取。把 A 的一小块和 B 的一小块搬到共享内存，块里的线程一起用它们算出一小块结果，用完再搬下一块。分块边长取 T，每个数从显存读一次、在片上用 T 次，强度就提高 T 倍。数字是这样的：边长 8，强度 {{ex5_8.I_8:.2f}}；边长 16，{{ex5_8.I_16:.2f}}；边长 32，{{ex5_8.I_32:.2f}}。显存流量从 {{ex5_8.GB_1:.0f}} GB 降到 {{ex5_8.GB_32:.1f}} GB，降了三十二倍。代价只有 {{ex5_8.smem_KB:.0f}} kB 共享内存和每一轮一次同步。这一招是 GPU 优化的看家本领，后面所有的招都建立在它上面。"
+      - "This is Animation 5.8.1. The idea is simple: if a number is going to be used many times, do not fetch it from device memory every time. Bring a tile of A and a tile of B into shared memory, let the block compute a tile of the result from them, then move on. With tile side T, each number is read once and used T times, so the intensity rises T-fold. The numbers: side 8 gives {{ex5_8.I_8:.2f}}, side 16 gives {{ex5_8.I_16:.2f}}, side 32 gives {{ex5_8.I_32:.2f}}. Device-memory traffic falls from {{ex5_8.GB_1:.0f}} GB to {{ex5_8.GB_32:.1f}}, a factor of thirty-two. The price is {{ex5_8.smem_KB:.0f}} kB of shared memory and one synchronisation per round. This is the core skill of GPU optimisation, and everything that follows builds on it."
+
+  - layout: lab
+    title: ["动手试一试：分块边长取多少", "Try it: what tile size to choose"]
+    shot:
+      page: lab5_8
+      selector: "#lab-5-8"
+    tasks:
+      - ["边长 8、16、32、64：强度和显存流量怎么变", "Sides 8, 16, 32, 64: watch the intensity and the traffic"]
+      - ["看共享内存占用：边长越大，一个 SM 装得下的块越少", "Watch the shared memory: bigger tiles mean fewer blocks per SM"]
+      - ["找出强度刚好越过拐点 {{ex5_8.ridge}} 的那个边长", "Find the side where the intensity just clears the ridge at {{ex5_8.ridge}}"]
+    notes:
+      - "这个实验请自己拖。三件事。第一，把分块边长从 8 调到 64，看强度和显存流量一起变：边长 64 时强度是 {{ex5_8.I_64:.2f}}，流量只剩 {{ex5_8.GB_64:.1f}} GB。第二，注意共享内存的占用：边长翻倍，一块要占的共享内存翻四倍，一个 SM 装得下的块就少了，占用率掉下来，延迟就藏不住——所以不是越大越好。第三件最有用：找出强度刚好越过拐点 {{ex5_8.ridge}} 的那个边长。越过之后这个核函数才算从“受带宽限制”变成“受算力限制”，再往下优化才轮到算法本身。这三件事合起来就是分块参数怎么选的全部道理。"
+      - "Run this one yourself. Three things. First, move the tile side from eight to sixty-four and watch intensity and traffic together: at sixty-four the intensity is {{ex5_8.I_64:.2f}} and the traffic only {{ex5_8.GB_64:.1f}} GB. Second, watch the shared memory: doubling the side quadruples what a block needs, so fewer blocks fit per SM, occupancy falls and latency stops being hidden — bigger is not simply better. Third, the useful one: find the side at which the intensity just clears the ridge at {{ex5_8.ridge}}. Only past that does the kernel stop being bandwidth-bound and become compute-bound, and only then does optimising the arithmetic matter. Those three together are the whole story of choosing tile parameters."
+
+  - layout: section
+    num: "04"
+    title: ["之三：寄存器分块与双缓冲", "Three: register tiling and double buffering"]
+    notes:
+      - "第四站：共享内存也不够快，再往上一层。"
+      - "Fourth stop: shared memory is not fast enough either; go one level up."
+
+  - layout: split
+    title: ["再往上一层：让每个线程多算几个结果", "One level up: give each thread several results"]
+    points:
+      - ["一个线程算 8×8 个结果：强度从 {{ex5_8.I_32:.2f}} 再升到 {{ex5_9.I:.1f}} FLOP/B", "One thread computing 8×8 outputs lifts the intensity from {{ex5_8.I_32:.2f}} to {{ex5_9.I:.1f}} FLOP/B"]
+      - ["代价：每线程 {{ex5_9.regs}} 个寄存器，一个 SM 只装得下 {{ex5_9.blocks_sm}} 个块，占用率 {{ex5_9.occ:.0f}}%", "The price: {{ex5_9.regs}} registers per thread, {{ex5_9.blocks_sm}} blocks per SM, {{ex5_9.occ:.0f}}% occupancy"]
+      - ["双缓冲：这一轮算的时候，下一轮的数据已经在路上", "Double buffering: while this round computes, the next round's data is already on its way"]
+    visual: {tex: 'I \approx \frac{T_m T_n}{T_m + T_n}'}
+    notes:
+      - "分块之后强度到了 {{ex5_8.I_32:.2f}}，刚过拐点，但离峰值还远。下一招：把共享内存里的数再往寄存器里搬一层。做法是让一个线程不只算一个结果，而是算一小片，比如 8 乘 8 个。这样它从共享内存读一行八个、一列八个，就能做六十四次乘加——读八加八个数做六十四次运算，强度一下升到 {{ex5_9.I:.1f}}。代价很实在：每个线程要 {{ex5_9.regs}} 个寄存器存这 {{ex5_9.acc}} 个累加值，一个 SM 只装得下 {{ex5_9.blocks_sm}} 个块，占用率掉到 {{ex5_9.occ:.0f}}%。这是上一讲说的“占用率不是越高越好”的最好例子：占用率三分之一，性能反而最好，因为每个线程手上的活多，不需要那么多线程来藏延迟。再加一招双缓冲——算这一轮的同时把下一轮的数据预取进来，把等待也盖掉。"
+      - "After tiling the intensity is {{ex5_8.I_32:.2f}}, just past the ridge but far from peak. The next move is to carry the data one more level, from shared memory into registers. Let each thread compute not one output but a small patch, say eight by eight. Reading eight values of a row and eight of a column lets it do sixty-four multiply-adds — sixteen numbers for sixty-four operations, and the intensity jumps to {{ex5_9.I:.1f}}. The price is concrete: {{ex5_9.regs}} registers per thread to hold the {{ex5_9.acc}} accumulators, only {{ex5_9.blocks_sm}} blocks per SM, occupancy down to {{ex5_9.occ:.0f}} per cent. This is the best illustration of last lecture's point that higher occupancy is not better: at one third occupancy the performance is best, because each thread carries more work and fewer threads are needed to hide latency. Add double buffering — prefetch the next round while computing this one — and the waiting disappears too."
+
+  - layout: section
+    num: "05"
+    title: ["之四：张量核心", "Four: the tensor cores"]
+    notes:
+      - "第五站：换一种运算单元。"
+      - "Fifth stop: a different kind of arithmetic unit."
+
+  - layout: split
+    title: ["张量核心：一条指令算一个小矩阵乘法", "Tensor cores: one instruction, one small matrix product"]
+    points:
+      - ["半精度 {{ex5_10.fp16_TF:.0f}} TFLOPS，是单精度 {{ex5_10.fp32_TF}} 的 {{ex5_10.x16:.1f}} 倍", "Half precision gives {{ex5_10.fp16_TF:.0f}} TFLOPS, {{ex5_10.x16:.1f}}× single precision's {{ex5_10.fp32_TF}}"]
+      - ["门槛也跟着涨：拐点从 {{ex5_10.ridge16:.0f}} FLOP/B 起步，强度不够根本喂不饱", "The threshold rises with it: a ridge at {{ex5_10.ridge16:.0f}} FLOP/B, and below that you cannot feed them"]
+      - ["精度：单精度误差 {{ex5_10.e32:.1e}}，半精度 {{ex5_10.e16:.1e}}——够用，但要知道代价", "Accuracy: {{ex5_10.e32:.1e}} in single precision against {{ex5_10.e16:.1e}} in half — good enough, if you know the price"]
+    visual: {tex: 'D = A \times B + C \quad (16\times16\times16)'}
+    notes:
+      - "前三步都是在普通运算单元上做文章。第四步换硬件：张量核心。它不是算一次乘加，而是一条指令算一个小矩阵乘法，比如 16 乘 16 乘 16。这一下算力翻了 {{ex5_10.x16:.1f}} 倍，半精度 {{ex5_10.fp16_TF:.0f}} TFLOPS。但要注意两件事。第一，门槛跟着涨：算力翻四倍而带宽没变，拐点从 {{ex5_7.ridge}} 涨到 {{ex5_10.ridge16:.0f}} FLOP 每字节，前面辛苦提上来的强度，可能又不够用了——这就是第三讲说的“门槛在涨”。第二，精度：同一个 {{ex5_10.k:,}} 长度的累加，单精度相对误差 {{ex5_10.e32:.1e}}，半精度 {{ex5_10.e16:.1e}}，差了三个数量级。训练上这个精度够用，但你得知道自己在用什么换什么，第 7 章专门讲这件事。"
+      - "The first three steps work on the ordinary arithmetic units. The fourth changes hardware: tensor cores. They do not perform one multiply-add but a whole small matrix product per instruction, sixteen by sixteen by sixteen. That multiplies the arithmetic rate {{ex5_10.x16:.1f}}-fold to {{ex5_10.fp16_TF:.0f}} TFLOPS in half precision. Two warnings. First, the threshold rises with it: four times the arithmetic and the same bandwidth move the ridge from {{ex5_7.ridge}} to {{ex5_10.ridge16:.0f}} FLOP per byte, so the intensity you worked to raise may be short again — lecture three's rising threshold. Second, accuracy: accumulating {{ex5_10.k:,}} terms gives a relative error of {{ex5_10.e32:.1e}} in single precision and {{ex5_10.e16:.1e}} in half, three orders of magnitude apart. For training that is good enough, but you should know what you are trading; Chapter 7 is about exactly this."
+
+  - layout: figure
+    title: ["四步走完，强度一级一级抬上去", "Four steps, the intensity climbing rung by rung"]
+    visual: {fig: fig5_11_1}
+    caption: ["{{ex5_11.I_naive:.2f}} → {{ex5_11.I_tiled:.2f}} → {{ex5_11.I_regtile:.1f}} → {{ex5_11.I_wmma:.1f}} FLOP/B，对应的上限 {{ex5_11.bound_naive:.2f}} → {{ex5_11.bound_tiled:.1f}} → {{ex5_11.bound_regtile:.1f}} → {{ex5_11.bound_wmma:.1f}} TFLOPS", "{{ex5_11.I_naive:.2f}} → {{ex5_11.I_tiled:.2f}} → {{ex5_11.I_regtile:.1f}} → {{ex5_11.I_wmma:.1f}} FLOP/B, with ceilings of {{ex5_11.bound_naive:.2f}} → {{ex5_11.bound_tiled:.1f}} → {{ex5_11.bound_regtile:.1f}} → {{ex5_11.bound_wmma:.1f}} TFLOPS"]
+    notes:
+      - "把四步放在一张图上，这就是本讲的主线。强度从 {{ex5_11.I_naive:.2f}} 到 {{ex5_11.I_tiled:.2f}} 到 {{ex5_11.I_regtile:.1f}} 到 {{ex5_11.I_wmma:.1f}}，每一步都是同一个办法：让搬上来的数据多用几次。对应的性能上限从 {{ex5_11.bound_naive:.2f}} TFLOPS 一路到 {{ex5_11.bound_wmma:.1f}}。请注意这张图说的是“上限”——是屋顶线给的理论值，实际还要打折。不过这张图最值得带走的不是那四个数，而是那个方法：想优化一个 GPU 核函数，先算它的计算强度，再想办法把这个数抬上去。抬不上去的，就别在计算上花功夫了。"
+      - "The four steps on one diagram: the spine of this lecture. Intensity goes {{ex5_11.I_naive:.2f}}, {{ex5_11.I_tiled:.2f}}, {{ex5_11.I_regtile:.1f}}, {{ex5_11.I_wmma:.1f}}, every step by the same method — use the data you brought up more times. The corresponding ceilings run from {{ex5_11.bound_naive:.2f}} TFLOPS to {{ex5_11.bound_wmma:.1f}}. Note that these are ceilings, the roofline's theory, and reality discounts them. But the thing to take away is not the four numbers; it is the method. To optimise a GPU kernel, compute its intensity first, then find a way to raise it. If it cannot be raised, do not spend effort on the arithmetic."
+
+  - layout: section
+    num: "06"
+    title: ["离峰值还有多远", "How far from peak"]
+    notes:
+      - "第六站：老实说清楚差距在哪。"
+      - "Sixth stop: an honest account of the remaining gap."
+
+  - layout: split
+    title: ["最后那一截：尾波效应", "The last stretch: the tail wave"]
+    points:
+      - ["卡上有 {{ex5_11.slots}} 个块的位置；{{ex5_7.n:,}} 阶要 {{ex5_11.blocks_4096:,}} 个块，{{ex5_11.waves_4096:.1f}} 波", "The card holds {{ex5_11.slots}} block slots; order {{ex5_7.n:,}} needs {{ex5_11.blocks_4096:,}} blocks, {{ex5_11.waves_4096:.1f}} waves"]
+      - ["最后一波没填满，1024 阶时效率只有 {{ex5_11.eff_1024:.0f}}%，8192 阶才有 {{ex5_11.eff_8192:.0f}}%", "The last wave is partial: {{ex5_11.eff_1024:.0f}}% efficiency at order 1024, {{ex5_11.eff_8192:.0f}}% at 8192"]
+      - ["所以小矩阵天生跑不满——不是代码的错，是形状的错", "Small matrices cannot saturate a card: not the code's fault but the shape's"]
+    visual: {tex: '\eta = \frac{w}{\lceil w \rceil}'}
+    notes:
+      - "四步走完，还是到不了峰值，为什么？一个很实在的原因叫尾波效应。这块卡同时能装 {{ex5_11.slots}} 个线程块。{{ex5_7.n:,}} 阶的矩阵要 {{ex5_11.blocks_4096:,}} 个块，除下来是 {{ex5_11.waves_4096:.1f}} 波——最后那零点一波只占用了一小部分 SM，其余的在空等。矩阵越小越严重：1024 阶时只有 {{ex5_11.waves_1024:.2f}} 波，效率 {{ex5_11.eff_1024:.0f}}%；8192 阶有 {{ex5_11.waves_8192:.1f}} 波，效率 {{ex5_11.eff_8192:.0f}}%。这件事你的代码改不了，是问题形状决定的。所以看到一个库在小矩阵上跑不满，别急着说它写得差；也因此，推理时把请求攒成大批，是最直接的提速办法——第 9 章会讲。"
+      - "After four steps we still fall short of peak. One very concrete reason is the tail wave. This card holds {{ex5_11.slots}} thread blocks at once. An order-{{ex5_7.n:,}} product needs {{ex5_11.blocks_4096:,}} blocks, which is {{ex5_11.waves_4096:.1f}} waves — and that last tenth of a wave occupies a few SMs while the rest wait. The smaller the matrix the worse it is: order 1024 is {{ex5_11.waves_1024:.2f}} of a wave at {{ex5_11.eff_1024:.0f}} per cent, while order 8192 is {{ex5_11.waves_8192:.1f}} waves at {{ex5_11.eff_8192:.0f}}. No change to your code fixes this; it is decided by the shape of the problem. So when a library falls short on small matrices, do not assume it is badly written — and this is why batching requests together is the most direct speed-up in serving, which Chapter 9 covers."
+
+  - layout: answer
+    tag: ["回到开头那个问题", "Back to the opening question"]
+    title: ["两百倍，四步拿到", "Two hundred times, in four steps"]
+    rows:
+      - [["朴素", "Naive"], ["{{ex5_11.I_naive:.2f}} FLOP/B", "{{ex5_11.I_naive:.2f}} FLOP/B"]]
+      - [["分块 → 寄存器分块", "Tiling → register tiling"], ["{{ex5_11.I_tiled:.1f}} → {{ex5_11.I_regtile:.0f}}", "{{ex5_11.I_tiled:.1f}} → {{ex5_11.I_regtile:.0f}}"]]
+      - [["张量核心", "Tensor cores"], ["{{ex5_11.I_wmma:.0f}} FLOP/B", "{{ex5_11.I_wmma:.0f}} FLOP/B"]]
+    side:
+      big: "{{ex5_11.eff_8192:.0f}}%"
+      text: ["矩阵够大时才填得满这块卡；小矩阵跑不满，是形状的事，不是代码的事", "Only a big enough matrix fills the card; a small one cannot, and that is the shape, not the code"]
+    foot: ["所有这些数都由本章的程序算出，你可以自己跑一遍、改参数再跑", "Every number here comes from this chapter's own programs; run them yourself and change the inputs"]
+    notes:
+      - "回答开头那个问题。两百倍是这样一步步拿到的：朴素版强度 {{ex5_11.I_naive:.2f}}、上限 {{ex5_11.bound_naive:.2f}} TFLOPS；共享内存分块把强度抬到 {{ex5_11.I_tiled:.2f}}；寄存器分块抬到 {{ex5_11.I_regtile:.1f}}；张量核心到 {{ex5_11.I_wmma:.1f}}，上限 {{ex5_11.bound_wmma:.1f}} TFLOPS。四步，同一个思路：让搬上来的数据多用几次。剩下的差距主要是尾波和各种开销，矩阵够大时效率能到 {{ex5_11.eff_8192:.0f}}%。最后说一句实话：真要上生产，请直接用 cuBLAS，它比你我写的都快。那为什么还要学这四步？因为总有 cuBLAS 不覆盖的形状和融合需求，到那时你得自己写——而且这四步的思路，在第 8 章、第 9 章会原样再用一遍。下一讲讲怎么量出程序到底卡在哪。"
+      - "Back to the opening question. The two hundred is won like this: the naive kernel at intensity {{ex5_11.I_naive:.2f}} with a ceiling of {{ex5_11.bound_naive:.2f}} TFLOPS; shared-memory tiling to {{ex5_11.I_tiled:.2f}}; register tiling to {{ex5_11.I_regtile:.1f}}; tensor cores to {{ex5_11.I_wmma:.1f}} with a ceiling of {{ex5_11.bound_wmma:.1f}}. Four steps, one idea: use the data you brought up more times. What remains is mostly the tail wave and overheads, and with a big enough matrix the efficiency reaches {{ex5_11.eff_8192:.0f}} per cent. One honest closing word: in production, call cuBLAS — it is faster than anything you or I will write. Then why learn the four steps? Because there will always be shapes and fusions cuBLAS does not cover, and then you write it yourself — and this same sequence of ideas returns unchanged in Chapters 8 and 9. Next lecture: how to measure where a program is actually stuck."
+
+  - layout: summary
+    title: ["本讲小结", "Summary"]
+    points:
+      - ["并行算法看关键路径，不看总工作量——前缀和那一条最反直觉", "Parallel algorithms are judged by the critical path, not the total work — the prefix sum is the counter-intuitive case"]
+      - ["优化一个核函数就是抬高它的计算强度：分块、再分块、换运算单元", "Optimising a kernel is raising its intensity: tile, tile again, change the arithmetic unit"]
+      - ["抬不上去的别白费力气；跑不满的先看是不是形状的问题", "If it cannot be raised, do not waste the effort; if the card is not full, check the shape first"]
+    after: ["作业 5 · 测验 · 虚拟实验 5.8 的报告，以及云端 GPU 实验 5.2、5.11 —— 在问渠学习平台完成", "Assignment 5 · quiz · the report for virtual lab 5.8, and cloud GPU labs 5.2 and 5.11 — on the WenQuest platform"]
+    notes:
+      - "三条。第一，并行算法和串行算法的判断标准不一样：串行看总工作量，并行看关键路径，所以前缀和里那个“多做加法反而更快”的结论才成立。第二，优化一个 GPU 核函数，本质上就是抬高它的计算强度，手段就那么几样：共享内存分块、寄存器分块、换张量核心，每一步都是让搬上来的数据多用几次。第三，也是最省时间的一条：先算强度，抬不上去的就别在计算上白费力气；核函数跑不满卡，先看是不是矩阵太小、波数不够，那是形状的问题，不是你的代码写得差。课后请完成作业 5、测验、实验 5.8 的报告和两个云端实验。"
+      - "Three points. First, parallel and serial algorithms are judged differently: serial by total work, parallel by the critical path, which is why in the prefix sum doing more additions can be faster. Second, optimising a GPU kernel is fundamentally raising its arithmetic intensity, and there are only a few tools — shared-memory tiling, register tiling, tensor cores — each one a way of using the data you brought up more times. Third, and the greatest time-saver: compute the intensity first, and if it cannot be raised, do not labour on the arithmetic; if a kernel does not fill the card, check whether the matrix is simply too small for a full wave, which is the shape's fault and not your code's. For homework: assignment 5, the quiz, the report for lab 5.8, and the two cloud labs."
