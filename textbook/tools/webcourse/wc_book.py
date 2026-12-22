@@ -238,6 +238,12 @@ def make(book: str, lesson: str, out: Path, media: Path | None = None, keep: Pat
         os.environ["WQ_COURSE_DIR"] = str(course)
         sys.path.insert(0, str(HERE))
         import wc_slides as W           # noqa: E402  （导入时读 WQ_COURSE_DIR）
+        # 一次做多讲时（--all），wc_slides 只在第一次导入时读 WQ_COURSE_DIR，之后还指着第一讲那个
+        # 临时目录（它已经删了），第二讲就报“找不到 chNN.yaml”。所以每讲都把这几个路径重新指一遍。
+        # 缝纫机那本只有一讲，一直没暴露；《人工智能》第 206 轮登记到第 6 讲时踩到。
+        W.COURSE, W.BOOK = course, course.parent
+        W.ROOT, W.CFG = course.parent.parents[2], W.wc_config.load(course)
+        W.COURSE_NAME = W.CFG["name"]
         W.run_programs = lambda names: run_book_programs(book, names)
         no = int(re.sub(r"\D", "", lesson))
         title = chapter_title(book, no)
