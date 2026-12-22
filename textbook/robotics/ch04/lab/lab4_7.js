@@ -23,7 +23,7 @@ WQ.lab({
     { id: "long", robot: true, text: ["找一个终止姿态，使欧拉角插值的路径比最短路径长 50% 以上。", "Find an end pose where the Euler path is over 50% longer than the shortest."],
       demo: { scene: "tool", set: { yaw: 170, pitch: 80, roll: 170, flip: 0 }, press: [] } },
     { id: "flip", text: ["构造 q_A·q_B < 0 的情形，比较做与不做最短路径处理时 Slerp 转过的角度。", "Make q_A·q_B < 0 and compare Slerp with and without the shortest-path check."],
-      demo: { scene: "cam", set: { yaw: 180, pitch: 0, roll: 120, flip: 1 }, press: [] } },
+      demo: { scene: "cam", set: { yaw: 120, pitch: 0, roll: 60, flip: 1 }, press: [] } },
   ],
   think: ["欧拉角插值为什么会依赖于欧拉角的约定？Slerp 为什么不会？", "Why does Euler interpolation depend on the convention, and Slerp not?"],
 
