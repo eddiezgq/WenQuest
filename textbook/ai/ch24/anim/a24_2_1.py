@@ -259,7 +259,8 @@ class Lesson(Base):
                    axis_config={"include_tip": False, "color": MUTED}).shift(DOWN * 0.4)
         cur_r = ax3.plot_line_graph(SCALES, REAL_CURVE, line_color=C_F,
                                    add_vertex_dots=True, stroke_width=4,
-                                   vertex_dot_style={"fill_color": C_F, "radius": 0.06})
+                                   vertex_dot_radius=0.06,
+                                   vertex_dot_style={"fill_color": C_F})
         cur_s = ax3.plot_line_graph(SCALES, SIM_CURVE, line_color=STEEL,
                                    add_vertex_dots=False, stroke_width=3)
         lab_r = zh("真机成功率", 26, C_F).next_to(ax3, UP, buff=0.12)
