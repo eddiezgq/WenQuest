@@ -266,7 +266,12 @@ def main(book: str):
     lessons = list(a.lesson)
     if a.all:
         cfg = yaml.safe_load((TB / book / "course" / "course.yaml").read_text(encoding="utf-8"))
-        lessons += [f"ch{n}" for n in cfg.get("lessons", []) if (TB / book / "course" / "slides" / f"ch{n}.yaml").exists()]
+        # 章号补零：《人工智能》的讲是 ch01（个位数章），《机械制造技术》从 ch50 起。两种写法都认（第 205 轮）
+        for n in cfg.get("lessons", []):
+            hit = next((f"ch{x}" for x in (n, f"{int(n):02d}")
+                        if (TB / book / "course" / "slides" / f"ch{x}.yaml").exists()), None)
+            if hit:
+                lessons.append(hit)
     if not lessons:
         raise SystemExit("没有要做的课件")
     for les in lessons:
