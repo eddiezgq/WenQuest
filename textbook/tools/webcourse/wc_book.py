@@ -96,7 +96,13 @@ def svg_to_webp(src: Path, dst: Path, width: int = 1800) -> None:
 
 def lab_page(book: str, no: str, lab: str) -> str:
     """The chapter's lab page with one lab chosen (the page also takes {type:'wq-lab', lab} from its parent)."""
-    src = (TB / "build" / book / "lab" / f"ch{no}.html").read_text(encoding="utf-8")
+    # 章号补零：构建产物里是 ch01.html，而个位数章的 no 是 "1"（第 205 轮《人工智能》第 1 章踩到；
+    # 《机械制造技术》从第 50 章起，两位数，一直没暴露）。两种写法都试。
+    d = TB / "build" / book / "lab"
+    f = next((x for x in (d / f"ch{no}.html", d / f"ch{int(no):02d}.html") if x.exists()), None)
+    if f is None:
+        raise SystemExit(f"没有实验页 {d.relative_to(ROOT)}/ch{int(no):02d}.html（先构建这本书）")
+    src = f.read_text(encoding="utf-8")
     lid = re.sub(r"^lab", "", lab).replace("_", "-")
     pick = f"<script>postMessage({{type:'wq-lab',lab:'{lid}'}},'*');</script>"
     return src.replace("</body>", pick + "</body>", 1) if "</body>" in src else src + pick + "</body>"
@@ -183,7 +189,11 @@ def run_book_programs(book: str, names: list[str]) -> dict:
     out = {}
     for n in names:
         ch = re.match(r"[a-z]+(\d+)_", n).group(1)
-        prog = TB / book / f"ch{ch}" / "code" / f"{n}.py"
+        # 章号补零：目录是 ch01，而 ex1_2 里的章号是 "1"（第 205 轮《人工智能》第 1 章踩到）
+        prog = next((x for x in (TB / book / f"ch{ch}" / "code" / f"{n}.py",
+                                 TB / book / f"ch{int(ch):02d}" / "code" / f"{n}.py") if x.exists()), None)
+        if prog is None:
+            raise SystemExit(f"没有算例程序 {n}.py（找过 ch{ch}/ 与 ch{int(ch):02d}/ 的 code/）")
         with tempfile.TemporaryDirectory() as d:
             env = {**os.environ, "WQ_BOOK_OUT": str(Path(d) / "o.json"), "WQ_BOOK_FIGDIR": d, "MPLBACKEND": "Agg", "WQ_LANG": "zh",
                    "PYTHONPATH": os.pathsep.join([str(TB / "tools"), str(TB / book / "conventions")]), "WQ_REPO_ROOT": str(ROOT)}

@@ -1,0 +1,16 @@
+# 《人工智能》的网页互动课件（第 205 轮）：一章一讲，内容在 slides/chNN.yaml。
+# 公用工具 textbook/tools/webcourse/wc_book.py 先从本书的构建产物（textbook/build/ai/）搭临时书目录，
+# 再调用课件引擎 wc_slides.py。标准见 docs/方案/网页互动课件标准.md。
+# 这门课由 Eddie 本人讲授并录像（第 205 轮），一讲 25—40 分钟，比 AI 配音的公开课（约 15 分钟）长。
+book: ai
+deck_id: ai
+name:
+- 人工智能
+- Artificial Intelligence
+lessons: [1]
+summary:
+- 《人工智能》各章的网页互动课件：像 PPT 一样翻页，动画、虚拟实验嵌在页里当场操作，中英对照，讲者窗口里有讲稿。
+- "Interactive web slides for the chapters of Artificial Intelligence: page through them like PowerPoint, with animations and virtual labs live on the page; bilingual, with the script in the presenter view."
+info:
+- 每章一讲，按节分段；数字由本章的算例程序算出，插图与教材相同；由讲者本人讲授录像。
+- "One deck per chapter, in sections; numbers come from the chapter's own programs and figures are the book's own; presented and recorded by the lecturer."

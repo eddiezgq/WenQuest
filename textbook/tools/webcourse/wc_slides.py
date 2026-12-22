@@ -112,6 +112,10 @@ html,body{width:1920px;height:1080px;background:var(--bg0);overflow:hidden}
 .cover .bgv{position:absolute;left:30%;top:0;right:0;bottom:0}
 .cover .bgv img{width:100%;height:100%;object-fit:cover;filter:saturate(1.05)}
 .cover .shade{position:absolute;inset:0;background:linear-gradient(90deg,#08101d 0%,#08101d 30%,rgba(8,16,29,.55) 42%,rgba(8,16,29,0) 58%)}
+/* wide：画面铺满整页（16∶9，和动画同比例，裁切最小），标题压在左半边的暗区上 */
+.cover.wide .bgv{left:0}
+.cover.wide .shade{background:linear-gradient(0deg,#08101d 0%,rgba(8,16,29,.92) 13%,rgba(8,16,29,0) 32%),
+ linear-gradient(90deg,#08101d 0%,rgba(8,16,29,.96) 34%,rgba(8,16,29,.72) 50%,rgba(8,16,29,.34) 72%,rgba(8,16,29,.18) 100%)}
 .cover .txt{position:absolute;left:120px;top:250px;width:980px}
 .cover .kick{font-size:34px;color:var(--amber);font-weight:700;letter-spacing:4px}
 .cover .kick span{font-family:var(--enf);font-weight:500;color:#c9a94a;margin-left:16px;letter-spacing:1px}
@@ -394,7 +398,7 @@ def fig_uri(name: str, lang: str = "zh") -> str:
 
 
 def L_cover(s, ctx):
-    return (f'<div class="slide cover"><div class="bgv live" data-live="{s["video"]}"></div><div class="shade"></div>'
+    return (f'<div class="slide cover{" wide" if s.get("wide") else ""}"><div class="bgv live" data-live="{s["video"]}"></div><div class="shade"></div>'
             f'<div class="txt"><div class="kick"><i style="font-style:normal">{e(s["kicker"][0])}</i><span>{e(s["kicker"][1])}</span></div><h1>{e(s["title"][0])}</h1>'
             f'<div class="h1en">{e(s["title"][1])}</div><div class="sub">{e(s["sub"][0])}</div><div class="suben">{e(s["sub"][1])}</div></div>'
             f'<div class="brand"><b>问渠 WenQuest</b>{e(ctx.get("brand") or COURSE_NAME[0] + " · " + COURSE_NAME[1])}</div></div>')
@@ -617,14 +621,21 @@ function mount(el){if(el.querySelector('iframe'))return;const id=el.dataset.live
   f.srcdoc=dec(pages[c.page]);el.appendChild(f);frames.set(f,{el,c,vw,vh});
   f.addEventListener('load',()=>{const ask=()=>{try{f.contentWindow.postMessage({wqlive:1,steps:c.steps||[],selector:c.selector||'',loop:c.loop||0},'*')}catch(e){}};
     ask();for(let t=400;t<=4000;t+=400)setTimeout(()=>{try{f.contentWindow.postMessage({wqlive:2,selector:c.selector||''},'*')}catch(e){}},t);
-    new ResizeObserver(()=>{try{f.contentWindow.postMessage({wqlive:2,selector:c.selector||''},'*')}catch(e){}}).observe(el);});}
+    // rect：页面自己不报框时（例如纯视频页），按课件给的框裁。第 205 轮加：动画自带的标题不该跟封面标题打架
+    if(c.rect)place(f,{el,c,vw,vh},{x:c.rect[0],y:c.rect[1],w:c.rect[2],h:c.rect[3]});
+    new ResizeObserver(()=>{if(c.rect)place(f,{el,c,vw,vh},{x:c.rect[0],y:c.rect[1],w:c.rect[2],h:c.rect[3]});
+      try{f.contentWindow.postMessage({wqlive:2,selector:c.selector||''},'*')}catch(e){}}).observe(el);});}
+function place(f,o,r){const {el,c}=o,cw=el.clientWidth;
+  if(!el.dataset.h0)el.dataset.h0=el.clientHeight;const H0=+el.dataset.h0;
+  const fill=c.cover||c.fill;
+  const s=fill?Math.max(cw/r.w,H0/r.h):Math.min(cw/r.w,H0/r.h);
+  if(c.selector&&!fill){const h=Math.round(r.h*s);el.style.height=h+'px';el.style.marginTop=Math.round((H0-h)/2)+'px';}
+  const ch2=el.clientHeight;f.style.transform=`translate(${(cw-r.w*s)/2-r.x*s}px,${(ch2-r.h*s)/2-r.y*s}px) scale(${s})`;}
 addEventListener('message',m=>{const d=m.data;if(!d||!d.wqrect)return;
-  for(const [f,o] of frames){if(f.contentWindow!==m.source)continue;const {el,c,vw,vh}=o;const cw=el.clientWidth;
-    const r=d.wqrect[2]>0?{x:d.wqrect[0],y:d.wqrect[1],w:d.wqrect[2],h:d.wqrect[3]}:{x:0,y:0,w:vw,h:vh};
-    if(!el.dataset.h0)el.dataset.h0=el.clientHeight;const H0=+el.dataset.h0;
-    const s=c.cover?Math.max(cw/r.w,H0/r.h):Math.min(cw/r.w,H0/r.h);
-    if(c.selector&&!c.cover){const h=Math.round(r.h*s);el.style.height=h+'px';el.style.marginTop=Math.round((H0-h)/2)+'px';}
-    const ch2=el.clientHeight;f.style.transform=`translate(${(cw-r.w*s)/2-r.x*s}px,${(ch2-r.h*s)/2-r.y*s}px) scale(${s})`;}});
+  for(const [f,o] of frames){if(f.contentWindow!==m.source)continue;const {c,vw,vh}=o;
+    // 页面自己报的框优先；它报不出来（纯视频页报 0）时用课件给的 rect，再没有才用整幅
+    const fb=c.rect?{x:c.rect[0],y:c.rect[1],w:c.rect[2],h:c.rect[3]}:{x:0,y:0,w:vw,h:vh};
+    place(f,o,d.wqrect[2]>0?{x:d.wqrect[0],y:d.wqrect[1],w:d.wqrect[2],h:d.wqrect[3]}:fb);}});
 function unmount(el){const f=el.querySelector('iframe');if(f){frames.delete(f);f.remove();}}
 function frags(i){return [...slides[i].querySelectorAll('.frag')];}
 function show(i,f,send){i=Math.max(0,Math.min(slides.length-1,i));

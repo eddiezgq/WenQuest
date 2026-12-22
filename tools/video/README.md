@@ -10,6 +10,12 @@
 | `slides.py` | Manim 画面：片头、幻灯、程序、作业、结尾、封面 |
 | `labrec.py` | 虚拟实验录屏（无头浏览器 + 虚拟时钟，逐帧） |
 | `make.py` | 总控：渲染各镜头、合成成片 |
+| `subtitle.py` | **Eddie 自己讲的课**（第 205 轮）：把课件 `notes` 里的中英讲稿对到录像的时间轴上，出 `zh.srt`、`en.srt` 和核对报告 |
+| `cut.py` | **Eddie 自己讲的课**（第 205 轮）：掐头去尾、长停顿压到 0.6 秒、剪掉重说的句子、响度 −16 LUFS、字幕挂成轨道 |
+
+上面两个是“本人讲课”这条线（第 205 轮），与 AI 配音那条线（`script.py`/`voice.py`/`make.py`）互不相干。
+`subtitle.py` 要 `pip install --break-system-packages faster-whisper`（CPU、small 模型；不开租用 GPU）。
+用法见文件头，流程见《实施细则 · 第 205 轮》第五节。
 
 ## 讲稿格式（`docs/课程视频/<课>/<节>/讲稿.yaml`）
 
