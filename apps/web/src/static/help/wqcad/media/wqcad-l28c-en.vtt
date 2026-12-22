@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.671 --> 00:00:08.872
+A 30 × 15 × 3 plate, gate at the left end, filled in 1 s. The mold halves are deliberately different: 30 °C below, 70 °C above
+
+00:00:08.872 --> 00:00:18.771
+Fill Analysis → Pack / Cool: packing time 2 s
+
+00:00:18.771 --> 00:00:24.372
+Packing pressure 0: use 80 % of the switch-over pressure
+
+00:00:24.372 --> 00:00:29.371
+Then 10 s of cooling
+
+00:00:29.371 --> 00:00:33.176
+Keep the material's own ejection temperature
+
+00:00:33.176 --> 00:00:39.402
+Mold compliance 0: treat the mold as rigid
+
+00:00:39.402 --> 00:00:51.402
+Fill Analysis → Cooling Channels: diameter 8, 5 L/min each, water at 30 °C, one per mold half
+
+00:01:02.942 --> 00:01:11.391
+Fill Analysis → Run: it shows the cell count and the estimated filling time; click Yes to start
+
+00:01:11.391 --> 00:01:23.391
+Meshing and filling run in the background, then packing and cooling follow. This example took over two hours on a 2-core machine; you can keep working meanwhile

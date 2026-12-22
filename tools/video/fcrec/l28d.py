@@ -27,6 +27,8 @@ def script(d):
     doc = App.openDocument(out)
     f = [o for o in doc.Objects if getattr(o, "WQType", "") == "WQFill"][0]
     f.Label, f.Part.Label = L("填充分析", "Fill Analysis"), L("平板", "Plate")
+    f.Part.ViewObject.Visibility = True
+    f.ViewObject.Visibility = True
     k = json.loads(f.PackSummary)
     log("pack", f.PackSummary)
     yield 800
@@ -41,10 +43,15 @@ def script(d):
     yield d.say(L("平均 %.3g %%，最小 %.3g %%，最大 %.3g %%。收缩各处不一样，零件就会翘" % (k["shrink_avg_pct"], k["shrink_min_pct"], k["shrink_max_pct"]),
                   "Average %.3g %%, from %.3g %% to %.3g %%. Uneven shrinkage is what makes a part warp" % (k["shrink_avg_pct"], k["shrink_min_pct"], k["shrink_max_pct"])))
     yield 5500
+    yield d.say(L("灰色的格子冷却后是空隙，没有收缩率。翻过来看：贴 30 °C 冷模的底面缩得少，贴热模的上面缩得多", "Gray cells are voids after cooling and have no shrinkage value. Seen from below: the face on the cold 30 °C half shrinks less, the face on the hot half more"))
+    Gui.activeDocument().activeView().viewBottom()
+    yield 3500
+    v2.iso_fit()
+    yield 1500
     yield d.say(L("再看“冻结层（保压结束）”", "Next, Frozen layer (end of packing)"))
     yield from pick_result(d, L("冻结层", "Frozen layer"))
     fz = k.get("frozen_pct_pack_end")
-    yield d.say(L("蓝色是已经冻住的塑料。保压结束时，整个零件冻了 %.3g %%" % fz, "Blue is frozen plastic. At the end of packing %.3g %% of the part is frozen" % fz))
+    yield d.say(L("蓝色是已经冻住的塑料。朝上这面贴着 70 °C 的热模，大部分还是熔体。保压结束时，整个零件只冻了 %.3g %%" % fz, "Blue is frozen plastic. The top face touches the hot 70 °C half and is mostly still molten. At the end of packing only %.3g %% of the part is frozen" % fz))
     yield 5500
     yield d.say(L("〔填充分析 → 翘曲〕：按各处的收缩率算变形", "Fill Analysis → Warpage: computes the deformation from the local shrinkage"))
     yield from d.rb("WQ_FillWarp")
@@ -53,6 +60,9 @@ def script(d):
     log("warp", f.WarpSummary)
     yield d.say(L("结果摘要最后一行：线收缩 %.3g %%，翘曲最大 %.3g mm" % (-w["shrink_lin"] * 100, w["warp_max_mm"]),
                   "The last line of the summary: linear shrinkage %.3g %%, warpage up to %.3g mm" % (-w["shrink_lin"] * 100, w["warp_max_mm"])))
+    yield 5000
+    yield d.say(L("中间一行：“冷到顶出温度：未知”。冷却 10 秒后最热处还有 %.4g °C，高于顶出温度 %.4g °C，冷却时间要加长" % (k["T_end_max_C"], f.EjectTemperature),
+                  "Line in the middle: cooled to ejection temperature: unknown. After 10 s of cooling the hottest spot is still %.4g °C, above the ejection temperature of %.4g °C, so it needs longer" % (k["T_end_max_C"], f.EjectTemperature)))
     yield from v2.msg_ok(d, 6500)
     yield 1500
     yield d.say(L("红的地方变形最大。两半模温度越接近，这个数越小", "Red marks the largest deformation. The closer the two mold halves are in temperature, the smaller it gets"))

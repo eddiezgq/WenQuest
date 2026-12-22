@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.771 --> 00:00:03.417
+The same plate, now solved
+
+00:00:03.417 --> 00:00:15.417
+Fill Analysis → Results, choose Volumetric shrinkage
+
+00:00:20.591 --> 00:00:26.030
+Average 2.53 %, from 0.384 % to 3.62 %. Uneven shrinkage is what makes a part warp
+
+00:00:26.030 --> 00:00:36.421
+Gray cells are voids after cooling and have no shrinkage value. Seen from below: the face on the cold 30 °C half shrinks less, the face on the hot half more
+
+00:00:36.421 --> 00:00:45.473
+Next, Frozen layer (end of packing)
+
+00:00:45.473 --> 00:00:55.246
+Blue is frozen plastic. The top face touches the hot 70 °C half and is mostly still molten. At the end of packing only 20.7 % of the part is frozen
+
+00:00:55.246 --> 00:01:00.170
+Fill Analysis → Warpage: computes the deformation from the local shrinkage
+
+00:01:00.170 --> 00:01:05.370
+The last line of the summary: linear shrinkage 0.876 %, warpage up to 0.154 mm
+
+00:01:05.370 --> 00:01:17.321
+Line in the middle: cooled to ejection temperature: unknown. After 10 s of cooling the hottest spot is still 124.7 °C, above the ejection temperature of 116 °C, so it needs longer
+
+00:01:17.321 --> 00:01:24.320
+Red marks the largest deformation. The closer the two mold halves are in temperature, the smaller it gets
+
+00:01:24.320 --> 00:01:30.970
+Fill Analysis → Mold Cooling: computes the cavity-wall temperature of both halves from the channels
+
+00:01:30.970 --> 00:01:40.946
+With 30 °C water on both sides the halves come out at 35.4 °C and 35.6 °C, nearly equal, and are written back as mold temperatures
+
+00:01:40.946 --> 00:01:48.320
+Run again with these temperatures to see the warpage when both halves are equally warm
