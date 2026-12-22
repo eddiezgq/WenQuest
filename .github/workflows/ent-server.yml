@@ -13,6 +13,8 @@
 #   edu-qms-start：回退用，把上面停掉的旧质量 ERP 重新启动（同时要把 DNS 改回、bridge-off）
 #   deevet-stop / deevet-start：第 184 轮丙1（11-24 Eddie “按建议”）：停掉 / 重新启动企业服务器上 deevet 试点那一整套质量 ERP——只停容器、不删数据卷
 #   deevet-info：只读。看试点 deevet 的版本、每张表几行、最近一次备份（12-22 Eddie：公司的质量系统放服务器上做）。日志公开，只打数字，不打人名和内容
+#   deevet-send-on / deevet-send-off：12-22 18:46 Eddie“传”。给试点开一个只能上传文件、12 小时后自动失效的口令 / 传完作废它。
+#     口令本身不进这里：只收它的 SHA-256（公开也没用），日志不打人名和内容
 #   deevet-ai：从 deevet 的容器里调一次模型，只发一句“回答 OK”，不带公司内容；只打成功与否、模型名和用量
 name: Enterprise server 企业服务器
 
@@ -31,8 +33,12 @@ on:
       task:
         description: "pubkey（打印部署公钥）/ check（检查企业服务器）/ bootstrap（初始化企业服务器）/ deploy（装前门 Caddy 与交接桥）"
         type: choice
-        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai]
+        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-send-on, deevet-send-off]
         default: check
+      token_sha256:
+        description: 只用于 deevet-send-on：口令的 SHA-256（64 位十六进制）
+        required: false
+        default: ""
       host:
         description: "企业服务器 IP（11-10 开的：161.35.185.35）"
         required: false
@@ -329,3 +335,32 @@ jobs:
               print("failed:", str(exc)[:300])
               raise SystemExit(1)
           PY
+
+  deevet-send:
+    if: inputs.task == 'deevet-send-on' || inputs.task == 'deevet-send-off'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Open or end the token that can only send files (ADR-0056 in wenquest-ops)
+        env:
+          HOST: ${{ inputs.host }}
+          TASK: ${{ inputs.task }}
+          HASH: ${{ inputs.token_sha256 }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 "$HOST" > ~/.ssh/known_hosts 2>/dev/null
+          sql() { ssh "deploy@$HOST" 'docker exec -i qms-deevet-db-1 psql -v ON_ERROR_STOP=1 -U wqo -d wqo -At'; }
+          if [ "$TASK" = deevet-send-on ]; then
+            [[ "$HASH" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::token_sha256 is 64 hex digits"; exit 1; }
+            ssh "deploy@$HOST" 'df -h --output=size,avail,pcent /opt/wenquest | tail -1'
+            echo "insert into integration_tokens (name, scopes, token_hash, prefix, created_by, expires_at) values
+              ('upload for Eddie 2026-12-22', '{documents:send}', '$HASH', 'wqo_upload', 'WenQuest server, asked by Eddie',
+               now() + interval '12 hours') returning 'token ' || id || ' until ' || expires_at" | sql
+          else
+            echo "update integration_tokens set revoked_by = 'WenQuest server', revoked_at = now(), revoke_note = 'files sent'
+              where scopes = '{documents:send}' and prefix = 'wqo_upload' and revoked_at is null returning 'ended ' || id;
+              select 'documents ' || status || ' ' || count(*) from documents group by status;
+              select 'imports ' || status || ' ' || coalesce(engine, '-') || ' ' || files from doc_imports order by id;
+              select 'text ' || text_status || ' ' || count(*) from documents group by text_status;" | sql
+          fi
