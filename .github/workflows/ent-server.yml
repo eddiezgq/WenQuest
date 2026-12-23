@@ -362,7 +362,8 @@ jobs:
                                "t.document_id = d.id where d.number in ('RS-ET-CMD-C02', 'RS-ET-CMD-C08') and "
                                "d.copy_for is null order by d.number, d.revision desc").fetchall()
               from wqops.hub.docs import sets as SETS
-              every = next(x["items"] for x in SETS.sets(c) if "5045" in x["items"] and "CMD" in x["key"])
+              every = max((SETS.cover(r["body"])["items"] for r in rows), key=len)
+              print("items on the cover", len(every))
           docs = list({r["number"]: {"id": r["id"], "number": r["number"], "revision": r["revision"], "title": r["title"],
                                      "text": SP.flat(r["body"])} for r in reversed(rows)}.values())
           print("chapters", len(docs), "characters", sum(len(d["text"]) for d in docs))
