@@ -38,7 +38,7 @@ on:
       task:
         description: "pubkey（打印部署公钥）/ check（检查企业服务器）/ bootstrap（初始化企业服务器）/ deploy（装前门 Caddy 与交接桥）"
         type: choice
-        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-plan-try, deevet-ai-walk, deedemo-new, deedemo-token, deedemo-load, deevet-send-on, deevet-send-off]
+        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-plan-try, deevet-ai-walk, deedemo-new, deedemo-address, deedemo-token, deedemo-load, deevet-send-on, deevet-send-off]
         default: check
       token_sha256:
         description: 只用于 deevet-send-on：口令的 SHA-256（64 位十六进制）
@@ -453,6 +453,9 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 "$HOST" > ~/.ssh/known_hosts 2>/dev/null
+          if [ "$TASK" = deedemo-address ]; then
+            ssh "deploy@$HOST" 'cat > /opt/wenquest/edge/bridge-sync.new && mv /opt/wenquest/edge/bridge-sync.new /opt/wenquest/edge/bridge-sync.py' < deploy/enterprise/bridge-sync.py
+          fi
           ssh -o ServerAliveInterval=30 "deploy@$HOST" "cat > /tmp/deedemo.sh && bash /tmp/deedemo.sh ${TASK#deedemo-} $HASH; r=\$?; rm -f /tmp/deedemo.sh; exit \$r" < tools/ent/deedemo.sh
 
   deevet-send:

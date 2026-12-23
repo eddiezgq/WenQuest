@@ -6,6 +6,7 @@
   取回来：req-*（开通申请）、cmd-*（停用 / 恢复）、trial-*（体验账号），写进本机文件夹后告诉网关删掉；
   送回去：state-*（进度）、res-*、res-trial-*（账号，送到就删）、host.json（内存）；
   名单：开通了的企业网址，写成 allow/<网址> 空文件，Caddy 只给这些网址办证书。
+        不经网关、直接在本机装的（如试点企业的演示版），网址一行一个写在 allow-local.txt。
 设置在 /opt/wenquest/edge/.env：WQ_PILOT_BRIDGE_KEY（空 = 桥关着，什么都不做）、WQ_BRIDGE_URL（默认 https://learn.<SITE_DOMAIN>）。
 """
 import json
@@ -74,6 +75,9 @@ def main() -> int:
                 print("sent", p.name)
 
     want = {d for d in call(base, key, "GET", "/tenants").get("domains", []) if DOMAIN.match(d)}
+    local = HERE / "allow-local.txt"
+    if local.exists():
+        want |= {d for d in local.read_text(encoding="utf-8").split() if DOMAIN.match(d)}
     have = {p.name for p in ALLOW.iterdir() if not p.name.startswith(".")}
     for d in want - have:
         (ALLOW / d).touch()

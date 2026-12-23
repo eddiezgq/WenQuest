@@ -2,6 +2,7 @@
 # The pilot company's demo copy (wenquest-ops PLAN-DEE-4, project lead 2026-12-23 "好"): its own installation next to
 # the pilot, so everybody can click anything. Runs on the enterprise server; prints counts only, never names or content.
 #   new            install it (test accounts only, no password known to anyone)
+#   address        put its address on the list of addresses that get a certificate
 #   token <sha>    a token that can only send files, for 3 hours
 #   load <sha>     the prepared demo data (a file sent with that token): database, then the documents that the pilot's
 #                  own installation already holds are copied (read only there); the owner signs in as in the pilot
@@ -24,6 +25,11 @@ new)
     rm -f "$T.signin"                               # nobody uses that password: load replaces it
     sed -i '/^WQO_SMTP_/d; /^WQO_FEEDBACK_TO=/d; /^WQO_MUST_CHANGE=/d' "$T/.env"      # a demo sends no mail
     tail -n 2 "$T.log"; free -m | head -2; df -h /opt/wenquest | tail -1 ;;
+address)                                            # its certificate: the name on this server's own list
+    e=/opt/wenquest/edge; d=$(sed -n 's/^WQO_DOMAIN=//p' "$T/.env")
+    [[ "$d" == deedemo.qms.* ]] || { echo "unexpected address"; exit 1; }
+    grep -qxF "$d" $e/allow-local.txt 2> /dev/null || echo "$d" >> $e/allow-local.txt
+    python3 $e/bridge-sync.py; ls $e/allow | wc -l; ls $e/allow | grep -c '^deedemo\.qms' ;;
 token)
     [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
     echo "insert into integration_tokens (name, scopes, token_hash, prefix, created_by, expires_at) values ('demo data',
