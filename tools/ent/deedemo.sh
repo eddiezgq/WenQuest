@@ -77,6 +77,7 @@ load)
     cd "$T"; . ./lib.sh
     exec 9>/tmp/wenquest-deploy.lock; flock -w 1500 9
     here=$(db -c 'select count(*) from schema_migrations')
+    ./backup.sh 2>&1 | tail -1                      # what is there now, before it is replaced
     dc stop hub > /dev/null 2>&1
     db -c 'drop schema public cascade' -c 'create schema public' 2> /dev/null
     docker exec -i $P-db-1 pg_restore -U wqo -d wqo --no-owner < "$w/d" 2> /dev/null || true
@@ -93,6 +94,7 @@ R = {"Owner": "owner", "Quality Manager": "quality", "Quality Engineer": "qualit
      "President": "ops_manager", "Office Staff": "warehouse", "Warehouse Staff": "warehouse"}
 m["people"] = [{"name": f"Demo {n}", "email": f"demo.{n.lower().replace(' ', '.')}@x.example", "roles": [r],
                 "department": "leadership"} for n, r in R.items()]
+m["company"]["name"] = "DEMO - " + m["company"]["name"].removeprefix("DEMO - ").removesuffix(" (DEMO)")   # first: the menu cuts long names
 json.dump(m, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 PY
     dc up -d hub > /dev/null 2>&1; sleep 20
