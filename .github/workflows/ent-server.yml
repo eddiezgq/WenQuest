@@ -365,12 +365,15 @@ jobs:
                                      "text": SP.flat(r["body"])} for r in reversed(rows)}.values())
           print("chapters", len(docs), "characters", sum(len(d["text"]) for d in docs))
           m = L.from_env()
+          new = hasattr(m, "can_force")          # hubs before 12-23 cannot ask in words themselves
+          choice = {"type": "tool", "name": "inspection_plan"} if new else {"type": "auto"}
+          words = "" if new else "\n\nAnswer only by calling the tool inspection_plan, once, with everything in it."
           for item, items in (("5045", ["5035", "5045", "5120", "5130", "6105", "6110"]),):
               t = time.time()
               text = "\n\n".join(f"=== {d['number']} revision {d['revision']}: {d['title']}\n{d['text']}" for d in docs)
               try:
-                  r = m.create(SAI.SYSTEM, [{"role": "user", "content": f"Item: {item} (endotracheal tubes)\n\n{text}"}],
-                               [SAI.TOOL], 7000, tool_choice={"type": "tool", "name": "inspection_plan"})
+                  r = m.create(SAI.SYSTEM + words, [{"role": "user", "content": f"Item: {item} (endotracheal tubes)\n\n{text}"}],
+                               [SAI.TOOL], 7000, tool_choice=choice)
               except L.LlmError as exc:
                   print("failed after", round(time.time() - t), "s:", str(exc)[:300])
                   raise SystemExit(1)
