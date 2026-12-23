@@ -16,6 +16,8 @@
 #   deevet-send-on / deevet-send-off：12-22 18:46 Eddie“传”。给试点开一个只能上传文件、12 小时后自动失效的口令 / 传完作废它。
 #     口令本身不进这里：只收它的 SHA-256（公开也没用），日志不打人名和内容
 #   deevet-ai：从 deevet 的容器里调一次模型，只发一句“回答 OK”，不带公司内容；只打成功与否、模型名和用量
+#   deevet-plan-try：12-23 Eddie“这些你都自己完成，现在是跑通”。让公司的 AI 读气管插管规格两章、起草检验计划，
+#     什么都不写进系统；日志只打数量和用时，不打任何内容
 name: Enterprise server 企业服务器
 
 on:
@@ -33,7 +35,7 @@ on:
       task:
         description: "pubkey（打印部署公钥）/ check（检查企业服务器）/ bootstrap（初始化企业服务器）/ deploy（装前门 Caddy 与交接桥）"
         type: choice
-        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-send-on, deevet-send-off]
+        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-plan-try, deevet-send-on, deevet-send-off]
         default: check
       token_sha256:
         description: 只用于 deevet-send-on：口令的 SHA-256（64 位十六进制）
@@ -334,6 +336,58 @@ jobs:
           except L.LlmError as exc:
               print("failed:", str(exc)[:300])
               raise SystemExit(1)
+          PY
+
+  deevet-plan-try:
+    if: inputs.task == 'deevet-plan-try'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Draft an inspection plan from two chapters, write nothing, print counts only
+        env:
+          HOST: ${{ inputs.host }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 "$HOST" > ~/.ssh/known_hosts 2>/dev/null
+          ssh "deploy@$HOST" 'docker exec -i qms-deevet-hub-1 python -' <<'PY'
+          import os, time, collections
+          import psycopg
+          from psycopg.rows import dict_row
+          from wqops.hub.ai import llm as L
+          from wqops.hub.quality import iqc_spec as SP, iqc_spec_ai as SAI
+          url = next(v for k, v in os.environ.items() if v.startswith("postgres"))
+          with psycopg.connect(url, row_factory=dict_row, options="-c default_transaction_read_only=on") as c:
+              rows = c.execute("select d.id, d.number, d.revision, d.title, t.body from documents d join doc_text t on "
+                               "t.document_id = d.id where d.number in ('RS-ET-CMD-C02', 'RS-ET-CMD-C08') and "
+                               "d.copy_for is null order by d.number, d.revision desc").fetchall()
+          docs = list({r["number"]: {"id": r["id"], "number": r["number"], "revision": r["revision"], "title": r["title"],
+                                     "text": SP.flat(r["body"])} for r in reversed(rows)}.values())
+          print("chapters", len(docs), "characters", sum(len(d["text"]) for d in docs))
+          m = L.from_env()
+          for item, items in (("5045", ["5035", "5045", "5120", "5130", "6105", "6110"]),):
+              t = time.time()
+              text = "\n\n".join(f"=== {d['number']} revision {d['revision']}: {d['title']}\n{d['text']}" for d in docs)
+              try:
+                  r = m.create(SAI.SYSTEM, [{"role": "user", "content": f"Item: {item} (endotracheal tubes)\n\n{text}"}],
+                               [SAI.TOOL], 7000, tool_choice={"type": "tool", "name": "inspection_plan"})
+              except L.LlmError as exc:
+                  print("failed after", round(time.time() - t), "s:", type(exc).__name__)
+                  raise SystemExit(1)
+              use = next((b for b in r["content"] if b.get("type") == "tool_use"), None)
+              print("stopped by", r.get("stop_reason"), "after", round(time.time() - t), "s, tokens", r.get("usage", {}))
+              x = SP.build(docs, item, items, use["input"])
+              ch, src = x["characteristics"], x["sources"]["chars"]
+              print("layers", len(x["layers"]), collections.Counter(y["how"] for y in x["layers"]))
+              print("checks", len(ch), collections.Counter(y["kind"] for y in ch))
+              print("measured with limits", sum(y["kind"] == "measured" and (y["lsl"] is not None or y["usl"] is not None) for y in ch))
+              print("left open", sum(bool(s["problem"]) for s in src.values()), "no severity", sum(y["severity"] is None for y in ch),
+                    "no layer", sum(y["layer"] is None for y in ch))
+              print("defects kept", sum(len(y.get("defects") or []) for y in ch), "proposed",
+                    sum(len(y.get("defects") or []) for y in use["input"]["characteristics"]))
+              for o in items[2:]:
+                  z = SP.for_other(docs, x, item, o, items)
+                  print("other item: with limits", sum(y["kind"] == "measured" and y["lsl"] is not None for y in z["characteristics"]))
           PY
 
   deevet-send:
