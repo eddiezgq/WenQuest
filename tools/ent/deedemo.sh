@@ -10,9 +10,14 @@ QMS=/opt/wenquest/qms; T=/opt/wenquest/qms-tenants/deedemo; P=qms-deedemo
 db() { docker exec -i $P-db-1 psql -v ON_ERROR_STOP=1 -q -U wqo -d wqo -At "$@"; }
 case "$1" in
 new)
-    [ ! -e "$T/.env" ] || { echo "it is there already"; exit 0; }
+    ! grep -q '^WQO_INSTALLED=.' "$T/.env" 2> /dev/null || { echo "it is there already"; exit 0; }
+    if [ -e "$T" ]; then                            # an installation that stopped half way: nothing is in it yet
+        docker ps -aq --filter "label=com.docker.compose.project=$P" | xargs -r docker rm -f > /dev/null
+        docker volume ls -q --filter "label=com.docker.compose.project=$P" | xargs -r docker volume rm > /dev/null
+        rm -rf /opt/wenquest/qms-tenants/deedemo
+    fi
     cd $QMS
-    umask 077
+    (umask 077; : > "$T.log")
     name=$(docker exec -i qms-deevet-hub-1 python -c 'from wqops import company as C; print(C.load("/company/company.yaml")["company"]["name"])')
     ./tenant.sh new deedemo --name "$name (DEMO)" --contact "Demo Owner" --email demo.owner@x.example \
         --lang en --result "$T.signin" > "$T.log" 2>&1 < /dev/null || { tail -n 15 "$T.log"; exit 1; }
