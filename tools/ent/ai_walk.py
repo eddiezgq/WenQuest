@@ -1,5 +1,6 @@
 """Every AI feature the quality system shows, once, with the real model: in a temporary database of its own, with
 fictional records only (so what the model answers may be printed). Nothing of the company is read or written."""
+import sys
 import datetime as dt, io, json, os, shutil, tempfile, time, warnings
 import psycopg
 warnings.filterwarnings("ignore")
@@ -103,16 +104,17 @@ Revision 02   Effective 2026-03-15
     feature("file sorting", classify)
     with DB.connect(URL) as c:
         for n, num, title, rev, proc in (("QP-07 Nonconforming Material.txt", "QP-07", "Control of Nonconforming Material", "03", "nonconformance"), ("QP-11 Calibration.txt", "QP-11", "Calibration of Measuring Equipment", "02", None)):
-            c.execute("update documents set doc_type = 'procedure', number = %s, title = %s, revision = %s, process = coalesce(%s, process), status = 'confirmed' where original_name = %s", (num, title, rev, proc, n))
-        ids = {r["number"]: r["id"] for r in c.execute("select id, number from documents where status = 'confirmed'").fetchall()}
+            c.execute("update documents set doc_type = 'procedure', number = %s, title = %s, revision = %s, process = coalesce(%s, process), status = 'effective' where original_name = %s", (num, title, rev, proc, n))
+        ids = {r["number"]: r["id"] for r in c.execute("select id, number from documents where status = 'effective'").fetchall()}
 
     feature("assistant: a question", lambda: {k: v for k, v in go("own", "post", "/api/ai/ask", json={"question": "Which item has the most open complaints, and what do they have in common?"}).items() if k in ("answer", "engine", "verified", "unverified")})
 
     def chat():
         cid = go("own", "post", "/api/ai/chats", json={})["id"]
         a = go("own", "post", f"/api/ai/chats/{cid}/ask", json={"question": "How many complaints did we receive about lot L2401?"})
-        b = go("own", "post", f"/api/ai/chats/{cid}/ask", json={"question": "And who should look at them first, according to our procedures?"})
-        return [str(x.get("answer") or x)[:700] for x in (a, b)]
+        b = go("own", "post", f"/api/ai/chats/{cid}/ask", json={"question": "According to our procedures, how many people decide what happens to nonconforming product, and how soon must containment be written?"})
+        d = go("own", "post", f"/api/ai/chats/{cid}/ask", json={"question": "What needs my attention today?"})
+        return [str(x.get("answer") or x)[:900] for x in (a, b, d)]
     feature("assistant: a conversation", chat)
     feature("daily brief", lambda: (lambda r: {"engine": r["engine"], "text": r["text"][:1200]})(go("own", "post", "/api/brief/generate")))
 
@@ -120,7 +122,7 @@ Revision 02   Effective 2026-03-15
         a = go("qa", "post", "/api/quality/causes", json={"kind": "complaint", "ref_id": CP[0 if method == "fishbone" else 2]["id"], "method": method})
         r = go("qa", "post", f"/api/quality/causes/{a['id']}/suggest")
         v = go("qa", "get", f"/api/quality/causes/{a['id']}")
-        return {"counts": {k: (len(x) if isinstance(x, list) else x) for k, x in r.items() if k in ("dropped", "unusable", "note", "shown")}, "items": [(i.get("category") or i.get("level"), i["text"], i.get("refs")) for i in v.get("items", [])]}
+        return {"suggested": r.get("suggested"), "items": [(i.get("category") or i.get("level"), i["text"], i.get("refs")) for i in v.get("items", [])]}
     feature("causes: fishbone", lambda: causes("fishbone"))
     feature("causes: five whys", lambda: causes("five_why"))
 

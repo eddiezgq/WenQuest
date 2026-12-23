@@ -43,6 +43,10 @@ on:
         description: 只用于 deevet-send-on：口令的 SHA-256（64 位十六进制）
         required: false
         default: ""
+      ops_ref:
+        description: 只用于 deevet-ai-walk：用 wenquest-ops 哪个分支的代码试（默认 main）
+        required: false
+        default: main
       host:
         description: "企业服务器 IP（11-10 开的：161.35.185.35）"
         required: false
@@ -414,6 +418,11 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: eddiezgq/wenquest-ops
+          ref: ${{ inputs.ops_ref }}
+          path: ops
       - name: Every AI feature once, in a temporary database with fictional records
         env:
           HOST: ${{ inputs.host }}
@@ -422,7 +431,9 @@ jobs:
           install -d -m 700 ~/.ssh
           printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -t ed25519 "$HOST" > ~/.ssh/known_hosts 2>/dev/null
-          ssh "deploy@$HOST" 'docker exec -i qms-deevet-hub-1 python -' < tools/ent/ai_walk.py
+          cp tools/ent/ai_walk.py ops/ai_walk.py
+          # the code of that ref beside the installed one, only for this run; the running hub is not changed
+          tar -C ops -cz wqops companies ai_walk.py | ssh "deploy@$HOST" 'docker exec -i qms-deevet-hub-1 sh -c "d=\$(mktemp -d) && tar -xz -C \$d && cd \$d && PYTHONPATH=\$d python ai_walk.py; r=\$?; cd /; rm -rf \$d; exit \$r"'
 
   deevet-send:
     if: inputs.task == 'deevet-send-on' || inputs.task == 'deevet-send-off'
