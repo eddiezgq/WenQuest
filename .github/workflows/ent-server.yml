@@ -18,6 +18,7 @@
 #   deevet-ai：从 deevet 的容器里调一次模型，只发一句“回答 OK”，不带公司内容；只打成功与否、模型名和用量
 #   deevet-ai-walk：12-23 14:13 Eddie“按建议”。用试点的模型把质量系统的 AI 功能各跑一次：在一个临时数据库里、只用虚构资料，
 #     跑完就删；不读也不写 deevet 的资料，所以日志可以打出回答（tools/ent/ai_walk.py）
+#   deedemo-new / -token / -load：12-23 Eddie 12:53“好”（演示站）。试点企业的演示版，单独一套、只有测试账号；日志只打数量（tools/ent/deedemo.sh）
 #   deevet-plan-try：12-23 Eddie“这些你都自己完成，现在是跑通”。让公司的 AI 读气管插管规格两章、起草检验计划，
 #     什么都不写进系统；日志只打数量和用时，不打任何内容
 name: Enterprise server 企业服务器
@@ -37,7 +38,7 @@ on:
       task:
         description: "pubkey（打印部署公钥）/ check（检查企业服务器）/ bootstrap（初始化企业服务器）/ deploy（装前门 Caddy 与交接桥）"
         type: choice
-        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-plan-try, deevet-ai-walk, deevet-send-on, deevet-send-off]
+        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-plan-try, deevet-ai-walk, deedemo-new, deedemo-token, deedemo-load, deevet-send-on, deevet-send-off]
         default: check
       token_sha256:
         description: 只用于 deevet-send-on：口令的 SHA-256（64 位十六进制）
@@ -434,6 +435,25 @@ jobs:
           cp tools/ent/ai_walk.py ops/ai_walk.py
           # the code of that ref beside the installed one, only for this run; the running hub is not changed
           tar -C ops -cz wqops companies ai_walk.py | ssh "deploy@$HOST" 'docker exec -i qms-deevet-hub-1 sh -c "d=\$(mktemp -d) && tar -xz -C \$d && cd \$d && PYTHONPATH=\$d python ai_walk.py; r=\$?; cd /; rm -rf \$d; exit \$r"'
+
+  deedemo:
+    if: startsWith(inputs.task, 'deedemo-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: The pilot company's demo copy
+        env:
+          HOST: ${{ inputs.host }}
+          TASK: ${{ inputs.task }}
+          HASH: ${{ inputs.token_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$HASH" =~ ^[0-9a-f]*$ ]] || { echo "::error::not a hash"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -t ed25519 "$HOST" > ~/.ssh/known_hosts 2>/dev/null
+          ssh -o ServerAliveInterval=30 "deploy@$HOST" "cat > /tmp/deedemo.sh && bash /tmp/deedemo.sh ${TASK#deedemo-} $HASH; r=\$?; rm -f /tmp/deedemo.sh; exit \$r" < tools/ent/deedemo.sh
 
   deevet-send:
     if: inputs.task == 'deevet-send-on' || inputs.task == 'deevet-send-off'

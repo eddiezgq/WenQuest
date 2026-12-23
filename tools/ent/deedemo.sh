@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# The pilot company's demo copy (wenquest-ops PLAN-DEE-4, project lead 2026-12-23 "好"): its own installation next to
+# the pilot, so everybody can click anything. Runs on the enterprise server; prints counts only, never names or content.
+#   new            install it (test accounts only, no password known to anyone)
+#   token <sha>    a token that can only send files, for 3 hours
+#   load <sha>     the prepared demo data (a file sent with that token): database, then the documents that the pilot's
+#                  own installation already holds are copied (read only there); the owner signs in as in the pilot
+set -euo pipefail
+QMS=/opt/wenquest/qms; T=/opt/wenquest/qms-tenants/deedemo; P=qms-deedemo
+db() { docker exec -i $P-db-1 psql -v ON_ERROR_STOP=1 -q -U wqo -d wqo -At "$@"; }
+case "$1" in
+new)
+    [ ! -e "$T/.env" ] || { echo "it is there already"; exit 0; }
+    cd $QMS
+    umask 077
+    name=$(docker exec -i qms-deevet-hub-1 python -c 'from wqops import company as C; print(C.load("/company/company.yaml")["company"]["name"])')
+    ./tenant.sh new deedemo --name "$name (DEMO)" --contact "Demo Owner" --email demo.owner@x.example \
+        --lang en --result "$T.signin" > "$T.log" 2>&1 < /dev/null || { tail -n 15 "$T.log"; exit 1; }
+    rm -f "$T.signin"                               # nobody uses that password: load replaces it
+    sed -i '/^WQO_SMTP_/d; /^WQO_FEEDBACK_TO=/d; /^WQO_MUST_CHANGE=/d' "$T/.env"      # a demo sends no mail
+    tail -n 2 "$T.log"; free -m | head -2; df -h /opt/wenquest | tail -1 ;;
+token)
+    [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
+    echo "insert into integration_tokens (name, scopes, token_hash, prefix, created_by, expires_at) values ('demo data',
+        '{documents:send}', '$2', 'wqo_upload', 'WenQuest server', now() + interval '3 hours') returning 'until ' || expires_at" | db ;;
+load)
+    [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
+    w=$(mktemp -d); trap 'rm -rf "$w"' EXIT; chmod 700 "$w"
+    docker exec $P-hub-1 cat "/data/files/${2:0:2}/$2" | base64 -d > "$w/d"
+    [ "$(head -c 5 "$w/d")" = PGDMP ] || { echo "that file is not a database"; exit 1; }
+    cd "$T"; . ./lib.sh
+    exec 9>/tmp/wenquest-deploy.lock; flock -w 1500 9
+    here=$(db -c 'select count(*) from schema_migrations')
+    dc stop hub > /dev/null 2>&1
+    db -c 'drop schema public cascade' -c 'create schema public' 2> /dev/null
+    docker exec -i $P-db-1 pg_restore -U wqo -d wqo --no-owner < "$w/d" 2> /dev/null || true
+    echo "migrations: installed $here, data $(db -c 'select count(*) from schema_migrations')"
+    # the owner signs in with the same password as in the pilot: its hash goes from one database to the other
+    docker exec qms-deevet-db-1 psql -U wqo -d wqo -At -c \
+        "select password_hash from users where 'owner' = any(roles) and active and password_hash is not null order by id limit 1" > "$w/h"
+    [ -s "$w/h" ] || { echo "no owner in the pilot"; exit 1; }
+    printf "update users set password_hash = '%s', must_change = false where email = 'demo.owner@x.example' returning 'owner set'" "$(cat "$w/h")" | db
+    python3 - company/company.yaml <<'PY'
+import json, sys
+p = sys.argv[1]; m = json.load(open(p, encoding="utf-8"))
+R = {"Owner": "owner", "Quality Manager": "quality", "Quality Engineer": "quality", "Operations Manager": "ops_manager",
+     "President": "ops_manager", "Office Staff": "warehouse", "Warehouse Staff": "warehouse"}
+m["people"] = [{"name": f"Demo {n}", "email": f"demo.{n.lower().replace(' ', '.')}@x.example", "roles": [r],
+                "department": "leadership"} for n, r in R.items()]
+json.dump(m, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+PY
+    dc up -d hub > /dev/null 2>&1; sleep 20
+    db -c "select distinct sha256 from documents" | sort > "$w/want"
+    have() { docker exec "$1" sh -c 'cd /data/files && find . -type f' | sed 's#.*/##' | sort; }
+    have $P-hub-1 > "$w/a"; have qms-deevet-hub-1 > "$w/b"
+    comm -23 "$w/want" "$w/a" | comm -12 - "$w/b" | sed 's#^\(..\)#./\1/\1#' > "$w/copy"
+    docker exec -i qms-deevet-hub-1 tar -cf - -C /data/files -T - < "$w/copy" | docker exec -i $P-hub-1 tar -xf - -C /data/files
+    have $P-hub-1 > "$w/a"
+    comm -13 "$w/want" "$w/a" | grep . | while read -r x; do docker exec $P-hub-1 rm -f "/data/files/${x:0:2}/$x" < /dev/null; done || true
+    echo "documents wanted $(wc -l < "$w/want"), copied from the pilot $(wc -l < "$w/copy"), missing $(comm -23 "$w/want" "$w/a" | wc -l)"
+    for i in $(seq 1 30); do docker exec $P-hub-1 python -c "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')" 2> /dev/null && break; sleep 4; done
+    db -c "select 'people ' || count(*) || ', can sign in ' || count(password_hash) from users where active" \
+       -c "select 'inspections ' || count(*) from iqc_inspections" -c "select 'documents ' || status || ' ' || count(*) from documents group by status"
+    flock -u 9
+    ./backup.sh 2>&1 | tail -1 ;;
+esac
