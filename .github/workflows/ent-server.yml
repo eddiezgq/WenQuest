@@ -372,7 +372,7 @@ jobs:
                   r = m.create(SAI.SYSTEM, [{"role": "user", "content": f"Item: {item} (endotracheal tubes)\n\n{text}"}],
                                [SAI.TOOL], 7000, tool_choice={"type": "tool", "name": "inspection_plan"})
               except L.LlmError as exc:
-                  print("failed after", round(time.time() - t), "s:", type(exc).__name__)
+                  print("failed after", round(time.time() - t), "s:", str(exc)[:300])
                   raise SystemExit(1)
               use = next((b for b in r["content"] if b.get("type") == "tool_use"), None)
               print("stopped by", r.get("stop_reason"), "after", round(time.time() - t), "s, tokens", r.get("usage", {}))
