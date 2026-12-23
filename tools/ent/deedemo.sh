@@ -34,6 +34,41 @@ token)
     [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
     echo "insert into integration_tokens (name, scopes, token_hash, prefix, created_by, expires_at) values ('demo data',
         '{documents:send}', '$2', 'wqo_upload', 'WenQuest server', now() + interval '3 hours') returning 'until ' || expires_at" | db ;;
+ask)                                                # the assistant on the real files: what it answers stays in the demo
+    docker exec -i $P-hub-1 python - <<'PY'
+import datetime as dt, os, re, time
+import psycopg
+from psycopg.rows import dict_row
+from wqops import company as C
+from wqops.hub.ai import agent as AG, drafting as DR, llm as L, quality_tools as QT, record_tool as RT, tools as T
+from wqops.hub.ont import api as OA, quality_home as QH
+m = C.load("/company/company.yaml")
+with psycopg.connect(os.environ["WQO_DB"], row_factory=dict_row, autocommit=True) as c:
+    u = c.execute("select * from users where 'owner' = any(roles)").fetchone()
+    today = OA.today(m)
+    lot = c.execute("select lot_no from iqc_inspections group by 1 order by count(*) desc limit 1").fetchone()["lot_no"]
+    ncr = c.execute("select n.name from ncr_records n join iqc_inspections i on i.ncr_id = n.id where i.lot_no = %s limit 1", (lot,)).fetchone()["name"]
+    q = QH.build(c, u, today, tz="America/New_York")["lots"]["suppliers"]
+    worst = max(q, key=lambda x: x["bad"])
+    ask = [("What needs my attention today?", None),
+           (f"What do we know about lot {lot}?", ncr),
+           (f"Which customers received lot {lot}, and is that list complete?", "EXAMPLE Clinic A"),
+           ("Which supplier has the most lots with defects in the last 12 months, and how many?", worst["name"].split()[0]),
+           ("According to our procedures, who decides what happens to nonconforming product, and what has to be written down?", None),
+           ("What temperature and humidity limits apply in the warehouse, and what do we do when they are exceeded?", "0900")]
+    chat = c.execute("insert into ai_chats (email) values (%s) returning id", (u["email"],)).fetchone()["id"]
+    c.execute("update ai_chats set title = 'Six questions' where id = %s", (chat,)) if c.execute("select 1 from information_schema.columns where table_name = 'ai_chats' and column_name = 'title'").fetchone() else None
+    model = L.from_env()
+    for i, (text, want) in enumerate(ask, 1):
+        t = time.time()
+        ctx = T.Ctx(conn=c, user=u, today=today, manifest=m)
+        r = AG.ask(ctx, text, model, [*DR.DRAFT_TOOLS, RT.TOOL, *QT.TOOLS], chat_id=chat)
+        a = r["answer"]
+        print(i, r["engine"], f"{time.time() - t:.0f} s, verified {r['verified']}, unverified {len(r['unverified'])}, words {len(a.split())},",
+              "tools", [f"{x['tool']}{'' if x['ok'] else '!'}" for x in r["tool_calls"]], "documents cited", len(set(re.findall(r"Record:document/(\d+)", a))),
+              "expected found", None if want is None else want.lower() in a.lower())
+PY
+    ;;
 load)
     [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
     w=$(mktemp -d); trap 'rm -rf "$w"' EXIT; chmod 700 "$w"
