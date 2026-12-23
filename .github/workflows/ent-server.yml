@@ -361,6 +361,8 @@ jobs:
               rows = c.execute("select d.id, d.number, d.revision, d.title, t.body from documents d join doc_text t on "
                                "t.document_id = d.id where d.number in ('RS-ET-CMD-C02', 'RS-ET-CMD-C08') and "
                                "d.copy_for is null order by d.number, d.revision desc").fetchall()
+              from wqops.hub.docs import sets as SETS
+              every = next(x["items"] for x in SETS.sets(c) if "5045" in x["items"] and "CMD" in x["key"])
           docs = list({r["number"]: {"id": r["id"], "number": r["number"], "revision": r["revision"], "title": r["title"],
                                      "text": SP.flat(r["body"])} for r in reversed(rows)}.values())
           print("chapters", len(docs), "characters", sum(len(d["text"]) for d in docs))
@@ -370,7 +372,7 @@ jobs:
           new = hasattr(m, "can_force")          # hubs before 12-23 cannot ask in words themselves
           choice = {"type": "tool", "name": "inspection_plan"} if new else {"type": "auto"}
           words = "" if new else "\n\nAnswer only by calling the tool inspection_plan, once, with everything in it."
-          for item, items in (("5045", ["5035", "5045", "5120", "5130", "6105", "6110"]),):
+          for item, items in (("5045", every),):
               t = time.time()
               text = "\n\n".join(f"=== {d['number']} revision {d['revision']}: {d['title']}\n{d['text']}" for d in docs)
               try:
@@ -388,9 +390,17 @@ jobs:
               print("measured with limits", sum(y["kind"] == "measured" and (y["lsl"] is not None or y["usl"] is not None) for y in ch))
               print("left open", sum(bool(s["problem"]) for s in src.values()), "no severity", sum(y["severity"] is None for y in ch),
                     "no layer", sum(y["layer"] is None for y in ch))
+              import re
+              hide = lambda t: re.sub(r"[-\d.]+", "#", t or "")
+              for y in ch:
+                  if y["kind"] == "measured":
+                      q = next(z for z in use["input"]["characteristics"] if z["name"].strip()[:100] == y["name"])
+                      print("  measured:", hide(src[y["name"]]["problem"]) or "ok", "| gave", sorted(k for k in q if k in ("nominal", "minus", "plus", "lsl", "usl", "tolerance_quote")),
+                            "| quote found", bool(SP.find(docs, q.get("quote"))), "tolerance quote found", bool(SP.find(docs, q.get("tolerance_quote"))),
+                            "| words", len(str(q.get("quote")).split()), "in a row by item", bool(re.search(item, str(q.get("quote")))))
               print("defects kept", sum(len(y.get("defects") or []) for y in ch), "proposed",
                     sum(len(y.get("defects") or []) for y in use["input"]["characteristics"]))
-              for o in items[2:]:
+              for o in [i for i in items if i != item]:
                   z = SP.for_other(docs, x, item, o, items)
                   print("other item: with limits", sum(y["kind"] == "measured" and y["lsl"] is not None for y in z["characteristics"]))
           PY
