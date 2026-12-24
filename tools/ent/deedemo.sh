@@ -5,6 +5,8 @@
 #   address        put its address on the list of addresses that get a certificate
 #   token <sha>    a token that can only send files, for 3 hours
 #   access         the operations manager's demo account gets every right (this demo only)
+#   rules <sha>    the company's own numbers for complaints, samples and corrective actions (a file sent with that token), and
+#                  a few invented records marked EXAMPLE
 #   load <sha>     the prepared demo data (a file sent with that token): database, then the documents that the pilot's
 #                  own installation already holds are copied (read only there); the owner signs in as in the pilot
 set -euo pipefail
@@ -85,6 +87,40 @@ PY
     for i in $(seq 1 30); do docker exec $P-hub-1 python -c "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')" 2> /dev/null && break; sleep 4; done
     db -c "select 'roles ' || array_to_string(roles, ',') || ', password set: ' || (password_hash is not null) from users where email = 'demo.operations.manager@x.example'" \
        -c "select 'people with every right ' || count(*) from users where active and 'owner' = any(roles)" ;;
+rules)                                              # project lead 2026-12-24 "按建议": the 4000 procedures' settings
+    [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
+    docker exec -i $P-hub-1 python - "/data/files/${2:0:2}/$2" "$2" <<'PY'
+import datetime as dt, json, os, sys
+import psycopg
+from psycopg.rows import dict_row
+from wqops import company as C
+from wqops.hub.quality import capa_plan as CP, complaints as CMP, first_lot as FL, ncr_lines as NL, samples as S, scars as SC
+j = json.load(open(sys.argv[1], encoding="utf-8"))
+who = "demo.quality.manager@x.example"
+with psycopg.connect(os.environ["WQO_DB"], row_factory=dict_row, autocommit=True) as c, c.transaction():
+    CMP.set_settings(c, who, j["complaints"]["risk"], j["complaints"]["ask_device"], j["complaints"]["recipients"])
+    d = CMP.deadlines(c)[0]
+    CMP.save_deadline(c, who, d["id"], j["deadline"]["label"], j["deadline"]["days"])
+    S.set_settings(c, who, j["samples"])
+    CP.set_settings(c, who, j["capa"]["approve_plan"], j["capa"]["contain_days"])
+    FL.set_restart_months(c, who, j["restart_months"])
+    board = [{**{k: v for k, v in b.items() if k != "role"}, "email": f"demo.{b['role']}@x.example"} for b in j["board"]]
+    NL.set_settings(c, who, board, NL.settings(c)["scale"])
+    n = c.execute("update documents set status = 'obsolete', obsolete_reason = 'settings, not a document' where sha256 = %s "
+                  "and status in ('to_classify', 'to_review') returning id", (sys.argv[2],)).rowcount
+    today, x, eng = dt.date.today(), j["examples"], "demo.quality.engineer@x.example"
+    if not c.execute("select 1 from samples").fetchone():            # once: everything invented says EXAMPLE
+        for r in x["samples"]:
+            S.create(c, eng, r, today)
+        SC.create(c, eng, x["scar"])
+        i = CMP.create(c, who, x["complaint"], today=today)["id"]
+        CMP.start(c, who, i)
+        CMP.update(c, {"email": eng, "roles": ["quality"]}, i, x["complaint_then"], today=today)
+    print("samples", c.execute("select count(*) as n from samples").fetchone()["n"], "supplier requests",
+          c.execute("select count(*) as n from scars").fetchone()["n"])
+    print("risk levels", len(CMP.settings(c)["risk"]["levels"]), "products", len(S.settings(c)["quantities"]), "board", len(board), "file set aside", n)
+PY
+    ;;
 load)
     [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
     w=$(mktemp -d); trap 'rm -rf "$w"' EXIT; chmod 700 "$w"
