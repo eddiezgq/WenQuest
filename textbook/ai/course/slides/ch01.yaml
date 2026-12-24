@@ -78,12 +78,12 @@ slides:
     title: ["智能体做的事，就是一个映射", "What an agent does is a map"]
     points:
       - ["把“看到的一切”对应到“这一步做什么”，记作 a = f(o₁,…,o_t)", "It maps everything seen so far to what to do now: a = f(o₁,…,o_t)"]
-      - ["为什么说映射不说函数：观测可以是图像、文字、声音、传感器读数，什么格式都行", "Why map, not function: an observation can be an image, text, sound, a sensor reading — any format"]
+      - ["为什么说映射不说函数：函数是标量对标量，映射是空间对空间——观测可以是图像、文字、声音", "Why map, not function: a function takes scalars to scalars; a map takes a space to a space — and observations are images, text, sound"]
       - ["设计一个智能体，就是找一个好的 f。剩下的问题是：什么叫好", "Designing an agent is finding a good f. What remains is: what counts as good"]
     visual: {tex: 'a_t = f(o_1, o_2, \dots, o_t)'}
     notes:
-      - "这一页是本讲的骨架。智能体做的事，数学上就是一个映射：把看到的一切，对应到这一步做什么。我特意说映射不说函数——函数听起来像数对数，而这里的观测可以是图像、文字、声音、传感器读数，什么格式都行，映射这个词才装得下。经典文献里把它叫 agent function，直译是智能体函数，本书用映射。设计一个智能体，就是找一个好的 f。"
-      - "This page is the skeleton of the lecture. What an agent does is, mathematically, a map: everything seen so far is carried to what to do now. I say map rather than function deliberately — function sounds like numbers to numbers, whereas an observation here can be an image, text, sound or a sensor reading, any format at all, and only map is wide enough. The classic literature calls it the agent function; this book says map. Designing an agent is finding a good f."
+      - "这一页是本讲的骨架。智能体做的事，数学上就是一个映射：把看到的一切，对应到这一步做什么。这里要分清两个词，后面全书都这么用：函数是标量对标量，比如后面要讲的激活函数，输入一个数输出一个数；映射是空间对空间，这里的观测可以是图像、文字、声音，根本不是一个数，只有映射这个词装得下。经典文献里把它叫 agent function，本书用映射。设计一个智能体，就是找一个好的 f。"
+      - "This page is the skeleton of the lecture. What an agent does is, mathematically, a map: everything seen so far is carried to what to do now. Two words to keep apart, and the book uses them this way throughout: a function takes scalars to scalars — the activation function later on takes one number and returns one number; a map takes a space to a space, and an observation here is an image, text or sound, not a number at all, so only map is wide enough. The classic literature calls it the agent function; this book says map. Designing an agent is finding a good f."
 
   - layout: figure
     title: ["人工智能、机器学习、深度学习、大模型", "AI, machine learning, deep learning, large models"]
