@@ -4,6 +4,7 @@
 #   new            install it (test accounts only, no password known to anyone)
 #   address        put its address on the list of addresses that get a certificate
 #   token <sha>    a token that can only send files, for 3 hours
+#   access         the operations manager's demo account gets every right (this demo only)
 #   load <sha>     the prepared demo data (a file sent with that token): database, then the documents that the pilot's
 #                  own installation already holds are copied (read only there); the owner signs in as in the pilot
 set -euo pipefail
@@ -69,6 +70,21 @@ with psycopg.connect(os.environ["WQO_DB"], row_factory=dict_row, autocommit=True
               "expected found", None if want is None else want.lower() in a.lower())
 PY
     ;;
+access)                                             # project lead 2026-12-23 22:40: this demo account may do everything
+    cd "$T"
+    exec 9>/tmp/wenquest-deploy.lock; flock -w 1500 9
+    python3 - company/company.yaml <<'PY'
+import json, sys
+p = sys.argv[1]; m = json.load(open(p, encoding="utf-8"))
+who = [x for x in m["people"] if x["email"] == "demo.operations.manager@x.example"]
+assert len(who) == 1, "no such demo account"
+who[0]["roles"] = ["owner", "ops_manager", "quality"]
+json.dump(m, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+PY
+    docker restart $P-hub-1 > /dev/null; sleep 15
+    for i in $(seq 1 30); do docker exec $P-hub-1 python -c "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')" 2> /dev/null && break; sleep 4; done
+    db -c "select 'roles ' || array_to_string(roles, ',') || ', password set: ' || (password_hash is not null) from users where email = 'demo.operations.manager@x.example'" \
+       -c "select 'people with every right ' || count(*) from users where active and 'owner' = any(roles)" ;;
 load)
     [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
     w=$(mktemp -d); trap 'rm -rf "$w"' EXIT; chmod 700 "$w"
@@ -90,9 +106,10 @@ load)
     python3 - company/company.yaml <<'PY'
 import json, sys
 p = sys.argv[1]; m = json.load(open(p, encoding="utf-8"))
-R = {"Owner": "owner", "Quality Manager": "quality", "Quality Engineer": "quality", "Operations Manager": "ops_manager",
+R = {"Owner": "owner", "Quality Manager": "quality", "Quality Engineer": "quality",
+     "Operations Manager": ["owner", "ops_manager", "quality"],              # everything, for the hands-on guide (12-23)
      "President": "ops_manager", "Office Staff": "warehouse", "Warehouse Staff": "warehouse"}
-m["people"] = [{"name": f"Demo {n}", "email": f"demo.{n.lower().replace(' ', '.')}@x.example", "roles": [r],
+m["people"] = [{"name": f"Demo {n}", "email": f"demo.{n.lower().replace(' ', '.')}@x.example", "roles": [r] if isinstance(r, str) else r,
                 "department": "leadership"} for n, r in R.items()]
 m["company"]["name"] = "DEMO - " + m["company"]["name"].removeprefix("DEMO - ").removesuffix(" (DEMO)")   # first: the menu cuts long names
 json.dump(m, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -38,7 +38,7 @@ on:
       task:
         description: "pubkey（打印部署公钥）/ check（检查企业服务器）/ bootstrap（初始化企业服务器）/ deploy（装前门 Caddy 与交接桥）"
         type: choice
-        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-plan-try, deevet-ai-walk, deedemo-new, deedemo-address, deedemo-token, deedemo-load, deedemo-ask, deevet-send-on, deevet-send-off]
+        options: [pubkey, check, bootstrap, deploy, bridge-on, bridge-off, caddy-reset, edu-qms-stop, edu-qms-start, deevet-stop, deevet-start, deevet-info, deevet-ai, deevet-plan-try, deevet-ai-walk, deedemo-new, deedemo-address, deedemo-token, deedemo-load, deedemo-access, deedemo-ask, deevet-send-on, deevet-send-off]
         default: check
       token_sha256:
         description: 只用于 deevet-send-on：口令的 SHA-256（64 位十六进制）
