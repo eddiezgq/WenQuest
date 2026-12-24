@@ -35,6 +35,8 @@ address)                                            # its certificate: the name 
     python3 $e/bridge-sync.py; ls $e/allow | wc -l; ls $e/allow | grep -c '^deedemo\.qms' ;;
 token)
     [[ "$2" =~ ^[0-9a-f]{64}$ ]] || { echo "not a hash"; exit 1; }
+    # the one before, if it has not run out: ended first
+    db -c "update integration_tokens set revoked_by = 'WenQuest server', revoked_at = now(), revoke_note = 'files sent' where name = 'demo data' and revoked_at is null"
     echo "insert into integration_tokens (name, scopes, token_hash, prefix, created_by, expires_at) values ('demo data',
         '{documents:send}', '$2', 'wqo_upload', 'WenQuest server', now() + interval '3 hours') returning 'until ' || expires_at" | db ;;
 ask)                                                # the assistant on the real files: what it answers stays in the demo
