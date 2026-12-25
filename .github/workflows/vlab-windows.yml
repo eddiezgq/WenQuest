@@ -1,0 +1,70 @@
+# WenQuest Virtual Lab personal edition: install from scratch on a Windows runner and test it (manual start only)
+name: Virtual lab install test (Windows)
+on:
+  workflow_dispatch:
+jobs:
+  install:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      CI: "1"
+    steps:
+      - name: One-line install exactly as Eddie will run it (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $f = "$env:TEMP\wqlab-install.ps1"
+          for ($n = 1; $n -le 5; $n++) { try { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/vlab/install.ps1" -OutFile $f; break } catch { Start-Sleep (5 * $n) } }
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $f -NoLaunch -Branch "${{ github.ref_name }}"
+          if ($LASTEXITCODE) { throw "installer failed ($LASTEXITCODE)" }
+      - name: Check what the installer left
+        shell: powershell
+        run: |
+          $R = "$env:USERPROFILE\wenquest-vlab"
+          foreach ($p in @("$R\app\venv\Scripts\pythonw.exe", "$R\app\vlab\wqlab\__main__.py", "$R\app\labs\registry\plan.yaml",
+                           "$R\app\services\gateway\app\production\labkit\kit.js", "$R\data\pages\J1-6.html", "$R\data\pages\M2-3.html")) {
+            if (-not (Test-Path $p)) { throw "missing: $p" } else { Write-Host "ok $p" }
+          }
+          $lnk = Get-ChildItem ([Environment]::GetFolderPath("Desktop")) -Filter *.lnk | Where-Object { $_.Length -gt 0 }
+          if (-not $lnk) { throw "no desktop shortcut" } else { Write-Host "shortcut: $($lnk.Name)" }
+          $cmd = (Get-ItemProperty "HKCU:\Software\Classes\wqlab\shell\open\command")."(default)"
+          Write-Host "wqlab:// -> $cmd"
+          if ($cmd -notlike "*wqlab open*") { throw "wqlab:// not registered" }
+      - name: Open a wqlab:// link the way Windows does (server starts by itself), then check pages
+        shell: powershell
+        run: |
+          $R = "$env:USERPROFILE\wenquest-vlab"
+          $cmd = (Get-ItemProperty "HKCU:\Software\Classes\wqlab\shell\open\command")."(default)" -replace '%1', 'wqlab://lab/J1-6'
+          $exe = ($cmd -split '"')[1]; $args0 = ($cmd.Substring($cmd.IndexOf('"', 1) + 1)).Trim() -replace '"', ''
+          $args0 = $args0 + " --no-browser"
+          Set-Location $env:TEMP          # not the app folder: the .pth must make wqlab importable
+          Start-Process -FilePath $exe -ArgumentList $args0
+          $c = $null
+          for ($n = 0; $n -lt 40 -and -not $c; $n++) { Start-Sleep 3; try { $c = Invoke-RestMethod "http://127.0.0.1:8766/api/catalog" } catch {} }
+          if (-not $c) { Get-Content "$R\logs\server.log" -ErrorAction SilentlyContinue; throw "server did not start" }
+          Write-Host "labs $($c.labs) items $($c.items) done $($c.done)"
+          if ($c.labs -ne 86 -or $c.done -lt 15) { throw "catalogue wrong" }
+          $p = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/J1-6"
+          if ($p.Headers["Content-Security-Policy"] -notlike "default-src 'none'*") { throw "lab page CSP missing" }
+          if ($p.Content -notmatch 'data-lang="both"') { throw "lab page not bilingual" }
+          $i = Invoke-RestMethod "http://127.0.0.1:8766/api/item/M2-6"
+          if (-not $i.guide."原理") { throw "guide missing" }
+          Write-Host "lab page and guide ok"
+      - name: Run the installer again while the app is open (this is how Eddie updates)
+        shell: powershell
+        run: |
+          $R = "$env:USERPROFILE\wenquest-vlab"
+          Remove-Item -Force "$R\app\vlab\wqlab\static\app.css"     # the update must bring it back
+          $f = "$env:TEMP\wqlab-install.ps1"
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $f -NoLaunch -Branch "${{ github.ref_name }}"
+          if ($LASTEXITCODE) { throw "update failed" }
+          if (-not (Test-Path "$R\app\vlab\wqlab\static\app.css")) { throw "files not refreshed" }
+          Write-Host "updated"
+      - name: Uninstall
+        shell: powershell
+        run: |
+          $R = "$env:USERPROFILE\wenquest-vlab"
+          Copy-Item "$R\app\vlab\uninstall.ps1" "$env:TEMP\wqlab-uninstall.ps1"
+          & powershell -ExecutionPolicy Bypass -File "$env:TEMP\wqlab-uninstall.ps1"
+          if (Test-Path "$R\app") { throw "app still there" }
+          if (Test-Path "HKCU:\Software\Classes\wqlab") { throw "wqlab:// still registered" }
+          Write-Host "uninstalled"
