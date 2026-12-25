@@ -1,0 +1,77 @@
+# J1-4 指导书（第 207 轮新写；方法与物理 14.5 不同，用光杠杆法）。
+原理:
+- - 钢丝受拉力 F 伸长 ΔL，在弹性范围内应力与应变成正比，比例系数就是杨氏模量：
+  - 'A wire under tension F stretches by ΔL; within the elastic range stress is proportional to strain, and the ratio is Young''s modulus:'
+- 式: E = (F/A)/(ΔL/L) = 4FL/(πd²ΔL)
+- - ΔL 只有零点几毫米，用光杠杆放大：小镜后足随钢丝下移 ΔL，镜面转过 θ = ΔL/b，反射光转过 2θ，望远镜里标尺读数变化 Δn = 2DΔL/b。
+  - 'ΔL is a fraction of a millimetre, so an optical lever magnifies it: the mirror''s rear foot drops by ΔL, the mirror turns θ = ΔL/b, the reflected ray turns 2θ, and the scale reading in the telescope
+    changes by Δn = 2DΔL/b.'
+- 式: E = 8FLD/(πd²bΔn)
+- - 逐差法：8 个读数 n₀…n₇ 分成两组，Δn₄ = [(n₄−n₀)+(n₅−n₁)+(n₆−n₂)+(n₇−n₃)]/4，对应 4 kg。这样每个读数都用上，又不会只剩首尾两个。
+  - 'Successive differences: split the eight readings n₀…n₇ into two halves; Δn₄ = [(n₄−n₀)+(n₅−n₁)+(n₆−n₂)+(n₇−n₃)]/4 corresponds to 4 kg. Every reading is used, not just the first and last.'
+步骤:
+- - 选“机器人：腱绳钢丝”，砝码从 0 加到 7 kg，每加 1 kg 点“记录读数”；再逐个卸到 0，每步记录（共 16 个）。也可点“加卸一遍并记录”。
+  - 'Choose “Robot: tendon wire”; load from 0 to 7 kg, pressing “Record reading” at each kilogram; then unload to 0, recording each step (16 readings). Or press “Load, unload and record”.'
+- - 取每个砝码数下加、卸读数的平均，用逐差法求 Δn₄，算 E（L = 0.800 m，d = 0.600 mm，b = 70.0 mm，D = 1.500 m），调到“你算出的 E”提交。
+  - Average the loading and unloading readings at each load, get Δn₄ by successive differences, compute E (L = 0.800 m, d = 0.600 mm, b = 70.0 mm, D = 1.500 m), set it and submit.
+- - 换“黄铜丝”重做一遍，比较两种材料。
+  - Repeat with the brass wire and compare the two materials.
+数据表:
+- 标题:
+  - 表  望远镜读数 n / cm
+  - Table  Telescope reading n / cm
+  表头:
+  - m / kg
+  - 加载 n / cm
+  - 卸载 n / cm
+  - 平均 / cm
+  表头英文:
+  - m / kg
+  - loading n / cm
+  - unloading n / cm
+  - mean / cm
+  行:
+  - - '0'
+    - '{{u0}}'
+    - '{{d0}}'
+    - ''
+  - - '1'
+    - '{{u1}}'
+    - '{{d1}}'
+    - ''
+  - - '2'
+    - '{{u2}}'
+    - '{{d2}}'
+    - ''
+  - - '3'
+    - '{{u3}}'
+    - '{{d3}}'
+    - ''
+  - - '4'
+    - '{{u4}}'
+    - '{{d4}}'
+    - ''
+  - - '5'
+    - '{{u5}}'
+    - '{{d5}}'
+    - ''
+  - - '6'
+    - '{{u6}}'
+    - '{{d6}}'
+    - ''
+  - - '7'
+    - '{{u7}}'
+    - '{{d7}}'
+    - ''
+注意:
+- - 卸载读数比加载读数略大一点（钢丝有微小的弹性滞后），所以要取平均。
+  - Unloading readings are slightly larger than loading ones (a little elastic hysteresis), so average them.
+- - 读数读到 0.01 cm，带 ±0.02 cm 以内的误差。
+  - Readings are to 0.01 cm with errors up to ±0.02 cm.
+思考题:
+- - 光杠杆把 ΔL 放大了多少倍？要让放大倍数更大，可以改哪个量？
+  - By how much does the optical lever magnify ΔL? Which quantity would you change to magnify more?
+- - 为什么不直接用 (n₇ − n₀)/7 求每千克的读数变化？
+  - Why not simply use (n₇ − n₀)/7 per kilogram?
+- - 腱绳拉力 100 N 时，0.6 mm、300 mm 长的钢丝伸长多少？对指尖位置有什么影响？
+  - Under 100 N, how much does a 0.6 mm, 300 mm steel tendon stretch? How does it affect the fingertip position?

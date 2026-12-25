@@ -1,0 +1,110 @@
+# J1-7 指导书（第 207 轮新写）。
+原理:
+- - 热样品（质量 m、初温 T_h）放进装水的量热器，最后共同达到 T_f。不计散热时，样品放出的热等于水和内筒吸收的热：
+  - 'A hot sample (mass m, temperature T_h) is dropped into a calorimeter of water and they reach a common T_f. Ignoring losses, the heat given up equals the heat absorbed by the water and the inner cup:'
+- 式: c = (m水c水 + m筒c筒)(T_f − T₀) / [m(T_h − T_f)]
+- - 实际上混合要几十秒，期间量热器一直向室温散热，所以读到的最高温度比“没有散热”的末温低。修正方法：在 T–t 图上把降温的直线段反向外推到升温中点的时刻，外推值作为 T_f。
+  - 'Mixing takes tens of seconds, and meanwhile the calorimeter loses heat to the room, so the peak is lower than the loss-free final temperature. Correction: extrapolate the straight cooling part of the
+    T–t graph back to the time of the midpoint of the rise and use that value as T_f.'
+步骤:
+- - 选“机器人：铝合金散热器”，点“放入样品”，读出 0～300 s 每 10 s 的温度。
+  - 'Choose “Robot: aluminium heat sink”, press “Drop the sample” and read the temperature every 10 s from 0 to 300 s.'
+- - 作 T–t 图。取 200 s 以后的点拟合直线，外推到升温中点（温度升到一半时）的时刻，得到修正后的 T_f。
+  - Plot T against t. Fit a line to the points after 200 s and extrapolate it to the time when the rise was half complete; that gives the corrected T_f.
+- - 分别用最高温度和修正后的 T_f 算 c，比较两者，把修正后的值提交。
+  - Compute c with the peak and with the corrected T_f, compare, and submit the corrected value.
+- - 选“铸铁锅片”重做一遍。
+  - Repeat with cast iron.
+数据表:
+- 标题:
+  - 表  温度读数 T / °C（每 10 s）
+  - Table  Temperature T / °C (every 10 s)
+  表头:
+  - t / s
+  - '+0'
+  - '+10'
+  - '+20'
+  - '+30'
+  - '+40'
+  - '+50'
+  表头英文:
+  - t / s
+  - '+0'
+  - '+10'
+  - '+20'
+  - '+30'
+  - '+40'
+  - '+50'
+  行:
+  - - '0'
+    - '{{T0}}'
+    - '{{T10}}'
+    - '{{T20}}'
+    - '{{T30}}'
+    - '{{T40}}'
+    - '{{T50}}'
+  - - '60'
+    - '{{T60}}'
+    - '{{T70}}'
+    - '{{T80}}'
+    - '{{T90}}'
+    - '{{T100}}'
+    - '{{T110}}'
+  - - '120'
+    - '{{T120}}'
+    - '{{T130}}'
+    - '{{T140}}'
+    - '{{T150}}'
+    - '{{T160}}'
+    - '{{T170}}'
+  - - '180'
+    - '{{T180}}'
+    - '{{T190}}'
+    - '{{T200}}'
+    - '{{T210}}'
+    - '{{T220}}'
+    - '{{T230}}'
+  - - '240'
+    - '{{T240}}'
+    - '{{T250}}'
+    - '{{T260}}'
+    - '{{T270}}'
+    - '{{T280}}'
+    - '{{T290}}'
+  - - '300'
+    - '{{T300}}'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+- 标题:
+  - 表  计算
+  - Table  Results
+  表头:
+  - ''
+  - T_f / °C
+  - c / (J/(kg·K))
+  表头英文:
+  - ''
+  - T_f / °C
+  - c / (J/(kg·K))
+  行:
+  - - 用最高温度
+    - ''
+    - ''
+  - - 外推修正
+    - ''
+    - ''
+注意:
+- - 水 200.0 g，c水 = 4180 J/(kg·K)；铝内筒 60.0 g，c筒 = 900 J/(kg·K)；样品初温 99.5 °C；水初温 18.0 °C，室温 22.0 °C。
+  - Water 200.0 g, c = 4180 J/(kg·K); aluminium cup 60.0 g, c = 900 J/(kg·K); sample at 99.5 °C; water at 18.0 °C, room 22.0 °C.
+- - 温度计读到 0.1 °C。
+  - The thermometer reads to 0.1 °C.
+思考题:
+- - 为什么让水的初温略低于室温？
+  - Why start the water a little below room temperature?
+- - 样品从沸水里取出、放进量热器花了 10 s，结果偏大还是偏小？
+  - If moving the sample took 10 s, is the result too big or too small?
+- - 急停时驱动器功率管 1 s 放出 200 J 热，被 150 g 铝散热片吸收，温升多少？
+  - If a drive's power devices release 200 J in 1 s on an emergency stop, absorbed by a 150 g aluminium sink, how much does it warm?

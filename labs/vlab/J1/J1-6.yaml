@@ -1,0 +1,61 @@
+# J1-6 指导书（第 207 轮新写）。
+原理:
+- - 小球在黏滞液体中下落，受重力、浮力和黏滞阻力。速度很小时阻力服从斯托克斯公式 f = 3πηdv。很快三力平衡，小球匀速下落（收尾速度）：
+  - 'A ball falling through a viscous liquid feels gravity, buoyancy and drag. At low speed the drag follows Stokes''s law f = 3πηdv. The forces soon balance and the ball falls at constant (terminal) speed:'
+- 式: η = (ρs − ρ)g d² / (18v)
+- - 液体装在有限粗的量筒里，管壁使阻力变大，要乘修正因子（D 为量筒内径）：
+  - 'In a cylinder of finite width the wall raises the drag, so a correction factor is applied (D = inner diameter):'
+- 式: η = (ρs − ρ)g d² t / [18 l (1 + 2.4 d/D)]，v = l/t
+步骤:
+- - 选“机器人：减速器齿轮油”，选一种钢球直径，点“放球”，读出小球经过上、下刻线之间（l = 0.200 m）的时间 t。
+  - 'Choose “Robot: gear oil”, pick a ball diameter, press “Drop the ball” and read the time t between the upper and lower marks (l = 0.200 m).'
+- - 换 3 种直径各测一次（或点“2、3、4 mm 各放一次”）。分别算 η（先不修正、再修正），比较。
+  - Time three diameters (or press “Drop 2, 3 and 4 mm balls”). Compute η for each, first without and then with the wall correction, and compare.
+- - 把修正后的平均值调到“你算出的 η”提交；判断这瓶油是不是 VG 220。
+  - Submit the corrected mean as “Your η”; decide whether the oil is VG 220.
+- - 选“甘油”重做一遍。
+  - Repeat with glycerol.
+数据表:
+- 标题:
+  - 表  落球时间（l = 0.200 m，D = 40.0 mm）
+  - Table  Fall times (l = 0.200 m, D = 40.0 mm)
+  表头:
+  - d / mm
+  - t / s
+  - v / (m/s)
+  - η 未修正 / (Pa·s)
+  - η 修正后 / (Pa·s)
+  表头英文:
+  - d / mm
+  - t / s
+  - v / (m/s)
+  - η uncorrected / (Pa·s)
+  - η corrected / (Pa·s)
+  行:
+  - - '{{d1}}'
+    - '{{t1}}'
+    - ''
+    - ''
+    - ''
+  - - '{{d2}}'
+    - '{{t2}}'
+    - ''
+    - ''
+    - ''
+  - - '{{d3}}'
+    - '{{t3}}'
+    - ''
+    - ''
+    - ''
+注意:
+- - 秒表有人的反应误差（±0.04 s 以内）；小球越大下落越快，相对误差越大。
+  - The stopwatch carries a reaction error (within ±0.04 s); bigger balls fall faster, so their relative error is larger.
+- - ρs = 7.80×10³ kg/m³；齿轮油 ρ = 890 kg/m³，甘油 ρ = 1260 kg/m³；g = 9.80 m/s²。
+  - ρs = 7.80×10³ kg/m³; gear oil ρ = 890 kg/m³, glycerol ρ = 1260 kg/m³; g = 9.80 m/s².
+思考题:
+- - 为什么上刻线不能紧挨液面？
+  - Why can't the upper mark sit right at the surface?
+- - 小球越大，管壁修正越大还是越小？
+  - Does the wall correction grow or shrink with ball size?
+- - 液体温度升高 5 °C，下落时间会怎样？这对减速器低温启动说明什么？
+  - If the liquid warms by 5 °C, what happens to the time? What does this say about cold starts of a gearbox?

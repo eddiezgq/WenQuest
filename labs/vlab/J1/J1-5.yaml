@@ -1,0 +1,92 @@
+# J1-5 指导书（第 207 轮新写）。
+原理:
+- - 弦两端固定，横波在弦上来回反射，叠加成驻波。弦长是半波长的整数倍时发生共振：
+  - 'With both ends fixed, transverse waves reflect back and forth and form a standing wave. Resonance occurs when the length is a whole number of half-wavelengths:'
+- 式: L = nλ/2，f = nv/(2L)
+- - 弦上波速由张力 T 和线密度 μ 决定：
+  - 'The wave speed on a string is set by the tension T and the linear density μ:'
+- 式: v = √(T/μ)，f = (n/2L)√(T/μ)
+- - 改变张力，记下共振时的 f、n、L，算出 v = 2Lf/n；作 v²–T 图，是过原点的直线，斜率为 1/μ。
+  - Vary the tension, record f, n and L at resonance, compute v = 2Lf/n; v² against T is a straight line through the origin with slope 1/μ.
+步骤:
+- - 选“机器人：弦振动实验仪”，砝码 1.00 kg，L = 0.80 m，慢慢调频率，在振幅最大处看到 3 个波腹时点“记录这个驻波”。
+  - 'Choose “Robot: string apparatus”, mass 1.00 kg, L = 0.80 m; slowly tune the frequency and press “Record this standing wave” when three loops show at maximum amplitude.'
+- - 换 4 个以上不同的砝码，各找一次驻波并记录（或点“每个张力找一次三波腹”）。算 v，作 v²–T 图，求斜率，把 μ 调到“你算出的线密度”提交。
+  - Use four or more different masses, find and record a standing wave at each (or press “Find three loops at each tension”). Compute v, plot v² against T, find the slope and submit μ.
+- - 选“给吉他调音”，频率固定 110 Hz，调张力直到出现 1 个波腹，记下张力。
+  - Choose “Tune a guitar”, frequency fixed at 110 Hz, adjust the tension until one loop appears and record it.
+数据表:
+- 标题:
+  - 表  共振记录
+  - Table  Resonances
+  表头:
+  - 次
+  - T / N
+  - f / Hz
+  - n
+  - L / m
+  - v = 2Lf/n / (m/s)
+  - v² / (m²/s²)
+  表头英文:
+  - Run
+  - T / N
+  - f / Hz
+  - n
+  - L / m
+  - v = 2Lf/n / (m/s)
+  - v² / (m²/s²)
+  行:
+  - - '1'
+    - '{{T1}}'
+    - '{{f1}}'
+    - '{{n1}}'
+    - '{{L1}}'
+    - ''
+    - ''
+  - - '2'
+    - '{{T2}}'
+    - '{{f2}}'
+    - '{{n2}}'
+    - '{{L2}}'
+    - ''
+    - ''
+  - - '3'
+    - '{{T3}}'
+    - '{{f3}}'
+    - '{{n3}}'
+    - '{{L3}}'
+    - ''
+    - ''
+  - - '4'
+    - '{{T4}}'
+    - '{{f4}}'
+    - '{{n4}}'
+    - '{{L4}}'
+    - ''
+    - ''
+  - - '5'
+    - '{{T5}}'
+    - '{{f5}}'
+    - '{{n5}}'
+    - '{{L5}}'
+    - ''
+    - ''
+  - - '6'
+    - '{{T6}}'
+    - '{{f6}}'
+    - '{{n6}}'
+    - '{{L6}}'
+    - ''
+    - ''
+注意:
+- - 共振峰很尖（品质因数约 80），频率要慢慢调，在振幅最大处记录。
+  - The resonance is sharp (Q about 80); tune slowly and record at maximum amplitude.
+- - 张力 T = mg，g 取 9.80 m/s²。
+  - Tension T = mg with g = 9.80 m/s².
+思考题:
+- - 固定张力和弦长，频率加倍，波腹个数怎样变？
+  - With fixed tension and length, what happens to the number of loops if the frequency doubles?
+- - 相邻波节之间是多少个波长？
+  - How many wavelengths lie between neighbouring nodes?
+- - 同步带张力计为什么只测频率就能算出张力？还要事先知道什么？
+  - Why can a belt-tension meter get the tension from the frequency alone? What must it know beforehand?

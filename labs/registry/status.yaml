@@ -3,14 +3,14 @@
 # from: 用到的现有材料（现有网页实验编号、问渠软件、开放资源）
 # 2026-12-25 第 207 轮 B 段：先核样板实验室 J1、M2。
 
-J1-1: {status: adapt, from: [physics/1_5], note: "现有实验只有长度（卡尺、千分尺）；补质量（电子天平、物理天平）与有效数字"}
-J1-2: {status: adapt, from: [physics/11_3, physics/6_3], note: "11.3 气垫导轨碰撞（动量守恒）与 6.3 牛顿第二定律合成一个气垫导轨实验：光电门测速、两部分"}
-J1-3: {status: adapt, from: [physics/12_5], note: "已有测转动惯量；对标扭摆法（三线摆 / 扭摆），按项目补指导书与平行轴定理验证"}
-J1-4: {status: adapt, from: [physics/14_5], note: "现有是拉伸试验机测钢和铝；规划是大学物理的拉伸法（钢丝 + 光杠杆），重做光杠杆放大"}
-J1-5: {status: new, note: "弦振动与驻波：弦长、张力、频率，找共振，验证 v = √(T/μ)"}
-J1-6: {status: new, note: "落球法测液体黏滞系数（斯托克斯定律，含管壁修正）"}
-J1-7: {status: new, note: "混合法测金属比热容（含散热修正）"}
-J1-8: {status: new, note: "稳态平板法测不良导体导热系数（冷却曲线求散热速率）"}
+J1-1: {status: done, from: [physics/1_5], note: "三部分：长度（取自 1.5）、等臂天平复称（新）、电子天平去皮（新）"}
+J1-2: {status: done, from: [physics/11_3], note: "两部分：气垫导轨牛顿第二定律（新，变力 / 变质量）、碰撞动量守恒（取自 11.3）"}
+J1-3: {status: done, from: [physics/12_5], note: "两部分：定轴转动定律与落体法（取自 12.5）、扭摆法标定与平行轴定理（新）"}
+J1-4: {status: done, note: "新写：钢丝 + 光杠杆，加卸 16 个读数，逐差法；钢、黄铜两场景"}
+J1-5: {status: done, note: "新写：找共振、v²–T 求线密度、吉他调音"}
+J1-6: {status: done, note: "新写：三种钢球，斯托克斯公式 + 管壁修正；齿轮油、甘油"}
+J1-7: {status: done, note: "新写：每 10 s 读温度，外推法修正散热；铝合金、铸铁"}
+J1-8: {status: done, note: "新写：稳态加热 + 冷却法求 T2 处散热速率；尼龙、软木"}
 
 M2-1: {status: new, note: "看机构（缝纫机挑线、牛头刨、内燃机）画运动简图、算自由度"}
 M2-2: {status: adapt, from: ["web-editions/sewing labs/takeup.html"], note: "平面四杆机构：杆长、曲柄条件、急回、压力角、运动曲线"}

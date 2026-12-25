@@ -22,8 +22,11 @@ def _kit(root: Path):
     return mod
 
 
-def _stamp(root: Path, code: Path) -> str:
-    h = hashlib.sha256(code.read_bytes())
+def _stamp(root: Path, codes: list[Path]) -> str:
+    h = hashlib.sha256()
+    for c in codes:
+        h.update(c.name.encode())
+        h.update(c.read_bytes())
     for f in sorted((root / KIT_MODULE.parent / "labkit").glob("kit.*")):
         h.update(f.read_bytes())
     h.update((root / KIT_MODULE).read_bytes())
@@ -38,22 +41,25 @@ def build(cat: Catalog, out: Path, only: list[str] | None = None) -> dict[str, s
     for iid, it in cat.items.items():
         if not it["code"] or (only and iid not in only):
             continue
-        code_p = cat.root / it["code"]
+        code_ps = [cat.root / c for c in it["code"]]
         page = out / f"{iid}.html"
         stamp_p = out / f"{iid}.stamp"
-        stamp = _stamp(cat.root, code_p)
+        stamp = _stamp(cat.root, code_ps)
         if page.exists() and stamp_p.exists() and stamp_p.read_text() == stamp:
             result[iid] = "fresh"
             continue
         kit = kit or _kit(cat.root)
         lab = cat.labs[it["lab"]]
-        code = code_p.read_text(encoding="utf-8")
-        problems = kit.static_problems(code)
+        labs, problems = [], []
+        for c in code_ps:
+            code = c.read_text(encoding="utf-8")
+            problems += [f"{c.name}: {p}" for p in kit.static_problems(code)]
+            part = c.name[len(iid):-3].lstrip(".")          # "" for the main lab, "b" for J1-2.b.js
+            labs.append((iid.replace("-", ".") + part, code))
         if problems:
             result[iid] = "; ".join(problems)
             continue
-        no = iid.replace("-", ".")
-        html = kit.page([(no, code)], course=["问渠虚拟实验室", "WenQuest Virtual Lab"],
+        html = kit.page(labs, course=["问渠虚拟实验室", "WenQuest Virtual Lab"],
                         chapter=[lab["name"], lab.get("name_en") or lab["name"]], key="wq-vlab")
         page.write_text(html, encoding="utf-8")
         stamp_p.write_text(stamp)

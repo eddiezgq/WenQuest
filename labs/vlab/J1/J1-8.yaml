@@ -1,0 +1,96 @@
+# J1-8 指导书（第 207 轮新写）。
+原理:
+- - 样品夹在加热盘（T1）和黄铜下盘（T2）之间。稳态时，通过样品的热流等于下盘向空气的散热：
+  - 'The sample is clamped between the heater plate (T1) and the brass lower plate (T2). At steady state the heat flowing through the sample equals the heat the lower plate loses to the air:'
+- 式: λ πR² (T1 − T2)/h_B = 下盘散热功率 / heat-loss rate of the lower plate
+- - 散热功率用冷却法测：取走样品，把下盘加热到比 T2 高约 10 °C，让它裸露冷却，测出 T2 处的冷却速率 dT/dt，裸盘散热功率为 mc·dT/dt。稳态时上表面被样品盖住，只有下表面和侧面散热，乘面积比 (R+2h_P)/(2R+2h_P)：
+  - 'Measure the loss by cooling: remove the sample, heat the lower plate about 10 °C above T2, let it cool uncovered and find the cooling rate dT/dt at T2; the bare plate loses mc·dT/dt. At steady state
+    its top is covered, so only the bottom and the rim lose heat; multiply by the area ratio (R+2h_P)/(2R+2h_P):'
+- 式: λ = m c (dT/dt)|T2 · (R + 2h_P)/(2R + 2h_P) · h_B / [(T1 − T2) πR²]
+步骤:
+- - 选“机器人：尼龙电机支架”，点“通电加热”，看 T2 每 10 min 的读数，10 min 内不再变化即为稳态，记下 T1、T2。
+  - 'Choose “Robot: nylon motor bracket”, press “Heat”, and watch T2 every 10 min; when it stops changing for 10 min the state is steady. Record T1 and T2.'
+- - 点“冷却法”，得到下盘每 30 s 的温度。找出 T2 前后各两个读数，用它们求 T2 处的冷却速率（或作 T–t 图取切线斜率）。
+  - Press “Cooling run” to get the plate temperature every 30 s. Use the two readings on each side of T2 to get the cooling rate at T2 (or take the tangent slope on a T–t graph).
+- - 算 λ，调到“你算出的 λ”提交。
+  - Compute λ, set it and submit.
+- - 选“软木杯垫”重做一遍。软木导热差，到稳态要更久。
+  - Repeat with the cork coaster; cork conducts poorly, so it takes longer to reach steady state.
+数据表:
+- 标题:
+  - 表  稳态温度
+  - Table  Steady-state temperatures
+  表头:
+  - T1 / °C
+  - T2 / °C
+  - h_B / mm
+  表头英文:
+  - T1 / °C
+  - T2 / °C
+  - h_B / mm
+  行:
+  - - '{{T1}}'
+    - '{{T2}}'
+    - ''
+- 标题:
+  - 表  冷却法：下盘温度 / °C（每 30 s）
+  - 'Table  Cooling run: plate temperature / °C (every 30 s)'
+  表头:
+  - t / s
+  - '+0'
+  - '+30'
+  - '+60'
+  - '+90'
+  - '+120'
+  - '+150'
+  表头英文:
+  - t / s
+  - '+0'
+  - '+30'
+  - '+60'
+  - '+90'
+  - '+120'
+  - '+150'
+  行:
+  - - '0'
+    - '{{c0}}'
+    - '{{c30}}'
+    - '{{c60}}'
+    - '{{c90}}'
+    - '{{c120}}'
+    - '{{c150}}'
+  - - '180'
+    - '{{c180}}'
+    - '{{c210}}'
+    - '{{c240}}'
+    - '{{c270}}'
+    - '{{c300}}'
+    - '{{c330}}'
+  - - '360'
+    - '{{c360}}'
+    - '{{c390}}'
+    - '{{c420}}'
+    - '{{c450}}'
+    - '{{c480}}'
+    - '{{c510}}'
+  - - '540'
+    - '{{c540}}'
+    - '{{c570}}'
+    - '{{c600}}'
+    - ''
+    - ''
+    - ''
+注意:
+- - 下盘：黄铜，m = 790.0 g，c = 380 J/(kg·K)，直径 130 mm（R = 65.0 mm），厚 h_P = 7.0 mm；样品直径 130 mm。
+  - 'Lower plate: brass, m = 790.0 g, c = 380 J/(kg·K), diameter 130 mm (R = 65.0 mm), thickness h_P = 7.0 mm; sample diameter 130 mm.'
+- - 温度读到 0.1 °C；冷却速率要用 T2 附近的读数，不能用整段的平均。
+  - Temperatures are to 0.1 °C; take the cooling rate from readings near T2, not the average over the whole run.
+思考题:
+- - 为什么要等到稳态？
+  - Why wait for steady state?
+- - 为什么冷却速率要在 T2 处取？
+  - Why take the cooling rate at T2?
+- - 样品和盘之间有空气隙，结果偏大还是偏小？
+  - If there is an air gap between sample and plates, is the result too big or too small?
+- - 电机外壳 75 °C、电池仓 35 °C，经 6 mm 尼龙支架（接触面积 20 cm²）传过去的热流是多少瓦？
+  - With the motor case at 75 °C and the battery bay at 35 °C, how many watts pass through a 6 mm nylon bracket with 20 cm² contact?

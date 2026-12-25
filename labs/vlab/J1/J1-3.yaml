@@ -1,0 +1,192 @@
+# J1-3 指导书（第一部分取自物理 12.5，第二部分扭摆为第 207 轮新写）。
+原理:
+- - 第一部分 定轴转动定律与落体法（见下）。第二部分 扭摆法。
+  - Part 1 Rotational law and the falling-mass method (below). Part 2 Torsion pendulum.
+- - 定轴转动定律：刚体所受的外力矩之和等于转动惯量乘以角加速度。试验台上小臂在水平面内转动，重力不产生力矩，外力矩是电机力矩 M 和轴承的摩擦力矩 M_f（方向与转动相反）。
+  - 'Rotational law: the net external torque equals the moment of inertia times the angular acceleration. On the rig the forearm turns in a horizontal plane, so gravity gives no torque; the external torques
+    are the motor torque M and the bearing friction torque M_f (opposing the motion).'
+- 式: M − M_f = Jα        （式 (12.5.2)）
+- - 小臂从静止开始匀角加速，t 时刻的角速度 ω = αt，所以 α = ω/t（t = 2.000 s）。用两个不同的电机力矩各测一次，消去摩擦力矩：
+  - 'Starting from rest with constant α, the angular velocity at time t is ω = αt, so α = ω/t (t = 2.000 s). Two runs with different motor torques eliminate the friction torque:'
+- 式: J = (M₂ − M₁)/(α₂ − α₁)，M_f = M₁ − Jα₁        （式 (12.5.3)）
+- - 平行轴定理：末端加一个看成质点的负载 m（离肘关节 L），转动惯量增加 mL²。
+  - 'Parallel-axis theorem: a point load m at distance L from the elbow adds mL² to the moment of inertia.'
+- - 落体法：砝码 m 挂在绕线半径为 r 的轮毂上，从静止下落 h 用时 t。由 mg − T = ma、Tr = Jα、a = rα 和 h = ½at²：
+  - 'Falling-mass method: a mass m hangs from a hub of radius r and falls h from rest in time t. From mg − T = ma, Tr = Jα, a = rα and h = ½at²:'
+- 式: J = mr²(gt²/(2h) − 1)
+- - 扭摆：物体装在螺旋弹簧上，扭过一个角度放手后做简谐扭转振动，回复力矩 M = −Kθ（K 为扭转常数），周期：
+  - 'Torsion pendulum: an object on a spiral spring, twisted and released, oscillates harmonically with restoring torque M = −Kθ (K = torsion constant) and period:'
+- 式: T = 2π√(I/K)
+- - 用转动惯量已知的标准圆柱（I = mD²/8）标定：空托盘周期 T₀，放圆柱后 T₁，则 K = 4π²I圆柱/(T₁² − T₀²)。待测物体放上后周期 T₂，I = K(T₂² − T₀²)/(4π²)。
+  - 'Calibrate with a standard cylinder of known inertia (I = mD²/8): empty tray period T₀, with the cylinder T₁, so K = 4π²I_cyl/(T₁² − T₀²). With the object, period T₂ gives I = K(T₂² − T₀²)/(4π²).'
+- - 平行轴定理：两个滑块（质量各 m）放在离轴 x 处，I = I杆 + 2I滑块 + 2mx²，所以 T² = (4π²/K)(I杆 + 2I滑块) + (8π²m/K)x²，T²–x² 是直线。
+  - 'Parallel axes: two sliders of mass m at distance x give I = I_rod + 2I_s + 2mx², so T² = (4π²/K)(I_rod + 2I_s) + (8π²m/K)x², a straight line in x².'
+步骤:
+- - 选“小臂试验台”，负载设为 0，电机力矩取 0.20 N·m，点“开始”，记下 2.000 s 时的角速度。依次改为 0.30、0.40、0.60、0.80 N·m 各做一次，填入表 1。右边的图会画出每次的 α。
+  - Choose “Forearm test rig”, load 0, motor torque 0.20 N·m; press “Start” and record the angular velocity at 2.000 s. Repeat at 0.30, 0.40, 0.60 and 0.80 N·m and fill in Table 1. The graph on the right
+    plots α for each run.
+- - 用任意两次的数据按式 (12.5.3) 求 J 和 M_f，再用全部数据作 M–α 直线拟合。把 J 调到“你测得的 J”，提交（任务 1）。与零件模型的值 0.1186 kg·m² 比较，差百分之几？可能是什么原因？
+  - 'From any two runs find J and M_f with Eq. (12.5.3), then fit a straight line M–α to all the data. Set J as “Your J” and submit (task 1). Compare with the part-model value 0.1186 kg·m²: how many percent
+    apart, and why might that be?'
+- - 用你测得的 J 和平行轴定理，预测加 1 kg 负载（离肘关节 0.392 m）后的 J。负载设为 1，重复上面的测量，提交（任务 2），与预测值比较。
+  - Using your measured J and the parallel-axis theorem, predict J with the 1 kg load (0.392 m from the elbow) by the parallel-axis theorem. Set the load to 1, repeat the measurement, submit (task 2) and
+    compare with your prediction.
+- - 选“自行车轮”，砝码分别取 0.30、0.50、0.80 kg，记下下落 1.000 m 的时间，用落体法公式求 J，取平均，提交（任务 3）。
+  - Choose “Bicycle wheel”; with masses of 0.30, 0.50 and 0.80 kg record the time to fall 1.000 m, compute J with the falling-mass formula, average, and submit (task 3).
+- - 第二部分：选“夹爪转动惯量”，“托盘上放”依次取 0（空托盘）、1（标准圆柱）、2（夹爪），每次点“转一下、测 10 个周期”（或点“每种情况各测一次”）。
+  - 'Part 2: choose “Gripper inertia”, set “On the tray” to 0 (empty), 1 (cylinder) and 2 (gripper), and press “Twist and time 10 periods” each time (or “Time every case once”).'
+- - 算 K 和夹爪的 I，分别调到参数里提交。
+  - Compute K and the gripper's I, set them and submit.
+- - 选“滑块与细杆”，x 取 5、10、15、20、25 cm 各测一次，作 T²–x² 图，由斜率和 K 算出滑块质量并提交。
+  - Choose “Rod and sliders”, time at x = 5, 10, 15, 20 and 25 cm, plot T² against x², and from the slope and K compute the slider mass and submit.
+数据表:
+- 标题:
+  - 表 1  小臂试验台（t = 2.000 s）
+  - Table 1  Forearm rig (t = 2.000 s)
+  表头:
+  - 负载
+  - M / (N·m)
+  - ω / (rad/s)
+  - α = ω/t / (rad/s²)
+  - J = M/α（不扣摩擦）/ (kg·m²)
+  表头英文:
+  - Load
+  - M / (N·m)
+  - ω / (rad/s)
+  - α = ω/t / (rad/s²)
+  - J = M/α (friction ignored) / (kg·m²)
+  行:
+  - - '0'
+    - '0.20'
+    - ''
+    - ''
+    - ''
+  - - '0'
+    - '0.30'
+    - ''
+    - ''
+    - ''
+  - - '0'
+    - '0.40'
+    - ''
+    - ''
+    - ''
+  - - '0'
+    - '0.60'
+    - ''
+    - ''
+    - ''
+  - - '0'
+    - '0.80'
+    - ''
+    - ''
+    - ''
+  - - '1'
+    - '0.30'
+    - ''
+    - ''
+    - ''
+  - - '1'
+    - '0.60'
+    - ''
+    - ''
+    - ''
+- 标题:
+  - 表 2  自行车轮（落体法，r = 0.050 m，h = 1.000 m）
+  - Table 2  Bicycle wheel (falling mass, r = 0.050 m, h = 1.000 m)
+  表头:
+  - m / kg
+  - t / s
+  - J / (kg·m²)
+  表头英文:
+  - m / kg
+  - t / s
+  - J / (kg·m²)
+  行:
+  - - '0.30'
+    - ''
+    - ''
+  - - '0.50'
+    - ''
+    - ''
+  - - '0.80'
+    - ''
+    - ''
+- 标题:
+  - 表  扭摆标定与测量（10 个周期）
+  - Table  Torsion pendulum (10 periods)
+  表头:
+  - 托盘上
+  - 10T / s
+  - T / s
+  - T² / s²
+  表头英文:
+  - On the tray
+  - 10T / s
+  - T / s
+  - T² / s²
+  行:
+  - - 空托盘
+    - '{{L0}}'
+    - ''
+    - ''
+  - - 标准圆柱
+    - '{{L1}}'
+    - ''
+    - ''
+  - - 夹爪
+    - '{{L2}}'
+    - ''
+    - ''
+- 标题:
+  - 表  平行轴定理
+  - Table  Parallel-axis theorem
+  表头:
+  - x / cm
+  - 10T / s
+  - T² / s²
+  - x² / m²
+  表头英文:
+  - x / cm
+  - 10T / s
+  - T² / s²
+  - x² / m²
+  行:
+  - - '5'
+    - '{{x5}}'
+    - ''
+    - ''
+  - - '10'
+    - '{{x10}}'
+    - ''
+    - ''
+  - - '15'
+    - '{{x15}}'
+    - ''
+    - ''
+  - - '20'
+    - '{{x20}}'
+    - ''
+    - ''
+  - - '25'
+    - '{{x25}}'
+    - ''
+    - ''
+注意:
+- - 摩擦力矩的大小不显示，要靠两次以上的测量求出。电机力矩小于摩擦力矩时小臂不转。
+  - The friction torque is not shown; find it from two or more runs. Below the friction torque the forearm does not turn.
+- - 读数带有 ±0.3%（角速度）和 ±0.01 s（时间）以内的误差，同一设置重复做读数相同；要减小误差，取差别大的两个力矩。
+  - Readings carry errors up to ±0.3% (angular velocity) and ±0.01 s (time); repeating a setting gives the same reading. To reduce the error, use two torques far apart.
+- - 扭摆计时读到 0.01 s，带 ±0.02 s 以内的误差；标准圆柱 m = 711.0 g，D = 100.0 mm。
+  - Torsion timing is to 0.01 s with errors up to ±0.02 s; standard cylinder m = 711.0 g, D = 100.0 mm.
+思考题:
+- - 表 1 最后一列“不扣摩擦”的 J 随 M 怎样变化？为什么 M 越大越接近真值？
+  - How does the “friction ignored” J in Table 1 change with M? Why does it approach the true value as M grows?
+- - 平行轴定理的预测与测量值差多少？负载在转动惯量中占多大比例？
+  - How far is the parallel-axis prediction from the measurement? What fraction of the moment of inertia comes from the load?
+- - 落体法中，如果轴承有不变的摩擦力矩，测得的 J 偏大还是偏小？怎样用两个不同的砝码消去它？
+  - In the falling-mass method, would a constant bearing friction make J too big or too small? How could two different masses eliminate it?
+- - 为什么测 10 个周期而不是 1 个？
+  - Why time 10 periods instead of one?
+- - T²–x² 直线的截距代表什么？
+  - What does the intercept of the T²–x² line represent?

@@ -46,12 +46,14 @@ def load(root: Path) -> Catalog:
                 it["note"] = st.get("note", it.get("note", ""))
                 it["lab"] = lab["id"]
                 it["name_en"] = en.get(it["id"], "")
-                code = root / "labs" / "vlab" / lab["id"] / f"{it['id']}.js"
-                it["code"] = str(code.relative_to(root)) if code.exists() else ""
-                guide = code.with_suffix(".yaml")
+                d = root / "labs" / "vlab" / lab["id"]
+                main = d / f"{it['id']}.js"
+                parts = sorted(d.glob(f"{it['id']}.*.js")) if d.is_dir() else []   # J1-2.b.js: a second lab on the same page
+                it["code"] = [str(c.relative_to(root)) for c in ([main] if main.exists() else []) + parts]
+                guide = d / f"{it['id']}.yaml"
                 it["guide"] = str(guide.relative_to(root)) if guide.exists() else ""
                 if it["status"] == "done" and not it["code"]:
-                    raise ValueError(f"{it['id']} is marked done but has no lab code at {code.relative_to(root)}")
+                    raise ValueError(f"{it['id']} is marked done but has no lab code at {main.relative_to(root)}")
                 counts[it["status"]] += 1
                 items[it["id"]] = it
             lab["counts"] = counts
