@@ -1,0 +1,21 @@
+# 逐项核对结果（人工核过才写进来）。没写的项目 = 规划中。
+# status: done 已建（达到项目标准） | adapt 改造中（有材料，按项目重做） | new 新建中 | planned 规划中
+# from: 用到的现有材料（现有网页实验编号、问渠软件、开放资源）
+# 2026-12-25 第 207 轮 B 段：先核样板实验室 J1、M2。
+
+J1-1: {status: adapt, from: [physics/1_5], note: "现有实验只有长度（卡尺、千分尺）；补质量（电子天平、物理天平）与有效数字"}
+J1-2: {status: adapt, from: [physics/11_3, physics/6_3], note: "11.3 气垫导轨碰撞（动量守恒）与 6.3 牛顿第二定律合成一个气垫导轨实验：光电门测速、两部分"}
+J1-3: {status: adapt, from: [physics/12_5], note: "已有测转动惯量；对标扭摆法（三线摆 / 扭摆），按项目补指导书与平行轴定理验证"}
+J1-4: {status: adapt, from: [physics/14_5], note: "现有是拉伸试验机测钢和铝；规划是大学物理的拉伸法（钢丝 + 光杠杆），重做光杠杆放大"}
+J1-5: {status: new, note: "弦振动与驻波：弦长、张力、频率，找共振，验证 v = √(T/μ)"}
+J1-6: {status: new, note: "落球法测液体黏滞系数（斯托克斯定律，含管壁修正）"}
+J1-7: {status: new, note: "混合法测金属比热容（含散热修正）"}
+J1-8: {status: new, note: "稳态平板法测不良导体导热系数（冷却曲线求散热速率）"}
+
+M2-1: {status: new, note: "看机构（缝纫机挑线、牛头刨、内燃机）画运动简图、算自由度"}
+M2-2: {status: adapt, from: ["web-editions/sewing labs/takeup.html"], note: "平面四杆机构：杆长、曲柄条件、急回、压力角、运动曲线"}
+M2-3: {status: new, note: "渐开线齿轮范成：齿条刀具包络，根切与变位"}
+M2-4: {status: new, note: "齿轮参数测定：公法线长度、齿顶圆，反算模数、压力角、变位系数"}
+M2-5: {status: adapt, from: ["web-editions/sewing labs/cam.html", "问渠凸轮"], note: "凸轮机构运动规律：等速、等加速、余弦、正弦，冲击比较"}
+M2-6: {status: new, note: "刚性转子动平衡：两校正面，影响系数法"}
+M2-7: {status: new, note: "机构创新组合设计：在给定构件库里拼一个满足运动要求的机构（设计性）"}

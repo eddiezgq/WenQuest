@@ -1,0 +1,2766 @@
+# 现有网页实验清单（inventory.py 生成，不手改）
+- id: ai/1_2
+  book: ai
+  file: textbook/ai/ch01/lab/lab1_2.js
+  title: 实验 1.2 感知机学习演示
+  title_en: Lab 1.2 Watching a perceptron learn
+  guide: true
+  threed: false
+- id: ai/1_5
+  book: ai
+  file: textbook/ai/ch01/lab/lab1_5.js
+  title: 实验 1.5 运算量与耗时计算器
+  title_en: Lab 1.5 Operations-and-time calculator
+  guide: true
+  threed: false
+- id: ai/2_10
+  book: ai
+  file: textbook/ai/ch02/lab/lab2_10.js
+  title: 实验 2.10 Transformer 运算量计算器
+  title_en: Lab 2.10 Transformer operation counter
+  guide: true
+  threed: false
+- id: ai/2_5
+  book: ai
+  file: textbook/ai/ch02/lab/lab2_5.js
+  title: 实验 2.5 两层网络训练演示台
+  title_en: Lab 2.5 Training a two-layer network
+  guide: true
+  threed: false
+- id: ai/3_6
+  book: ai
+  file: textbook/ai/ch03/lab/lab3_6.js
+  title: 实验 3.6 线程束分化与调度
+  title_en: Lab 3.6 Warp divergence and scheduling
+  guide: true
+  threed: false
+- id: ai/3_8
+  book: ai
+  file: textbook/ai/ch03/lab/lab3_8.js
+  title: 实验 3.8 屋顶线
+  title_en: Lab 3.8 The roofline
+  guide: true
+  threed: false
+- id: ai/4_6
+  book: ai
+  file: textbook/ai/ch04/lab/lab4_6.js
+  title: 实验 4.6 合并访问与存储体冲突
+  title_en: Lab 4.6 Coalescing and bank conflicts
+  guide: true
+  threed: false
+- id: ai/5_8
+  book: ai
+  file: textbook/ai/ch05/lab/lab5_8.js
+  title: 实验 5.8 分块矩阵乘法的数据流
+  title_en: Lab 5.8 Data flow of a tiled matrix multiplication
+  guide: true
+  threed: false
+- id: ai/6_4
+  book: ai
+  file: textbook/ai/ch06/lab/lab6_4.js
+  title: 实验 6.4 集合通信的代价
+  title_en: Lab 6.4 The cost of collective communication
+  guide: true
+  threed: false
+- id: ai/8_1
+  book: ai
+  file: textbook/ai/ch08/lab/lab8_1.js
+  title: 实验 8.1 浮点格式的精度与范围
+  title_en: Lab 8.1 Precision and range of floating-point formats
+  guide: true
+  threed: false
+- id: ai/9_1
+  book: ai
+  file: textbook/ai/ch09/lab/lab9_1.js
+  title: 实验 9.1 大模型显存与训练时间计算器
+  title_en: Lab 9.1 Memory and training-time calculator for large models
+  guide: true
+  threed: false
+- id: ai/10_1
+  book: ai
+  file: textbook/ai/ch10/lab/lab10_1.js
+  title: 实验 10.1 同一段矩阵乘法在两种架构上
+  title_en: Lab 10.1 One matrix multiply, two architectures
+  guide: true
+  threed: false
+- id: ai/11_3
+  book: ai
+  file: textbook/ai/ch11/lab/lab11_3.js
+  title: 实验 11.3 交并比、非极大值抑制与 PR 曲线
+  title_en: Lab 11.3 IoU, NMS and the PR curve
+  guide: true
+  threed: false
+- id: ai/12_1
+  book: ai
+  file: textbook/ai/ch12/lab/lab12_1.js
+  title: 实验 12.1 从波形到梅尔频谱
+  title_en: Lab 12.1 From waveform to mel spectrogram
+  guide: true
+  threed: false
+- id: ai/12_7
+  book: ai
+  file: textbook/ai/ch12/lab/lab12_7.js
+  title: 实验 12.7 语音指令与拒识阈值
+  title_en: Lab 12.7 Voice commands and the rejection threshold
+  guide: true
+  threed: false
+- id: ai/13_1
+  book: ai
+  file: textbook/ai/ch13/lab/lab13_1.js
+  title: 实验 13.1 从共现到类比
+  title_en: Lab 13.1 From co-occurrence to analogy
+  guide: true
+  threed: false
+- id: ai/13_6
+  book: ai
+  file: textbook/ai/ch13/lab/lab13_6.js
+  title: 实验 13.6 切片、召回与代价
+  title_en: Lab 13.6 Chunking, recall and cost
+  guide: true
+  threed: false
+- id: ai/14_1
+  book: ai
+  file: textbook/ai/ch14/lab/lab14_1.js
+  title: 实验 14.1 对比学习：把图和文对上
+  title_en: 'Lab 14.1 Contrastive learning: aligning images and text'
+  guide: true
+  threed: false
+- id: ai/14_2
+  book: ai
+  file: textbook/ai/ch14/lab/lab14_2.js
+  title: 实验 14.2 视觉词元的账
+  title_en: Lab 14.2 Counting visual tokens
+  guide: true
+  threed: false
+- id: ai/15_1
+  book: ai
+  file: textbook/ai/ch15/lab/lab15_1.js
+  title: 实验 15.1 小车间里的价值与最优路线
+  title_en: Lab 15.1 Values and the best route in a small shop
+  guide: true
+  threed: false
+- id: ai/15_8
+  book: ai
+  file: textbook/ai/ch15/lab/lab15_8.js
+  title: 实验 15.8 AGV 调度：奖励里的那两个权重
+  title_en: 'Lab 15.8 AGV dispatching: the two weights in the reward'
+  guide: true
+  threed: false
+- id: ai/16_3
+  book: ai
+  file: textbook/ai/ch16/lab/lab16_3.js
+  title: 实验 16.3 把分布揉成噪声，再揉回来
+  title_en: Lab 16.3 Noise it into a Gaussian, then bring it back
+  guide: true
+  threed: false
+- id: ai/16_8
+  book: ai
+  file: textbook/ai/ch16/lab/lab16_8.js
+  title: 实验 16.8 合成缺陷图能不能补上训练集
+  title_en: Lab 16.8 Can synthetic defects fill in for real ones
+  guide: true
+  threed: false
+- id: ai/17_3
+  book: ai
+  file: textbook/ai/ch17/lab/lab17_3.js
+  title: 实验 17.3 智能体走得了多远
+  title_en: Lab 17.3 How far an agent can go
+  guide: true
+  threed: false
+- id: ai/17_7
+  book: ai
+  file: textbook/ai/ch17/lab/lab17_7.js
+  title: 实验 17.7 日报智能体：哪一道检查挡得住
+  title_en: 'Lab 17.7 The daily-report agent: which check catches what'
+  guide: true
+  threed: false
+- id: ai/18_2
+  book: ai
+  file: textbook/ai/ch18/lab/lab18_2.js
+  title: 实验 18.2 接触信息值多少
+  title_en: Lab 18.2 What a contact restraint is worth
+  guide: true
+  threed: false
+- id: ai/18_7
+  book: ai
+  file: textbook/ai/ch18/lab/lab18_7.js
+  title: 实验 18.7 读懂预测结构的可信度
+  title_en: Lab 18.7 Reading the confidence of a predicted structure
+  guide: true
+  threed: false
+- id: ai/19_1
+  book: ai
+  file: textbook/ai/ch19/lab/lab19_1.js
+  title: 实验 19.1 两道硬墙：格子与混沌
+  title_en: 'Lab 19.1 Two hard walls: the grid and chaos'
+  guide: true
+  threed: false
+- id: ai/19_3
+  book: ai
+  file: textbook/ai/ch19/lab/lab19_3.js
+  title: 实验 19.3 集合预报好不好，要两把尺子
+  title_en: Lab 19.3 Judging an ensemble takes two rulers
+  guide: true
+  threed: false
+- id: ai/20_2
+  book: ai
+  file: textbook/ai/ch20/lab/lab20_2.js
+  title: 实验 20.2 晶体变成图：截断半径与看不见的差别
+  title_en: 'Lab 20.2 Crystal to graph: the cutoff and the difference it cannot see'
+  guide: true
+  threed: false
+- id: ai/20_5
+  book: ai
+  file: textbook/ai/ch20/lab/lab20_5.js
+  title: 实验 20.5 闭环要试多少次，什么会把它带偏
+  title_en: Lab 20.5 How many experiments the loop needs, and what throws it off
+  guide: true
+  threed: false
+- id: ai/21_2
+  book: ai
+  file: textbook/ai/ch21/lab/lab21_2.js
+  title: 实验 21.2 不良率一变，分数就变；代价一变，阈值就得动
+  title_en: Lab 21.2 Change the defect rate and the scores change; change the costs and the threshold must move
+  guide: true
+  threed: false
+- id: ai/21_5
+  book: ai
+  file: textbook/ai/ch21/lab/lab21_5.js
+  title: 实验 21.5 控制限不是规格限，控制图不是万能的
+  title_en: Lab 21.5 Control limits are not spec limits, and the chart is not all-seeing
+  guide: true
+  threed: false
+- id: ai/22_1
+  book: ai
+  file: textbook/ai/ch22/lab/lab22_1.js
+  title: 实验 22.1 同样的预测，报多少才最省
+  title_en: 'Lab 22.1 Same forecast: how much should you declare?'
+  guide: true
+  threed: false
+- id: ai/22_5
+  book: ai
+  file: textbook/ai/ch22/lab/lab22_5.js
+  title: 实验 22.5 省下来的那点钱，是不是拿越界换的
+  title_en: Lab 22.5 Is that last bit of saving bought with violations?
+  guide: true
+  threed: false
+- id: ai/23_3
+  book: ai
+  file: textbook/ai/ch23/lab/lab23_3.js
+  title: 实验 23.3 跟得紧一点，通得多一点，然后呢
+  title_en: Lab 23.3 Follow a little closer, carry a few more cars — and then?
+  guide: true
+  threed: false
+- id: ai/23_5
+  book: ai
+  file: textbook/ai/ch23/lab/lab23_5.js
+  title: 实验 23.5 同一笔标注预算，花在哪一批数据上
+  title_en: 'Lab 23.5 One labelling budget: which data should it buy?'
+  guide: true
+  threed: false
+- id: ai/24_2
+  book: ai
+  file: textbook/ai/ch24/lab/lab24_2.js
+  title: 实验 24.2 域随机化的范围：窄了盖不住真机，宽了两列一起掉
+  title_en: 'Lab 24.2 The randomisation range: too narrow misses the gap, too wide sinks both columns'
+  guide: true
+  threed: false
+- id: ai/24_4
+  book: ai
+  file: textbook/ai/ch24/lab/lab24_4.js
+  title: 实验 24.4 奖励一路上升，机器人却一次也没抓住
+  title_en: Lab 24.4 The reward keeps climbing while the robot stops grasping altogether
+  guide: true
+  threed: false
+- id: ai/25_2
+  book: ai
+  file: textbook/ai/ch25/lab/lab25_2.js
+  title: 实验 25.2 车加到多少台才算多
+  title_en: Lab 25.2 How many AGVs is too many?
+  guide: true
+  threed: false
+- id: ai/26_1
+  book: ai
+  file: textbook/ai/ch26/lab/lab26_1.js
+  title: 实验 26.1 同一台机器，换一群人
+  title_en: Lab 26.1 The same machine, a different crowd
+  guide: true
+  threed: false
+- id: ai/26_3
+  book: ai
+  file: textbook/ai/ch26/lab/lab26_3.js
+  title: 实验 26.3 “最优阈值”是哪一个最优
+  title_en: Lab 26.3 'Optimal threshold' — optimal by which ruler?
+  guide: true
+  threed: false
+- id: ai/27_1
+  book: ai
+  file: textbook/ai/ch27/lab/lab27_1.js
+  title: 实验 27.1 每天只看得过来这么多单
+  title_en: Lab 27.1 Only so many cases can be reviewed each day
+  guide: true
+  threed: false
+- id: ai/27_3
+  book: ai
+  file: textbook/ai/ch27/lab/lab27_3.js
+  title: 实验 27.3 回测的四个陷阱
+  title_en: Lab 27.3 The four traps in a backtest
+  guide: true
+  threed: false
+- id: ai/28_1
+  book: ai
+  file: textbook/ai/ch28/lab/lab28_1.js
+  title: 实验 28.1 多样性约束到底买到了什么
+  title_en: Lab 28.1 What does a diversity constraint actually buy?
+  guide: true
+  threed: false
+- id: ai/28_3
+  book: ai
+  file: textbook/ai/ch28/lab/lab28_3.js
+  title: 实验 28.3 反馈回路：它自己制造自己的训练数据
+  title_en: 'Lab 28.3 The feedback loop: a recommender makes its own training data'
+  guide: true
+  threed: false
+- id: ai/29_2
+  book: ai
+  file: textbook/ai/ch29/lab/lab29_2.js
+  title: 实验 29.2 “连对 N 题”到底判错了多少
+  title_en: Lab 29.2 How often is “N correct in a row” wrong?
+  guide: true
+  threed: false
+- id: ai/29_4
+  book: ai
+  file: textbook/ai/ch29/lab/lab29_4.js
+  title: 实验 29.4 预警的预算与谁被白打扰
+  title_en: Lab 29.4 Warning budgets, and who gets needlessly bothered
+  guide: true
+  threed: false
+- id: ai/30_1
+  book: ai
+  file: textbook/ai/ch30/lab/lab30_1.js
+  title: 实验 30.1 绿波的账：主路、支路、总平均一起看
+  title_en: 'Lab 30.1 The green-wave ledger: main road, side road and overall mean together'
+  guide: true
+  threed: false
+- id: ai/30_2
+  book: ai
+  file: textbook/ai/ch30/lab/lab30_2.js
+  title: 实验 30.2 几个点就能认出一个人吗
+  title_en: Lab 30.2 Can a handful of points identify a person?
+  guide: true
+  threed: false
+- id: ai/31_2
+  book: ai
+  file: textbook/ai/ch31/lab/lab31_2.js
+  title: 实验 31.2 三条公平判据，你只能挑一条
+  title_en: Lab 31.2 Three fairness criteria — you can only have one
+  guide: true
+  threed: false
+- id: ai/31_3
+  book: ai
+  file: textbook/ai/ch31/lab/lab31_3.js
+  title: 实验 31.3 扰动预算、维数，与一个看着有效的防御
+  title_en: Lab 31.3 Perturbation budget, dimension, and a defence that only looks effective
+  guide: true
+  threed: false
+- id: ai/32_1
+  book: ai
+  file: textbook/ai/ch32/lab/lab32_1.js
+  title: 实验 32.1 外推：区间给的那点安心，到底值多少
+  title_en: 'Lab 32.1 Extrapolation: how much comfort is that interval worth?'
+  guide: true
+  threed: false
+- id: ai/32_2
+  book: ai
+  file: textbook/ai/ch32/lab/lab32_2.js
+  title: 实验 32.2 推理什么时候超过训练：训练贵不贵，要看调用量
+  title_en: 'Lab 32.2 When inference overtakes training: whether training is expensive depends on usage'
+  guide: true
+  threed: false
+- id: ai/M1_6
+  book: ai
+  file: textbook/ai/chM1/lab/labM1_6.js
+  title: 实验 M1.6 奇异值分解：椭圆与低秩近似
+  title_en: 'Lab M1.6 SVD: the ellipse and low-rank approximation'
+  guide: true
+  threed: false
+- id: ai/M2_5
+  book: ai
+  file: textbook/ai/chM2/lab/labM2_5.js
+  title: 实验 M2.5 学习率、条件数与动量
+  title_en: Lab M2.5 Learning rate, condition number, momentum
+  guide: true
+  threed: false
+- id: ai/M3_7
+  book: ai
+  file: textbook/ai/chM3/lab/labM3_7.js
+  title: 实验 M3.7 评测的数字有多靠得住
+  title_en: Lab M3.7 How much to trust an evaluation number
+  guide: true
+  threed: false
+- id: ai/M4_4
+  book: ai
+  file: textbook/ai/chM4/lab/labM4_4.js
+  title: 实验 M4.4 精度、数量级与求和的写法
+  title_en: Lab M4.4 Precision, magnitude and how you sum
+  guide: true
+  threed: false
+- id: calculus/1_2
+  book: calculus
+  file: textbook/calculus/ch01/lab/lab1_2.js
+  title: 实验 1.2 速度表与里程表：AGV 的编码器数据
+  title_en: 'Lab 1.2 Speedometer and odometer: AGV encoder data'
+  guide: true
+  threed: false
+- id: calculus/2_8
+  book: calculus
+  file: textbook/calculus/ch02/lab/lab2_8.js
+  title: 实验 2.8 从数据到函数：舵机的标定
+  title_en: 'Lab 2.8 From data to functions: calibrating a servo'
+  guide: true
+  threed: false
+- id: calculus/3_3
+  book: calculus
+  file: textbook/calculus/ch03/lab/lab3_3.js
+  title: 实验 3.3 ε–N 游戏与迭代开方
+  title_en: Lab 3.3 The ε–N game and iterative square roots
+  guide: true
+  threed: false
+- id: calculus/4_7
+  book: calculus
+  file: textbook/calculus/ch04/lab/lab4_7.js
+  title: 实验 4.7 浮点数里的极限：何时出错，怎样改写
+  title_en: 'Lab 4.7 Limits in floating point: when they fail and how to rewrite'
+  guide: true
+  threed: false
+- id: calculus/5_5
+  book: calculus
+  file: textbook/calculus/ch05/lab/lab5_5.js
+  title: 实验 5.5 二分法求根：每一步区间减半
+  title_en: 'Lab 5.5 Bisection: halve the interval at every step'
+  guide: true
+  threed: false
+- id: calculus/6_6
+  book: calculus
+  file: textbook/calculus/ch06/lab/lab6_6.js
+  title: 实验 6.6 有限次检查能否证明安全
+  title_en: Lab 6.6 Can finitely many checks prove safety?
+  guide: true
+  threed: false
+- id: calculus/7_1
+  book: calculus
+  file: textbook/calculus/ch07/lab/lab7_1.js
+  title: 实验 7.1 一元微积分演示台：割线、切线与局部线性
+  title_en: 'Lab 7.1 One-variable bench: secants, tangents and local linearity'
+  guide: true
+  threed: false
+- id: calculus/7_5
+  book: calculus
+  file: textbook/calculus/ch07/lab/lab7_5.js
+  title: 实验 7.5 链式法则：电机、减速器与 UR5e 的上臂
+  title_en: 'Lab 7.5 The chain rule: motor, reducer and the UR5e upper arm'
+  guide: true
+  threed: true
+- id: calculus/7_8
+  book: calculus
+  file: textbook/calculus/ch07/lab/lab7_8.js
+  title: 实验 7.8 运动曲线：位置、速度、加速度、加加速度
+  title_en: 'Lab 7.8 Motion profiles: position, velocity, acceleration, jerk'
+  guide: true
+  threed: false
+- id: calculus/7_9
+  book: calculus
+  file: textbook/calculus/ch07/lab/lab7_9.js
+  title: 实验 7.9 相关变化率：云台相机跟踪 AGV
+  title_en: 'Lab 7.9 Related rates: a pan camera tracking an AGV'
+  guide: true
+  threed: false
+- id: calculus/8_4
+  book: calculus
+  file: textbook/calculus/ch08/lab/lab8_4.js
+  title: 实验 8.4 牛顿法：沿切线找根
+  title_en: 'Lab 8.4 Newton''s method: follow the tangent'
+  guide: true
+  threed: false
+- id: calculus/9_6
+  book: calculus
+  file: textbook/calculus/ch09/lab/lab9_6.js
+  title: 实验 9.6 泰勒多项式与误差
+  title_en: Lab 9.6 Taylor polynomials and their error
+  guide: true
+  threed: false
+- id: calculus/10_5
+  book: calculus
+  file: textbook/calculus/ch10/lab/lab10_5.js
+  title: 实验 10.5 曲率与 AGV 过弯
+  title_en: Lab 10.5 Curvature and an AGV taking a bend
+  guide: true
+  threed: false
+- id: calculus/11_3
+  book: calculus
+  file: textbook/calculus/ch11/lab/lab11_3.js
+  title: 实验 11.3 运动规划：梯形与 S 形速度曲线
+  title_en: 'Lab 11.3 Motion planning: trapezoidal and S-curve profiles'
+  guide: true
+  threed: false
+- id: calculus/12_1
+  book: calculus
+  file: textbook/calculus/ch12/lab/lab12_1.js
+  title: 实验 12.1 由速度数据求行驶距离
+  title_en: Lab 12.1 Distance from speed data
+  guide: true
+  threed: false
+- id: calculus/13_6
+  book: calculus
+  file: textbook/calculus/ch13/lab/lab13_6.js
+  title: 实验 13.6 陀螺仪积分与航向漂移
+  title_en: Lab 13.6 Gyro integration and heading drift
+  guide: true
+  threed: false
+- id: calculus/14_7
+  book: calculus
+  file: textbook/calculus/ch14/lab/lab14_7.js
+  title: 实验 14.7 积不出来的积分
+  title_en: Lab 14.7 Integrals with no elementary formula
+  guide: true
+  threed: false
+- id: calculus/15_4
+  book: calculus
+  file: textbook/calculus/ch15/lab/lab15_4.js
+  title: 实验 15.4 数值积分的误差与运算量
+  title_en: Lab 15.4 Error versus work in numerical integration
+  guide: true
+  threed: false
+- id: calculus/16_5
+  book: calculus
+  file: textbook/calculus/ch16/lab/lab16_5.js
+  title: 实验 16.5 机器人外壳的体积与表面积
+  title_en: Lab 16.5 Volume and surface area of a robot housing
+  guide: true
+  threed: false
+- id: calculus/17_4
+  book: calculus
+  file: textbook/calculus/ch17/lab/lab17_4.js
+  title: 实验 17.4 UR5e 上臂的质心与转动惯量
+  title_en: Lab 17.4 Centre of mass and inertia of the UR5e upper arm
+  guide: true
+  threed: false
+- id: calculus/18_2
+  book: calculus
+  file: textbook/calculus/ch18/lab/lab18_2.js
+  title: 实验 18.2 上和、下和与可积性
+  title_en: Lab 18.2 Upper sums, lower sums and integrability
+  guide: true
+  threed: false
+- id: calculus/19_2
+  book: calculus
+  file: textbook/calculus/ch19/lab/lab19_2.js
+  title: 实验 19.2 方向场绘图台
+  title_en: Lab 19.2 Direction-field workbench
+  guide: true
+  threed: false
+- id: calculus/19_7
+  book: calculus
+  file: textbook/calculus/ch19/lab/lab19_7.js
+  title: 实验 19.7 电机的时间常数：从数据里读出来
+  title_en: Lab 19.7 A motor's time constant, read from data
+  guide: true
+  threed: false
+- id: calculus/20_7
+  book: calculus
+  file: textbook/calculus/ch20/lab/lab20_7.js
+  title: 实验 20.7 PD 控制的关节与受迫振动
+  title_en: Lab 20.7 PD joint control and forced vibration
+  guide: true
+  threed: false
+- id: calculus/21_4
+  book: calculus
+  file: textbook/calculus/ch21/lab/lab21_4.js
+  title: 实验 21.4 相平面绘图台：单摆与倒立摆
+  title_en: 'Lab 21.4 Phase-plane workbench: pendulum and inverted pendulum'
+  guide: true
+  threed: false
+- id: calculus/22_2
+  book: calculus
+  file: textbook/calculus/ch22/lab/lab22_2.js
+  title: 实验 22.2 自己写 RK4：单关节机械臂的仿真
+  title_en: 'Lab 22.2 Write your own RK4: simulating a one-joint arm'
+  guide: true
+  threed: false
+- id: calculus/23_6
+  book: calculus
+  file: textbook/calculus/ch23/lab/lab23_6.js
+  title: 实验 23.6 级数的部分和：收敛快慢与加速
+  title_en: 'Lab 23.6 Partial sums: how fast they converge, and how to speed them up'
+  guide: true
+  threed: false
+- id: calculus/24_6
+  book: calculus
+  file: textbook/calculus/ch24/lab/lab24_6.js
+  title: 实验 24.6 用幂级数计算误差函数
+  title_en: Lab 24.6 Computing the error function with power series
+  guide: true
+  threed: false
+- id: dic/1_1
+  book: dic
+  file: textbook/dic/ch01/lab/lab1_1.js
+  title: 实验 1.1 MOSFET 开关与 CMOS 反相器
+  title_en: Lab 1.1 MOSFET switches and the CMOS inverter
+  guide: true
+  threed: false
+- id: dic/1_2
+  book: dic
+  file: textbook/dic/ch01/lab/lab1_2.js
+  title: 实验 1.2 电压传输特性与噪声容限
+  title_en: Lab 1.2 Voltage transfer characteristic and noise margins
+  guide: true
+  threed: false
+- id: dic/1_3
+  book: dic
+  file: textbook/dic/ch01/lab/lab1_3.js
+  title: 实验 1.3 尺寸与对称
+  title_en: Lab 1.3 Sizing and symmetry
+  guide: true
+  threed: false
+- id: dic/1_4
+  book: dic
+  file: textbook/dic/ch01/lab/lab1_4.js
+  title: 实验 1.4 传播延时与反相器链
+  title_en: Lab 1.4 Propagation delay and inverter chains
+  guide: true
+  threed: false
+- id: dic/1_5
+  book: dic
+  file: textbook/dic/ch01/lab/lab1_5.js
+  title: 实验 1.5 功耗
+  title_en: Lab 1.5 Power
+  guide: true
+  threed: false
+- id: dic/2_2
+  book: dic
+  file: textbook/dic/ch02/lab/lab2_2.js
+  title: 实验 2.2 门的尺寸
+  title_en: Lab 2.2 Sizing gates
+  guide: true
+  threed: false
+- id: dic/2_3
+  book: dic
+  file: textbook/dic/ch02/lab/lab2_3.js
+  title: 实验 2.3 逻辑努力：地址译码器
+  title_en: 'Lab 2.3 Logical effort: an address decoder'
+  guide: true
+  threed: false
+- id: dic/3_2
+  book: dic
+  file: textbook/dic/ch03/lab/lab3_2.js
+  title: 实验 3.2 时序预算
+  title_en: Lab 3.2 Timing budget
+  guide: true
+  threed: false
+- id: dic/3_3
+  book: dic
+  file: textbook/dic/ch03/lab/lab3_3.js
+  title: 实验 3.3 同步器的平均故障间隔
+  title_en: Lab 3.3 Synchronizer MTBF
+  guide: true
+  threed: false
+- id: dic/4_2
+  book: dic
+  file: textbook/dic/ch04/lab/lab4_2.js
+  title: 实验 4.2 RC 线
+  title_en: Lab 4.2 RC wires
+  guide: true
+  threed: false
+- id: dic/4_3
+  book: dic
+  file: textbook/dic/ch04/lab/lab4_3.js
+  title: 实验 4.3 长线与中继器
+  title_en: Lab 4.3 Long wires and repeaters
+  guide: true
+  threed: false
+- id: dic/4_4
+  book: dic
+  file: textbook/dic/ch04/lab/lab4_4.js
+  title: 实验 4.4 串扰
+  title_en: Lab 4.4 Crosstalk
+  guide: true
+  threed: false
+- id: dic/5_3
+  book: dic
+  file: textbook/dic/ch05/lab/lab5_3.js
+  title: 实验 5.3 巡检机器人的续航
+  title_en: Lab 5.3 Battery life of an inspection robot
+  guide: true
+  threed: false
+- id: dic/5_4
+  book: dic
+  file: textbook/dic/ch05/lab/lab5_4.js
+  title: 实验 5.4 电源门控
+  title_en: Lab 5.4 Power gating
+  guide: true
+  threed: false
+- id: dic/6_1
+  book: dic
+  file: textbook/dic/ch06/lab/lab6_1.js
+  title: 实验 6.1 加法器结构比较
+  title_en: Lab 6.1 Comparing adder structures
+  guide: true
+  threed: false
+- id: dic/6_3
+  book: dic
+  file: textbook/dic/ch06/lab/lab6_3.js
+  title: 实验 6.3 Booth 编码
+  title_en: Lab 6.3 Booth recoding
+  guide: true
+  threed: false
+- id: dic/7_1
+  book: dic
+  file: textbook/dic/ch07/lab/lab7_1.js
+  title: 实验 7.1 存储阵列的划分
+  title_en: Lab 7.1 Organising a memory array
+  guide: true
+  threed: false
+- id: dic/7_2
+  book: dic
+  file: textbook/dic/ch07/lab/lab7_2.js
+  title: 实验 7.2 SRAM 单元的蝴蝶曲线
+  title_en: Lab 7.2 Butterfly curves of an SRAM cell
+  guide: true
+  threed: false
+- id: dic/8_3
+  book: dic
+  file: textbook/dic/ch08/lab/lab8_3.js
+  title: 实验 8.3 时序分析器
+  title_en: Lab 8.3 Timing analyser
+  guide: true
+  threed: false
+- id: dic/8_4
+  book: dic
+  file: textbook/dic/ch08/lab/lab8_4.js
+  title: 实验 8.4 时钟树
+  title_en: Lab 8.4 Clock tree
+  guide: true
+  threed: false
+- id: linalg/1_2
+  book: linalg
+  file: textbook/linalg/ch01/lab/lab1_2.js
+  title: 实验 1.2 差速 AGV 与线性变换演示台
+  title_en: Lab 1.2 Differential-drive AGV and linear-map bench
+  guide: true
+  threed: false
+- id: linalg/1_6
+  book: linalg
+  file: textbook/linalg/ch01/lab/lab1_6.js
+  title: 实验 1.6 UR5e 末端沿向量移动
+  title_en: Lab 1.6 Moving the UR5e tool along a vector
+  guide: true
+  threed: true
+- id: linalg/2_2
+  book: linalg
+  file: textbook/linalg/ch02/lab/lab2_2.js
+  title: 实验 2.2 两连杆机械臂：末端位置是两个连杆向量之和
+  title_en: 'Lab 2.2 Two-link arm: the tool position is the sum of two link vectors'
+  guide: true
+  threed: false
+- id: linalg/2_7
+  book: linalg
+  file: textbook/linalg/ch02/lab/lab2_7.js
+  title: 实验 2.7 用余弦相似度比较检测记录
+  title_en: Lab 2.7 Comparing inspection records by cosine similarity
+  guide: true
+  threed: false
+- id: linalg/3_3
+  book: linalg
+  file: textbook/linalg/ch03/lab/lab3_3.js
+  title: 实验 3.3 一步一步做消元
+  title_en: Lab 3.3 Elimination step by step
+  guide: true
+  threed: false
+- id: linalg/3_7
+  book: linalg
+  file: textbook/linalg/ch03/lab/lab3_7.js
+  title: 实验 3.7 AGV 电机驱动电路的节点电压
+  title_en: Lab 3.7 Node voltages of the AGV motor drive
+  guide: true
+  threed: false
+- id: linalg/4_3
+  book: linalg
+  file: textbook/linalg/ch04/lab/lab4_3.js
+  title: 实验 4.3 变换的复合：AB 与 BA
+  title_en: 'Lab 4.3 Composing transformations: AB versus BA'
+  guide: true
+  threed: false
+- id: linalg/4_7
+  book: linalg
+  file: textbook/linalg/ch04/lab/lab4_7.js
+  title: 实验 4.7 矩阵乘法的速度
+  title_en: Lab 4.7 How fast is matrix multiplication?
+  guide: true
+  threed: false
+- id: linalg/5_3
+  book: linalg
+  file: textbook/linalg/ch05/lab/lab5_3.js
+  title: 实验 5.3 同一个 LU 分解，解一百个不同的右端
+  title_en: Lab 5.3 One LU factorization, a hundred right-hand sides
+  guide: true
+  threed: false
+- id: linalg/5_6
+  book: linalg
+  file: textbook/linalg/ch05/lab/lab5_6.js
+  title: 实验 5.6 关节轨迹的三次样条与追赶法
+  title_en: Lab 5.6 Cubic-spline joint trajectories and the tridiagonal solver
+  guide: true
+  threed: false
+- id: linalg/6_1
+  book: linalg
+  file: textbook/linalg/ch06/lab/lab6_1.js
+  title: 实验 6.1 行列式：有向面积
+  title_en: Lab 6.1 The determinant as signed area
+  guide: true
+  threed: false
+- id: linalg/6_8
+  book: linalg
+  file: textbook/linalg/ch06/lab/lab6_8.js
+  title: 实验 6.8 两连杆机械臂的雅可比行列式
+  title_en: Lab 6.8 The Jacobian determinant of a two-link arm
+  guide: true
+  threed: false
+- id: linalg/7_5
+  book: linalg
+  file: textbook/linalg/ch07/lab/lab7_5.js
+  title: 实验 7.5 哪些检测记录是多余的
+  title_en: Lab 7.5 Which inspection records are redundant?
+  guide: true
+  threed: false
+- id: linalg/8_7
+  book: linalg
+  file: textbook/linalg/ch08/lab/lab8_7.js
+  title: 实验 8.7 在零空间里运动：Panda 末端不动、肘部移动
+  title_en: 'Lab 8.7 Moving in the null space: Panda''s flange stays, the elbow moves'
+  guide: true
+  threed: true
+- id: linalg/9_4
+  book: linalg
+  file: textbook/linalg/ch09/lab/lab9_4.js
+  title: 实验 9.4 转动的复合：顺序不同，结果不同
+  title_en: 'Lab 9.4 Composing rotations: order matters'
+  guide: true
+  threed: false
+- id: linalg/9_6
+  book: linalg
+  file: textbook/linalg/ch09/lab/lab9_6.js
+  title: 实验 9.6 换一组基看同一个映射
+  title_en: Lab 9.6 The same map in another basis
+  guide: true
+  threed: false
+- id: linalg/10_5
+  book: linalg
+  file: textbook/linalg/ch10/lab/lab10_5.js
+  title: 实验 10.5 多项式拟合：次数与过拟合
+  title_en: 'Lab 10.5 Polynomial fitting: degree and overfitting'
+  guide: true
+  threed: false
+- id: linalg/10_7
+  book: linalg
+  file: textbook/linalg/ch10/lab/lab10_7.js
+  title: 实验 10.7 差速 AGV 的里程计标定
+  title_en: Lab 10.7 Calibrating a differential-drive AGV's odometry
+  guide: true
+  threed: false
+- id: linalg/11_4
+  book: linalg
+  file: textbook/linalg/ch11/lab/lab11_4.js
+  title: 实验 11.4 一步一步做 QR 分解
+  title_en: Lab 11.4 QR factorization step by step
+  guide: true
+  threed: false
+- id: linalg/11_6
+  book: linalg
+  file: textbook/linalg/ch11/lab/lab11_6.js
+  title: 实验 11.6 用正交函数逼近
+  title_en: Lab 11.6 Approximation by orthogonal functions
+  guide: true
+  threed: false
+- id: linalg/12_3
+  book: linalg
+  file: textbook/linalg/ch12/lab/lab12_3.js
+  title: 实验 12.3 最小动能的关节速度
+  title_en: Lab 12.3 Joint velocities of least kinetic energy
+  guide: true
+  threed: false
+- id: linalg/12_5
+  book: linalg
+  file: textbook/linalg/ch12/lab/lab12_5.js
+  title: 实验 12.5 柔性关节的振型
+  title_en: Lab 12.5 Vibration modes of a flexible joint
+  guide: true
+  threed: false
+- id: linalg/13_1
+  book: linalg
+  file: textbook/linalg/ch13/lab/lab13_1.js
+  title: 实验 13.1 寻找不改变方向的向量
+  title_en: Lab 13.1 Looking for vectors that keep their direction
+  guide: true
+  threed: false
+- id: linalg/13_5
+  book: linalg
+  file: textbook/linalg/ch13/lab/lab13_5.js
+  title: 实验 13.5 采样控制的特征值
+  title_en: Lab 13.5 Eigenvalues of a sampled controller
+  guide: true
+  threed: false
+- id: linalg/14_2
+  book: linalg
+  file: textbook/linalg/ch14/lab/lab14_2.js
+  title: 实验 14.2 机械臂末端的刚度椭圆
+  title_en: Lab 14.2 The stiffness ellipse at a robot's tip
+  guide: true
+  threed: false
+- id: linalg/14_5
+  book: linalg
+  file: textbook/linalg/ch14/lab/lab14_5.js
+  title: 实验 14.5 定位误差的置信椭圆
+  title_en: Lab 14.5 Confidence ellipse of a position error
+  guide: true
+  threed: false
+- id: linalg/15_6
+  book: linalg
+  file: textbook/linalg/ch15/lab/lab15_6.js
+  title: 实验 15.6 直立两连杆臂的稳定性
+  title_en: Lab 15.6 Stability of an upright two-link arm
+  guide: true
+  threed: false
+- id: linalg/15_8
+  book: linalg
+  file: textbook/linalg/ch15/lab/lab15_8.js
+  title: 实验 15.8 质量矩阵、可操作度与等效质量
+  title_en: Lab 15.8 Mass matrix, manipulability and effective mass
+  guide: true
+  threed: false
+- id: linalg/16_3
+  book: linalg
+  file: textbook/linalg/ch16/lab/lab16_3.js
+  title: 实验 16.3 相平面与稳定性
+  title_en: Lab 16.3 Phase plane and stability
+  guide: true
+  threed: false
+- id: linalg/16_4
+  book: linalg
+  file: textbook/linalg/ch16/lab/lab16_4.js
+  title: 实验 16.4 Go2 腿部的振动模态
+  title_en: Lab 16.4 Vibration modes of a Go2 leg
+  guide: true
+  threed: false
+- id: linalg/17_2
+  book: linalg
+  file: textbook/linalg/ch17/lab/lab17_2.js
+  title: 实验 17.2 无差拍控制与凯莱–哈密顿定理
+  title_en: Lab 17.2 Deadbeat control and the Cayley–Hamilton theorem
+  guide: true
+  threed: false
+- id: linalg/17_7
+  book: linalg
+  file: textbook/linalg/ch17/lab/lab17_7.js
+  title: 实验 17.7 若尔当块的扰动
+  title_en: Lab 17.7 Perturbing a Jordan block
+  guide: true
+  threed: false
+- id: linalg/18_1
+  book: linalg
+  file: textbook/linalg/ch18/lab/lab18_1.js
+  title: 实验 18.1 线性变换演示台：单位圆变成椭圆
+  title_en: 'Lab 18.1 Linear-map bench: the unit circle becomes an ellipse'
+  guide: true
+  threed: false
+- id: linalg/18_4
+  book: linalg
+  file: textbook/linalg/ch18/lab/lab18_4.js
+  title: 实验 18.4 低秩逼近：用 k 层重建一张图像
+  title_en: 'Lab 18.4 Low-rank approximation: rebuilding an image from k layers'
+  guide: true
+  threed: false
+- id: linalg/18_6
+  book: linalg
+  file: textbook/linalg/ch18/lab/lab18_6.js
+  title: 实验 18.6 冗余机械臂的零空间与最小范数解
+  title_en: Lab 18.6 Null space and minimum-norm solution of a redundant arm
+  guide: true
+  threed: true
+- id: linalg/18_7
+  book: linalg
+  file: textbook/linalg/ch18/lab/lab18_7.js
+  title: 实验 18.7 UR5e 的奇异值与奇异位形
+  title_en: Lab 18.7 Singular values and singularities of the UR5e
+  guide: true
+  threed: true
+- id: linalg/19_2
+  book: linalg
+  file: textbook/linalg/ch19/lab/lab19_2.js
+  title: 实验 19.2 机械臂重复定位误差的主方向
+  title_en: Lab 19.2 Principal directions of a robot's repeatability error
+  guide: true
+  threed: false
+- id: linalg/19_6
+  book: linalg
+  file: textbook/linalg/ch19/lab/lab19_6.js
+  title: 实验 19.6 减速器出厂检测的多元控制图
+  title_en: Lab 19.6 Multivariate control charts for gearbox final inspection
+  guide: true
+  threed: false
+- id: linalg/20_3
+  book: linalg
+  file: textbook/linalg/ch20/lab/lab20_3.js
+  title: 实验 20.3 两个路标定位：交会角与条件数
+  title_en: 'Lab 20.3 Two-landmark positioning: intersection angle and condition number'
+  guide: true
+  threed: false
+- id: linalg/20_4
+  book: linalg
+  file: textbook/linalg/ch20/lab/lab20_4.js
+  title: 实验 20.4 控制器里的时钟
+  title_en: Lab 20.4 The clock inside a controller
+  guide: true
+  threed: false
+- id: linalg/21_3
+  book: linalg
+  file: textbook/linalg/ch21/lab/lab21_3.js
+  title: 实验 21.3 格什戈林圆盘与特征值
+  title_en: Lab 21.3 Gershgorin discs and eigenvalues
+  guide: true
+  threed: false
+- id: linalg/21_7
+  book: linalg
+  file: textbook/linalg/ch21/lab/lab21_7.js
+  title: 实验 21.7 最小二乘的梯度与梯度下降
+  title_en: Lab 21.7 The least-squares gradient and gradient descent
+  guide: true
+  threed: false
+- id: linalg/22_1
+  book: linalg
+  file: textbook/linalg/ch22/lab/lab22_1.js
+  title: 实验 22.1 选主元与增长因子
+  title_en: Lab 22.1 Pivoting and the growth factor
+  guide: true
+  threed: false
+- id: linalg/22_3
+  book: linalg
+  file: textbook/linalg/ch22/lab/lab22_3.js
+  title: 实验 22.3 稀疏矩阵的排序与填充
+  title_en: Lab 22.3 Orderings and fill-in of sparse matrices
+  guide: true
+  threed: false
+- id: linalg/23_3
+  book: linalg
+  file: textbook/linalg/ch23/lab/lab23_3.js
+  title: 实验 23.3 正则化：由位置求速度
+  title_en: 'Lab 23.3 Regularization: velocity from position'
+  guide: true
+  threed: false
+- id: linalg/23_6
+  book: linalg
+  file: textbook/linalg/ch23/lab/lab23_6.js
+  title: 实验 23.6 UR5e 的 DH 参数标定
+  title_en: Lab 23.6 DH-parameter calibration of a UR5e
+  guide: true
+  threed: false
+- id: mechdesign/1_5
+  book: mechdesign
+  file: textbook/mechdesign/ch01/lab/lab1_5.js
+  title: 实验 1.5 安全系数与可靠度
+  title_en: Lab 1.5 Safety factor and reliability
+  guide: true
+  threed: false
+- id: mechdesign/2_6
+  book: mechdesign
+  file: textbook/mechdesign/ch02/lab/lab2_6.js
+  title: 实验 2.6 产品族选型
+  title_en: Lab 2.6 Choosing from a product family
+  guide: true
+  threed: false
+- id: mechdesign/3_8
+  book: mechdesign
+  file: textbook/mechdesign/ch03/lab/lab3_8.js
+  title: 实验 3.8 参数化轴承座
+  title_en: Lab 3.8 A parametric pillow block
+  guide: true
+  threed: false
+- id: mechdesign/4_8
+  book: mechdesign
+  file: textbook/mechdesign/ch04/lab/lab4_8.js
+  title: 实验 4.8 轴向尺寸链的蒙特卡洛分析
+  title_en: Lab 4.8 Monte Carlo analysis of an axial dimension chain
+  guide: true
+  threed: false
+- id: mechdesign/5_7
+  book: mechdesign
+  file: textbook/mechdesign/ch05/lab/lab5_7.js
+  title: 实验 5.7 机械臂小臂的轻量化选材
+  title_en: Lab 5.7 Lightweight material selection for a robot forearm
+  guide: true
+  threed: false
+- id: mechdesign/6_8
+  book: mechdesign
+  file: textbook/mechdesign/ch06/lab/lab6_8.js
+  title: 实验 6.8 同一个支架的三种做法：成本与工期
+  title_en: 'Lab 6.8 One bracket, three processes: cost and lead time'
+  guide: true
+  threed: false
+- id: mechdesign/7_4
+  book: mechdesign
+  file: textbook/mechdesign/ch07/lab/lab7_4.js
+  title: 实验 7.4 读转矩记录：载荷的大小、冲击与循环
+  title_en: 'Lab 7.4 Reading a torque record: magnitude, impact and cycles'
+  guide: true
+  threed: false
+- id: mechdesign/8_9
+  book: mechdesign
+  file: textbook/mechdesign/ch08/lab/lab8_9.js
+  title: 实验 8.9 两个曲面接触的赫兹应力
+  title_en: Lab 8.9 Hertz stresses between two curved surfaces
+  guide: true
+  threed: false
+- id: mechdesign/9_4
+  book: mechdesign
+  file: textbook/mechdesign/ch09/lab/lab9_4.js
+  title: 实验 9.4 机械臂末端在负载下的下垂
+  title_en: Lab 9.4 Tip sag of a robot arm under load
+  guide: true
+  threed: false
+- id: mechdesign/10_2
+  book: mechdesign
+  file: textbook/mechdesign/ch10/lab/lab10_2.js
+  title: 实验 10.2 同一个点按三种强度理论校核
+  title_en: Lab 10.2 One point, three strength theories
+  guide: true
+  threed: false
+- id: mechdesign/11_6
+  book: mechdesign
+  file: textbook/mechdesign/ch11/lab/lab11_6.js
+  title: 实验 11.6 载荷谱、平均应力修正与迈因纳累积
+  title_en: Lab 11.6 Load spectrum, mean-stress correction and Miner's rule
+  guide: true
+  threed: false
+- id: mechdesign/33_2
+  book: mechdesign
+  file: textbook/mechdesign/ch33/lab/lab33_2.js
+  title: 实验 33.2 轴的结构设计核对
+  title_en: Lab 33.2 Checking a shaft layout
+  guide: true
+  threed: false
+- id: mechdesign/33_5
+  book: mechdesign
+  file: textbook/mechdesign/ch33/lab/lab33_5.js
+  title: 实验 33.5 轴的疲劳安全系数
+  title_en: Lab 33.5 Fatigue safety factor of a shaft
+  guide: true
+  threed: false
+- id: mechdesign/33_7
+  book: mechdesign
+  file: textbook/mechdesign/ch33/lab/lab33_7.js
+  title: 实验 33.7 临界转速
+  title_en: Lab 33.7 Critical speed
+  guide: true
+  threed: false
+- id: mfgtech/50_2
+  book: mfgtech
+  file: textbook/mfgtech/ch50/lab/lab50_2.js
+  title: 实验 50.2 SH-301 从毛坯到成品
+  title_en: Lab 50.2 SH-301 from blank to finished part
+  guide: true
+  threed: true
+- id: mfgtech/50_5
+  book: mfgtech
+  file: textbook/mfgtech/ch50/lab/lab50_5.js
+  title: 实验 50.5 工序卡上的数：切削用量与工时
+  title_en: 'Lab 50.5 The numbers on an operation sheet: cutting data and time'
+  guide: true
+  threed: false
+- id: mfgtech/50_7
+  book: mfgtech
+  file: textbook/mfgtech/ch50/lab/lab50_7.js
+  title: 实验 50.7 按作业指导书装夹 SH-301
+  title_en: Lab 50.7 Loading SH-301 by the work instruction
+  guide: true
+  threed: true
+- id: mfgtech/51_3
+  book: mfgtech
+  file: textbook/mfgtech/ch51/lab/lab51_3.js
+  title: 实验 51.3 六点定位
+  title_en: Lab 51.3 The six-point principle
+  guide: true
+  threed: true
+- id: mfgtech/51_5
+  book: mfgtech
+  file: textbook/mfgtech/ch51/lab/lab51_5.js
+  title: 实验 51.5 常用定位元件
+  title_en: Lab 51.5 Common locating elements
+  guide: true
+  threed: true
+- id: mfgtech/51_7
+  book: mfgtech
+  file: textbook/mfgtech/ch51/lab/lab51_7.js
+  title: 实验 51.7 定位误差
+  title_en: Lab 51.7 Locating error
+  guide: true
+  threed: false
+- id: mfgtech/52_1
+  book: mfgtech
+  file: textbook/mfgtech/ch52/lab/lab52_1.js
+  title: 实验 52.1 JJ-301-50 的拆装与剖切
+  title_en: Lab 52.1 Taking JJ-301-50 apart
+  guide: true
+  threed: true
+- id: mfgtech/52_3
+  book: mfgtech
+  file: textbook/mfgtech/ch52/lab/lab52_3.js
+  title: 实验 52.3 夹紧力与切削力的平衡
+  title_en: Lab 52.3 Clamping force against cutting force
+  guide: true
+  threed: false
+- id: mfgtech/52_6
+  book: mfgtech
+  file: textbook/mfgtech/ch52/lab/lab52_6.js
+  title: 实验 52.6 回转式钻模的分度
+  title_en: Lab 52.6 Indexing on a rotary drill jig
+  guide: true
+  threed: true
+- id: mfgtech/52_9
+  book: mfgtech
+  file: textbook/mfgtech/ch52/lab/lab52_9.js
+  title: 实验 52.9 V 形块的刚度
+  title_en: Lab 52.9 Stiffness of a V-block
+  guide: true
+  threed: false
+- id: mfgtech/53_1
+  book: mfgtech
+  file: textbook/mfgtech/ch53/lab/lab53_1.js
+  title: 实验 53.1 键槽深度尺寸链
+  title_en: Lab 53.1 The keyway-depth chain
+  guide: true
+  threed: true
+- id: mfgtech/53_2
+  book: mfgtech
+  file: textbook/mfgtech/ch53/lab/lab53_2.js
+  title: 实验 53.2 齿轮位长度的极值法
+  title_en: Lab 53.2 Worst-case analysis of the gear-seat length
+  guide: true
+  threed: true
+- id: mfgtech/53_3
+  book: mfgtech
+  file: textbook/mfgtech/ch53/lab/lab53_3.js
+  title: 实验 53.3 尺寸链求解器
+  title_en: Lab 53.3 Dimension-chain solver
+  guide: true
+  threed: false
+- id: mfgtech/53_7
+  book: mfgtech
+  file: textbook/mfgtech/ch53/lab/lab53_7.js
+  title: 实验 53.7 工艺尺寸跟踪图
+  title_en: Lab 53.7 Tolerance chart
+  guide: true
+  threed: false
+- id: mfgtech/54_3
+  book: mfgtech
+  file: textbook/mfgtech/ch54/lab/lab54_3.js
+  title: 实验 54.3 机床几何误差与工件形状
+  title_en: Lab 54.3 Machine geometric errors and the shape of the work
+  guide: true
+  threed: true
+- id: mfgtech/54_4
+  book: mfgtech
+  file: textbook/mfgtech/ch54/lab/lab54_4.js
+  title: 实验 54.4 受力变形与误差复映
+  title_en: Lab 54.4 Deflection and error reflection
+  guide: true
+  threed: false
+- id: mfgtech/54_7
+  book: mfgtech
+  file: textbook/mfgtech/ch54/lab/lab54_7.js
+  title: 实验 54.7 均值–极差图与判异
+  title_en: Lab 54.7 X̄–R charts and the run rules
+  guide: true
+  threed: false
+- id: mfgtech/54_8
+  book: mfgtech
+  file: textbook/mfgtech/ch54/lab/lab54_8.js
+  title: 实验 54.8 误差诊断
+  title_en: Lab 54.8 Diagnosing machining errors
+  guide: true
+  threed: true
+- id: mfgtech/55_2
+  book: mfgtech
+  file: textbook/mfgtech/ch55/lab/lab55_2.js
+  title: 实验 55.2 表面形貌与粗糙度
+  title_en: Lab 55.2 Surface topography and roughness
+  guide: true
+  threed: true
+- id: mfgtech/55_5
+  book: mfgtech
+  file: textbook/mfgtech/ch55/lab/lab55_5.js
+  title: 实验 55.5 磨削温度与烧伤边界
+  title_en: Lab 55.5 Grinding temperature and the burn boundary
+  guide: true
+  threed: false
+- id: mfgtech/55_6
+  book: mfgtech
+  file: textbook/mfgtech/ch55/lab/lab55_6.js
+  title: 实验 55.6 表面状态与疲劳寿命
+  title_en: Lab 55.6 Surface condition and fatigue life
+  guide: true
+  threed: false
+- id: mfgtech/56_10
+  book: mfgtech
+  file: textbook/mfgtech/ch56/lab/lab56_10.js
+  title: 实验 56.10 路线方案比较
+  title_en: Lab 56.10 Comparing process routes
+  guide: true
+  threed: false
+- id: mfgtech/56_4
+  book: mfgtech
+  file: textbook/mfgtech/ch56/lab/lab56_4.js
+  title: 实验 56.4 选精基准
+  title_en: Lab 56.4 Choosing the finishing datums
+  guide: true
+  threed: true
+- id: mfgtech/56_6
+  book: mfgtech
+  file: textbook/mfgtech/ch56/lab/lab56_6.js
+  title: 实验 56.6 加工方案链
+  title_en: Lab 56.6 Process chains
+  guide: true
+  threed: false
+- id: mfgtech/57_2
+  book: mfgtech
+  file: textbook/mfgtech/ch57/lab/lab57_2.js
+  title: 实验 57.2 工序尺寸与余量
+  title_en: Lab 57.2 Operation sizes and stock
+  guide: true
+  threed: false
+- id: mfgtech/57_5
+  book: mfgtech
+  file: textbook/mfgtech/ch57/lab/lab57_5.js
+  title: 实验 57.5 切削用量的选择与校核
+  title_en: Lab 57.5 Choosing and checking cutting data
+  guide: true
+  threed: false
+- id: mfgtech/57_7
+  book: mfgtech
+  file: textbook/mfgtech/ch57/lab/lab57_7.js
+  title: 实验 57.7 工艺方案的技术经济分析
+  title_en: Lab 57.7 Technical-economic comparison of process routes
+  guide: true
+  threed: false
+- id: physics/1_5
+  book: physics
+  file: textbook/physics/ch01/lab/lab1_5.js
+  title: 实验 1.5 游标卡尺与螺旋测微器
+  title_en: Lab 1.5 Vernier caliper and micrometer
+  guide: true
+  threed: false
+- id: physics/1_6
+  book: physics
+  file: textbook/physics/ch01/lab/lab1_6.js
+  title: 实验 1.6 单摆测重力加速度
+  title_en: Lab 1.6 Measuring g with a pendulum
+  guide: true
+  threed: false
+- id: physics/2_2
+  book: physics
+  file: textbook/physics/ch02/lab/lab2_2.js
+  title: 实验 2.2 矢量的合成：两连杆机械臂
+  title_en: 'Lab 2.2 Adding vectors: a two-link arm'
+  guide: true
+  threed: false
+- id: physics/2_3
+  book: physics
+  file: textbook/physics/ch02/lab/lab2_3.js
+  title: 实验 2.3 力的合成与分解：测量
+  title_en: 'Lab 2.3 Adding and resolving forces: measurements'
+  guide: true
+  threed: false
+- id: physics/2_5
+  book: physics
+  file: textbook/physics/ch02/lab/lab2_5.js
+  title: 实验 2.5 叉积与力矩
+  title_en: Lab 2.5 The cross product and torque
+  guide: true
+  threed: false
+- id: physics/3_1
+  book: physics
+  file: textbook/physics/ch03/lab/lab3_1.js
+  title: 实验 3.1 数值求导与数值积分
+  title_en: Lab 3.1 Numerical differentiation and integration
+  guide: true
+  threed: false
+- id: physics/3_5
+  book: physics
+  file: textbook/physics/ch03/lab/lab3_5.js
+  title: 实验 3.5 时间常数与欧拉法
+  title_en: Lab 3.5 Time constants and Euler's method
+  guide: true
+  threed: false
+- id: physics/3_7
+  book: physics
+  file: textbook/physics/ch03/lab/lab3_7.js
+  title: 实验 3.7 梯度与势场导航
+  title_en: Lab 3.7 Gradients and potential-field navigation
+  guide: true
+  threed: false
+- id: physics/4_2
+  book: physics
+  file: textbook/physics/ch04/lab/lab4_2.js
+  title: 实验 4.2 运动图像
+  title_en: Lab 4.2 Motion graphs
+  guide: true
+  threed: false
+- id: physics/4_5
+  book: physics
+  file: textbook/physics/ch04/lab/lab4_5.js
+  title: 实验 4.5 频闪照片测重力加速度
+  title_en: Lab 4.5 Measuring g with strobe photos
+  guide: true
+  threed: false
+- id: physics/4_7
+  book: physics
+  file: textbook/physics/ch04/lab/lab4_7.js
+  title: 实验 4.7 运动规划
+  title_en: Lab 4.7 Motion planning
+  guide: true
+  threed: false
+- id: physics/5_2
+  book: physics
+  file: textbook/physics/ch05/lab/lab5_2.js
+  title: 实验 5.2 抛掷进箱
+  title_en: Lab 5.2 Throwing into a bin
+  guide: true
+  threed: false
+- id: physics/5_6
+  book: physics
+  file: textbook/physics/ch05/lab/lab5_6.js
+  title: 实验 5.6 相对运动
+  title_en: Lab 5.6 Relative motion
+  guide: true
+  threed: false
+- id: physics/6_2
+  book: physics
+  file: textbook/physics/ch06/lab/lab6_2.js
+  title: 实验 6.2 惯性与急停
+  title_en: Lab 6.2 Inertia and emergency stops
+  guide: true
+  threed: false
+- id: physics/6_3
+  book: physics
+  file: textbook/physics/ch06/lab/lab6_3.js
+  title: 实验 6.3 测量牛顿第二定律
+  title_en: Lab 6.3 Measuring Newton's second law
+  guide: true
+  threed: false
+- id: physics/6_5
+  book: physics
+  file: textbook/physics/ch06/lab/lab6_5.js
+  title: 实验 6.5 弹簧与力传感器
+  title_en: Lab 6.5 Springs and force sensors
+  guide: true
+  threed: false
+- id: physics/6_6
+  book: physics
+  file: textbook/physics/ch06/lab/lab6_6.js
+  title: 实验 6.6 连接体与隔离法
+  title_en: Lab 6.6 Connected bodies and the isolation method
+  guide: true
+  threed: false
+- id: physics/7_1
+  book: physics
+  file: textbook/physics/ch07/lab/lab7_1.js
+  title: 实验 7.1 斜面测摩擦因数
+  title_en: Lab 7.1 Measuring friction coefficients on an incline
+  guide: true
+  threed: false
+- id: physics/7_3
+  book: physics
+  file: textbook/physics/ch07/lab/lab7_3.js
+  title: 实验 7.3 夹爪夹零件
+  title_en: Lab 7.3 A gripper holding a part
+  guide: true
+  threed: false
+- id: physics/7_4
+  book: physics
+  file: textbook/physics/ch07/lab/lab7_4.js
+  title: 实验 7.4 车厢里和转台上
+  title_en: Lab 7.4 Inside a vehicle and on a turntable
+  guide: true
+  threed: false
+- id: physics/8_4
+  book: physics
+  file: textbook/physics/ch08/lab/lab8_4.js
+  title: 实验 8.4 积分器与实测
+  title_en: Lab 8.4 Integrators against measurements
+  guide: true
+  threed: false
+- id: physics/8_6
+  book: physics
+  file: textbook/physics/ch08/lab/lab8_6.js
+  title: 实验 8.6 物理引擎的步长
+  title_en: Lab 8.6 Time steps in a physics engine
+  guide: true
+  threed: false
+- id: physics/9_3
+  book: physics
+  file: textbook/physics/ch09/lab/lab9_3.js
+  title: 实验 9.3 弹簧的功与动能定理
+  title_en: Lab 9.3 Work done by a spring and the work–energy theorem
+  guide: true
+  threed: false
+- id: physics/9_5
+  book: physics
+  file: textbook/physics/ch09/lab/lab9_5.js
+  title: 实验 9.5 关节的功与功率，选电机
+  title_en: Lab 9.5 Work and power at a joint; choosing a motor
+  guide: true
+  threed: false
+- id: physics/10_4
+  book: physics
+  file: textbook/physics/ch10/lab/lab10_4.js
+  title: 实验 10.4 能量守恒：无动力输送线与过山车
+  title_en: 'Lab 10.4 Energy conservation: a gravity conveyor and a roller coaster'
+  guide: true
+  threed: false
+- id: physics/10_6
+  book: physics
+  file: textbook/physics/ch10/lab/lab10_6.js
+  title: 实验 10.6 下降负载时回收的能量
+  title_en: Lab 10.6 Recovering energy when a load comes down
+  guide: true
+  threed: false
+- id: physics/11_1
+  book: physics
+  file: textbook/physics/ch11/lab/lab11_1.js
+  title: 实验 11.1 四足机器人跳下台阶：落地冲击与腿部缓冲
+  title_en: 'Lab 11.1 A quadruped jumping down a step: landing impact and leg cushioning'
+  guide: true
+  threed: false
+- id: physics/11_3
+  book: physics
+  file: textbook/physics/ch11/lab/lab11_3.js
+  title: 实验 11.3 气垫导轨上的碰撞
+  title_en: Lab 11.3 Collisions on an air track
+  guide: true
+  threed: false
+- id: physics/12_5
+  book: physics
+  file: textbook/physics/ch12/lab/lab12_5.js
+  title: 实验 12.5 测转动惯量
+  title_en: Lab 12.5 Measuring a moment of inertia
+  guide: true
+  threed: false
+- id: physics/12_7
+  book: physics
+  file: textbook/physics/ch12/lab/lab12_7.js
+  title: 实验 12.7 斜面上的滚动
+  title_en: Lab 12.7 Rolling down an incline
+  guide: true
+  threed: false
+- id: physics/13_2
+  book: physics
+  file: textbook/physics/ch13/lab/lab13_2.js
+  title: 实验 13.2 四旋翼偏航靠什么
+  title_en: Lab 13.2 How a quadrotor yaws
+  guide: true
+  threed: false
+- id: physics/13_3
+  book: physics
+  file: textbook/physics/ch13/lab/lab13_3.js
+  title: 实验 13.3 猫和机器人怎样在空中翻身
+  title_en: Lab 13.3 How cats and robots turn over in mid-air
+  guide: true
+  threed: false
+- id: physics/14_3
+  book: physics
+  file: textbook/physics/ch14/lab/lab14_3.js
+  title: 实验 14.3 机械臂伸出持重：关节静力矩与倾覆条件
+  title_en: 'Lab 14.3 An arm holding a load: joint torques and tipping'
+  guide: true
+  threed: false
+- id: physics/14_5
+  book: physics
+  file: textbook/physics/ch14/lab/lab14_5.js
+  title: 实验 14.5 虚拟拉伸试验机：测钢和铝的弹性模量
+  title_en: 'Lab 14.5 Virtual tensile tester: Young''s modulus of steel and aluminium'
+  guide: true
+  threed: false
+- id: physics/15_1
+  book: physics
+  file: textbook/physics/ch15/lab/lab15_1.js
+  title: 实验 15.1 卡文迪什扭秤测引力常量
+  title_en: Lab 15.1 Measuring G with Cavendish's torsion balance
+  guide: true
+  threed: false
+- id: physics/15_5
+  book: physics
+  file: textbook/physics/ch15/lab/lab15_5.js
+  title: 实验 15.5 把卫星送入轨道
+  title_en: Lab 15.5 Putting a satellite into orbit
+  guide: true
+  threed: false
+- id: physics/16_1
+  book: physics
+  file: textbook/physics/ch16/lab/lab16_1.js
+  title: 实验 16.1 液压举升与气动夹爪的力
+  title_en: Lab 16.1 Hydraulic lifting and pneumatic gripper force
+  guide: true
+  threed: false
+- id: physics/16_2
+  book: physics
+  file: textbook/physics/ch16/lab/lab16_2.js
+  title: 实验 16.2 真空吸盘能吸住多重的零件
+  title_en: Lab 16.2 How heavy a part can a suction cup hold?
+  guide: true
+  threed: false
+- id: physics/17_3
+  book: physics
+  file: textbook/physics/ch17/lab/lab17_3.js
+  title: 实验 17.3 行车防摆与转动圆环上的珠子
+  title_en: Lab 17.3 Anti-sway crane moves and a bead on a spinning hoop
+  guide: true
+  threed: false
+- id: physics/17_5
+  book: physics
+  file: textbook/physics/ch17/lab/lab17_5.js
+  title: 实验 17.5 双摆的混沌
+  title_en: Lab 17.5 Chaos in the double pendulum
+  guide: true
+  threed: false
+- id: physics/34_1
+  book: physics
+  file: textbook/physics/ch34/lab/lab34_1.js
+  title: 实验 34.1 磁铁与线圈：法拉第电磁感应定律
+  title_en: 'Lab 34.1 Magnet and coil: Faraday''s law'
+  guide: true
+  threed: false
+- id: physics/34_3
+  book: physics
+  file: textbook/physics/ch34/lab/lab34_3.js
+  title: 实验 34.3 导轨上的导体棒：动生电动势
+  title_en: 'Lab 34.3 A rod on rails: motional emf'
+  guide: true
+  threed: false
+- id: physics/34_6
+  book: physics
+  file: textbook/physics/ch34/lab/lab34_6.js
+  title: 实验 34.6 直流电机与反电动势
+  title_en: Lab 34.6 DC motor and back emf
+  guide: true
+  threed: false
+- id: physics/34_7
+  book: physics
+  file: textbook/physics/ch34/lab/lab34_7.js
+  title: 实验 34.7 AGV 无线充电
+  title_en: Lab 34.7 Wireless charging of an AGV
+  guide: true
+  threed: false
+- id: physics/44_3
+  book: physics
+  file: textbook/physics/ch44/lab/lab44_3.js
+  title: 实验 44.3 薛定谔方程求解台
+  title_en: Lab 44.3 A Schrödinger-equation bench
+  guide: true
+  threed: false
+- id: physics/44_5
+  book: physics
+  file: textbook/physics/ch44/lab/lab44_5.js
+  title: 实验 44.5 波包穿越势垒
+  title_en: Lab 44.5 A wave packet meets a barrier
+  guide: true
+  threed: false
+- id: physics/44_7
+  book: physics
+  file: textbook/physics/ch44/lab/lab44_7.js
+  title: 实验 44.7 扫描隧道显微镜
+  title_en: Lab 44.7 The scanning tunnelling microscope
+  guide: true
+  threed: false
+- id: plc/1_7
+  book: plc
+  file: textbook/plc/ch01/lab/lab1_7.js
+  title: 实验 1.7 第一次在实验台上写程序
+  title_en: Lab 1.7 Your first program on the bench
+  guide: true
+  threed: false
+- id: plc/2_3
+  book: plc
+  file: textbook/plc/ch02/lab/lab2_3.js
+  title: 实验 2.3 继电器电路仿真：电动机正反转
+  title_en: 'Lab 2.3 Relay circuit simulation: a reversing motor'
+  guide: true
+  threed: false
+- id: plc/3_3
+  book: plc
+  file: textbook/plc/ch03/lab/lab3_3.js
+  title: 实验 3.3 PLC 输入输出的接线
+  title_en: Lab 3.3 Wiring PLC inputs and outputs
+  guide: true
+  threed: false
+- id: plc/4_3
+  book: plc
+  file: textbook/plc/ch04/lab/lab4_3.js
+  title: 实验 4.3 扫描周期可视化：找出漏计的临界点
+  title_en: 'Lab 4.3 Seeing the scan: where counting starts to miss'
+  guide: true
+  threed: false
+- id: plc/15_3
+  book: plc
+  file: textbook/plc/ch15/lab/lab15_3.js
+  title: 实验 15.3 压装工位的顺序控制
+  title_en: Lab 15.3 Sequential control of the press-fit station
+  guide: true
+  threed: false
+- id: plc/15_6
+  book: plc
+  file: textbook/plc/ch15/lab/lab15_6.js
+  title: 实验 15.6 三层电梯
+  title_en: Lab 15.6 A three-storey lift
+  guide: true
+  threed: false
+- id: robotics/1_3
+  book: robotics
+  file: textbook/robotics/ch01/lab/lab1_3.js
+  title: 实验 1.3 机器人家族三维展示
+  title_en: Lab 1.3 The robot family in 3D
+  guide: true
+  threed: true
+- id: robotics/1_5
+  book: robotics
+  file: textbook/robotics/ch01/lab/lab1_5.js
+  title: 实验 1.5 数字工厂车间三维
+  title_en: Lab 1.5 The digital factory workshop in 3D
+  guide: true
+  threed: true
+- id: robotics/1_6
+  book: robotics
+  file: textbook/robotics/ch01/lab/lab1_6.js
+  title: 实验 1.6 驱动五台机器人的关节，认识自由度
+  title_en: 'Lab 1.6 Drive the joints of the five robots: degrees of freedom'
+  guide: true
+  threed: true
+- id: robotics/2_1
+  book: robotics
+  file: textbook/robotics/ch02/lab/lab2_1.js
+  title: 实验 2.1 雅可比矩阵：列的线性组合
+  title_en: 'Lab 2.1 The Jacobian: a combination of columns'
+  guide: true
+  threed: false
+- id: robotics/2_2
+  book: robotics
+  file: textbook/robotics/ch02/lab/lab2_2.js
+  title: 实验 2.2 相似变换：换坐标系，矩阵变而迹与行列式不变
+  title_en: 'Lab 2.2 Similarity: a new frame changes the matrix, not its trace and determinant'
+  guide: true
+  threed: false
+- id: robotics/2_3
+  book: robotics
+  file: textbook/robotics/ch02/lab/lab2_3.js
+  title: 实验 2.3 找出特征方向
+  title_en: Lab 2.3 Finding the eigen-directions
+  guide: true
+  threed: false
+- id: robotics/2_4
+  book: robotics
+  file: textbook/robotics/ch02/lab/lab2_4.js
+  title: 实验 2.4 奇异值分解：单位圆变成椭圆
+  title_en: 'Lab 2.4 The SVD: the unit circle becomes an ellipse'
+  guide: true
+  threed: false
+- id: robotics/2_5
+  book: robotics
+  file: textbook/robotics/ch02/lab/lab2_5.js
+  title: 实验 2.5 最小二乘：TCP 标定与直线拟合
+  title_en: 'Lab 2.5 Least squares: TCP calibration and line fitting'
+  guide: true
+  threed: false
+- id: robotics/2_6
+  book: robotics
+  file: textbook/robotics/ch02/lab/lab2_6.js
+  title: 实验 2.6 自运动与零空间
+  title_en: Lab 2.6 Self-motion and the null space
+  guide: true
+  threed: false
+- id: robotics/2_7
+  book: robotics
+  file: textbook/robotics/ch02/lab/lab2_7.js
+  title: 实验 2.7 格拉姆-施密特正交化
+  title_en: Lab 2.7 Gram–Schmidt orthonormalisation
+  guide: true
+  threed: false
+- id: robotics/3_1
+  book: robotics
+  file: textbook/robotics/ch03/lab/lab3_1.js
+  title: 实验 3.1 同一支箭头，两套坐标系
+  title_en: Lab 3.1 One arrow, two frames
+  guide: true
+  threed: false
+- id: robotics/3_2
+  book: robotics
+  file: textbook/robotics/ch03/lab/lab3_2.js
+  title: 实验 3.2 点积、叉积与力矩
+  title_en: Lab 3.2 Dot product, cross product and moment
+  guide: true
+  threed: false
+- id: robotics/3_3
+  book: robotics
+  file: textbook/robotics/ch03/lab/lab3_3.js
+  title: 实验 3.3 方向余弦矩阵与分量变换
+  title_en: Lab 3.3 Direction cosine matrix and change of components
+  guide: true
+  threed: false
+- id: robotics/3_4
+  book: robotics
+  file: textbook/robotics/ch03/lab/lab3_4.js
+  title: 实验 3.4 转动坐标系：矢量分量与张量分量
+  title_en: 'Lab 3.4 Turning the frame: vector and tensor components'
+  guide: true
+  threed: false
+- id: robotics/3_5
+  book: robotics
+  file: textbook/robotics/ch03/lab/lab3_5.js
+  title: 实验 3.5 指标与求和
+  title_en: Lab 3.5 Indices and summation
+  guide: true
+  threed: false
+- id: robotics/3_6
+  book: robotics
+  file: textbook/robotics/ch03/lab/lab3_6.js
+  title: 实验 3.6 角速度与 v = ω × r
+  title_en: Lab 3.6 Angular velocity and v = ω × r
+  guide: true
+  threed: true
+- id: robotics/4_1
+  book: robotics
+  file: textbook/robotics/ch04/lab/lab4_1.js
+  title: 实验 4.1 转动零件与转动坐标系
+  title_en: Lab 4.1 Rotating the part vs rotating the frame
+  guide: true
+  threed: false
+- id: robotics/4_2
+  book: robotics
+  file: textbook/robotics/ch04/lab/lab4_2.js
+  title: 实验 4.2 绕固定轴与绕自身轴
+  title_en: Lab 4.2 Fixed axes vs body axes
+  guide: true
+  threed: false
+- id: robotics/4_3
+  book: robotics
+  file: textbook/robotics/ch04/lab/lab4_3.js
+  title: 实验 4.3 找出看不见的转轴
+  title_en: Lab 4.3 Find the hidden axis
+  guide: true
+  threed: false
+- id: robotics/4_4
+  book: robotics
+  file: textbook/robotics/ch04/lab/lab4_4.js
+  title: 实验 4.4 轴角与旋转矩阵
+  title_en: Lab 4.4 Axis-angle and the rotation matrix
+  guide: true
+  threed: false
+- id: robotics/4_5
+  book: robotics
+  file: textbook/robotics/ch04/lab/lab4_5.js
+  title: 实验 4.5 万向节锁
+  title_en: Lab 4.5 Gimbal lock
+  guide: true
+  threed: false
+- id: robotics/4_6
+  book: robotics
+  file: textbook/robotics/ch04/lab/lab4_6.js
+  title: 实验 4.6 四元数与转动
+  title_en: Lab 4.6 Quaternions and rotation
+  guide: true
+  threed: false
+- id: robotics/4_7
+  book: robotics
+  file: textbook/robotics/ch04/lab/lab4_7.js
+  title: 实验 4.7 姿态插值
+  title_en: Lab 4.7 Orientation interpolation
+  guide: true
+  threed: false
+- id: robotics/4_8
+  book: robotics
+  file: textbook/robotics/ch04/lab/lab4_8.js
+  title: 实验 4.8 数值漂移与正交化
+  title_en: Lab 4.8 Numerical drift and re-orthonormalization
+  guide: true
+  threed: false
+- id: robotics/5_1
+  book: robotics
+  file: textbook/robotics/ch05/lab/lab5_1.js
+  title: 实验 5.1 同一点在两个坐标系中的坐标
+  title_en: Lab 5.1 One point in two frames
+  guide: true
+  threed: false
+- id: robotics/5_2
+  book: robotics
+  file: textbook/robotics/ch05/lab/lab5_2.js
+  title: 实验 5.2 搭一个齐次变换
+  title_en: Lab 5.2 Building a homogeneous transformation
+  guide: true
+  threed: false
+- id: robotics/5_3
+  book: robotics
+  file: textbook/robotics/ch05/lab/lab5_3.js
+  title: 实验 5.3 左乘与右乘
+  title_en: Lab 5.3 Premultiplication and postmultiplication
+  guide: true
+  threed: false
+- id: robotics/5_4
+  book: robotics
+  file: textbook/robotics/ch05/lab/lab5_4.js
+  title: 实验 5.4 搭建 UR5e 工作站的坐标系树
+  title_en: Lab 5.4 Building the frame tree of a UR5e workstation
+  guide: true
+  threed: true
+- id: robotics/5_5
+  book: robotics
+  file: textbook/robotics/ch05/lab/lab5_5.js
+  title: 实验 5.5 相机-机械臂-工件的坐标链
+  title_en: Lab 5.5 The camera–arm–workpiece chain of frames
+  guide: true
+  threed: true
+- id: robotics/6_1
+  book: robotics
+  file: textbook/robotics/ch06/lab/lab6_1.js
+  title: 实验 6.1 找出平面位移的极点
+  title_en: Lab 6.1 Finding the pole of a planar displacement
+  guide: true
+  threed: false
+- id: robotics/6_2
+  book: robotics
+  file: textbook/robotics/ch06/lab/lab6_2.js
+  title: 实验 6.2 陀螺仪积分：物体角速度要右乘
+  title_en: 'Lab 6.2 Integrating a gyroscope: body angular velocity postmultiplies'
+  guide: true
+  threed: false
+- id: robotics/6_3
+  book: robotics
+  file: textbook/robotics/ch06/lab/lab6_3.js
+  title: 实验 6.3 平面运动旋量与瞬心
+  title_en: Lab 6.3 Planar twists and the instantaneous centre
+  guide: true
+  threed: false
+- id: robotics/6_4
+  book: robotics
+  file: textbook/robotics/ch06/lab/lab6_4.js
+  title: 实验 6.4 给定旋量，看刚体运动轨迹
+  title_en: Lab 6.4 From a screw to a rigid-body path
+  guide: true
+  threed: true
+- id: robotics/6_5
+  book: robotics
+  file: textbook/robotics/ch06/lab/lab6_5.js
+  title: 实验 6.5 伴随变换：同一个运动，两种写法
+  title_en: 'Lab 6.5 The adjoint transformation: one motion, two descriptions'
+  guide: true
+  threed: false
+- id: robotics/6_6
+  book: robotics
+  file: textbook/robotics/ch06/lab/lab6_6.js
+  title: 实验 6.6 力旋量与关节力矩
+  title_en: Lab 6.6 Wrenches and joint torques
+  guide: true
+  threed: false
+- id: robotics/6_7
+  book: robotics
+  file: textbook/robotics/ch06/lab/lab6_7.js
+  title: 实验 6.7 李括号：交替运动得到侧移
+  title_en: 'Lab 6.7 The Lie bracket: sideways by alternating motions'
+  guide: true
+  threed: false
+- id: robotics/7_1
+  book: robotics
+  file: textbook/robotics/ch07/lab/lab7_1.js
+  title: 实验 7.1 状态与相平面
+  title_en: Lab 7.1 State and the phase plane
+  guide: true
+  threed: false
+- id: robotics/7_2
+  book: robotics
+  file: textbook/robotics/ch07/lab/lab7_2.js
+  title: 实验 7.2 积分方法与步长
+  title_en: Lab 7.2 Integration methods and step size
+  guide: true
+  threed: false
+- id: robotics/7_3
+  book: robotics
+  file: textbook/robotics/ch07/lab/lab7_3.js
+  title: 实验 7.3 牛顿法与逆运动学
+  title_en: Lab 7.3 Newton's method and inverse kinematics
+  guide: true
+  threed: false
+- id: robotics/7_4
+  book: robotics
+  file: textbook/robotics/ch07/lab/lab7_4.js
+  title: 实验 7.4 数值微分与刚性
+  title_en: Lab 7.4 Numerical differentiation and stiffness
+  guide: true
+  threed: false
+- id: robotics/8_1
+  book: robotics
+  file: textbook/robotics/ch08/lab/lab8_1.js
+  title: 实验 8.1 在等高线上下山
+  title_en: Lab 8.1 Walking downhill on the level curves
+  guide: true
+  threed: false
+- id: robotics/8_2
+  book: robotics
+  file: textbook/robotics/ch08/lab/lab8_2.js
+  title: 实验 8.2 被手拉住的机械臂
+  title_en: Lab 8.2 An arm held by a hand
+  guide: true
+  threed: false
+- id: robotics/8_3
+  book: robotics
+  file: textbook/robotics/ch08/lab/lab8_3.js
+  title: 实验 8.3 关节限位与限速
+  title_en: Lab 8.3 Joint limits and speed limits
+  guide: true
+  threed: false
+- id: robotics/8_4
+  book: robotics
+  file: textbook/robotics/ch08/lab/lab8_4.js
+  title: 实验 8.4 凸与非凸
+  title_en: Lab 8.4 Convex and non-convex
+  guide: true
+  threed: false
+- id: robotics/8_5
+  book: robotics
+  file: textbook/robotics/ch08/lab/lab8_5.js
+  title: 实验 8.5 用不同方法求同一个逆运动学问题
+  title_en: Lab 8.5 One inverse kinematics problem, several methods
+  guide: true
+  threed: true
+- id: robotics/9_1
+  book: robotics
+  file: textbook/robotics/ch09/lab/lab9_1.js
+  title: 实验 9.1 噪声读数的统计
+  title_en: Lab 9.1 Statistics of noisy readings
+  guide: true
+  threed: false
+- id: robotics/9_2
+  book: robotics
+  file: textbook/robotics/ch09/lab/lab9_2.js
+  title: 实验 9.2 不确定性椭圆
+  title_en: Lab 9.2 The uncertainty ellipse
+  guide: true
+  threed: false
+- id: robotics/9_3
+  book: robotics
+  file: textbook/robotics/ch09/lab/lab9_3.js
+  title: 实验 9.3 贝叶斯公式
+  title_en: Lab 9.3 Bayes' rule
+  guide: true
+  threed: false
+- id: robotics/9_4
+  book: robotics
+  file: textbook/robotics/ch09/lab/lab9_4.js
+  title: 实验 9.4 带噪声读数估计真实值
+  title_en: Lab 9.4 Estimating a true value from noisy readings
+  guide: true
+  threed: false
+- id: robotics/9_5
+  book: robotics
+  file: textbook/robotics/ch09/lab/lab9_5.js
+  title: 实验 9.5 一维卡尔曼滤波
+  title_en: Lab 9.5 A one-dimensional Kalman filter
+  guide: true
+  threed: false
+- id: robotics/10_1
+  book: robotics
+  file: textbook/robotics/ch10/lab/lab10_1.js
+  title: 实验 10.1 同一运动，两个参考系
+  title_en: Lab 10.1 One motion, two reference frames
+  guide: true
+  threed: false
+- id: robotics/10_2
+  book: robotics
+  file: textbook/robotics/ch10/lab/lab10_2.js
+  title: 实验 10.2 位置、速度、加速度与速度图
+  title_en: Lab 10.2 Position, velocity, acceleration and the hodograph
+  guide: true
+  threed: false
+- id: robotics/10_3
+  book: robotics
+  file: textbook/robotics/ch10/lab/lab10_3.js
+  title: 实验 10.3 径向分量与横向分量
+  title_en: Lab 10.3 Radial and transverse components
+  guide: true
+  threed: false
+- id: robotics/10_4
+  book: robotics
+  file: textbook/robotics/ch10/lab/lab10_4.js
+  title: 实验 10.4 云台相机跟踪 AGV
+  title_en: Lab 10.4 A gimbal camera tracking an AGV
+  guide: true
+  threed: true
+- id: robotics/10_5
+  book: robotics
+  file: textbook/robotics/ch10/lab/lab10_5.js
+  title: 实验 10.5 切向加速度、法向加速度与曲率
+  title_en: Lab 10.5 Tangential and normal acceleration, curvature
+  guide: true
+  threed: false
+- id: robotics/10_6
+  book: robotics
+  file: textbook/robotics/ch10/lab/lab10_6.js
+  title: 实验 10.6 转台上的 AGV
+  title_en: Lab 10.6 An AGV on a turntable
+  guide: true
+  threed: true
+- id: robotics/10_7
+  book: robotics
+  file: textbook/robotics/ch10/lab/lab10_7.js
+  title: 实验 10.7 六个数确定一个刚体
+  title_en: Lab 10.7 Six numbers fix a rigid body
+  guide: true
+  threed: false
+- id: robotics/11_1
+  book: robotics
+  file: textbook/robotics/ch11/lab/lab11_1.js
+  title: 实验 11.1 关节即旋量
+  title_en: Lab 11.1 Joints as screws
+  guide: true
+  threed: false
+- id: robotics/11_2
+  book: robotics
+  file: textbook/robotics/ch11/lab/lab11_2.js
+  title: 实验 11.2 数自由度
+  title_en: Lab 11.2 Counting degrees of freedom
+  guide: true
+  threed: false
+- id: robotics/11_3
+  book: robotics
+  file: textbook/robotics/ch11/lab/lab11_3.js
+  title: 实验 11.3 构型空间
+  title_en: Lab 11.3 Configuration space
+  guide: true
+  threed: false
+- id: robotics/11_4
+  book: robotics
+  file: textbook/robotics/ch11/lab/lab11_4.js
+  title: 实验 11.4 UR5e 与 SCARA 的工作空间
+  title_en: Lab 11.4 Workspaces of the UR5e and the SCARA
+  guide: true
+  threed: true
+- id: robotics/11_5
+  book: robotics
+  file: textbook/robotics/ch11/lab/lab11_5.js
+  title: 实验 11.5 闭链与约束
+  title_en: Lab 11.5 Closed chains and constraints
+  guide: true
+  threed: true
+- id: robotics/12_1
+  book: robotics
+  file: textbook/robotics/ch12/lab/lab12_1.js
+  title: 实验 12.1 UR5e 的关节轴
+  title_en: Lab 12.1 The joint axes of the UR5e
+  guide: true
+  threed: true
+- id: robotics/12_2
+  book: robotics
+  file: textbook/robotics/ch12/lab/lab12_2.js
+  title: 实验 12.2 指数积的空间形式与物体形式
+  title_en: Lab 12.2 Space form and body form of the PoE
+  guide: true
+  threed: false
+- id: robotics/12_3
+  book: robotics
+  file: textbook/robotics/ch12/lab/lab12_3.js
+  title: 实验 12.3 指数积公式与三维模型对照
+  title_en: Lab 12.3 The PoE formula against the 3D model
+  guide: true
+  threed: true
+- id: robotics/12_4
+  book: robotics
+  file: textbook/robotics/ch12/lab/lab12_4.js
+  title: 实验 12.4 两种读法与错误的次序
+  title_en: Lab 12.4 Two readings and the wrong order
+  guide: true
+  threed: false
+- id: robotics/13_1
+  book: robotics
+  file: textbook/robotics/ch13/lab/lab13_1.js
+  title: 实验 13.1 标准 DH 与改进 DH
+  title_en: Lab 13.1 Standard and modified DH
+  guide: true
+  threed: false
+- id: robotics/13_2
+  book: robotics
+  file: textbook/robotics/ch13/lab/lab13_2.js
+  title: 实验 13.2 逐个建立 UR5e 的连杆坐标系
+  title_en: Lab 13.2 Building the UR5e link frames one by one
+  guide: true
+  threed: true
+- id: robotics/13_4
+  book: robotics
+  file: textbook/robotics/ch13/lab/lab13_4.js
+  title: 实验 13.4 同一台机器人，两种方法
+  title_en: Lab 13.4 One robot, two methods
+  guide: true
+  threed: true
+- id: robotics/13_5
+  book: robotics
+  file: textbook/robotics/ch13/lab/lab13_5.js
+  title: 实验 13.5 接近平行的两根轴
+  title_en: Lab 13.5 Two nearly parallel axes
+  guide: true
+  threed: false
+- id: robotics/14_2
+  book: robotics
+  file: textbook/robotics/ch14/lab/lab14_2.js
+  title: 实验 14.2 平面两连杆、三连杆的逆解
+  title_en: Lab 14.2 Inverse kinematics of planar 2R and 3R arms
+  guide: true
+  threed: false
+- id: robotics/14_3
+  book: robotics
+  file: textbook/robotics/ch14/lab/lab14_3.js
+  title: 实验 14.3 帕登-卡汉子问题
+  title_en: Lab 14.3 The Paden–Kahan subproblems
+  guide: true
+  threed: true
+- id: robotics/14_4
+  book: robotics
+  file: textbook/robotics/ch14/lab/lab14_4.js
+  title: 实验 14.4 腕心与解耦
+  title_en: Lab 14.4 The wrist centre and decoupling
+  guide: true
+  threed: true
+- id: robotics/14_5
+  book: robotics
+  file: textbook/robotics/ch14/lab/lab14_5.js
+  title: 实验 14.5 UR5e 的八种构型
+  title_en: Lab 14.5 The eight configurations of the UR5e
+  guide: true
+  threed: true
+- id: robotics/14_6
+  book: robotics
+  file: textbook/robotics/ch14/lab/lab14_6.js
+  title: 实验 14.6 SCARA 与 Delta 的逆解
+  title_en: Lab 14.6 Inverse kinematics of the SCARA and the Delta
+  guide: true
+  threed: true
+- id: robotics/15_1
+  book: robotics
+  file: textbook/robotics/ch15/lab/lab15_1.js
+  title: 实验 15.1 UR5e 的数值逆解：李群上的牛顿-拉夫森迭代
+  title_en: 'Lab 15.1 Numerical IK of the UR5e: Newton-Raphson on a Lie group'
+  guide: true
+  threed: true
+- id: robotics/15_2
+  book: robotics
+  file: textbook/robotics/ch15/lab/lab15_2.js
+  title: 实验 15.2 雅可比转置法：用虚拟弹簧拉手臂
+  title_en: 'Lab 15.2 The Jacobian transpose method: pulling an arm with a virtual spring'
+  guide: true
+  threed: false
+- id: robotics/15_3
+  book: robotics
+  file: textbook/robotics/ch15/lab/lab15_3.js
+  title: 实验 15.3 在奇异点附近比较三种方法
+  title_en: Lab 15.3 Three methods near a singularity
+  guide: true
+  threed: false
+- id: robotics/15_4
+  book: robotics
+  file: textbook/robotics/ch15/lab/lab15_4.js
+  title: 实验 15.4 关节限位与多目标
+  title_en: Lab 15.4 Joint limits and several goals
+  guide: true
+  threed: false
+- id: robotics/15_5
+  book: robotics
+  file: textbook/robotics/ch15/lab/lab15_5.js
+  title: 实验 15.5 初值与吸引域
+  title_en: Lab 15.5 Starting points and basins of attraction
+  guide: true
+  threed: false
+- id: robotics/16_1
+  book: robotics
+  file: textbook/robotics/ch16/lab/lab16_1.js
+  title: 实验 16.1 示教器点动：空间雅可比与物体雅可比
+  title_en: 'Lab 16.1 Jogging from the teach pendant: space and body Jacobians'
+  guide: true
+  threed: true
+- id: robotics/16_2
+  book: robotics
+  file: textbook/robotics/ch16/lab/lab16_2.js
+  title: 实验 16.2 欧拉角、旋转矢量与几何雅可比
+  title_en: Lab 16.2 Euler angles, the rotation vector and the geometric Jacobian
+  guide: true
+  threed: true
+- id: robotics/16_3
+  book: robotics
+  file: textbook/robotics/ch16/lab/lab16_3.js
+  title: 实验 16.3 找出 UR5e 的三类奇异位形
+  title_en: Lab 16.3 Finding the three kinds of singularity of the UR5e
+  guide: true
+  threed: true
+- id: robotics/16_4
+  book: robotics
+  file: textbook/robotics/ch16/lab/lab16_4.js
+  title: 实验 16.4 可操作度椭球：托盘放在哪里
+  title_en: 'Lab 16.4 The manipulability ellipsoid: where to put the tray'
+  guide: true
+  threed: true
+- id: robotics/16_5
+  book: robotics
+  file: textbook/robotics/ch16/lab/lab16_5.js
+  title: 实验 16.5 静力学：τ = Jᵀ F
+  title_en: 'Lab 16.5 Statics: τ = Jᵀ F'
+  guide: true
+  threed: true
+- id: robotics/16_6
+  book: robotics
+  file: textbook/robotics/ch16/lab/lab16_6.js
+  title: 实验 16.6 灵巧性指标
+  title_en: Lab 16.6 Dexterity indices
+  guide: true
+  threed: false
+- id: robotics/17_1
+  book: robotics
+  file: textbook/robotics/ch17/lab/lab17_1.js
+  title: 实验 17.1 冗余度与自运动流形
+  title_en: Lab 17.1 Redundancy and the self-motion manifold
+  guide: true
+  threed: false
+- id: robotics/17_2
+  book: robotics
+  file: textbook/robotics/ch17/lab/lab17_2.js
+  title: 实验 17.2 零空间运动
+  title_en: Lab 17.2 Null-space motion
+  guide: true
+  threed: false
+- id: robotics/17_3
+  book: robotics
+  file: textbook/robotics/ch17/lab/lab17_3.js
+  title: 实验 17.3 保持末端不动，躲开障碍物
+  title_en: Lab 17.3 Keeping the tip still while avoiding an obstacle
+  guide: true
+  threed: false
+- id: robotics/17_4
+  book: robotics
+  file: textbook/robotics/ch17/lab/lab17_4.js
+  title: 实验 17.4 七轴 Panda 的协作搬运
+  title_en: Lab 17.4 Collaborative transfer with the seven-axis Panda
+  guide: true
+  threed: true
+- id: robotics/18_1
+  book: robotics
+  file: textbook/robotics/ch18/lab/lab18_1.js
+  title: 实验 18.1 串联与并联：工作空间与误差
+  title_en: 'Lab 18.1 Serial versus parallel: workspace and error'
+  guide: true
+  threed: false
+- id: robotics/18_2
+  book: robotics
+  file: textbook/robotics/ch18/lab/lab18_2.js
+  title: 实验 18.2 并联机构的奇异
+  title_en: Lab 18.2 Singularities of a parallel mechanism
+  guide: true
+  threed: false
+- id: robotics/18_3
+  book: robotics
+  file: textbook/robotics/ch18/lab/lab18_3.js
+  title: 实验 18.3 Stewart 平台的逆解与正解
+  title_en: Lab 18.3 Inverse and forward kinematics of the Stewart platform
+  guide: true
+  threed: false
+- id: robotics/18_4
+  book: robotics
+  file: textbook/robotics/ch18/lab/lab18_4.js
+  title: 实验 18.4 Delta 分拣的工作空间与速度
+  title_en: Lab 18.4 Workspace and speed of a Delta picker
+  guide: true
+  threed: true
+- id: robotics/19_1
+  book: robotics
+  file: textbook/robotics/ch19/lab/lab19_1.js
+  title: 实验 19.1 车轮布置与瞬心
+  title_en: Lab 19.1 Wheel layouts and the instantaneous centre
+  guide: true
+  threed: false
+- id: robotics/19_2
+  book: robotics
+  file: textbook/robotics/ch19/lab/lab19_2.js
+  title: 实验 19.2 差速 AGV 的轮速与路线
+  title_en: Lab 19.2 Wheel speeds and routes of a differential AGV
+  guide: true
+  threed: true
+- id: robotics/19_3
+  book: robotics
+  file: textbook/robotics/ch19/lab/lab19_3.js
+  title: 实验 19.3 全向底盘
+  title_en: Lab 19.3 Omnidirectional chassis
+  guide: true
+  threed: false
+- id: robotics/19_4
+  book: robotics
+  file: textbook/robotics/ch19/lab/lab19_4.js
+  title: 实验 19.4 阿克曼转向
+  title_en: Lab 19.4 Ackermann steering
+  guide: true
+  threed: false
+- id: robotics/19_5
+  book: robotics
+  file: textbook/robotics/ch19/lab/lab19_5.js
+  title: 实验 19.5 里程计误差累积
+  title_en: Lab 19.5 How odometry errors build up
+  guide: true
+  threed: true
+- id: robotics/20_1
+  book: robotics
+  file: textbook/robotics/ch20/lab/lab20_1.js
+  title: 实验 20.1 一条腿的逆运动学
+  title_en: Lab 20.1 Inverse kinematics of one leg
+  guide: true
+  threed: true
+- id: robotics/20_2
+  book: robotics
+  file: textbook/robotics/ch20/lab/lab20_2.js
+  title: 实验 20.2 脚不动，机身动
+  title_en: Lab 20.2 Feet planted, body moving
+  guide: true
+  threed: true
+- id: robotics/20_3
+  book: robotics
+  file: textbook/robotics/ch20/lab/lab20_3.js
+  title: 实验 20.3 步态参数与腿的运动
+  title_en: Lab 20.3 Gait parameters and leg motion
+  guide: true
+  threed: true
+- id: robotics/20_4
+  book: robotics
+  file: textbook/robotics/ch20/lab/lab20_4.js
+  title: 实验 20.4 调步态参数，看是否静态稳定
+  title_en: 'Lab 20.4 Tune the gait: is it statically stable?'
+  guide: true
+  threed: true
+- id: robotics/20_5
+  book: robotics
+  file: textbook/robotics/ch20/lab/lab20_5.js
+  title: 实验 20.5 Go2 转弯与仿人弯腰取物
+  title_en: Lab 20.5 Go2 turning and a humanoid reaching down
+  guide: true
+  threed: true
+- id: robotics/21_1
+  book: robotics
+  file: textbook/robotics/ch21/lab/lab21_1.js
+  title: 实验 21.1 四个旋翼的推力与机身受力
+  title_en: Lab 21.1 Rotor thrusts and the forces on the body
+  guide: true
+  threed: true
+- id: robotics/21_2
+  book: robotics
+  file: textbook/robotics/ch21/lab/lab21_2.js
+  title: 实验 21.2 加速度、倾角与偏航
+  title_en: Lab 21.2 Acceleration, tilt and yaw
+  guide: true
+  threed: true
+- id: robotics/21_3
+  book: robotics
+  file: textbook/robotics/ch21/lab/lab21_3.js
+  title: 实验 21.3 欠驱动的代价
+  title_en: Lab 21.3 The price of underactuation
+  guide: true
+  threed: true
+- id: robotics/21_4
+  book: robotics
+  file: textbook/robotics/ch21/lab/lab21_4.js
+  title: 实验 21.4 给定航点生成飞行轨迹
+  title_en: Lab 21.4 Flight trajectories through waypoints
+  guide: true
+  threed: true
+- id: robotics/22_1
+  book: robotics
+  file: textbook/robotics/ch22/lab/lab22_1.js
+  title: 实验 22.1 点到点运动的时间标度
+  title_en: Lab 22.1 Time scalings for point-to-point motion
+  guide: true
+  threed: false
+- id: robotics/22_2
+  book: robotics
+  file: textbook/robotics/ch22/lab/lab22_2.js
+  title: 实验 22.2 梯形与 S 形速度曲线
+  title_en: Lab 22.2 Trapezoidal and S-curve velocity profiles
+  guide: true
+  threed: false
+- id: robotics/22_3
+  book: robotics
+  file: textbook/robotics/ch22/lab/lab22_3.js
+  title: 实验 22.3 过路径点的轨迹
+  title_en: Lab 22.3 Trajectories through via points
+  guide: true
+  threed: false
+- id: robotics/22_4
+  book: robotics
+  file: textbook/robotics/ch22/lab/lab22_4.js
+  title: 实验 22.4 笛卡尔直线与圆弧
+  title_en: Lab 22.4 Cartesian lines and arcs
+  guide: true
+  threed: true
+- id: robotics/22_5
+  book: robotics
+  file: textbook/robotics/ch22/lab/lab22_5.js
+  title: 实验 22.5 位姿插值
+  title_en: Lab 22.5 Pose interpolation
+  guide: true
+  threed: true
+- id: robotics/22_6
+  book: robotics
+  file: textbook/robotics/ch22/lab/lab22_6.js
+  title: 实验 22.6 时间最优轨迹
+  title_en: Lab 22.6 Time-optimal trajectories
+  guide: true
+  threed: true
+- id: robotics/23_1
+  book: robotics
+  file: textbook/robotics/ch23/lab/lab23_1.js
+  title: 实验 23.1 动不平衡与静不平衡
+  title_en: Lab 23.1 Dynamic and static unbalance
+  guide: true
+  threed: false
+- id: robotics/23_2
+  book: robotics
+  file: textbook/robotics/ch23/lab/lab23_2.js
+  title: 实验 23.2 复摆与平行轴定理
+  title_en: Lab 23.2 The physical pendulum and the parallel-axis theorem
+  guide: true
+  threed: true
+- id: robotics/23_3
+  book: robotics
+  file: textbook/robotics/ch23/lab/lab23_3.js
+  title: 实验 23.3 陀螺力矩与进动
+  title_en: Lab 23.3 Gyroscopic torque and precession
+  guide: true
+  threed: false
+- id: robotics/23_4
+  book: robotics
+  file: textbook/robotics/ch23/lab/lab23_4.js
+  title: 实验 23.4 转动不同形状的物体看稳定性
+  title_en: 'Lab 23.4 Spinning bodies of different shapes: the tennis-racket theorem'
+  guide: true
+  threed: false
+- id: robotics/23_5
+  book: robotics
+  file: textbook/robotics/ch23/lab/lab23_5.js
+  title: 实验 23.5 UR5e 的质心、惯量与角动量守恒
+  title_en: Lab 23.5 Centre of mass, inertia and conservation of angular momentum of the UR5e
+  guide: true
+  threed: true
+- id: robotics/24_1
+  book: robotics
+  file: textbook/robotics/ch24/lab/lab24_1.js
+  title: 实验 24.1 拉格朗日方程：桁架吊运的防摆与秋千
+  title_en: 'Lab 24.1 Lagrange''s equations: anti-sway gantry transfer and a swing'
+  guide: true
+  threed: false
+- id: robotics/24_2
+  book: robotics
+  file: textbook/robotics/ch24/lab/lab24_2.js
+  title: 实验 24.2 两连杆臂的力矩：惯性、速度与重力
+  title_en: 'Lab 24.2 Two-link arm torques: inertia, velocity and gravity'
+  guide: true
+  threed: true
+- id: robotics/24_3
+  book: robotics
+  file: textbook/robotics/ch24/lab/lab24_3.js
+  title: 实验 24.3 质量矩阵：姿态、负载与转子
+  title_en: 'Lab 24.3 The mass matrix: pose, payload and rotors'
+  guide: true
+  threed: true
+- id: robotics/24_4
+  book: robotics
+  file: textbook/robotics/ch24/lab/lab24_4.js
+  title: 实验 24.4 能量守恒检验：积分器、步长与混沌
+  title_en: 'Lab 24.4 Testing with energy: integrators, step size and chaos'
+  guide: true
+  threed: true
+- id: robotics/25_1
+  book: robotics
+  file: textbook/robotics/ch25/lab/lab25_1.js
+  title: 实验 25.1 运动旋量一级一级传出去
+  title_en: Lab 25.1 Passing twists outward link by link
+  guide: true
+  threed: true
+- id: robotics/25_2
+  book: robotics
+  file: textbook/robotics/ch25/lab/lab25_2.js
+  title: 实验 25.2 关节里的力
+  title_en: Lab 25.2 The forces inside the joints
+  guide: true
+  threed: true
+- id: robotics/25_5
+  book: robotics
+  file: textbook/robotics/ch25/lab/lab25_5.js
+  title: 实验 25.5 加负载，看哪个关节先超限
+  title_en: Lab 25.5 Add payload and see which joint hits its limit first
+  guide: true
+  threed: true
+- id: robotics/26_2
+  book: robotics
+  file: textbook/robotics/ch26/lab/lab26_2.js
+  title: 实验 26.2 激励轨迹与条件数
+  title_en: Lab 26.2 Exciting trajectories and the condition number
+  guide: true
+  threed: true
+- id: robotics/26_3
+  book: robotics
+  file: textbook/robotics/ch26/lab/lab26_3.js
+  title: 实验 26.3 辨识负载
+  title_en: Lab 26.3 Identifying the payload
+  guide: true
+  threed: true
+- id: robotics/26_4
+  book: robotics
+  file: textbook/robotics/ch26/lab/lab26_4.js
+  title: 实验 26.4 关节摩擦的恒速试验
+  title_en: Lab 26.4 Constant-speed friction tests
+  guide: true
+  threed: true
+- id: robotics/27_2
+  book: robotics
+  file: textbook/robotics/ch27/lab/lab27_2.js
+  title: 实验 27.2 调夹紧力抓住零件
+  title_en: Lab 27.2 Tune the grip force to hold a part
+  guide: true
+  threed: false
+- id: robotics/27_3
+  book: robotics
+  file: textbook/robotics/ch27/lab/lab27_3.js
+  title: 实验 27.3 碰撞与恢复系数
+  title_en: Lab 27.3 Impact and the coefficient of restitution
+  guide: true
+  threed: false
+- id: robotics/27_4
+  book: robotics
+  file: textbook/robotics/ch27/lab/lab27_4.js
+  title: 实验 27.4 摆手指，判断力封闭
+  title_en: 'Lab 27.4 Place the fingers: force closure or not'
+  guide: true
+  threed: false
+- id: robotics/28_1
+  book: robotics
+  file: textbook/robotics/ch28/lab/lab28_1.js
+  title: 实验 28.1 过弯：侧滑、侧翻与不足转向
+  title_en: 'Lab 28.1 Cornering: skid, rollover and understeer'
+  guide: true
+  threed: false
+- id: robotics/28_2
+  book: robotics
+  file: textbook/robotics/ch28/lab/lab28_2.js
+  title: 实验 28.2 推一下、走几步：线性倒立摆
+  title_en: 'Lab 28.2 A push and a few steps: the linear inverted pendulum'
+  guide: true
+  threed: false
+- id: robotics/28_3
+  book: robotics
+  file: textbook/robotics/ch28/lab/lab28_3.js
+  title: 实验 28.3 四旋翼的推力、力矩与配平
+  title_en: Lab 28.3 Quadrotor thrust, torque and trim
+  guide: true
+  threed: true
+- id: robotics/28_4
+  book: robotics
+  file: textbook/robotics/ch28/lab/lab28_4.js
+  title: 实验 28.4 跳下台阶：落地的冲击
+  title_en: 'Lab 28.4 Jumping down a step: the landing impact'
+  guide: true
+  threed: true
+- id: robotics/29_1
+  book: robotics
+  file: textbook/robotics/ch29/lab/lab29_1.js
+  title: 实验 29.1 积分方法与步长
+  title_en: Lab 29.1 Integrators and time steps
+  guide: true
+  threed: true
+- id: robotics/29_2
+  book: robotics
+  file: textbook/robotics/ch29/lab/lab29_2.js
+  title: 实验 29.2 仿真与现实
+  title_en: Lab 29.2 Simulation and reality
+  guide: true
+  threed: true
+- id: robotics/30_1
+  book: robotics
+  file: textbook/robotics/ch30/lab/lab30_1.js
+  title: 实验 30.1 调连杆长度满足工作空间
+  title_en: Lab 30.1 Sizing the links to cover the workspace
+  guide: true
+  threed: false
+- id: robotics/30_2
+  book: robotics
+  file: textbook/robotics/ch30/lab/lab30_2.js
+  title: 实验 30.2 为工位选机器人
+  title_en: Lab 30.2 Choosing a robot for the station
+  guide: true
+  threed: false
+- id: robotics/31_1
+  book: robotics
+  file: textbook/robotics/ch31/lab/lab31_1.js
+  title: 实验 31.1 改截面看变形和重量
+  title_en: 'Lab 31.1 Change the section: deflection and weight'
+  guide: true
+  threed: false
+- id: robotics/31_2
+  book: robotics
+  file: textbook/robotics/ch31/lab/lab31_2.js
+  title: 实验 31.2 手臂的振动
+  title_en: Lab 31.2 The vibrating arm
+  guide: true
+  threed: false
+- id: robotics/32_1
+  book: robotics
+  file: textbook/robotics/ch32/lab/lab32_1.js
+  title: 实验 32.1 背隙对定位精度的影响
+  title_en: Lab 32.1 Backlash and positioning accuracy
+  guide: true
+  threed: false
+- id: robotics/32_2
+  book: robotics
+  file: textbook/robotics/ch32/lab/lab32_2.js
+  title: 实验 32.2 谐波减速器的寿命
+  title_en: Lab 32.2 Strain wave gear life
+  guide: true
+  threed: false
+- id: robotics/39_2
+  book: robotics
+  file: textbook/robotics/ch39/lab/lab39_2.js
+  title: 实验 39.2 应变片电桥与仪表放大器
+  title_en: Lab 39.2 Strain-gauge bridge and instrumentation amplifier
+  guide: true
+  threed: false
+- id: robotics/39_3
+  book: robotics
+  file: textbook/robotics/ch39/lab/lab39_3.js
+  title: 实验 39.3 采样与混叠
+  title_en: Lab 39.3 Sampling and aliasing
+  guide: true
+  threed: false
+- id: robotics/39_4
+  book: robotics
+  file: textbook/robotics/ch39/lab/lab39_4.js
+  title: 实验 39.4 数字滤波
+  title_en: Lab 39.4 Digital filtering
+  guide: true
+  threed: false
+- id: robotics/39_5
+  book: robotics
+  file: textbook/robotics/ch39/lab/lab39_5.js
+  title: 实验 39.5 测量链的自动标定与检测
+  title_en: Lab 39.5 Automatic calibration and test of the measuring chain
+  guide: true
+  threed: false
+- id: robotics/39_6
+  book: robotics
+  file: textbook/robotics/ch39/lab/lab39_6.js
+  title: 实验 39.6 统计过程控制
+  title_en: Lab 39.6 Statistical process control
+  guide: true
+  threed: false

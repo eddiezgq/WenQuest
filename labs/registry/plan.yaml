@@ -1,0 +1,2552 @@
+# 由 docs/方案/四专业虚拟实验室规划.md 解析生成（tools: labs/registry/parse_plan.py）；规划改了重新生成，不手改。
+source: docs/方案/四专业虚拟实验室规划.md（2026-11-24 第二版）
+tiers:
+- id: base
+  name: 公共基础实验平台
+  name_en: Common foundation labs
+  labs:
+  - id: J1
+    name: 大学物理实验室·力学热学
+    benchmark: 气垫导轨、扭摆、杨氏模量仪、比热容与导热仪
+    basis: 问渠网页实验 + 《大学物理》实验
+    work: 测重力加速度的实验方案：程序做误差分析，可复现
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: J1-1
+      name: 长度与质量测量与误差处理
+      hours: 2
+      kind: verify
+    - id: J1-2
+      name: 气垫导轨验证牛顿定律与动量守恒
+      hours: 2
+      kind: verify
+    - id: J1-3
+      name: 刚体转动惯量
+      hours: 2
+      kind: verify
+    - id: J1-4
+      name: 拉伸法测杨氏模量
+      hours: 2
+      kind: verify
+    - id: J1-5
+      name: 弦振动与驻波
+      hours: 2
+      kind: verify
+    - id: J1-6
+      name: 液体黏滞系数
+      hours: 2
+      kind: verify
+    - id: J1-7
+      name: 金属比热容
+      hours: 2
+      kind: verify
+    - id: J1-8
+      name: 不良导体导热系数
+      hours: 2
+      kind: verify
+  - id: J2
+    name: 大学物理实验室·电磁学
+    benchmark: 惠斯通电桥、电位差计、示波器、霍尔效应仪、亥姆霍兹线圈
+    basis: 问渠网页实验 + 问渠虚拟仪器
+    work: 自己改装并标定一块虚拟电表，附校准曲线
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: J2-1
+      name: 电表改装与校准
+      hours: 2
+      kind: verify
+    - id: J2-2
+      name: 惠斯通电桥测电阻
+      hours: 2
+      kind: verify
+    - id: J2-3
+      name: 示波器使用
+      hours: 2
+      kind: verify
+    - id: J2-4
+      name: RC/RLC 暂态
+      hours: 2
+      kind: verify
+    - id: J2-5
+      name: 霍尔效应测磁场
+      hours: 2
+      kind: verify
+    - id: J2-6
+      name: 地磁场测量
+      hours: 2
+      kind: verify
+    - id: J2-7
+      name: 静电场描绘
+      hours: 2
+      kind: verify
+    - id: J2-8
+      name: 铁磁材料磁滞回线
+      hours: 2
+      kind: verify
+  - id: J3
+    name: 大学物理实验室·光学与近代物理
+    benchmark: 分光计、迈克尔逊干涉仪、光电效应仪、夫兰克-赫兹仪
+    basis: 问渠网页实验
+    work: 用干涉或衍射原理测微小长度的方案
+    plan_status: partial
+    plan_note: 力学、电学、光学部分已有，近代物理新建
+    items:
+    - id: J3-1
+      name: 分光计测三棱镜折射率
+      hours: 2
+      kind: verify
+    - id: J3-2
+      name: 牛顿环
+      hours: 2
+      kind: verify
+    - id: J3-3
+      name: 迈克尔逊干涉
+      hours: 2
+      kind: verify
+    - id: J3-4
+      name: 光栅衍射
+      hours: 2
+      kind: verify
+    - id: J3-5
+      name: 偏振光
+      hours: 2
+      kind: verify
+    - id: J3-6
+      name: 光电效应测普朗克常数
+      hours: 2
+      kind: verify
+    - id: J3-7
+      name: 夫兰克-赫兹实验
+      hours: 2
+      kind: verify
+    - id: J3-8
+      name: 密立根油滴
+      hours: 2
+      kind: verify
+  - id: J4
+    name: 工程训练中心（金工实习）
+    benchmark: 车床、铣床、刨床、磨床、钳工台、铸造、锻压、焊接、数控车铣、激光与电火花、3D 打印
+    basis: 问渠三维虚拟车间（Blender 渲染）+ 问渠 CAM 加工仿真；安全规程必须先过关
+    work: 一个综合件：从图纸到成品，附工艺卡
+    plan_status: partial
+    plan_note: 数控部分有问渠 CAM，其余新建
+    items:
+    - id: J4-1
+      name: 安全教育与考核
+      hours: 2
+      kind: verify
+    - id: J4-2
+      name: 车削：外圆、端面、螺纹
+      hours: 4
+      kind: integrate
+    - id: J4-3
+      name: 铣削：平面与键槽
+      hours: 4
+      kind: integrate
+    - id: J4-4
+      name: 刨削与磨削
+      hours: 2
+      kind: verify
+    - id: J4-5
+      name: 钳工：划线、锯、锉、钻、攻丝
+      hours: 4
+      kind: integrate
+    - id: J4-6
+      name: 砂型铸造工序
+      hours: 2
+      kind: verify
+    - id: J4-7
+      name: 自由锻
+      hours: 2
+      kind: verify
+    - id: J4-8
+      name: 焊条电弧焊与气体保护焊
+      hours: 2
+      kind: verify
+    - id: J4-9
+      name: 数控车编程与加工
+      hours: 4
+      kind: integrate
+    - id: J4-10
+      name: 数控铣编程与加工
+      hours: 4
+      kind: integrate
+    - id: J4-11
+      name: 电火花与线切割
+      hours: 2
+      kind: verify
+    - id: J4-12
+      name: 激光切割与 3D 打印
+      hours: 2
+      kind: verify
+    - id: J4-13
+      name: 综合件：从图纸到成品
+      hours: 8
+      kind: design
+  - id: J5
+    name: 电工电子基础实验室
+    benchmark: 电工台、三相电源、电机、继电接触器、电子实验箱
+    basis: circuitjs、ngspice（浏览器版）+ 问渠虚拟仪器
+    work: 带保护的电机正反转控制线路，仿真验证
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: J5-1
+      name: 基尔霍夫定律
+      hours: 2
+      kind: verify
+    - id: J5-2
+      name: 戴维南定理
+      hours: 2
+      kind: verify
+    - id: J5-3
+      name: 日光灯电路与功率因数
+      hours: 2
+      kind: verify
+    - id: J5-4
+      name: 三相电路
+      hours: 2
+      kind: verify
+    - id: J5-5
+      name: 三相异步电机正反转控制
+      hours: 2
+      kind: integrate
+    - id: J5-6
+      name: 单管放大
+      hours: 2
+      kind: verify
+    - id: J5-7
+      name: 集成运放应用
+      hours: 2
+      kind: verify
+    - id: J5-8
+      name: 组合逻辑与计数器
+      hours: 2
+      kind: verify
+    - id: J5-9
+      name: 安全用电
+      hours: 2
+      kind: verify
+  - id: J6
+    name: 工程图学实验室
+    benchmark: CAD 机房、零件模型柜
+    basis: 问渠 CAD + 问渠零件库
+    work: 一个真实部件（如减速器输入轴组件）的完整测绘与工程图
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: J6-1
+      name: 投影与三视图
+      hours: 2
+      kind: verify
+    - id: J6-2
+      name: 截交线与相贯线
+      hours: 2
+      kind: verify
+    - id: J6-3
+      name: 组合体
+      hours: 2
+      kind: verify
+    - id: J6-4
+      name: 零件测绘
+      hours: 4
+      kind: integrate
+    - id: J6-5
+      name: 三维建模
+      hours: 4
+      kind: integrate
+    - id: J6-6
+      name: 装配图
+      hours: 4
+      kind: integrate
+    - id: J6-7
+      name: 公差与粗糙度标注
+      hours: 2
+      kind: verify
+    - id: J6-8
+      name: 标准件与常用件
+      hours: 2
+      kind: verify
+  - id: J7
+    name: 程序设计基础实验室
+    benchmark: 计算机机房 + 在线判题
+    basis: Pyodide（Python）；C 用容器档 GCC；问渠自动判分
+    work: 一个实验数据处理小工具，带测试
+    plan_status: new
+    plan_note: 判分服务已有
+    items:
+    - id: J7-1
+      name: 顺序、分支、循环
+      hours: 2
+      kind: verify
+    - id: J7-2
+      name: 函数与递归
+      hours: 2
+      kind: verify
+    - id: J7-3
+      name: 数组与字符串
+      hours: 2
+      kind: verify
+    - id: J7-4
+      name: 指针与结构体
+      hours: 2
+      kind: verify
+    - id: J7-5
+      name: 文件
+      hours: 2
+      kind: verify
+    - id: J7-6
+      name: 综合小项目
+      hours: 4
+      kind: design
+  - id: J8
+    name: 数学建模与科学计算实验室
+    benchmark: 计算机机房
+    basis: Pyodide + NumPy / SciPy + 《微积分》《线性代数》实验
+    work: 一篇数学建模作品（论文 + 程序）
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: J8-1
+      name: 数值微积分
+      hours: 2
+      kind: verify
+    - id: J8-2
+      name: 线性方程组与矩阵分解
+      hours: 2
+      kind: verify
+    - id: J8-3
+      name: 特征值与主成分
+      hours: 2
+      kind: verify
+    - id: J8-4
+      name: 常微分方程数值解
+      hours: 2
+      kind: verify
+    - id: J8-5
+      name: 优化
+      hours: 2
+      kind: verify
+    - id: J8-6
+      name: 统计与回归
+      hours: 2
+      kind: verify
+    - id: J8-7
+      name: 数学建模综合
+      hours: 8
+      kind: design
+- id: mech
+  name: 机械工程专业实验室
+  name_en: Mechanical engineering labs
+  labs:
+  - id: M1
+    name: 工程力学实验室
+    benchmark: 电子万能试验机、扭转试验机、冲击试验机、应变仪与电测梁、光弹仪
+    basis: 问渠网页实验（虚拟试验机，曲线由材料模型算）+ 问渠有限元
+    work: 满足强度、刚度要求的最轻梁：试验与有限元对照
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: M1-1
+      name: 低碳钢、铸铁拉伸与压缩
+      hours: 2
+      kind: verify
+    - id: M1-2
+      name: 扭转
+      hours: 2
+      kind: verify
+    - id: M1-3
+      name: 弹性模量与泊松比电测
+      hours: 2
+      kind: verify
+    - id: M1-4
+      name: 纯弯曲梁正应力
+      hours: 2
+      kind: verify
+    - id: M1-5
+      name: 弯扭组合主应力
+      hours: 2
+      kind: integrate
+    - id: M1-6
+      name: 压杆稳定
+      hours: 2
+      kind: verify
+    - id: M1-7
+      name: 冲击韧性
+      hours: 2
+      kind: verify
+    - id: M1-8
+      name: 光弹法看应力集中
+      hours: 2
+      kind: verify
+  - id: M2
+    name: 机械原理实验室
+    benchmark: 机构陈列柜、齿轮范成仪、动平衡机、机构运动参数测试台、机构创意组合台
+    basis: 问渠网页实验（连杆、齿轮）+ 问渠凸轮
+    work: 一个创新组合机构
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M2-1
+      name: 机构运动简图测绘
+      hours: 2
+      kind: verify
+    - id: M2-2
+      name: 平面连杆机构运动分析
+      hours: 2
+      kind: verify
+    - id: M2-3
+      name: 渐开线齿轮范成
+      hours: 2
+      kind: verify
+    - id: M2-4
+      name: 齿轮参数测定
+      hours: 2
+      kind: verify
+    - id: M2-5
+      name: 凸轮机构运动规律
+      hours: 2
+      kind: verify
+    - id: M2-6
+      name: 刚性转子动平衡
+      hours: 2
+      kind: verify
+    - id: M2-7
+      name: 机构创新组合设计
+      hours: 4
+      kind: design
+  - id: M3
+    name: 机械设计实验室
+    benchmark: 带传动实验台、滑动轴承实验台、齿轮效率台、减速器拆装、轴系结构组合箱
+    basis: 《机械设计》+ 问渠轴承 + 问渠零件库 + 数字工厂减速器厂
+    work: 一套轴系结构设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M3-1
+      name: 带传动弹性滑动与效率
+      hours: 2
+      kind: verify
+    - id: M3-2
+      name: 滑动轴承油膜压力
+      hours: 2
+      kind: verify
+    - id: M3-3
+      name: 滚动轴承寿命与选型
+      hours: 2
+      kind: verify
+    - id: M3-4
+      name: 螺栓组联接受力
+      hours: 2
+      kind: verify
+    - id: M3-5
+      name: 齿轮传动效率
+      hours: 2
+      kind: verify
+    - id: M3-6
+      name: 减速器拆装与结构分析
+      hours: 4
+      kind: integrate
+    - id: M3-7
+      name: 轴系结构设计
+      hours: 4
+      kind: design
+  - id: M4
+    name: 互换性与测量技术实验室
+    benchmark: 立式光学比较仪、粗糙度仪、圆度仪、齿轮测量仪、三坐标测量机
+    basis: 问渠网页实验（虚拟量具与三坐标，测问渠 CAD 模型 + 加工误差模型）
+    work: 一个零件的检测方案与三坐标评定报告
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: M4-1
+      name: 尺寸测量与量块
+      hours: 2
+      kind: verify
+    - id: M4-2
+      name: 直线度、平面度
+      hours: 2
+      kind: verify
+    - id: M4-3
+      name: 圆度与圆柱度
+      hours: 2
+      kind: verify
+    - id: M4-4
+      name: 表面粗糙度
+      hours: 2
+      kind: verify
+    - id: M4-5
+      name: 齿轮公法线与径向跳动
+      hours: 2
+      kind: verify
+    - id: M4-6
+      name: 三坐标测量与评定
+      hours: 4
+      kind: integrate
+  - id: M5
+    name: 工程材料与热处理实验室
+    benchmark: 金相显微镜、硬度计、箱式炉、试样磨抛机
+    basis: 问渠网页实验（金相图像只收开放许可图片并标来源；热处理组织模型）
+    work: 选材与热处理工艺设计
+    plan_status: new
+    plan_note: 材料数据已有
+    items:
+    - id: M5-1
+      name: 铁碳合金平衡组织
+      hours: 2
+      kind: verify
+    - id: M5-2
+      name: 硬度测试：布氏、洛氏、维氏
+      hours: 2
+      kind: verify
+    - id: M5-3
+      name: 钢的淬火与回火
+      hours: 2
+      kind: integrate
+    - id: M5-4
+      name: 常用金属材料组织识别
+      hours: 2
+      kind: verify
+    - id: M5-5
+      name: 选材与热处理工艺设计
+      hours: 4
+      kind: design
+  - id: M6
+    name: 机械制造技术实验室
+    benchmark: 车床、测力仪、热电偶、刀具角度仪
+    basis: 《机械制造技术》+ 问渠网页实验（切削模型）
+    work: 工艺规程设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M6-1
+      name: 车刀几何角度测量
+      hours: 2
+      kind: verify
+    - id: M6-2
+      name: 切削力测定与经验公式
+      hours: 2
+      kind: verify
+    - id: M6-3
+      name: 切削温度
+      hours: 2
+      kind: verify
+    - id: M6-4
+      name: 加工误差统计分析与控制图
+      hours: 2
+      kind: integrate
+    - id: M6-5
+      name: 工艺系统刚度
+      hours: 2
+      kind: verify
+    - id: M6-6
+      name: 工艺规程设计
+      hours: 4
+      kind: design
+  - id: M7
+    name: 数控技术与 CAM 实验室
+    benchmark: 数控车床、加工中心、五轴机床、仿真软件
+    basis: 问渠 CAM（加工仿真、后处理）
+    work: 一个零件从模型到验证过的数控程序
+    plan_status: core
+    plan_note: 在做（M43）
+    items:
+    - id: M7-1
+      name: 数控车编程
+      hours: 2
+      kind: verify
+    - id: M7-2
+      name: 数控铣编程
+      hours: 2
+      kind: verify
+    - id: M7-3
+      name: CAM 刀路生成
+      hours: 2
+      kind: verify
+    - id: M7-4
+      name: 加工仿真与碰撞检查
+      hours: 2
+      kind: integrate
+    - id: M7-5
+      name: 后处理与程序验证
+      hours: 2
+      kind: verify
+    - id: M7-6
+      name: 五轴加工
+      hours: 4
+      kind: integrate
+    - id: M7-7
+      name: 车铣复合
+      hours: 4
+      kind: integrate
+  - id: M8
+    name: 材料成形实验室
+    benchmark: 砂型铸造、压铸、冲床、焊机、成形模拟软件
+    basis: 数字工厂 CAE 铸造模块（问渠自研）+ OpenFOAM
+    work: 一个铸件的工艺设计与缺陷优化
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: M8-1
+      name: 铸造工艺设计
+      hours: 2
+      kind: integrate
+    - id: M8-2
+      name: 充型与凝固模拟
+      hours: 2
+      kind: verify
+    - id: M8-3
+      name: 冲压成形与回弹
+      hours: 2
+      kind: verify
+    - id: M8-4
+      name: 焊接工艺与变形
+      hours: 2
+      kind: verify
+    - id: M8-5
+      name: 成形缺陷分析
+      hours: 2
+      kind: integrate
+  - id: M9
+    name: 液压与气动实验室
+    benchmark: 液压综合实验台、气动实验台
+    basis: OpenModelica + Modelica 标准库（液压气动回路）+ 问渠虚拟 PLC
+    work: 一个 PLC 控制的电液或气动系统
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: M9-1
+      name: 液压泵特性
+      hours: 2
+      kind: verify
+    - id: M9-2
+      name: 溢流阀静态特性
+      hours: 2
+      kind: verify
+    - id: M9-3
+      name: 节流调速回路
+      hours: 2
+      kind: verify
+    - id: M9-4
+      name: 顺序动作与同步回路
+      hours: 2
+      kind: integrate
+    - id: M9-5
+      name: 气动回路设计
+      hours: 2
+      kind: design
+    - id: M9-6
+      name: PLC 控制电液系统
+      hours: 4
+      kind: integrate
+  - id: M10
+    name: 机械工程测试技术实验室
+    benchmark: 传感器实验台、动态信号分析仪、应变仪
+    basis: 问渠虚拟仪器 + SciPy 信号处理
+    work: 测试系统设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M10-1
+      name: 传感器静态标定
+      hours: 2
+      kind: verify
+    - id: M10-2
+      name: 应变片测力
+      hours: 2
+      kind: verify
+    - id: M10-3
+      name: 振动测量
+      hours: 2
+      kind: verify
+    - id: M10-4
+      name: 信号的频谱分析
+      hours: 2
+      kind: verify
+    - id: M10-5
+      name: 温度测量
+      hours: 2
+      kind: verify
+    - id: M10-6
+      name: 测试系统设计
+      hours: 4
+      kind: design
+  - id: M11
+    name: 机械振动与模态实验室
+    benchmark: 激振器、加速度计、模态分析系统、转子台
+    basis: 数字工厂 CAE 模态模块 + 问渠多体动力学
+    work: 隔振设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M11-1
+      name: 单自由度自由振动与阻尼
+      hours: 2
+      kind: verify
+    - id: M11-2
+      name: 强迫振动与共振
+      hours: 2
+      kind: verify
+    - id: M11-3
+      name: 梁的模态测试与有限元对照
+      hours: 2
+      kind: integrate
+    - id: M11-4
+      name: 转子临界转速
+      hours: 2
+      kind: verify
+    - id: M11-5
+      name: 隔振设计
+      hours: 2
+      kind: design
+  - id: M12
+    name: CAE 与优化设计实验室
+    benchmark: 图形工作站（高校常配商业有限元软件，这里不用）
+    basis: 问渠有限元（CalculiX、Gmsh）+ 数字工厂 CAE 拓扑优化
+    work: 一个经拓扑与参数优化的轻量化零件
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M12-1
+      name: 静力分析
+      hours: 2
+      kind: verify
+    - id: M12-2
+      name: 网格收敛性
+      hours: 2
+      kind: verify
+    - id: M12-3
+      name: 模态
+      hours: 2
+      kind: verify
+    - id: M12-4
+      name: 疲劳寿命
+      hours: 2
+      kind: integrate
+    - id: M12-5
+      name: 热与热应力
+      hours: 2
+      kind: integrate
+    - id: M12-6
+      name: 拓扑优化
+      hours: 4
+      kind: design
+    - id: M12-7
+      name: 参数优化
+      hours: 4
+      kind: design
+  - id: M13
+    name: 热工与流体实验室
+    benchmark: 雷诺实验台、伯努利台、风洞、换热器实验台
+    basis: OpenFOAM + 问渠网页实验
+    work: 电控箱散热方案（与微电子交叉）
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M13-1
+      name: 雷诺实验
+      hours: 2
+      kind: verify
+    - id: M13-2
+      name: 伯努利方程
+      hours: 2
+      kind: verify
+    - id: M13-3
+      name: 管道沿程阻力
+      hours: 2
+      kind: verify
+    - id: M13-4
+      name: 散热器自然对流
+      hours: 2
+      kind: integrate
+    - id: M13-5
+      name: 电控箱热与流体
+      hours: 2
+      kind: integrate
+  - id: M14
+    name: 机电传动与 PLC 控制实验室
+    benchmark: PLC 实训台、变频器、伺服、传送带分拣站
+    basis: 问渠虚拟 PLC、OpenPLC + 《PLC 原理及实践》
+    work: PLC 控制机械手
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M14-1
+      name: 基本指令
+      hours: 2
+      kind: verify
+    - id: M14-2
+      name: 定时器与计数器
+      hours: 2
+      kind: verify
+    - id: M14-3
+      name: 交通灯
+      hours: 2
+      kind: integrate
+    - id: M14-4
+      name: 传送带分拣
+      hours: 4
+      kind: integrate
+    - id: M14-5
+      name: 变频调速
+      hours: 2
+      kind: verify
+    - id: M14-6
+      name: PLC 控制机械手
+      hours: 4
+      kind: design
+  - id: M15
+    name: 多体动力学与虚拟样机实验室
+    benchmark: 图形工作站（高校常配商业多体软件，这里不用）
+    basis: 问渠多体动力学（mini-mbd）、MuJoCo + 《多体动力学》
+    work: 一台机构从物料清单到虚拟样机
+    plan_status: partial
+    plan_note: 书在写
+    items:
+    - id: M15-1
+      name: 曲柄滑块动力学
+      hours: 2
+      kind: verify
+    - id: M15-2
+      name: 凸轮从动件动力学
+      hours: 2
+      kind: verify
+    - id: M15-3
+      name: 从物料清单搭虚拟样机
+      hours: 4
+      kind: integrate
+    - id: M15-4
+      name: 参数辨识
+      hours: 4
+      kind: integrate
+  - id: M16
+    name: 增材制造实验室
+    benchmark: FDM、SLA、SLM 打印机
+    basis: CuraEngine（切片）+ 问渠网页实验（打印过程）
+    work: 面向增材的结构设计
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: M16-1
+      name: 切片参数与打印时间
+      hours: 2
+      kind: verify
+    - id: M16-2
+      name: 支撑与摆放
+      hours: 2
+      kind: verify
+    - id: M16-3
+      name: 面向增材的结构设计
+      hours: 4
+      kind: design
+    - id: M16-4
+      name: 翘曲与残余应力
+      hours: 2
+      kind: verify
+  - id: M17
+    name: 智能制造与数字化工厂实验室
+    benchmark: MES、AGV、立体仓库、柔性生产线
+    basis: 问渠数字工厂（减速器厂等）+ 厂情中枢 + 数字孪生 + 问渠 ERP
+    work: 一份产线改进方案：数据分析 + 仿真验证
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: M17-1
+      name: 生产计划与排产
+      hours: 2
+      kind: integrate
+    - id: M17-2
+      name: 物料需求计划
+      hours: 2
+      kind: integrate
+    - id: M17-3
+      name: AGV 与立体仓库
+      hours: 2
+      kind: verify
+    - id: M17-4
+      name: 质量追因
+      hours: 4
+      kind: integrate
+    - id: M17-5
+      name: 从订单到交付
+      hours: 8
+      kind: integrate
+    - id: M17-6
+      name: 预测性维护
+      hours: 4
+      kind: integrate
+- id: robot
+  name: 机器人工程专业实验室
+  name_en: Robotics engineering labs
+  labs:
+  - id: R1
+    name: 机器人认知与构型实验室
+    benchmark: 机器人陈列、拆装教学机器人
+    basis: MuJoCo + MuJoCo Menagerie 68 款模型 + WQ-CR5、WQ-H1
+    work: 为一个任务选机器人构型并论证
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: R1-1
+      name: 机器人分类与构型
+      hours: 2
+      kind: verify
+    - id: R1-2
+      name: 自由度与工作空间
+      hours: 2
+      kind: verify
+    - id: R1-3
+      name: 典型机器人拆装
+      hours: 4
+      kind: integrate
+  - id: R2
+    name: 机器人运动学实验室
+    benchmark: 六轴教学机器人、示教器
+    basis: 问渠网页实验 + MuJoCo
+    work: 一个逆运动学求解器，带测试
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: R2-1
+      name: 位姿表示：旋转矩阵、四元数、旋量
+      hours: 2
+      kind: verify
+    - id: R2-2
+      name: DH 与旋量建模
+      hours: 2
+      kind: verify
+    - id: R2-3
+      name: 正运动学
+      hours: 2
+      kind: verify
+    - id: R2-4
+      name: 逆运动学
+      hours: 2
+      kind: integrate
+    - id: R2-5
+      name: 雅可比与奇异
+      hours: 2
+      kind: verify
+    - id: R2-6
+      name: 轨迹规划
+      hours: 2
+      kind: integrate
+  - id: R3
+    name: 机器人动力学实验室
+    benchmark: 带力矩传感的机器人
+    basis: 数字工厂 CAE 动力学模型 + MuJoCo
+    work: 一份动力学参数辨识报告
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: R3-1
+      name: 拉格朗日建模
+      hours: 2
+      kind: verify
+    - id: R3-2
+      name: 牛顿-欧拉递推
+      hours: 2
+      kind: verify
+    - id: R3-3
+      name: 动力学参数辨识
+      hours: 4
+      kind: integrate
+    - id: R3-4
+      name: 负载辨识
+      hours: 2
+      kind: integrate
+  - id: R4
+    name: 机器人控制实验室
+    benchmark: 实时控制器、力传感器
+    basis: MuJoCo + 问渠控制器仿真
+    work: 控制器设计与对比
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: R4-1
+      name: 关节 PID
+      hours: 2
+      kind: verify
+    - id: R4-2
+      name: 计算力矩控制
+      hours: 2
+      kind: integrate
+    - id: R4-3
+      name: 阻抗与导纳控制
+      hours: 2
+      kind: integrate
+    - id: R4-4
+      name: 力位混合控制
+      hours: 4
+      kind: integrate
+    - id: R4-5
+      name: 控制器设计与对比
+      hours: 4
+      kind: design
+  - id: R5
+    name: 伺服驱动与电机控制实验室
+    benchmark: 伺服驱动器、电机对拖台
+    basis: 数字工厂 CAE 电机模块 + 驱动板固件 + Renode
+    work: 整定好的三环伺服参数与报告（与微电子交叉）
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: R5-1
+      name: 直流电机特性
+      hours: 2
+      kind: verify
+    - id: R5-2
+      name: 无刷电机六步换相
+      hours: 2
+      kind: verify
+    - id: R5-3
+      name: FOC 矢量控制
+      hours: 4
+      kind: integrate
+    - id: R5-4
+      name: 电流、速度、位置三环整定
+      hours: 4
+      kind: integrate
+    - id: R5-5
+      name: 抱闸与受控停车
+      hours: 2
+      kind: verify
+  - id: R6
+    name: 机器人传感器实验室
+    benchmark: 编码器、IMU、力矩传感器、激光雷达、深度相机
+    basis: 问渠虚拟仪器 + 数字工厂传感器厂
+    work: 多传感器融合的姿态估计程序
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: R6-1
+      name: 编码器与绝对值接口
+      hours: 2
+      kind: verify
+    - id: R6-2
+      name: IMU 标定与姿态解算
+      hours: 2
+      kind: integrate
+    - id: R6-3
+      name: 六维力传感器标定
+      hours: 2
+      kind: integrate
+    - id: R6-4
+      name: 激光雷达测距
+      hours: 2
+      kind: verify
+    - id: R6-5
+      name: 深度相机点云
+      hours: 2
+      kind: verify
+  - id: R7
+    name: 机器视觉实验室
+    benchmark: 工业相机、光源、标定板
+    basis: OpenCV + 问渠三维渲染场景
+    work: 视觉引导抓取系统（与计算机 AI 交叉）
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: R7-1
+      name: 相机标定
+      hours: 2
+      kind: verify
+    - id: R7-2
+      name: 手眼标定
+      hours: 2
+      kind: integrate
+    - id: R7-3
+      name: 目标识别与定位
+      hours: 2
+      kind: integrate
+    - id: R7-4
+      name: 视觉引导抓取
+      hours: 4
+      kind: integrate
+    - id: R7-5
+      name: 视觉质检
+      hours: 2
+      kind: integrate
+  - id: R8
+    name: 工业机器人编程与工作站实验室
+    benchmark: 主流工业机器人工作站（码垛、焊接、喷涂、上下料）
+    basis: MuJoCo 工作站 + 问渠离线编程（新建）
+    work: 一个做过节拍优化的离线编程工作站程序
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: R8-1
+      name: 示教编程
+      hours: 2
+      kind: verify
+    - id: R8-2
+      name: 坐标系与工具标定
+      hours: 2
+      kind: verify
+    - id: R8-3
+      name: 码垛
+      hours: 4
+      kind: integrate
+    - id: R8-4
+      name: 弧焊轨迹
+      hours: 4
+      kind: integrate
+    - id: R8-5
+      name: 机床上下料
+      hours: 4
+      kind: integrate
+    - id: R8-6
+      name: 离线编程与节拍优化
+      hours: 4
+      kind: design
+  - id: R9
+    name: 机器人机构与结构设计实验室
+    benchmark: 关节模组、谐波 / RV 减速器拆装
+    basis: 问渠零件库（V1 就是关节模组）+ 问渠 CAD
+    work: 一个轻量化的机器人臂段或关节结构
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: R9-1
+      name: 关节模组选型：电机、减速器、驱动器、轴承
+      hours: 4
+      kind: integrate
+    - id: R9-2
+      name: 谐波与 RV 减速器结构
+      hours: 2
+      kind: verify
+    - id: R9-3
+      name: 整机布置与干涉
+      hours: 4
+      kind: integrate
+    - id: R9-4
+      name: 轻量化设计
+      hours: 4
+      kind: design
+  - id: R10
+    name: 移动机器人实验室
+    benchmark: 差速与全向底盘、激光 SLAM 平台
+    basis: MuJoCo + ROS 2、Nav2、slam_toolbox（容器）
+    work: 一台能自主导航的移动机器人（仿真）
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: R10-1
+      name: 底盘运动学
+      hours: 2
+      kind: verify
+    - id: R10-2
+      name: 里程计与误差
+      hours: 2
+      kind: verify
+    - id: R10-3
+      name: SLAM 建图
+      hours: 4
+      kind: integrate
+    - id: R10-4
+      name: 路径规划：A*、RRT
+      hours: 2
+      kind: verify
+    - id: R10-5
+      name: 自主导航
+      hours: 4
+      kind: integrate
+  - id: R11
+    name: ROS 2 与机器人软件实验室
+    benchmark: ROS 2 开发机
+    basis: ROS 2、ros2_control、MoveIt 2（容器，新建）
+    work: 机器人软件综合
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: R11-1
+      name: 节点、话题、服务
+      hours: 2
+      kind: verify
+    - id: R11-2
+      name: URDF 与可视化
+      hours: 2
+      kind: verify
+    - id: R11-3
+      name: ros2_control
+      hours: 2
+      kind: integrate
+    - id: R11-4
+      name: MoveIt 2 运动规划
+      hours: 4
+      kind: integrate
+    - id: R11-5
+      name: 机器人软件综合
+      hours: 4
+      kind: design
+  - id: R12
+    name: 机器人控制器与嵌入式实验室
+    benchmark: 多轴控制器、CAN 总线
+    basis: 驱动板固件 + 多关节 CAN 主站（第 115 轮）+ Renode
+    work: PC 机器人控制器
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: R12-1
+      name: CAN 总线通信
+      hours: 2
+      kind: verify
+    - id: R12-2
+      name: 多关节同步
+      hours: 2
+      kind: integrate
+    - id: R12-3
+      name: 实时性测量
+      hours: 2
+      kind: verify
+    - id: R12-4
+      name: PC 机器人控制器
+      hours: 4
+      kind: design
+  - id: R13
+    name: 足式与人形机器人实验室
+    benchmark: 四足、人形平台
+    basis: MuJoCo 足式与人形模型、WQ-H1
+    work: 一个能稳定行走的步态控制器
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: R13-1
+      name: 倒立摆与平衡
+      hours: 2
+      kind: verify
+    - id: R13-2
+      name: 零力矩点与步态
+      hours: 4
+      kind: integrate
+    - id: R13-3
+      name: 四足步态
+      hours: 4
+      kind: integrate
+    - id: R13-4
+      name: 全身控制
+      hours: 4
+      kind: integrate
+  - id: R14
+    name: 协作机器人与人机安全实验室
+    benchmark: 协作机器人、安全扫描仪
+    basis: MuJoCo + 问渠网页实验（碰撞检测）
+    work: 人机协作装配工位方案
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: R14-1
+      name: 碰撞检测
+      hours: 2
+      kind: verify
+    - id: R14-2
+      name: 速度与间距监控
+      hours: 2
+      kind: integrate
+    - id: R14-3
+      name: 拖动示教
+      hours: 2
+      kind: verify
+    - id: R14-4
+      name: 人机协作装配
+      hours: 4
+      kind: integrate
+  - id: R15
+    name: 具身智能与机器人学习实验室
+    benchmark: GPU 工作站 + 机器人
+    basis: Gymnasium + MuJoCo + PyTorch（CPU 小规模）
+    work: 一个用语言下达任务的机器人仿真系统
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: R15-1
+      name: 模仿学习
+      hours: 4
+      kind: integrate
+    - id: R15-2
+      name: 强化学习控制
+      hours: 4
+      kind: integrate
+    - id: R15-3
+      name: 从仿真到真机
+      hours: 4
+      kind: integrate
+    - id: R15-4
+      name: 语言驱动任务
+      hours: 4
+      kind: design
+  - id: R16
+    name: 机器人系统集成实验室
+    benchmark: 机器人产线集成平台
+    basis: 问渠数字工厂机器人厂
+    work: 一个机器人工作站的集成方案与出厂测试
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: R16-1
+      name: 机器人装配与整机标定
+      hours: 4
+      kind: integrate
+    - id: R16-2
+      name: 产线集成与节拍
+      hours: 4
+      kind: integrate
+    - id: R16-3
+      name: 机器人出厂测试
+      hours: 2
+      kind: verify
+- id: micro
+  name: 微电子专业实验室
+  name_en: Microelectronics labs
+  labs:
+  - id: E1
+    name: 电路分析实验室
+    benchmark: 电路实验箱、信号源、示波器
+    basis: circuitjs、ngspice（浏览器版）
+    work: 满足指标的滤波网络设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E1-1
+      name: 叠加与戴维南
+      hours: 2
+      kind: verify
+    - id: E1-2
+      name: 一阶电路暂态
+      hours: 2
+      kind: verify
+    - id: E1-3
+      name: 二阶电路
+      hours: 2
+      kind: verify
+    - id: E1-4
+      name: RLC 谐振
+      hours: 2
+      kind: verify
+    - id: E1-5
+      name: 二端口网络
+      hours: 2
+      kind: verify
+  - id: E2
+    name: 模拟电子技术实验室
+    benchmark: 模电实验箱、示波器、毫伏表
+    basis: ngspice + 问渠虚拟仪器
+    work: 直流稳压电源设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E2-1
+      name: 单管共射放大
+      hours: 2
+      kind: verify
+    - id: E2-2
+      name: 差分放大
+      hours: 2
+      kind: verify
+    - id: E2-3
+      name: 负反馈放大
+      hours: 2
+      kind: verify
+    - id: E2-4
+      name: 运放运算电路
+      hours: 2
+      kind: verify
+    - id: E2-5
+      name: 有源滤波
+      hours: 2
+      kind: verify
+    - id: E2-6
+      name: 波形发生
+      hours: 2
+      kind: verify
+    - id: E2-7
+      name: 功率放大
+      hours: 2
+      kind: verify
+    - id: E2-8
+      name: 直流稳压电源设计
+      hours: 4
+      kind: design
+  - id: E3
+    name: 数字电子技术实验室
+    benchmark: 数电实验箱、逻辑分析仪
+    basis: DigitalJS + Yosys
+    work: 数字钟设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E3-1
+      name: 门电路特性
+      hours: 2
+      kind: verify
+    - id: E3-2
+      name: 组合逻辑设计
+      hours: 2
+      kind: design
+    - id: E3-3
+      name: 触发器
+      hours: 2
+      kind: verify
+    - id: E3-4
+      name: 计数器与分频
+      hours: 2
+      kind: verify
+    - id: E3-5
+      name: 555 定时器
+      hours: 2
+      kind: verify
+    - id: E3-6
+      name: 模数与数模转换
+      hours: 2
+      kind: verify
+    - id: E3-7
+      name: 数字钟设计
+      hours: 4
+      kind: design
+  - id: E4
+    name: 电子测量与仪器实验室
+    benchmark: 示波器、频谱仪、阻抗分析仪、逻辑分析仪
+    basis: 问渠虚拟仪器 + 问渠功能测试台
+    work: 一套自动测试程序
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E4-1
+      name: 示波器与信号源
+      hours: 2
+      kind: verify
+    - id: E4-2
+      name: 频谱测量
+      hours: 2
+      kind: verify
+    - id: E4-3
+      name: 阻抗测量
+      hours: 2
+      kind: verify
+    - id: E4-4
+      name: 自动测试系统
+      hours: 4
+      kind: integrate
+  - id: E5
+    name: 高频与通信电子线路实验室
+    benchmark: 高频实验箱、频谱仪、网络分析仪
+    basis: ngspice、Qucs-S + scikit-rf
+    work: 调幅收音机前端的仿真设计
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: E5-1
+      name: 小信号调谐放大
+      hours: 2
+      kind: verify
+    - id: E5-2
+      name: LC 与晶体振荡器
+      hours: 2
+      kind: verify
+    - id: E5-3
+      name: 调幅与检波
+      hours: 2
+      kind: verify
+    - id: E5-4
+      name: 调频与鉴频
+      hours: 2
+      kind: verify
+    - id: E5-5
+      name: 锁相环
+      hours: 2
+      kind: integrate
+  - id: E6
+    name: 半导体物理与器件实验室
+    benchmark: 霍尔效应仪、四探针、半导体参数分析仪、C-V 测试仪
+    basis: DEVSIM（容器，新建）
+    work: 器件结构设计
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: E6-1
+      name: 霍尔效应测载流子浓度
+      hours: 2
+      kind: verify
+    - id: E6-2
+      name: 四探针测电阻率
+      hours: 2
+      kind: verify
+    - id: E6-3
+      name: PN 结 I-V 与 C-V
+      hours: 2
+      kind: verify
+    - id: E6-4
+      name: MOS 管特性与阈值电压
+      hours: 2
+      kind: verify
+    - id: E6-5
+      name: 少子寿命
+      hours: 2
+      kind: verify
+    - id: E6-6
+      name: 器件结构设计
+      hours: 4
+      kind: design
+  - id: E7
+    name: 集成电路工艺实验室
+    benchmark: 洁净室、氧化炉、扩散炉、光刻机、刻蚀机
+    basis: ViennaPS（容器）+ 问渠三维虚拟洁净室（Blender 渲染，新建）
+    work: 一个 CMOS 工艺流程设计并仿真
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: E7-1
+      name: 洁净室规程
+      hours: 2
+      kind: verify
+    - id: E7-2
+      name: 热氧化
+      hours: 2
+      kind: verify
+    - id: E7-3
+      name: 扩散与离子注入
+      hours: 2
+      kind: verify
+    - id: E7-4
+      name: 光刻
+      hours: 2
+      kind: verify
+    - id: E7-5
+      name: 刻蚀与薄膜沉积
+      hours: 2
+      kind: verify
+    - id: E7-6
+      name: CMOS 工艺流程
+      hours: 4
+      kind: integrate
+  - id: E8
+    name: 数字集成电路设计实验室
+    benchmark: EDA 服务器
+    basis: 《数字集成电路设计》+ Yosys、Icarus Verilog、Verilator、cocotb、SymbiYosys
+    work: 一个通过验证和时序的数字模块
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E8-1
+      name: Verilog 建模与仿真
+      hours: 2
+      kind: verify
+    - id: E8-2
+      name: 综合与网表
+      hours: 2
+      kind: verify
+    - id: E8-3
+      name: 静态时序分析
+      hours: 2
+      kind: verify
+    - id: E8-4
+      name: 测试平台与覆盖率
+      hours: 2
+      kind: integrate
+    - id: E8-5
+      name: 形式验证
+      hours: 2
+      kind: integrate
+    - id: E8-6
+      name: 低功耗设计
+      hours: 2
+      kind: integrate
+  - id: E9
+    name: 模拟集成电路设计实验室
+    benchmark: EDA 服务器 + 工艺库
+    basis: Xschem + ngspice + SKY130 工艺库
+    work: 一个带隙基准或两级运放，过全部仿真指标
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E9-1
+      name: MOS 管特性曲线
+      hours: 2
+      kind: verify
+    - id: E9-2
+      name: 电流镜
+      hours: 2
+      kind: verify
+    - id: E9-3
+      name: 两级运放设计
+      hours: 4
+      kind: design
+    - id: E9-4
+      name: 带隙基准
+      hours: 4
+      kind: design
+    - id: E9-5
+      name: 比较器
+      hours: 2
+      kind: integrate
+  - id: E10
+    name: 集成电路版图与物理验证实验室
+    benchmark: 版图工作站
+    basis: Magic、KLayout、Netgen + SKY130
+    work: 一个标准单元版图，过 DRC 和 LVS
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E10-1
+      name: 反相器版图
+      hours: 2
+      kind: verify
+    - id: E10-2
+      name: 标准单元版图
+      hours: 2
+      kind: integrate
+    - id: E10-3
+      name: DRC
+      hours: 2
+      kind: verify
+    - id: E10-4
+      name: LVS
+      hours: 2
+      kind: verify
+    - id: E10-5
+      name: 寄生参数提取与后仿
+      hours: 2
+      kind: integrate
+  - id: E11
+    name: 芯片后端与签核实验室
+    benchmark: 后端 EDA 服务器
+    basis: 问渠芯片：LibreLane、OpenROAD + SKY130；WQ-ENCIF
+    work: 签核修复：WQ-ENCIF 的 204 处最大转换时间超限
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E11-1
+      name: RTL 到 GDS 全流程
+      hours: 4
+      kind: integrate
+    - id: E11-2
+      name: 布局规划与电源网络
+      hours: 2
+      kind: verify
+    - id: E11-3
+      name: 时钟树综合
+      hours: 2
+      kind: verify
+    - id: E11-4
+      name: 签核：时序、DRC、LVS、天线
+      hours: 2
+      kind: integrate
+    - id: E11-5
+      name: 签核修复：WQ-ENCIF 的 204 处最大转换时间超限
+      hours: 4
+      kind: design
+  - id: E12
+    name: FPGA 与 SoC 实验室
+    benchmark: FPGA 开发板
+    basis: Yosys + nextpnr + PicoRV32、Spike
+    work: 一个带外设的 RISC-V SoC
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: E12-1
+      name: FPGA 设计流程
+      hours: 2
+      kind: verify
+    - id: E12-2
+      name: UART 与外设
+      hours: 2
+      kind: integrate
+    - id: E12-3
+      name: RISC-V 软核
+      hours: 4
+      kind: integrate
+    - id: E12-4
+      name: SoC 总线与外设集成
+      hours: 4
+      kind: design
+  - id: E13
+    name: 嵌入式系统实验室
+    benchmark: 单片机开发板、调试器
+    basis: PlatformIO、Zephyr、Renode
+    work: 电机控制固件（与机器人交叉）
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E13-1
+      name: GPIO 与中断
+      hours: 2
+      kind: verify
+    - id: E13-2
+      name: 定时器与 PWM
+      hours: 2
+      kind: verify
+    - id: E13-3
+      name: ADC 采样
+      hours: 2
+      kind: verify
+    - id: E13-4
+      name: 串口、SPI、CAN
+      hours: 2
+      kind: verify
+    - id: E13-5
+      name: 实时操作系统
+      hours: 2
+      kind: integrate
+    - id: E13-6
+      name: 电机控制固件
+      hours: 4
+      kind: integrate
+  - id: E14
+    name: 电力电子实验室
+    benchmark: 电力电子实验台
+    basis: ngspice + 问渠电子功能块计算书
+    work: 驱动电源设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E14-1
+      name: 降压与升压变换
+      hours: 2
+      kind: verify
+    - id: E14-2
+      name: 反激电源
+      hours: 2
+      kind: integrate
+    - id: E14-3
+      name: 功率因数校正
+      hours: 2
+      kind: integrate
+    - id: E14-4
+      name: 三相逆变
+      hours: 2
+      kind: integrate
+    - id: E14-5
+      name: 驱动电源设计
+      hours: 4
+      kind: design
+  - id: E15
+    name: PCB 设计与电子制造实验室
+    benchmark: PCB 设计机房、贴片线、回流焊、AOI、ICT
+    basis: 问渠电子（KiCad 母体）+ 数字工厂电路板厂
+    work: 一块从设计到工厂闭环的电路板
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E15-1
+      name: 原理图设计
+      hours: 2
+      kind: verify
+    - id: E15-2
+      name: PCB 布局布线
+      hours: 4
+      kind: integrate
+    - id: E15-3
+      name: 可制造性检查
+      hours: 2
+      kind: verify
+    - id: E15-4
+      name: 贴片工艺与回流曲线
+      hours: 2
+      kind: verify
+    - id: E15-5
+      name: ICT 与功能测试
+      hours: 2
+      kind: integrate
+    - id: E15-6
+      name: 从设计到工厂闭环
+      hours: 4
+      kind: design
+  - id: E16
+    name: 封装与测试实验室
+    benchmark: 键合机、划片机、自动测试机
+    basis: 问渠数字工厂芯片封测厂
+    work: 一颗芯片的封装与测试方案
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: E16-1
+      name: 封装形式与选型
+      hours: 2
+      kind: verify
+    - id: E16-2
+      name: 封装热分析
+      hours: 2
+      kind: integrate
+    - id: E16-3
+      name: 测试向量与自动测试
+      hours: 2
+      kind: integrate
+    - id: E16-4
+      name: 良率分析
+      hours: 2
+      kind: integrate
+- id: cs
+  name: 计算机与人工智能专业实验室
+  name_en: Computer science & AI labs
+  labs:
+  - id: C1
+    name: 数据结构与算法实验室
+    benchmark: 机房 + 在线判题
+    basis: Pyodide + 问渠自动判分
+    work: 一个用分治、动态规划或贪心解决真实问题的算法作品
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C1-1
+      name: 线性表
+      hours: 2
+      kind: verify
+    - id: C1-2
+      name: 栈与队列
+      hours: 2
+      kind: verify
+    - id: C1-3
+      name: 树与二叉树
+      hours: 2
+      kind: verify
+    - id: C1-4
+      name: 图的遍历与最短路径
+      hours: 2
+      kind: integrate
+    - id: C1-5
+      name: 排序与查找
+      hours: 2
+      kind: verify
+    - id: C1-6
+      name: 算法设计：分治、动态规划、贪心
+      hours: 4
+      kind: design
+  - id: C2
+    name: 计算机组成原理实验室
+    benchmark: 组成原理实验箱、FPGA
+    basis: Verilator、Icarus Verilog + Spike（与 E12 共用）
+    work: 一个能跑测试程序的 RISC-V 流水线 CPU
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: C2-1
+      name: 运算器
+      hours: 2
+      kind: verify
+    - id: C2-2
+      name: 存储器
+      hours: 2
+      kind: verify
+    - id: C2-3
+      name: 数据通路
+      hours: 2
+      kind: integrate
+    - id: C2-4
+      name: 控制器
+      hours: 2
+      kind: integrate
+    - id: C2-5
+      name: RISC-V 单周期 CPU
+      hours: 4
+      kind: design
+    - id: C2-6
+      name: 流水线 CPU
+      hours: 4
+      kind: design
+  - id: C3
+    name: 计算机体系结构实验室
+    benchmark: 体系结构模拟器
+    basis: 问渠网页实验（缓存、流水线模拟器）+ gem5（容器，进阶）
+    work: 一个缓存设计与性能评测报告
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C3-1
+      name: 流水线冒险
+      hours: 2
+      kind: verify
+    - id: C3-2
+      name: 缓存模拟
+      hours: 2
+      kind: verify
+    - id: C3-3
+      name: 分支预测
+      hours: 2
+      kind: verify
+    - id: C3-4
+      name: 多核与一致性
+      hours: 2
+      kind: integrate
+  - id: C4
+    name: 操作系统实验室
+    benchmark: Linux 实验机
+    basis: QEMU + xv6-riscv（容器，新建）
+    work: 一个内核模块或新系统调用
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C4-1
+      name: 进程与线程
+      hours: 2
+      kind: verify
+    - id: C4-2
+      name: 进程调度
+      hours: 2
+      kind: verify
+    - id: C4-3
+      name: 同步与互斥
+      hours: 2
+      kind: integrate
+    - id: C4-4
+      name: 内存管理与页表
+      hours: 2
+      kind: integrate
+    - id: C4-5
+      name: 文件系统
+      hours: 2
+      kind: integrate
+    - id: C4-6
+      name: 系统调用与内核模块
+      hours: 4
+      kind: design
+  - id: C5
+    name: 编译原理实验室
+    benchmark: 机房
+    basis: 问渠网页实验 + ANTLR
+    work: 一个小语言的编译器（词法到代码生成）
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C5-1
+      name: 词法分析
+      hours: 2
+      kind: verify
+    - id: C5-2
+      name: 语法分析
+      hours: 2
+      kind: verify
+    - id: C5-3
+      name: 语义分析
+      hours: 2
+      kind: integrate
+    - id: C5-4
+      name: 中间代码
+      hours: 2
+      kind: integrate
+    - id: C5-5
+      name: 代码生成
+      hours: 4
+      kind: design
+  - id: C6
+    name: 计算机网络实验室
+    benchmark: 交换机、路由器、网络实验台
+    basis: Mininet + FRRouting + Wireshark（容器，新建）
+    work: 一个小型园区网络方案
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C6-1
+      name: 协议抓包分析
+      hours: 2
+      kind: verify
+    - id: C6-2
+      name: 交换机与 VLAN
+      hours: 2
+      kind: verify
+    - id: C6-3
+      name: 路由协议
+      hours: 2
+      kind: verify
+    - id: C6-4
+      name: 套接字编程
+      hours: 2
+      kind: integrate
+    - id: C6-5
+      name: 网络综合组网
+      hours: 4
+      kind: design
+  - id: C7
+    name: 数据库系统实验室
+    benchmark: 数据库服务器
+    basis: SQLite（浏览器版）+ PostgreSQL（容器）+ 问渠 ERP 演示数据
+    work: 一个带数据库的应用（用问渠 ERP 数据）
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C7-1
+      name: SQL 查询
+      hours: 2
+      kind: verify
+    - id: C7-2
+      name: 数据库设计
+      hours: 2
+      kind: design
+    - id: C7-3
+      name: 事务与并发
+      hours: 2
+      kind: verify
+    - id: C7-4
+      name: 索引与查询优化
+      hours: 2
+      kind: integrate
+    - id: C7-5
+      name: 数据库应用
+      hours: 4
+      kind: design
+  - id: C8
+    name: 软件工程实验室
+    benchmark: 开发机、项目管理与持续集成工具
+    basis: Gitea + Gitea Actions + 问渠数字工厂软件公司
+    work: 一个团队开发的软件作品（需求到交付）
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: C8-1
+      name: 需求与建模
+      hours: 2
+      kind: verify
+    - id: C8-2
+      name: 测试设计
+      hours: 2
+      kind: integrate
+    - id: C8-3
+      name: 持续集成
+      hours: 2
+      kind: integrate
+    - id: C8-4
+      name: 团队项目
+      hours: 8
+      kind: design
+  - id: C9
+    name: 网络与信息安全实验室
+    benchmark: 安全攻防平台
+    basis: OpenSSL、nftables、Suricata、OWASP Juice Shop（容器，新建）
+    work: 一个 Web 应用的安全评估与加固报告
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C9-1
+      name: 密码学基础
+      hours: 2
+      kind: verify
+    - id: C9-2
+      name: Web 漏洞与防护
+      hours: 2
+      kind: integrate
+    - id: C9-3
+      name: 防火墙配置
+      hours: 2
+      kind: verify
+    - id: C9-4
+      name: 入侵检测
+      hours: 2
+      kind: integrate
+    - id: C9-5
+      name: 公钥基础设施与 HTTPS
+      hours: 2
+      kind: integrate
+  - id: C10
+    name: 机器学习实验室
+    benchmark: GPU 工作站
+    basis: JupyterLab + scikit-learn + 《人工智能》
+    work: 解决数字工厂真实问题的机器学习模型（如质量预测）
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: C10-1
+      name: 线性与逻辑回归
+      hours: 2
+      kind: verify
+    - id: C10-2
+      name: 决策树与集成
+      hours: 2
+      kind: verify
+    - id: C10-3
+      name: 支持向量机
+      hours: 2
+      kind: verify
+    - id: C10-4
+      name: 聚类与降维
+      hours: 2
+      kind: verify
+    - id: C10-5
+      name: 模型评估与调参
+      hours: 2
+      kind: integrate
+  - id: C11
+    name: 深度学习实验室
+    benchmark: GPU 服务器
+    basis: JupyterLab + PyTorch（CPU 小模型）+ 《人工智能》
+    work: 一个训练好的小模型与调优报告
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: C11-1
+      name: 多层感知机
+      hours: 2
+      kind: verify
+    - id: C11-2
+      name: 卷积网络
+      hours: 2
+      kind: integrate
+    - id: C11-3
+      name: 循环网络
+      hours: 2
+      kind: integrate
+    - id: C11-4
+      name: Transformer
+      hours: 4
+      kind: integrate
+    - id: C11-5
+      name: 训练与调优
+      hours: 2
+      kind: integrate
+  - id: C12
+    name: 计算机视觉实验室
+    benchmark: GPU 工作站、相机
+    basis: OpenCV + PyTorch + 数字工厂产品图像（问渠三维渲染生成）
+    work: 缺陷检测系统（与机器人、制造交叉）
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: C12-1
+      name: 图像滤波与边缘
+      hours: 2
+      kind: verify
+    - id: C12-2
+      name: 特征与匹配
+      hours: 2
+      kind: verify
+    - id: C12-3
+      name: 目标检测
+      hours: 4
+      kind: integrate
+    - id: C12-4
+      name: 缺陷检测
+      hours: 4
+      kind: integrate
+  - id: C13
+    name: 自然语言处理与大模型实验室
+    benchmark: GPU 服务器
+    basis: JupyterLab + Hugging Face Transformers + 开源许可的小模型（逐个核对许可）+ 问渠 AI 网关
+    work: 一个能调用工具完成任务的 AI 智能体
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: C13-1
+      name: 分词与词向量
+      hours: 2
+      kind: verify
+    - id: C13-2
+      name: 文本分类
+      hours: 2
+      kind: integrate
+    - id: C13-3
+      name: 检索增强生成
+      hours: 4
+      kind: integrate
+    - id: C13-4
+      name: 提示与评测
+      hours: 2
+      kind: integrate
+    - id: C13-5
+      name: 智能体与工具调用
+      hours: 4
+      kind: design
+  - id: C14
+    name: 强化学习与智能体实验室
+    benchmark: GPU 工作站
+    basis: Gymnasium + MuJoCo + PyTorch（与 R15 共用）
+    work: 为一个控制任务设计奖励并训练出智能体
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: C14-1
+      name: 多臂老虎机
+      hours: 2
+      kind: verify
+    - id: C14-2
+      name: Q 学习
+      hours: 2
+      kind: verify
+    - id: C14-3
+      name: 策略梯度
+      hours: 2
+      kind: integrate
+    - id: C14-4
+      name: 连续控制
+      hours: 4
+      kind: integrate
+    - id: C14-5
+      name: 奖励设计
+      hours: 4
+      kind: design
+  - id: C15
+    name: 大数据与云计算实验室
+    benchmark: 集群
+    basis: Apache Spark + k3s（容器）
+    work: 一份可复现的工厂数据分析报告
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C15-1
+      name: 分布式存储
+      hours: 2
+      kind: verify
+    - id: C15-2
+      name: 并行计算
+      hours: 2
+      kind: integrate
+    - id: C15-3
+      name: 容器与编排
+      hours: 2
+      kind: integrate
+    - id: C15-4
+      name: 工厂数据分析
+      hours: 4
+      kind: design
+  - id: C16
+    name: 嵌入式人工智能实验室
+    benchmark: 边缘计算板
+    basis: ONNX Runtime（模型量化与部署仿真）
+    work: 部署在边缘设备上的检测模型
+    plan_status: new
+    plan_note: ''
+    items:
+    - id: C16-1
+      name: 模型量化
+      hours: 2
+      kind: integrate
+    - id: C16-2
+      name: 边缘部署
+      hours: 2
+      kind: integrate
+    - id: C16-3
+      name: 实时推理测评
+      hours: 2
+      kind: verify
+  - id: C17
+    name: 工业人工智能实验室
+    benchmark: 工厂数据平台
+    basis: 问渠数字工厂 + 厂情中枢 + 数字孪生
+    work: 管工厂的 AI 智能体：AI 提议、人确认
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: C17-1
+      name: 排产优化
+      hours: 4
+      kind: integrate
+    - id: C17-2
+      name: 预测性维护
+      hours: 4
+      kind: integrate
+    - id: C17-3
+      name: 视觉质检
+      hours: 4
+      kind: integrate
+    - id: C17-4
+      name: 管工厂的 AI 智能体：AI 提议、人确认
+      hours: 8
+      kind: design
+- id: feature
+  name: 问渠特色实验室
+  name_en: WenQuest feature labs
+  labs:
+  - id: T1
+    name: 缝纫机设计与制造实验室
+    benchmark: ''
+    basis: 缝纫机设计软件、《缝纫机设计与制造》公开课、缝纫机厂、缝纫机真机套件方案、电脑横机
+    work: 一台缝纫机整机设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: T1-1
+      name: 缝纫机结构与成缝原理
+      hours: 2
+      kind: verify
+    - id: T1-2
+      name: 挑线、送布、钩线机构设计
+      hours: 4
+      kind: design
+    - id: T1-3
+      name: 机构动力学与振动
+      hours: 4
+      kind: integrate
+    - id: T1-4
+      name: 电控箱热与流体
+      hours: 2
+      kind: integrate
+    - id: T1-5
+      name: 送布凸轮廓线反求
+      hours: 2
+      kind: integrate
+    - id: T1-6
+      name: 零件工艺与装配
+      hours: 4
+      kind: integrate
+    - id: T1-7
+      name: 整机设计
+      hours: 8
+      kind: design
+  - id: T2
+    name: 成组夹具与组合夹具实验室
+    benchmark: ''
+    basis: 《夹具设计与制造》规划、夹具模块库（规划）、问渠 CAD
+    work: AI 成组夹具设计
+    plan_status: partial
+    plan_note: 等书解冻
+    items:
+    - id: T2-1
+      name: 定位原理与定位误差
+      hours: 2
+      kind: verify
+    - id: T2-2
+      name: 夹紧力计算
+      hours: 2
+      kind: verify
+    - id: T2-3
+      name: 成组工艺与零件分类
+      hours: 2
+      kind: integrate
+    - id: T2-4
+      name: 组合夹具拼装
+      hours: 4
+      kind: integrate
+    - id: T2-5
+      name: 夹具模块库检索与推荐
+      hours: 2
+      kind: integrate
+    - id: T2-6
+      name: AI 成组夹具设计
+      hours: 4
+      kind: design
+  - id: T3
+    name: 机器人末端执行器（夹爪）实验室
+    benchmark: ''
+    basis: 零件库、问渠 CAD、多体动力学、机器人厂
+    work: 按工件自动设计夹爪
+    plan_status: new
+    plan_note: 有零件库与仿真
+    items:
+    - id: T3-1
+      name: 末端执行器分类：二指、多指、真空、电磁、柔性
+      hours: 2
+      kind: verify
+    - id: T3-2
+      name: 夹持力与摩擦计算
+      hours: 2
+      kind: verify
+    - id: T3-3
+      name: 二指电动夹爪设计
+      hours: 4
+      kind: design
+    - id: T3-4
+      name: 抓取规划与仿真
+      hours: 4
+      kind: integrate
+    - id: T3-5
+      name: 快换装置
+      hours: 2
+      kind: verify
+    - id: T3-6
+      name: 按工件自动设计夹爪
+      hours: 4
+      kind: design
+  - id: T4
+    name: 机器人关节模组实验室
+    benchmark: ''
+    basis: 零件库 V1（伺服电机、减速器、驱动器、轴承）、驱动板
+    work: 模组设计与样机
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: T4-1
+      name: 关节模组构成
+      hours: 2
+      kind: verify
+    - id: T4-2
+      name: 选型与性能链校核
+      hours: 4
+      kind: integrate
+    - id: T4-3
+      name: 驱动与编码器接口
+      hours: 4
+      kind: integrate
+    - id: T4-4
+      name: 模组设计与样机
+      hours: 8
+      kind: design
+  - id: T5
+    name: 凸轮设计与制造实验室
+    benchmark: ''
+    basis: 问渠凸轮
+    work: 一个凸轮：从廓线设计到加工程序
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: T5-1
+      name: 从动件运动规律
+      hours: 2
+      kind: verify
+    - id: T5-2
+      name: 凸轮廓线设计
+      hours: 2
+      kind: design
+    - id: T5-3
+      name: 压力角与曲率
+      hours: 2
+      kind: verify
+    - id: T5-4
+      name: 廓线导入与反求
+      hours: 2
+      kind: integrate
+    - id: T5-5
+      name: 凸轮加工
+      hours: 2
+      kind: integrate
+  - id: T6
+    name: 轴承选型与寿命实验室
+    benchmark: ''
+    basis: 问渠轴承
+    work: 一套轴系配置方案
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: T6-1
+      name: 轴承类型与选型
+      hours: 2
+      kind: verify
+    - id: T6-2
+      name: 寿命计算
+      hours: 2
+      kind: verify
+    - id: T6-3
+      name: 轴系配置
+      hours: 4
+      kind: design
+  - id: T7
+    name: 专用芯片设计实验室
+    benchmark: ''
+    basis: WQ-ENCIF 编码器接口芯片
+    work: 一颗专用接口芯片：从 RTL 到上板联调
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: T7-1
+      name: 施密特触发器晶体管级
+      hours: 2
+      kind: integrate
+    - id: T7-2
+      name: 编码器接口 RTL
+      hours: 4
+      kind: design
+    - id: T7-3
+      name: 从 RTL 到版图
+      hours: 4
+      kind: integrate
+    - id: T7-4
+      name: 芯片上板与驱动板联调
+      hours: 4
+      kind: integrate
+  - id: T8
+    name: 电机驱动板与伺服控制器实验室
+    benchmark: ''
+    basis: 驱动板 A / B 版、问渠电子功能块
+    work: 按新规格重新生成的驱动板（计算书 + 板子 + 检查报告）
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: T8-1
+      name: 驱动板功能块计算书
+      hours: 2
+      kind: integrate
+    - id: T8-2
+      name: 改规格重新生成
+      hours: 4
+      kind: design
+    - id: T8-3
+      name: 工厂问题单闭环
+      hours: 4
+      kind: integrate
+    - id: T8-4
+      name: 固件与抱闸
+      hours: 4
+      kind: integrate
+  - id: T9
+    name: 平缝机电控实验室
+    benchmark: ''
+    basis: 平缝机控制器（第 159 轮）
+    work: 电控整机设计
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: T9-1
+      name: 交流输入与功率因数校正
+      hours: 2
+      kind: integrate
+    - id: T9-2
+      name: 智能功率模块逆变
+      hours: 2
+      kind: integrate
+    - id: T9-3
+      name: 电磁铁与步进驱动
+      hours: 2
+      kind: integrate
+    - id: T9-4
+      name: 电控整机设计
+      hours: 8
+      kind: design
+  - id: T10
+    name: 数字工厂实训中心
+    benchmark: ''
+    basis: 9 个厂
+    work: 一份从订单到交付的改进方案（数据 + 仿真）
+    plan_status: core
+    plan_note: ''
+    items:
+    - id: T10-1
+      name: 各厂车间认知
+      hours: 2
+      kind: verify
+    - id: T10-2
+      name: 跨厂订单：工业园两厂互发
+      hours: 4
+      kind: integrate
+    - id: T10-3
+      name: 质量追因
+      hours: 4
+      kind: integrate
+    - id: T10-4
+      name: 从订单到交付
+      hours: 8
+      kind: integrate
+  - id: T11
+    name: 工业软件 AI 原生重构实验室
+    benchmark: ''
+    basis: 问渠 CAD 补丁、零件库、问渠电子
+    work: 一个开源工业软件的补丁或 AI 工作台功能
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: T11-1
+      name: 开源工业软件架构
+      hours: 2
+      kind: verify
+    - id: T11-2
+      name: 读内核、找缺陷、写补丁
+      hours: 4
+      kind: design
+    - id: T11-3
+      name: AI 工作台开发
+      hours: 4
+      kind: design
+    - id: T11-4
+      name: 判定代码与标准题
+      hours: 4
+      kind: integrate
+  - id: T12
+    name: 机器人整机综合创新实验室
+    benchmark: ''
+    basis: 四专业资源合用
+    work: 一台机器人整机
+    plan_status: partial
+    plan_note: ''
+    items:
+    - id: T12-1
+      name: 一台机器人从需求到出厂：机械本体、驱动与芯片、控制与仿真、视觉与任务规划、工厂交付
+      hours: 32
+      kind: design
+      note: 可作毕业设计

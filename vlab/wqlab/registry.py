@@ -1,0 +1,62 @@
+"""The lab catalogue: the plan (86 labs, their items) joined with the reviewed status and the lab code that exists.
+
+Sources, all in the repository:
+- labs/registry/plan.yaml     generated from docs/方案/四专业虚拟实验室规划.md (never edited by hand)
+- labs/registry/status.yaml   per-item review: done / adapt / new / planned, materials used
+- labs/registry/names_en.yaml English names of labs and items (optional; Chinese shown when missing)
+- labs/vlab/<LAB>/<ITEM>.js   the item's interactive lab (WQ.lab kit) and <ITEM>.yaml its guide
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+STATUSES = ("done", "adapt", "new", "planned")
+
+
+@dataclass
+class Catalog:
+    root: Path
+    tiers: list[dict]
+    items: dict[str, dict]
+    labs: dict[str, dict]
+
+
+def load(root: Path) -> Catalog:
+    reg = root / "labs" / "registry"
+    plan = yaml.safe_load((reg / "plan.yaml").read_text(encoding="utf-8"))
+    status = yaml.safe_load((reg / "status.yaml").read_text(encoding="utf-8")) or {}
+    en_file = reg / "names_en.yaml"
+    en = (yaml.safe_load(en_file.read_text(encoding="utf-8")) or {}) if en_file.exists() else {}
+    items: dict[str, dict] = {}
+    labs: dict[str, dict] = {}
+    for tier in plan["tiers"]:
+        for lab in tier["labs"]:
+            lab["tier"] = tier["id"]
+            lab["name_en"] = en.get(lab["id"], "")
+            counts = dict.fromkeys(STATUSES, 0)
+            for it in lab["items"]:
+                st = status.get(it["id"]) or {}
+                it["status"] = st.get("status", "planned")
+                if it["status"] not in STATUSES:
+                    raise ValueError(f"{it['id']}: unknown status {it['status']!r}")
+                it["from"] = st.get("from", [])
+                it["note"] = st.get("note", it.get("note", ""))
+                it["lab"] = lab["id"]
+                it["name_en"] = en.get(it["id"], "")
+                code = root / "labs" / "vlab" / lab["id"] / f"{it['id']}.js"
+                it["code"] = str(code.relative_to(root)) if code.exists() else ""
+                guide = code.with_suffix(".yaml")
+                it["guide"] = str(guide.relative_to(root)) if guide.exists() else ""
+                if it["status"] == "done" and not it["code"]:
+                    raise ValueError(f"{it['id']} is marked done but has no lab code at {code.relative_to(root)}")
+                counts[it["status"]] += 1
+                items[it["id"]] = it
+            lab["counts"] = counts
+            labs[lab["id"]] = lab
+    for tid in status:
+        if tid not in items:
+            raise ValueError(f"status.yaml names {tid}, which is not in the plan")
+    return Catalog(root=root, tiers=plan["tiers"], items=items, labs=labs)
