@@ -11,12 +11,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
-from . import __version__, config, db, embed, getfile, live, mine, search, sources
+from . import __version__, cite, config, db, embed, getfile, live, mine, search, sources, subjects, tts
 from .ai import catalog as ai_catalog
-from .ai import librarian, reading
+from .ai import librarian, plans, reading
 from .ai import llm as L
 from .ai.understand import understand
 from .harvest import run as harvest_run
@@ -36,6 +37,7 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
     emb = embedder if embedder is not None else embed.load(cfg.models)
     jobs: dict[str, dict] = {}
     llm = L.LLM(con, client=llm_client)
+    speaker = tts.Speaker(cfg.models / "kokoro")
     app = FastAPI(title="WenQuest Library", version=__version__)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
@@ -49,6 +51,187 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
     @app.get("/ask")
     def ask_page():
         return page("index.html")
+
+    # ---------------- subjects, subscriptions ----------------
+    @app.get("/api/subjects")
+    def api_subjects():
+        with lock:
+            return subjects.overview(con)
+
+    @app.get("/api/subjects/{sid}")
+    def api_subject(sid: str):
+        try:
+            with lock:
+                return subjects.guide(con, sid)
+        except KeyError as e:
+            raise HTTPException(404) from e
+
+    @app.get("/api/subs")
+    def api_subs():
+        with lock:
+            return subjects.subs(con)
+
+    @app.post("/api/subs")
+    async def api_sub_add(req: Request):
+        b = await req.json()
+        terms = [t.strip() for t in b.get("terms") or [] if t.strip()]
+        try:
+            with lock:
+                if not terms and llm.available:          # AI widens the topic to both languages
+                    try:
+                        terms = understand(con, llm, b.get("topic", ""))["terms"]
+                    except Exception:
+                        terms = []
+                return {"id": subjects.subscribe(con, b.get("topic", ""), terms or None)}
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.delete("/api/subs/{sub_id}")
+    def api_sub_del(sub_id: int):
+        with lock:
+            subjects.unsubscribe(con, sub_id)
+        return {"ok": True}
+
+    @app.get("/api/arrivals")
+    def api_arrivals(days: float = 1.0, reasons: bool = True):
+        with lock:
+            out = subjects.new_arrivals(con, days=days)
+        if reasons and llm.available:
+            for s in out:
+                try:
+                    with lock:
+                        why = plans.arrival_reasons(con, llm, s["topic"], s["items"])
+                    for it in s["items"]:
+                        it["why"] = why.get(it["id"])
+                except Exception as e:
+                    s["reason_error"] = f"{type(e).__name__}"
+        return out
+
+    # ---------------- shelves, notes, citations ----------------
+    @app.get("/api/shelves")
+    def api_shelves():
+        with lock:
+            return [dict(r) for r in con.execute(
+                "SELECT s.id, s.name, COUNT(i.work_id) AS n FROM shelves s LEFT JOIN shelf_items i ON i.shelf_id=s.id "
+                "GROUP BY s.id ORDER BY s.name")]
+
+    @app.post("/api/shelves")
+    async def api_shelf_add(req: Request):
+        name = ((await req.json()).get("name") or "").strip()[:80]
+        if not name:
+            raise HTTPException(400, "empty name")
+        with lock:
+            con.execute("INSERT OR IGNORE INTO shelves(name, created) VALUES(?,?)", (name, time.time()))
+            con.commit()
+            return dict(con.execute("SELECT id, name FROM shelves WHERE name=?", (name,)).fetchone())
+
+    @app.put("/api/shelves/{shelf_id}")
+    async def api_shelf_rename(shelf_id: int, req: Request):
+        name = ((await req.json()).get("name") or "").strip()[:80]
+        if not name:
+            raise HTTPException(400, "empty name")
+        with lock:
+            con.execute("UPDATE shelves SET name=? WHERE id=?", (name, shelf_id))
+            con.commit()
+        return {"ok": True}
+
+    @app.delete("/api/shelves/{shelf_id}")
+    def api_shelf_del(shelf_id: int):
+        with lock:
+            con.execute("DELETE FROM shelf_items WHERE shelf_id=?", (shelf_id,))
+            con.execute("DELETE FROM shelves WHERE id=?", (shelf_id,))
+            con.commit()
+        return {"ok": True}
+
+    @app.get("/api/shelves/{shelf_id}")
+    def api_shelf(shelf_id: int):
+        with lock:
+            sh = con.execute("SELECT id, name FROM shelves WHERE id=?", (shelf_id,)).fetchone()
+            if not sh:
+                raise HTTPException(404)
+            items = []
+            for r in con.execute("SELECT work_id, note FROM shelf_items WHERE shelf_id=? ORDER BY added", (shelf_id,)):
+                w = db.work(con, r["work_id"])
+                if w:
+                    items.append({"id": w["id"], "title": w["title"], "authors": w["authors"][:4], "year": w["year"],
+                                  "kind": w["kind"], "lang": w["lang"], "abstract": (w["abstract"] or "")[:200],
+                                  "sources": [{"source": x["source"], "tier": x["tier"]} for x in w["records"]],
+                                  "why": [], "passage": None, "note": r["note"]})
+            return {"id": sh["id"], "name": sh["name"], "items": items}
+
+    @app.post("/api/shelves/{shelf_id}/items")
+    async def api_shelf_item_add(shelf_id: int, req: Request):
+        b = await req.json()
+        ids = [int(x) for x in (b.get("work_ids") or [b.get("work_id")]) if x]
+        with lock:
+            if not con.execute("SELECT 1 FROM shelves WHERE id=?", (shelf_id,)).fetchone():
+                raise HTTPException(404)
+            for wid in ids:
+                con.execute("INSERT OR IGNORE INTO shelf_items(shelf_id, work_id, note, added) VALUES(?,?,?,?)",
+                            (shelf_id, wid, b.get("note"), time.time()))
+            con.commit()
+        return {"ok": True, "added": len(ids)}
+
+    @app.delete("/api/shelves/{shelf_id}/items/{work_id}")
+    def api_shelf_item_del(shelf_id: int, work_id: int):
+        with lock:
+            con.execute("DELETE FROM shelf_items WHERE shelf_id=? AND work_id=?", (shelf_id, work_id))
+            con.commit()
+        return {"ok": True}
+
+    @app.get("/api/cite")
+    def api_cite(style: str = "gbt7714", ids: str = "", shelf: int | None = None):
+        if style not in ("gbt7714", "apa", "ieee", "bibtex", "ris"):
+            raise HTTPException(400, "style must be gbt7714, apa, ieee, bibtex or ris")
+        with lock:
+            wids = [int(x) for x in ids.split(",") if x.strip().isdigit()]
+            if shelf:
+                wids += [r[0] for r in con.execute("SELECT work_id FROM shelf_items WHERE shelf_id=? ORDER BY added",
+                                                   (shelf,))]
+            works = [w for w in (db.work(con, i) for i in dict.fromkeys(wids)) if w]
+        text = cite.format_list(works, style)
+        ext = {"bibtex": "bib", "ris": "ris"}.get(style, "txt")
+        mt = {"ris": "application/x-research-info-systems", "bibtex": "application/x-bibtex"}.get(style, "text/plain")
+        return Response(text, media_type=mt + "; charset=utf-8",
+                        headers={"Content-Disposition": f'inline; filename="references.{ext}"'})
+
+    @app.get("/api/notes-export")
+    def api_notes_export(work_id: int | None = None):
+        with lock:
+            q = "SELECT n.*, w.title FROM notes n JOIN works w ON w.id=n.work_id"
+            rows = con.execute(q + (" WHERE n.work_id=?" if work_id else "") + " ORDER BY w.title, n.created",
+                               (work_id,) if work_id else ()).fetchall()
+        md, cur = ["# 读书笔记 / Reading notes", ""], None
+        for r in rows:
+            if r["title"] != cur:
+                cur = r["title"]
+                md += [f"## {cur}", ""]
+            loc = json.loads(r["loc"]) if r["loc"] else {}
+            where = f"p.{loc['page']}" if loc.get("page") else (f"§{loc['seq']}" if loc.get("seq") is not None else "")
+            if r["quote"]:
+                md.append(f"> {r['quote']}" + (f"  （{where}）" if where else ""))
+            if r["note"]:
+                md.append(f"- {r['note']}")
+            if r["kind"] == "bookmark" and not r["quote"]:
+                md.append(f"- 书签 {where}")
+            md.append("")
+        return PlainTextResponse("\n".join(md), media_type="text/markdown; charset=utf-8")
+
+    # ---------------- read aloud ----------------
+    @app.post("/api/tts")
+    async def api_tts(req: Request):
+        b = await req.json()
+        if not speaker.available:
+            raise HTTPException(503, "voice model not installed; run: python -m wqbooks model --voice")
+        try:
+            data = await run_in_threadpool(speaker.wav, b.get("text", ""), b.get("lang"), float(b.get("speed") or 1.0))
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+        return Response(data, media_type="audio/wav")
+
+    @app.get("/api/tts/status")
+    def api_tts_status():
+        return {"available": speaker.available}
 
     @app.get("/reader")
     def reader():
@@ -317,6 +500,20 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
         if b.get("mode") == "compare":
             return ai_call(lambda: librarian.compare(con, llm, q, ids))
         return ai_call(lambda: librarian.ask(con, llm, q, ids or None))
+
+    @app.post("/api/ai/path")
+    async def api_ai_path(req: Request):
+        goal = ((await req.json()).get("goal") or "").strip()
+        if not goal:
+            raise HTTPException(400, "empty goal")
+        return ai_call(lambda: plans.reading_path(con, llm, goal))
+
+    @app.post("/api/ai/review")
+    async def api_ai_review(req: Request):
+        topic = ((await req.json()).get("topic") or "").strip()
+        if not topic:
+            raise HTTPException(400, "empty topic")
+        return ai_call(lambda: plans.review_start(con, llm, topic))
 
     @app.get("/api/ai/history")
     def api_ai_history():

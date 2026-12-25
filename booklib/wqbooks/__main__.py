@@ -10,6 +10,14 @@ from . import config, db, embed, mine
 from .harvest import run as harvest_run
 
 
+def _sha(path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="wqbooks", description="WenQuest Library (personal edition)")
     p.add_argument("--home", help="data folder (default ~/wenquest-library)")
@@ -24,7 +32,8 @@ def main(argv=None):
     i = sub.add_parser("import")
     i.add_argument("path")
     sub.add_parser("vectors")
-    sub.add_parser("model", help="download the meaning-search model (about 130 MB)")
+    m = sub.add_parser("model", help="download local models: meaning search (130 MB); --voice adds read-aloud (350 MB)")
+    m.add_argument("--voice", action="store_true")
     a = p.parse_args(argv)
     cfg = config.load(a.home)
 
@@ -59,21 +68,26 @@ def main(argv=None):
         con = db.connect(cfg.db_path)
         print(embed.build(con, embed.load(cfg.models)))
     elif a.cmd == "model":
+        from . import tts
         from .harvest.http import Fetcher
-        f = Fetcher(min_interval=0)
-        folder = cfg.models / "minilm"
-        folder.mkdir(parents=True, exist_ok=True)
-        for name, (url, sha) in embed.MODEL_FILES.items():
-            dest = folder / name
-            if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest() == sha:
-                continue
-            print("downloading", name)
-            f.download(url, dest.with_suffix(".part"))
-            got = hashlib.sha256(dest.with_suffix(".part").read_bytes()).hexdigest()
-            if got != sha:
-                raise SystemExit(f"{name}: checksum mismatch")
-            dest.with_suffix(".part").replace(dest)
-        print("model ready")
+        f = Fetcher(min_interval=0, timeout=600)
+        sets = [(cfg.models / "minilm", embed.MODEL_FILES)]
+        if a.voice:
+            sets.append((cfg.models / "kokoro", tts.MODEL_FILES))
+        for folder, files in sets:
+            folder.mkdir(parents=True, exist_ok=True)
+            for name, (url, sha) in files.items():
+                dest = folder / name
+                if dest.exists() and _sha(dest) == sha:
+                    continue
+                part = dest.parent / (dest.name + ".part")
+                print("downloading", name)
+                f.download(url, part)
+                if _sha(part) != sha:
+                    part.unlink(missing_ok=True)
+                    raise SystemExit(f"{name}: checksum mismatch")
+                part.replace(dest)
+        print("models ready")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,12 @@
 "use strict";
 const T = {
-  zh: {nav_ask:"AI 馆员", ai_toggle:"AI 理解我的提问（中英文都搜）", ask_intro:"只根据馆里有的书回答；每句话标出处，点编号看原文；引用的原话由程序逐字核对，核不上的句子不显示。查不到就说查不到。",
+  zh: {nav_subjects:"学科", nav_shelves:"书架与笔记", today_new:"今日新到", path_title:"阅读路线", path_note:"说一个目标，AI 只从馆藏里挑书，由浅入深排好，并说明为什么选。",
+    ph_path:"例如：三个月入门多体动力学", go:"生成", review_title:"文献综述起步", review_note:"给一个题目，AI 把馆里相关文献分组、写各组要点，全部带出处。只做起步材料，不代写。",
+    ph_review:"例如：谐波减速器柔轮疲劳", subs_title:"订阅主题（新书新论文通报）", ph_sub:"例如：柔性机械臂", subscribe:"订阅", ph_shelf:"新书架名称", add:"新建",
+    export_notes:"导出全部笔记（Markdown）", pick_shelf:"选一个书架。", sec_textbook:"核心教材", sec_book:"图书与专著", sec_paper:"近三年论文", sec_mine:"我的文档",
+    no_arrivals:"订阅主题后，每天收割的新书新论文里和主题相关的会显示在这里。", none_today:"今天没有新到。", back_subj:"← 全部学科", weeks:"周",
+    cite_as:"引文格式", download:"下载", rename:"改名", del_shelf:"删除书架", to_shelf:"加入书架…", added:"已加入", gaps:"没覆盖到的",
+    save_shelf:"存成书架", no_path:"馆藏里没找到合适的书。", works_n:n=>`${n} 种`, remove:"移出", read_aloud:"朗读",nav_ask:"AI 馆员", ai_toggle:"AI 理解我的提问（中英文都搜）", ask_intro:"只根据馆里有的书回答；每句话标出处，点编号看原文；引用的原话由程序逐字核对，核不上的句子不显示。查不到就说查不到。",
     ph_ask:"例如：谐波减速器柔轮为什么容易疲劳？", mode_ask:"在全馆里查", mode_book:"只在选定的书里查", mode_compare:"比较选定的几本书",
     btn_ask:"提问", history:"问答记录", drafts:"AI 编目，等你确认", drafts_note:"书名、作者、年份、ISBN 只取文件里印着的；分类号是 AI 的建议。改好后点“确认”才入目录。",
     ai_admin:"AI 用量与设置", plan_is:"AI 理解为：", plan_terms:"检索词（可改，用 | 分开）", research:"按这些词重搜", ai_off:"AI 没用上：",
@@ -24,7 +30,13 @@ const T = {
     authors:"作者", year:"年份", subjects:"主题", copies:"各来源与许可", read:"阅读", get:"取到本机", open:"原站",
     abstract:"简介", contents:"目录", fetching:"正在取全文…", fetched:"已取到本机", noabs:"（暂无简介）",
     imported:"已导入", dup:"已有，跳过", hi:"你好", livefail:"连不上", unknown:"未知"},
-  en: {nav_ask:"AI librarian", ai_toggle:"Let AI read my request (search both languages)", ask_intro:"Answers only from what the library holds. Every sentence cites a source you can open; quotes are checked word for word by code, and sentences that fail are not shown. If nothing is found, it says so.",
+  en: {nav_subjects:"Subjects", nav_shelves:"Shelves & notes", today_new:"New today", path_title:"Reading path", path_note:"Name a goal; AI picks only from the holdings, orders them from easy to advanced, and says why.",
+    ph_path:"e.g. Learn multibody dynamics in three months", go:"Generate", review_title:"Literature review starter", review_note:"Give a topic; AI groups related works in the library and summarises each group, every sentence cited. A starting point, not a ghost-written review.",
+    ph_review:"e.g. flexspline fatigue in harmonic drives", subs_title:"Subscribed topics (new-arrival alerts)", ph_sub:"e.g. flexible manipulators", subscribe:"Subscribe", ph_shelf:"New shelf name", add:"Create",
+    export_notes:"Export all notes (Markdown)", pick_shelf:"Pick a shelf.", sec_textbook:"Core textbooks", sec_book:"Books and monographs", sec_paper:"Papers, last three years", sec_mine:"My files",
+    no_arrivals:"Subscribe to topics; new books and papers that match will show here after each daily harvest.", none_today:"Nothing new today.", back_subj:"← All subjects", weeks:"wk",
+    cite_as:"Citation style", download:"Download", rename:"Rename", del_shelf:"Delete shelf", to_shelf:"Add to shelf…", added:"Added", gaps:"Not covered",
+    save_shelf:"Save as shelf", no_path:"No suitable books in the holdings.", works_n:n=>`${n} works`, remove:"Remove", read_aloud:"Read aloud",nav_ask:"AI librarian", ai_toggle:"Let AI read my request (search both languages)", ask_intro:"Answers only from what the library holds. Every sentence cites a source you can open; quotes are checked word for word by code, and sentences that fail are not shown. If nothing is found, it says so.",
     ph_ask:"e.g. Why does a harmonic-drive flexspline fail by fatigue?", mode_ask:"Search the whole library", mode_book:"Only the selected books", mode_compare:"Compare the selected books",
     btn_ask:"Ask", history:"History", drafts:"AI catalogue drafts to confirm", drafts_note:"Title, authors, year and ISBN are taken only from what is printed in the file; class numbers are AI proposals. Nothing enters the catalogue until you confirm.",
     ai_admin:"AI usage and settings", plan_is:"AI read this as: ", plan_terms:"Search terms (edit, separate with |)", research:"Search with these terms", ai_off:"AI not used: ",
@@ -72,7 +84,8 @@ const state = {q: "", f: {}, page: 1};
 function route() {
   const h = location.hash.slice(1) || "/";
   const [path, qs] = h.split("?");
-  const view = path.startsWith("/mine") ? "mine" : path.startsWith("/admin") ? "admin" : path.startsWith("/ask") ? "ask" : "search";
+  const view = path.startsWith("/mine") ? "mine" : path.startsWith("/admin") ? "admin" : path.startsWith("/ask") ? "ask"
+    : path.startsWith("/subjects") ? "subjects" : path.startsWith("/shelves") ? "shelves" : "search";
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + view));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === view));
   if (view === "search") {
@@ -83,7 +96,9 @@ function route() {
     $("#q").value = state.q;
     if (state.q) doSearch(); else home();
     if (p.get("work")) openWork(+p.get("work"));
-  } else if (view === "mine") loadMine(); else if (view === "ask") loadAsk(new URLSearchParams(qs || "")); else loadAdmin();
+  } else if (view === "mine") loadMine(); else if (view === "ask") loadAsk(new URLSearchParams(qs || ""));
+  else if (view === "subjects") loadSubjects(path.split("/")[2]); else if (view === "shelves") loadShelves(+(path.split("/")[2] || 0));
+  else loadAdmin();
 }
 window.addEventListener("hashchange", route);
 function go(q, f = state.f, page = 1, terms = "") {
@@ -103,6 +118,10 @@ async function home() {
                            : ["finite element","harmonic drive","quaternion","PID control","reinforcement learning","论语","linear algebra"];
   $("#tries").innerHTML = tries.map(x => `<span class="chip">${esc(x)}</span>`).join("");
   $("#tries").onclick = e => { if (e.target.classList.contains("chip")) go(e.target.textContent, {}); };
+  api("/api/arrivals?days=1").then(arr => {
+    $("#arrivals").innerHTML = !arr.length ? `<span class="muted small">${t("no_arrivals")}</span>` :
+      arr.map(a => `<div class="arr"><h4>${esc(a.topic)}</h4>${a.items.length ? a.items.map(i => `<div><a href="#/?work=${i.id}">${esc(i.title)}</a>${i.why ? `<span class="why">— ${esc(i.why)}</span>` : ""}</div>`).join("") : `<div class="muted small">${t("none_today")}</div>`}</div>`).join("");
+  }).catch(() => {});
   try {
     const rec = await api("/api/recent");
     $("#recent").innerHTML = rec.length ? rec.map(r => `<li><a href="#/?work=${r.id}">${esc(r.title)}</a></li>`).join("") : `<li class="muted">—</li>`;
@@ -211,8 +230,13 @@ async function openWork(id) {
     <h4>${t("copies")}</h4><div class="recs">${recs}</div>
     <h4>${t("abstract")}</h4><p>${esc(w.abstract) || `<span class="muted">${t("noabs")}</span>`}</p>
     ${w.toc.length ? `<h4>${t("contents")}</h4><div class="toc">${w.toc.map(x => esc(x.loc)).join("<br>")}</div>` : ""}
-    ${w.has_fulltext ? `<div class="row" style="margin-top:14px"><button class="primary" id="askbook">${t("ask_book")}</button>
+    <div class="row" style="margin-top:14px"><select id="toshelf"><option value="">${t("to_shelf")}</option></select></div>
+    ${w.has_fulltext ? `<div class="row" style="margin-top:10px"><button class="primary" id="askbook">${t("ask_book")}</button>
       <button id="addcmp">${t("add_cmp")}</button></div>` : ""}`;
+  api("/api/shelves").then(sh => { const sel = d.querySelector("#toshelf"); if (!sel) return;
+    sel.innerHTML += sh.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join("");
+    sel.onchange = async () => { if (!sel.value) return; await api(`/api/shelves/${sel.value}/items`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({work_id: w.id})});
+      toast(t("added") + " · " + sel.options[sel.selectedIndex].text); sel.value = ""; }; }).catch(() => {});
   const ab = d.querySelector("#askbook"); if (ab) ab.onclick = () => { setPicked([{id: w.id, title: w.title}]); location.hash = "/ask?mode=book"; $("#drawer").classList.add("hidden"); };
   const ac = d.querySelector("#addcmp"); if (ac) ac.onclick = () => { const p = getPicked(); if (!p.some(x => x.id === w.id)) p.push({id: w.id, title: w.title}); setPicked(p); toast("✓ " + w.title); };
   d.querySelectorAll("[data-get]").forEach(b => b.onclick = async () => {
@@ -325,6 +349,80 @@ function renderAnswer(r) {
     document.querySelectorAll(".ev.hit").forEach(x => x.classList.remove("hit")); const ev = $("#ev" + a.dataset.n);
     if (ev) { ev.classList.add("hit"); ev.scrollIntoView({behavior: "smooth", block: "center"}); } };
 }
+
+/* ---------- subjects ---------- */
+const J = (u, b, m = "POST") => api(u, {method: m, headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)});
+const miniList = items => `<div class="mini">${items.map(i => `<div data-w="${i.id}"><span class="tier ${i.best_tier}">${i.best_tier}</span> ${esc(i.title)}<br><small>${esc([i.authors.join(", "), i.year].filter(Boolean).join(" · "))}</small></div>`).join("")}</div>`;
+async function loadSubjects(sid) {
+  $("#subj-home").classList.toggle("hidden", !!sid); $("#subj-page").classList.toggle("hidden", !sid);
+  if (sid) {
+    const g = await api("/api/subjects/" + sid);
+    $("#subj-page").innerHTML = `<p><a href="#/subjects">${t("back_subj")}</a></p><h2>${esc(L === "zh" ? g.zh : g.en)}</h2>
+      <div class="tags">${g.terms.map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div>` +
+      Object.entries(g.sections).filter(([, v]) => v.length).map(([k, v]) => `<div class="sec"><h3>${t("sec_" + k)}</h3>${miniList(v)}</div>`).join("");
+    $("#subj-page").onclick = e => { const x = e.target.closest("[data-w]"); if (x) openWork(+x.dataset.w); };
+    return;
+  }
+  const ov = await api("/api/subjects");
+  $("#subj-cards").innerHTML = ov.map(x => `<a class="card" href="#/subjects/${x.id}" style="text-decoration:none;color:inherit"><b>${esc(L === "zh" ? x.zh : x.en)}</b><span>${t("works_n")(x.count)}</span></a>`).join("");
+  loadSubs();
+}
+async function loadSubs() {
+  const ss = await api("/api/subs");
+  $("#sublist").innerHTML = ss.map(x => `<span class="chip on" data-s="${x.id}" title="${esc(x.terms.join(" | "))}">${esc(x.topic)} ×</span>`).join("");
+  $("#sublist").onclick = async e => { const c = e.target.closest("[data-s]"); if (c) { await api("/api/subs/" + c.dataset.s, {method: "DELETE"}); loadSubs(); } };
+}
+$("#subf").onsubmit = async e => { e.preventDefault(); const q = $("#subq").value.trim(); if (!q) return;
+  try { await J("/api/subs", {topic: q}); $("#subq").value = ""; loadSubs(); } catch (er) { toast(er.message); } };
+$("#pathf").onsubmit = async e => {
+  e.preventDefault(); const q = $("#pathq").value.trim(); if (!q) return; $("#pathout").innerHTML = `<p class="muted">${t("thinking")}</p>`;
+  try { const r = await J("/api/ai/path", {goal: q});
+    if (!r.steps.length) { $("#pathout").innerHTML = `<p class="muted">${t("no_path")}</p>`; return; }
+    $("#pathout").innerHTML = `<ol class="steps">${r.steps.map(s => `<li><a data-w="${s.work_id}">${esc(s.title)}</a> <span class="tier ${s.best_tier}">${s.best_tier}</span>
+      ${s.weeks ? `<span class="muted small">${s.weeks} ${t("weeks")}</span>` : ""}<div>${esc(s.why)}</div>${s.focus ? `<div class="muted small">${esc(s.focus)}</div>` : ""}</li>`).join("")}</ol>
+      ${r.note ? `<p class="muted small">${esc(r.note)}</p>` : ""}<button id="pathsave">${t("save_shelf")}</button>`;
+    $("#pathout").onclick = e2 => { const x = e2.target.closest("[data-w]"); if (x) openWork(+x.dataset.w); };
+    $("#pathsave").onclick = async () => { const sh = await J("/api/shelves", {name: q.slice(0, 60)}); await J(`/api/shelves/${sh.id}/items`, {work_ids: r.steps.map(s => s.work_id)}); toast(t("added") + " · " + sh.name); };
+  } catch (er) { $("#pathout").innerHTML = `<p class="bad">${esc(er.message)}</p>`; }
+};
+$("#revf").onsubmit = async e => {
+  e.preventDefault(); const q = $("#revq").value.trim(); if (!q) return; $("#revout").innerHTML = `<p class="muted">${t("thinking")}</p>`;
+  try { const r = await J("/api/ai/review", {topic: q});
+    const ev = r.evidence.map(x => `<div class="ev" id="rv${x.n}"><b>[${x.n}]</b> <a data-w="${x.work_id}">${esc(x.title)}</a> <span class="muted small">${esc(x.loc)}</span></div>`).join("");
+    $("#revout").innerHTML = r.groups.length ? r.groups.map(g => `<h4>${esc(g.theme)}</h4><p>${g.sentences.map(sent).join(" ")}</p>`).join("") +
+      (r.gaps ? `<p class="muted small"><b>${t("gaps")}：</b>${esc(r.gaps)}</p>` : "") +
+      (r.removed.length ? `<details class="removed"><summary>${t("removed")(r.removed.length)}</summary>${r.removed.map(x => `<div>· ${esc(x.text)}</div>`).join("")}</details>` : "") +
+      `<div class="evlist"><h4>${t("evidence")}</h4>${ev}</div>` : `<p class="muted">${t("notfound")}</p>`;
+    $("#revout").onclick = e2 => { const x = e2.target.closest("[data-w]"); if (x) openWork(+x.dataset.w);
+      const n = e2.target.closest("[data-n]"); if (n) $("#rv" + n.dataset.n)?.scrollIntoView({behavior: "smooth", block: "center"}); };
+  } catch (er) { $("#revout").innerHTML = `<p class="bad">${esc(er.message)}</p>`; }
+};
+
+/* ---------- shelves ---------- */
+async function loadShelves(id) {
+  const sh = await api("/api/shelves");
+  $("#shelflist").innerHTML = sh.map(x => `<li data-s="${x.id}" class="${x.id === id ? "on" : ""}"><span>${esc(x.name)}</span><i>${x.n}</i></li>`).join("");
+  $("#shelflist").onclick = e => { const li = e.target.closest("[data-s]"); if (li) location.hash = "/shelves/" + li.dataset.s; };
+  if (!id) return;
+  const s = await api("/api/shelves/" + id);
+  $("#shelfbody").classList.remove("muted");
+  $("#shelfbody").innerHTML = `<div class="row" style="align-items:center"><h3 style="flex:1;margin:0">${esc(s.name)}</h3>
+      <button id="shren">${t("rename")}</button><button id="shdel">${t("del_shelf")}</button></div>
+    <ol class="rlist" style="margin-top:12px">${s.items.map(i => item(i).replace("</li>", `<div style="text-align:right"><button class="ghost small" data-rm="${i.id}">${t("remove")}</button></div></li>`)).join("")}</ol>
+    <div class="row" style="align-items:center;margin-top:10px"><label>${t("cite_as")} <select id="cstyle">
+      <option value="gbt7714">GB/T 7714</option><option value="apa">APA</option><option value="ieee">IEEE</option><option value="bibtex">BibTeX</option><option value="ris">RIS</option></select></label>
+      <a id="cdl" target="_blank">${t("download")}</a></div><textarea class="citebox" id="cbox" readonly></textarea>`;
+  const showCite = async () => { const st = $("#cstyle").value; const u = `/api/cite?style=${st}&shelf=${id}`; $("#cdl").href = u;
+    $("#cbox").value = await (await fetch(u)).text(); };
+  $("#cstyle").onchange = showCite; showCite();
+  $("#shelfbody").querySelector(".rlist").onclick = async e => {
+    const rm = e.target.closest("[data-rm]"); if (rm) { e.stopPropagation(); await api(`/api/shelves/${id}/items/${rm.dataset.rm}`, {method: "DELETE"}); loadShelves(id); return; }
+    const li = e.target.closest("li[data-id]"); if (li) openWork(+li.dataset.id); };
+  $("#shren").onclick = async () => { const n = prompt(t("rename"), s.name); if (n) { await J("/api/shelves/" + id, {name: n}, "PUT"); loadShelves(id); } };
+  $("#shdel").onclick = async () => { if (confirm(t("del_shelf") + "？")) { await api("/api/shelves/" + id, {method: "DELETE"}); location.hash = "/shelves"; } };
+}
+$("#shelff").onsubmit = async e => { e.preventDefault(); const n = $("#shelfname").value.trim(); if (!n) return;
+  const sh = await J("/api/shelves", {name: n}); $("#shelfname").value = ""; location.hash = "/shelves/" + sh.id; };
 
 /* ---------- admin ---------- */
 const fmtTime = s => s ? new Date(s * 1000).toLocaleString(L === "zh" ? "zh-CN" : "en-US") : t("never");

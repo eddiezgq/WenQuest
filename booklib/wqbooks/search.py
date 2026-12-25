@@ -11,7 +11,7 @@ import numpy as np
 from . import db, embed
 
 RRF_K = 60
-FILTERS = ("source", "kind", "lang", "tier", "readable", "year_from", "year_to")
+FILTERS = ("source", "kind", "lang", "tier", "readable", "year_from", "year_to", "since")
 
 
 def tokens(q: str) -> list[str]:
@@ -36,6 +36,9 @@ def _filter_sql(f: dict) -> tuple[str, list]:
     if f.get("year_to"):
         sql.append("w.year <= ?")
         args.append(int(f["year_to"]))
+    if f.get("since"):
+        sql.append("w.created >= ?")
+        args.append(float(f["since"]))
     if f.get("source"):
         sql.append("EXISTS (SELECT 1 FROM records r WHERE r.work_id=w.id AND r.source=?)")
         args.append(f["source"])

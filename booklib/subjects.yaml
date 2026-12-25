@@ -1,0 +1,46 @@
+# 学科导航：每个学科用一组中英文检索词从馆藏里取书。词改了，页面跟着变。
+# terms 用于关键词检索；kinds 可限制只看某几类。
+subjects:
+  - id: mech
+    zh: 机械工程
+    en: Mechanical Engineering
+    terms: [mechanical design, machine design, mechanics of materials, strength of materials, manufacturing processes,
+            thermodynamics, fluid mechanics, statics, dynamics, 机械设计, 材料力学, 制造技术]
+  - id: robotics
+    zh: 机器人工程
+    en: Robotics Engineering
+    terms: [robotics, robot kinematics, robot dynamics, autonomous robots, control systems, PID control, motion planning,
+            机器人, 运动学, 控制系统]
+  - id: micro
+    zh: 微电子
+    en: Microelectronics
+    terms: [semiconductor, VLSI, integrated circuit, CMOS, electronic circuits, digital logic, analog circuits, 半导体, 集成电路]
+  - id: cs_ai
+    zh: 计算机与人工智能
+    en: Computer Science & AI
+    terms: [machine learning, artificial intelligence, deep learning, reinforcement learning, algorithms, data structures,
+            operating systems, programming, 人工智能, 机器学习, 算法]
+  - id: mbd
+    zh: 多体动力学
+    en: Multibody Dynamics
+    terms: [multibody dynamics, multibody system, rigid body dynamics, Lagrangian mechanics, kinematics of mechanisms, 多体动力学]
+  - id: fem
+    zh: 有限元
+    en: Finite Element Method
+    terms: [finite element, finite element method, stiffness matrix, structural analysis, numerical methods, 有限元]
+  - id: cad_kernel
+    zh: CAD 几何内核
+    en: CAD Geometry Kernels
+    terms: [computational geometry, geometric modeling, solid modeling, NURBS, B-spline, computer graphics, 几何造型]
+  - id: fixture
+    zh: 夹具设计
+    en: Fixture Design
+    terms: [fixture design, jigs and fixtures, workholding, machining, manufacturing engineering, 夹具]
+  - id: sewing
+    zh: 缝纫机
+    en: Sewing Machines
+    terms: [sewing machine, textile machinery, sewing, 缝纫机]
+  - id: history
+    zh: 历史
+    en: History
+    terms: [history, Chinese history, world history, ancient history, 历史, 史记]

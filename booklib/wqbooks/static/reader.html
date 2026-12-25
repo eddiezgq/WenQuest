@@ -48,6 +48,7 @@
     <button id="zout">−</button><button id="zin">+</button>
     <input id="pgno" type="number" min="1"> / <span id="pgn">?</span>
   </span>
+  <button id="speak" data-t="speak">朗读</button>
   <button id="bm" data-t="bookmark">书签</button>
   <button id="toggle" class="ghost">☰</button>
 </div>
@@ -68,7 +69,7 @@
     <div id="aiout"></div>
     <h4 data-t="toc">目录</h4><div id="toc" class="small"></div>
     <h4 data-t="notes">高亮、批注、书签</h4><div id="notes"></div>
-    <p class="muted small" data-t="later">朗读：C 段加入。</p>
+
   </aside>
 </div>
 <div id="selbar"><button id="hl" data-t="highlight">高亮</button><button id="nt" data-t="annotate">批注</button><button id="ex" data-t="explain">解释</button></div>
@@ -80,11 +81,11 @@ import * as pdfjsLib from "/static/vendor/pdf.min.mjs";
 pdfjsLib.GlobalWorkerOptions.workerSrc = "/static/vendor/pdf.worker.min.mjs";
 const L = localStorage.getItem("wq-lang") || "zh";
 const TT = {zh:{back:"返回",bookmark:"书签",toc:"目录",notes:"高亮、批注、书签",highlight:"高亮",annotate:"批注",
-  later:"AI 导读、问这本书、划词解释、对照译文、朗读：B、C 段加入。",note_prompt:"批注：",saved:"已保存",del:"删除",nofile:"这本书还没有取到本机。",guide:"本节导读",tr:"对照译文",ask:"问",askph:"问这本书…",explain:"解释",
+  later:"AI 导读、问这本书、划词解释、对照译文、朗读：B、C 段加入。",note_prompt:"批注：",saved:"已保存",del:"删除",nofile:"这本书还没有取到本机。",guide:"本节导读",tr:"对照译文",speak:"朗读",stop:"停止",ask:"问",askph:"问这本书…",explain:"解释",
   working:"AI 处理中…",summary:"要点",gloss:"术语",prereq:"先修",none:"这本书里没有找到能回答的段落。",trpdf:"本页译文",
   later:"朗读：C 段加入。"},
   en:{back:"Back",bookmark:"Bookmark",toc:"Contents",notes:"Highlights, notes, bookmarks",highlight:"Highlight",annotate:"Note",
-  later:"AI guide, ask this book, explain, side-by-side translation and read-aloud come in segments B and C.",note_prompt:"Note:",saved:"Saved",del:"Delete",nofile:"This book is not on this computer yet.",guide:"Section guide",tr:"Side-by-side translation",ask:"Ask",askph:"Ask this book…",explain:"Explain",
+  later:"AI guide, ask this book, explain, side-by-side translation and read-aloud come in segments B and C.",note_prompt:"Note:",saved:"Saved",del:"Delete",nofile:"This book is not on this computer yet.",guide:"Section guide",tr:"Side-by-side translation",speak:"Read aloud",stop:"Stop",ask:"Ask",askph:"Ask this book…",explain:"Explain",
   working:"AI working…",summary:"Key points",gloss:"Terms",prereq:"Know first",none:"No passage in this book answers that.",trpdf:"This page, translated",
   later:"Read-aloud comes in segment C."}}[L];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = TT[e.dataset.t] ?? e.textContent);
@@ -287,6 +288,46 @@ $("#ex").onclick = async () => {
   try { const r = await post("/api/ai/explain", {work_id: workId, text: sel, seq: wh.seq ?? null, page: wh.page ?? null});
     out(`<div class="aibox"><div class="lab">“${esc(sel.slice(0, 80))}”</div><p>${r.sentences.map(sentHtml).join(" ") || TT.none}</p>${evHtml(r.evidence)}</div>`);
   } catch (er) { fail(er); }
+};
+
+/* ---------- read aloud: local Kokoro voice, or the browser's own voices if it is not installed ---------- */
+let speaking = false, audio = null, allText = null;
+async function queueFromHere() {
+  const c = current() || {};
+  if (kind === "epub") {
+    const doc = document.querySelector("#epub iframe")?.contentDocument;
+    return doc ? [...doc.querySelectorAll("p,h1,h2,h3,li")].map(e => e.textContent.trim()).filter(Boolean) : [];
+  }
+  allText = allText || await api(`/api/text/${workId}`);
+  if (kind === "pdf") { const i = allText.findIndex(p => p.loc === `p.${c.page || 1}`); return allText.slice(Math.max(i, 0)).map(p => p.text); }
+  return allText.filter(p => p.seq >= (c.seq || 0)).map(p => p.text);
+}
+async function fetchVoice(text) {
+  const r = await fetch("/api/tts", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({text})});
+  if (r.status === 503) return {browser: text};             // no local voice model: browser voices
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status);
+  return {url: URL.createObjectURL(await r.blob())};
+}
+function play(v) {
+  return new Promise(res => {
+    if (v.browser) { const u = new SpeechSynthesisUtterance(v.browser); u.lang = /[\u4e00-\u9fff]/.test(v.browser) ? "zh-CN" : "en-US";
+      u.onend = res; u.onerror = res; speechSynthesis.speak(u); return; }
+    audio = new Audio(v.url); audio.onended = () => { URL.revokeObjectURL(v.url); res(); }; audio.onerror = res; audio.play().catch(res);
+  });
+}
+$("#speak").onclick = async () => {
+  if (speaking) { speaking = false; audio?.pause(); speechSynthesis.cancel(); $("#speak").textContent = TT.speak; return; }
+  speaking = true; $("#speak").textContent = TT.stop;
+  try {
+    const q = (await queueFromHere()).map(t => t.slice(0, 600));
+    let next = q.length ? fetchVoice(q[0]) : null;
+    for (let n = 0; n < q.length && speaking; n++) {
+      const v = await next;
+      next = n + 1 < q.length ? fetchVoice(q[n + 1]) : null;   // make the next passage while this one plays
+      if (speaking) await play(v);
+    }
+  } catch (e) { toast(e.message); }
+  speaking = false; $("#speak").textContent = TT.speak;
 };
 </script>
 </body>

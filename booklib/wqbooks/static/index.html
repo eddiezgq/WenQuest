@@ -15,6 +15,8 @@
   <nav>
     <a href="#/" data-nav="search" data-t="nav_search">检索</a>
     <a href="#/ask" data-nav="ask" data-t="nav_ask">AI 馆员</a>
+    <a href="#/subjects" data-nav="subjects" data-t="nav_subjects">学科</a>
+    <a href="#/shelves" data-nav="shelves" data-t="nav_shelves">书架与笔记</a>
     <a href="#/mine" data-nav="mine" data-t="nav_mine">我的文库</a>
     <a href="#/admin" data-nav="admin" data-t="nav_admin">书库与管理</a>
   </nav>
@@ -34,6 +36,7 @@
     </form>
     <label class="aitoggle"><input type="checkbox" id="aion"> <span data-t="ai_toggle">AI 理解我的提问（中英文都搜）</span></label>
     <div id="home-extra" class="home-extra">
+      <div class="card wide"><h3 data-t="today_new">今日新到</h3><div id="arrivals"></div></div>
       <div class="card"><h3 data-t="recent">最近在读</h3><ul id="recent" class="plain"></ul></div>
       <div class="card"><h3 data-t="holdings">馆藏</h3><div id="holdings"></div></div>
       <div class="card"><h3 data-t="try">试试</h3><div id="tries" class="chips"></div></div>
@@ -74,6 +77,41 @@
       <aside>
         <h4 data-t="history">问答记录</h4><ul id="history" class="plain small"></ul>
       </aside>
+    </div>
+  </section>
+
+  <!-- subjects -->
+  <section id="v-subjects" class="view hidden">
+    <div id="subj-home">
+      <h2 data-t="nav_subjects">学科</h2>
+      <div id="subj-cards" class="subjcards"></div>
+      <div class="two">
+        <div class="card"><h3 data-t="path_title">阅读路线</h3>
+          <p class="muted small" data-t="path_note">说一个目标，AI 只从馆藏里挑书，由浅入深排好，并说明为什么选。</p>
+          <form id="pathf" class="row"><input id="pathq" data-tp="ph_path" placeholder="例如：三个月入门多体动力学"><button class="primary" data-t="go">生成</button></form>
+          <div id="pathout"></div></div>
+        <div class="card"><h3 data-t="review_title">文献综述起步</h3>
+          <p class="muted small" data-t="review_note">给一个题目，AI 把馆里相关文献分组、写各组要点，全部带出处。只做起步材料，不代写。</p>
+          <form id="revf" class="row"><input id="revq" data-tp="ph_review" placeholder="例如：谐波减速器柔轮疲劳"><button class="primary" data-t="go">生成</button></form>
+          <div id="revout"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px"><h3 data-t="subs_title">订阅主题（新书新论文通报）</h3>
+        <form id="subf" class="row"><input id="subq" data-tp="ph_sub" placeholder="例如：柔性机械臂"><button data-t="subscribe">订阅</button></form>
+        <div id="sublist" class="chips" style="margin-top:8px"></div></div>
+    </div>
+    <div id="subj-page" class="hidden"></div>
+  </section>
+
+  <!-- shelves -->
+  <section id="v-shelves" class="view hidden">
+    <h2 data-t="nav_shelves">书架与笔记</h2>
+    <div class="shelfgrid">
+      <aside>
+        <form id="shelff" class="row"><input id="shelfname" data-tp="ph_shelf" placeholder="新书架名称"><button data-t="add">新建</button></form>
+        <ul id="shelflist" class="plain shelflist"></ul>
+        <p><a href="/api/notes-export" target="_blank" data-t="export_notes">导出全部笔记（Markdown）</a></p>
+      </aside>
+      <div id="shelfbody" class="muted" data-t="pick_shelf">选一个书架。</div>
     </div>
   </section>
 

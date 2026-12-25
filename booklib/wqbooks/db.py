@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS works(
   abstract TEXT NOT NULL DEFAULT '',
   isbn TEXT NOT NULL DEFAULT '[]',
   doi TEXT,
-  updated REAL
+  updated REAL,
+  created REAL
 );
 CREATE TABLE IF NOT EXISTS work_keys(key TEXT PRIMARY KEY, work_id INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS records(
@@ -47,6 +48,10 @@ CREATE TABLE IF NOT EXISTS vec_works(work_id INTEGER PRIMARY KEY, v BLOB NOT NUL
 CREATE TABLE IF NOT EXISTS harvest_state(
   source TEXT PRIMARY KEY, cursor TEXT, last_run REAL, last_ok REAL, count INTEGER DEFAULT 0, last_error TEXT);
 CREATE TABLE IF NOT EXISTS reading(work_id INTEGER PRIMARY KEY, position TEXT, updated REAL);
+CREATE TABLE IF NOT EXISTS shelves(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, created REAL);
+CREATE TABLE IF NOT EXISTS shelf_items(shelf_id INTEGER NOT NULL, work_id INTEGER NOT NULL, note TEXT, added REAL,
+  PRIMARY KEY(shelf_id, work_id));
+CREATE TABLE IF NOT EXISTS subs(id INTEGER PRIMARY KEY, topic TEXT NOT NULL, terms TEXT NOT NULL, created REAL, seen REAL);
 CREATE TABLE IF NOT EXISTS notes(
   id INTEGER PRIMARY KEY, work_id INTEGER NOT NULL, kind TEXT NOT NULL, loc TEXT, quote TEXT, note TEXT,
   color TEXT, created REAL);
@@ -59,6 +64,12 @@ def connect(path: str | Path) -> sqlite3.Connection:
     con = sqlite3.connect(str(path), check_same_thread=False)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    cols = {r[1] for r in con.execute("PRAGMA table_info(works)")}
+    if "created" not in cols:  # databases made by 0.1 (segment A)
+        con.execute("ALTER TABLE works ADD COLUMN created REAL")
+        con.execute("UPDATE works SET created = updated")
+        con.commit()
+    con.execute("CREATE INDEX IF NOT EXISTS works_created ON works(created)")
     return con
 
 
@@ -108,9 +119,10 @@ def upsert(con: sqlite3.Connection, rec: dict) -> int:
     w["kind"] = w["kind"] or "book"
     if work_id is None:
         cur = con.execute(
-            "INSERT INTO works(title,authors,year,lang,kind,subjects,abstract,isbn,doi,updated) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO works(title,authors,year,lang,kind,subjects,abstract,isbn,doi,updated,created) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (w["title"], json.dumps(w["authors"], ensure_ascii=False), w["year"], w["lang"], w["kind"],
-             json.dumps(w["subjects"], ensure_ascii=False), w["abstract"], json.dumps(w["isbn"]), w["doi"], now))
+             json.dumps(w["subjects"], ensure_ascii=False), w["abstract"], json.dumps(w["isbn"]), w["doi"], now, now))
         work_id = cur.lastrowid
         merged = w
     else:
