@@ -1,8 +1,9 @@
 ﻿# 问渠图书馆 个人版 —— 一键安装 / 更新（Windows 10/11）
 # WenQuest Library personal edition — one-step install / update.
-# 用法 / Usage（PowerShell）：
-#   irm https://raw.githubusercontent.com/eddiezgq/WenQuest/main/booklib/install.ps1 | iex
-# 或下载后：powershell -ExecutionPolicy Bypass -File install.ps1 [-NoVoice] [-NoHarvest] [-Root D:\wenquest-library]
+# 用法 / Usage（在 PowerShell 里粘贴这两行 / paste these two lines into PowerShell）：
+#   $f = "$env:TEMP\wqlib-install.ps1"; iwr -UseBasicParsing https://raw.githubusercontent.com/eddiezgq/WenQuest/main/booklib/install.ps1 -OutFile $f
+#   powershell -NoProfile -ExecutionPolicy Bypass -File $f
+# 可选参数 / options: -NoVoice -NoHarvest -Root D:\wenquest-library
 # 再运行一次就是更新程序；数据（书目、笔记、我的文库）不动。Running it again updates the program; data is kept.
 param(
   [string]$Root = "$env:USERPROFILE\wenquest-library",

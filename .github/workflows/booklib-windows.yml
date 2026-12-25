@@ -17,10 +17,12 @@ jobs:
       - name: One-line install exactly as Eddie will run it (Windows PowerShell 5.1)
         shell: powershell
         run: |
-          $s = Invoke-RestMethod "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/booklib/install.ps1"
-          $sb = [ScriptBlock]::Create($s)
-          if ("${{ inputs.voice }}" -eq "true") { & $sb -NoLaunch -NoHarvest -NoKeyPrompt -Branch "${{ github.ref_name }}" }
-          else { & $sb -NoLaunch -NoHarvest -NoKeyPrompt -NoVoice -Branch "${{ github.ref_name }}" }
+          $f = "$env:TEMP\wqlib-install.ps1"
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/booklib/install.ps1" -OutFile $f
+          $extra = @("-NoLaunch", "-NoHarvest", "-NoKeyPrompt", "-Branch", "${{ github.ref_name }}")
+          if ("${{ inputs.voice }}" -ne "true") { $extra += "-NoVoice" }
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $f @extra
+          if ($LASTEXITCODE) { throw "installer failed ($LASTEXITCODE)" }
       - name: Check what the installer left
         shell: powershell
         run: |
