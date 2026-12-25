@@ -57,8 +57,10 @@ if ($git) {
     git -C $App fetch --depth 1 origin $Branch; git -C $App reset --hard "origin/$Branch"
   } else {
     if (Test-Path $Lib) { Remove-Item -Recurse -Force $Lib }
-    git clone --depth 1 --filter=blob:none --sparse --branch $Branch "https://github.com/$Repo.git" "$App\_tmp"
+    # 只检出图书馆用到的两处，仓库其余部分不下载（里面有 Windows 不认的文件名）
+    git clone --no-checkout --depth 1 --filter=blob:none --branch $Branch "https://github.com/$Repo.git" "$App\_tmp"
     git -C "$App\_tmp" sparse-checkout set --no-cone /booklib/ /library/sources.yaml
+    git -C "$App\_tmp" checkout $Branch
     Get-ChildItem -Force "$App\_tmp" | Move-Item -Destination $App -Force
     Remove-Item -Recurse -Force "$App\_tmp"
   }
