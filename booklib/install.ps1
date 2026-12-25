@@ -111,13 +111,18 @@ $act = New-ScheduledTaskAction -Execute $VPyw -Argument "-m wqbooks --home `"$Ro
 Register-ScheduledTask -TaskName "WenQuestLibrary-Backup" -Action $act -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 4:30am) -Settings $set -Description "问渠图书馆每周备份 / weekly backup" -Force | Out-Null
 $ws = New-Object -ComObject WScript.Shell
 foreach ($dir in @([Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs"))) {
-  $lnk = $ws.CreateShortcut((Join-Path $dir "问渠图书馆.lnk"))
+  # WScript.Shell 存不了中文文件名：先用英文名存，再改名 / save under an ASCII name, then rename
+  $final = Join-Path $dir "问渠图书馆.lnk"
+  $tmp = Join-Path $dir "WenQuestLibrary.lnk"
+  Remove-Item -Force -ErrorAction SilentlyContinue $final, $tmp
+  $lnk = $ws.CreateShortcut($tmp)
   $lnk.TargetPath = $VPyw
   $lnk.Arguments = "-m wqbooks --home `"$Root`" serve"
   $lnk.WorkingDirectory = $Lib
   $lnk.IconLocation = "$Lib\assets\wqlib.ico"
-  $lnk.Description = "问渠图书馆 WenQuest Library"
+  $lnk.Description = "WenQuest Library"
   $lnk.Save()
+  Rename-Item -Path $tmp -NewName "问渠图书馆.lnk"
 }
 
 Step "8/8 首次收割与启动 / first harvest and start"
