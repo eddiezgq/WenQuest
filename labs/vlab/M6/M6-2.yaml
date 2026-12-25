@@ -1,0 +1,104 @@
+# M6-2 指导书（第 207 轮新写）。
+原理:
+- - 切削力经验公式 F = C_F·ap^x·f^y·v^n·K，指数由单因素实验确定：固定其余参数，在双对数坐标里拟合直线，斜率就是指数。
+  - 'Empirical formula F = C_F·ap^x·f^y·v^n·K; each exponent comes from a one-factor experiment: fix the others and fit a line on log–log axes; the slope is the exponent.'
+- - ap 加倍时切削宽度加倍，力近似加倍（x ≈ 1）；f 加倍时切削厚度加倍，但单位切削力随厚度减小（尺寸效应），所以 y < 1。
+  - Doubling ap doubles chip width, so force roughly doubles (x ≈ 1); doubling f doubles chip thickness, but specific force falls with thickness (size effect), so y < 1.
+- - 切削功率 Pc = Fc·v/60（kW，Fc 为 kN、v 为 m/min）。
+  - Cutting power Pc = Fc·v/60 (kW with Fc in kN and v in m/min).
+步骤:
+- - f = 0.3、v = 100，ap 取 1、2、3、4 mm 各切一刀，记录三个分力（表 1），拟合 x（任务 1）。
+  - 'f = 0.3, v = 100: cut at ap = 1, 2, 3, 4 mm, record the three forces (Table 1) and fit x (task 1).'
+- - ap = 2、v = 100，f 取 0.1、0.2、0.3、0.5 mm/r，拟合 y（任务 2）。写出 Fc 的经验公式。
+  - 'ap = 2, v = 100: feeds 0.1, 0.2, 0.3, 0.5 mm/r; fit y (task 2). Write the Fc formula.'
+- - 细长轴：由 Fp 公式求最大 ap（任务 3）。
+  - 'Slender shaft: find the largest ap from the Fp formula (task 3).'
+- - 小车床：由功率求最大 ap（任务 4）。
+  - 'Mini lathe: find the largest ap from the power limit (task 4).'
+数据表:
+- 标题:
+  - 表 1  切削力测量
+  - Table 1  Force measurements
+  表头:
+  - ap / mm
+  - f / mm/r
+  - v / m/min
+  - Fc / N
+  - Fp / N
+  - Ff / N
+  表头英文:
+  - ap / mm
+  - f / mm/r
+  - v / m/min
+  - Fc / N
+  - Fp / N
+  - Ff / N
+  行:
+  - - '{{a1}}'
+    - '{{f1}}'
+    - '{{v1}}'
+    - '{{c1}}'
+    - '{{p1}}'
+    - '{{r1}}'
+  - - '{{a2}}'
+    - '{{f2}}'
+    - '{{v2}}'
+    - '{{c2}}'
+    - '{{p2}}'
+    - '{{r2}}'
+  - - '{{a3}}'
+    - '{{f3}}'
+    - '{{v3}}'
+    - '{{c3}}'
+    - '{{p3}}'
+    - '{{r3}}'
+  - - '{{a4}}'
+    - '{{f4}}'
+    - '{{v4}}'
+    - '{{c4}}'
+    - '{{p4}}'
+    - '{{r4}}'
+  - - '{{a5}}'
+    - '{{f5}}'
+    - '{{v5}}'
+    - '{{c5}}'
+    - '{{p5}}'
+    - '{{r5}}'
+  - - '{{a6}}'
+    - '{{f6}}'
+    - '{{v6}}'
+    - '{{c6}}'
+    - '{{p6}}'
+    - '{{r6}}'
+  - - '{{a7}}'
+    - '{{f7}}'
+    - '{{v7}}'
+    - '{{c7}}'
+    - '{{p7}}'
+    - '{{r7}}'
+  - - '{{a8}}'
+    - '{{f8}}'
+    - '{{v8}}'
+    - '{{c8}}'
+    - '{{p8}}'
+    - '{{r8}}'
+  - - '{{a9}}'
+    - '{{f9}}'
+    - '{{v9}}'
+    - '{{c9}}'
+    - '{{p9}}'
+    - '{{r9}}'
+  - - '{{a10}}'
+    - '{{f10}}'
+    - '{{v10}}'
+    - '{{c10}}'
+    - '{{p10}}'
+    - '{{r10}}'
+注意:
+- - 仿真用的系数是示例值（与教材常用值同量级），测量带 ±2% 噪声。真实实验要先标定测力仪。
+  - The simulated coefficients are example values (of the usual textbook order) with ±2% noise. A real dynamometer must be calibrated first.
+思考题:
+- - 为什么提高切削速度比加大进给更省力？
+  - Why does raising speed cost less force than raising feed?
+- - 刀具磨损后三个分力怎样变？
+  - How do the three forces change as the tool wears?

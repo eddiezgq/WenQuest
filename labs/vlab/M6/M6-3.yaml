@@ -1,0 +1,102 @@
+# M6-3 指导书（第 207 轮新写）。
+原理:
+- - 自然热电偶法：刀具与工件是两种材料，接触区（热端）与引出端（冷端）有温差时产生热电势，按标定曲线换算成切削区平均温度。
+  - 'Tool–work thermocouple: two different materials with a hot junction at the contact and a cold junction at the leads produce an EMF, converted to the mean cutting-zone temperature by calibration.'
+- - 切削温度经验式 θ = Cθ·v^z·f^y·ap^x，一般 z > y > x：切削速度影响最大，背吃刀量影响最小。
+  - 'Empirical temperature θ = Cθ·v^z·f^y·ap^x, usually z > y > x: speed matters most, depth least.'
+步骤:
+- - 标定：炉温取 200、400、600、800 °C，记录热电势（表 1），画标定曲线；把 8.5 mV 换算成温度提交（任务 1）。
+  - 'Calibration: at 200, 400, 600, 800 °C record the EMF (Table 1) and draw the curve; convert 8.5 mV and submit (task 1).'
+- - f = 0.3、ap = 2，v 取 50、100、150、250 m/min 切削，记录热电势（表 2），换算温度，拟合 z（任务 2）。
+  - 'f = 0.3, ap = 2: cut at v = 50, 100, 150, 250 m/min, record the EMF (Table 2), convert and fit z (task 2).'
+- - 柔轮：求最高切削速度（任务 3）。电钻：求最高转速（任务 4）。
+  - 'Flexspline: highest speed (task 3). Drill: highest rpm (task 4).'
+数据表:
+- 标题:
+  - 表 1  热电偶标定
+  - Table 1  Thermocouple calibration
+  表头:
+  - 炉温 / °C
+  - 热电势 / mV
+  表头英文:
+  - Furnace / °C
+  - EMF / mV
+  行:
+  - - '{{ct1}}'
+    - '{{ce1}}'
+  - - '{{ct2}}'
+    - '{{ce2}}'
+  - - '{{ct3}}'
+    - '{{ce3}}'
+  - - '{{ct4}}'
+    - '{{ce4}}'
+  - - '{{ct5}}'
+    - '{{ce5}}'
+  - - '{{ct6}}'
+    - '{{ce6}}'
+  - - '{{ct7}}'
+    - '{{ce7}}'
+  - - '{{ct8}}'
+    - '{{ce8}}'
+- 标题:
+  - 表 2  切削温度
+  - Table 2  Cutting temperature
+  表头:
+  - v / m/min
+  - f / mm/r
+  - ap / mm
+  - 热电势 / mV
+  - 温度 / °C
+  表头英文:
+  - v / m/min
+  - f / mm/r
+  - ap / mm
+  - EMF / mV
+  - θ / °C
+  行:
+  - - '{{v1}}'
+    - '{{f1}}'
+    - '{{a1}}'
+    - '{{e1}}'
+    - ''
+  - - '{{v2}}'
+    - '{{f2}}'
+    - '{{a2}}'
+    - '{{e2}}'
+    - ''
+  - - '{{v3}}'
+    - '{{f3}}'
+    - '{{a3}}'
+    - '{{e3}}'
+    - ''
+  - - '{{v4}}'
+    - '{{f4}}'
+    - '{{a4}}'
+    - '{{e4}}'
+    - ''
+  - - '{{v5}}'
+    - '{{f5}}'
+    - '{{a5}}'
+    - '{{e5}}'
+    - ''
+  - - '{{v6}}'
+    - '{{f6}}'
+    - '{{a6}}'
+    - '{{e6}}'
+    - ''
+  - - '{{v7}}'
+    - '{{f7}}'
+    - '{{a7}}'
+    - '{{e7}}'
+    - ''
+  - - '{{v8}}'
+    - '{{f8}}'
+    - '{{a8}}'
+    - '{{e8}}'
+    - ''
+注意:
+- - 标定曲线、经验式系数和材料温度限都是示例值。真实实验要绝缘刀具、清洁电刷接触。
+  - Calibration, coefficients and temperature limits are example values. A real test needs an insulated tool and clean brush contacts.
+思考题:
+- - 为什么自然热电偶测的是平均温度，测不出刀尖最高温度？
+  - Why does the tool–work thermocouple give a mean rather than the peak tip temperature?

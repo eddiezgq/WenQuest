@@ -1,0 +1,69 @@
+# M6-1 指导书（第 207 轮新写）。
+原理:
+- - 刀具角度在三个参考平面里定义：基面 Pr（过刀刃上一点、垂直于主运动方向）、切削平面 Ps（过主切削刃、垂直于基面）、正交平面 Po（垂直于主切削刃在基面上的投影）。
+  - 'Tool angles are defined in three reference planes: Pr (through a point on the edge, normal to the cutting motion), Ps (through the major edge, normal to Pr) and Po (normal to the edge''s projection
+    on Pr).'
+- - 基面里：主偏角 κr、副偏角 κr'，刀尖角 εr = 180° − κr − κr'。正交平面里：前角 γo、后角 αo，楔角 βo = 90° − γo − αo。切削平面里：刃倾角 λs。
+  - 'In Pr: major and minor edge angles κr, κr'', nose angle εr = 180° − κr − κr''. In Po: rake γo and clearance αo, wedge βo = 90° − γo − αo. In Ps: inclination λs.'
+- - 背向力 Fp ≈ F_D·cosκr（F_D 为切削合力在基面内的分量）：κr 接近 90° 时背向力很小，适合细长轴。
+  - 'Passive force Fp ≈ F_D·cos κr: with κr near 90° it is very small, which suits slender shafts.'
+步骤:
+- - 实验台：依次选 κr、κr'，转动指针贴合刀刃后记录（任务 1），算 εr。
+  - 'Rig: select κr then κr'', turn the pointer onto the edge and record (task 1); compute εr.'
+- - 依次量 γo、αo、λs（任务 2），算 βo，填表 1。
+  - Measure γo, αo and λs (task 2), compute βo and fill Table 1.
+- - 细长轴：分别量刀 A、刀 B 的 κr，按 Fp ≈ F_D·cosκr 选刀（任务 3）。
+  - 'Slender shaft: measure κr of tools A and B and choose by Fp ≈ F_D·cos κr (task 3).'
+- - 刨刀：量 γ、α，算楔角提交（任务 4）。
+  - 'Plane blade: measure γ and α, compute the wedge angle and submit (task 4).'
+数据表:
+- 标题:
+  - 表 1  刀具角度测量 / °
+  - Table 1  Measured tool angles / °
+  表头:
+  - 刀具
+  - κr
+  - κr'
+  - γo
+  - αo
+  - λs
+  表头英文:
+  - Tool
+  - κr
+  - κr'
+  - γo
+  - αo
+  - λs
+  行:
+  - - 45° 外圆车刀
+    - '{{bench_kr}}'
+    - '{{bench_kr2}}'
+    - '{{bench_go}}'
+    - '{{bench_ao}}'
+    - '{{bench_ls}}'
+  - - 刀 A
+    - '{{A_kr}}'
+    - '{{A_kr2}}'
+    - '{{A_go}}'
+    - '{{A_ao}}'
+    - '{{A_ls}}'
+  - - 刀 B
+    - '{{B_kr}}'
+    - '{{B_kr2}}'
+    - '{{B_go}}'
+    - '{{B_ao}}'
+    - '{{B_ls}}'
+  - - 刨刀
+    - '{{plane_kr}}'
+    - '{{plane_kr2}}'
+    - '{{plane_go}}'
+    - '{{plane_ao}}'
+    - '{{plane_ls}}'
+注意:
+- - 刀具角度是示例刀具的值。真实测量时量角台要清洁，指针轻贴刀刃，不要用力。
+  - The angles belong to example tools. On a real protractor keep the table clean and rest the pointer lightly on the edge.
+思考题:
+- - 刃倾角为什么常取负值粗车、正值精车？
+  - Why is negative inclination used for roughing and positive for finishing?
+- - 刨刀的“刃口角”和车刀的哪个角对应？
+  - Which turning-tool angle corresponds to the plane blade's bevel?

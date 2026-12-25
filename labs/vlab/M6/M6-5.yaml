@@ -1,0 +1,273 @@
+# M6-5 指导书（第 207 轮新写；第二部分取自 54.4）。
+原理:
+- - 工艺系统刚度 k = F/y。系统由机床各部件、刀具、夹具、工件串联组成，总柔度等于各部分柔度之和。
+  - 'Process-system stiffness k = F/y. Machine parts, tool, fixture and work act in series: compliances add.'
+- - 两顶尖间的刚性工件：y(u) = Fp[(1 − u)²/k_h + u²/k_t + 1/k_c]，u = x/L。y 越大切得越浅，直径越大，所以车出的形状反映刚度沿长度的分布。
+  - 'A rigid bar between centres: y(u) = Fp[(1 − u)²/k_h + u²/k_t + 1/k_c], u = x/L. Larger y means a shallower cut and a bigger diameter, so the shape mirrors stiffness along the bar.'
+- - 机床部件的加载、卸载曲线不重合（接触面变形和摩擦），第一次加载还有残余变形；刚度按加载段拟合。
+  - Loading and unloading curves of machine parts differ (contact deformation and friction), and the first loading leaves residual set; stiffness is fitted on the loading branch.
+- - 两顶尖车外圆时，背向力 Fp 使刀具与工件在误差敏感方向上相对让开 y。y 由头架、尾座、刀架的变形和工件的弯曲四部分组成，随刀具位置 x 变化；车出的直径误差为 2y，沿轴向的变化就是形状误差。
+  - Turning between centres, the radial force Fp pushes tool and work apart by y along the sensitive direction. y is the sum of the headstock, tailstock and tool-post deflections and the bending of the
+    work, and varies with the tool position x; the diameter error is 2y, and its variation along the axis is the form error.
+- 式: y(x) = Fp[((L − x)/L)²/k头 + (x/L)²/k尾 + 1/k刀 + x²(L − x)²/(3EIL)]        (54.4.2)
+- 式: 误差复映系数 ε = Δ工件/Δ毛坯 = C/k；n 次走刀 ε总 = ε₁ε₂…εₙ        (54.4.4)
+步骤:
+- - 加载点在头架端，F 每级 500 N 加到 2000 N 再卸回，记录（表 1），画 F–y 图，拟合 k_h（任务 1）。
+  - Load at the headstock end in 500 N steps to 2000 N and back, record (Table 1), plot F–y and fit k_h (task 1).
+- - 加载点在尾座端，同样求 k_t（任务 2）。
+  - Load at the tailstock end and find k_t likewise (task 2).
+- - 预测直径最小的位置，车一刀验证（任务 3）。
+  - Predict where the diameter is smallest and verify with a pass (task 3).
+- - 机器人：测末端刚度、求最大切削力（任务 4）。小车床：按悬臂梁求最大背向力（任务 5）。
+  - 'Robot: tip stiffness and largest force (task 4). Mini lathe: largest passive force as a cantilever (task 5).'
+- - 场景“SH-301 精车”，默认参数，读出两端和中间的直径误差，记入表 1（任务 1）。
+  - 'Scene SH-301, defaults: read the diameter errors at both ends and the middle into Table 1 (task 1).'
+- - 把尾座刚度降到 5 kN/mm（任务 2），记下形状和锥度。
+  - Drop the tailstock stiffness to 5 kN/mm (task 2); record the shape and taper.
+- - 场景“细长轴”，先不用、再用跟刀架（任务 3、4），比较直径误差。
+  - Scene slender shaft, without and with a follow rest (tasks 3, 4); compare.
+- - 回到 SH-301，毛坯跳动 1 mm，改走刀次数，找出降到 0.01 mm 以下的最少次数（任务 5），记入表 2。
+  - Back to SH-301 with 1 mm of blank runout, change the number of passes and find the fewest that get below 0.01 mm (task 5); Table 2.
+数据表:
+- 标题:
+  - 表 1  静刚度测定
+  - Table 1  Static stiffness test
+  表头:
+  - u
+  - F / N
+  - 加/卸
+  - 头架（机器人）/ μm
+  - 尾座 / μm
+  - 刀架 / μm
+  表头英文:
+  - u
+  - F / N
+  - load/unload
+  - Head (robot) / μm
+  - Tail / μm
+  - Tool post / μm
+  行:
+  - - '{{u1}}'
+    - '{{F1}}'
+    - '{{d1}}'
+    - '{{h1}}'
+    - '{{t1}}'
+    - '{{c1}}'
+  - - '{{u2}}'
+    - '{{F2}}'
+    - '{{d2}}'
+    - '{{h2}}'
+    - '{{t2}}'
+    - '{{c2}}'
+  - - '{{u3}}'
+    - '{{F3}}'
+    - '{{d3}}'
+    - '{{h3}}'
+    - '{{t3}}'
+    - '{{c3}}'
+  - - '{{u4}}'
+    - '{{F4}}'
+    - '{{d4}}'
+    - '{{h4}}'
+    - '{{t4}}'
+    - '{{c4}}'
+  - - '{{u5}}'
+    - '{{F5}}'
+    - '{{d5}}'
+    - '{{h5}}'
+    - '{{t5}}'
+    - '{{c5}}'
+  - - '{{u6}}'
+    - '{{F6}}'
+    - '{{d6}}'
+    - '{{h6}}'
+    - '{{t6}}'
+    - '{{c6}}'
+  - - '{{u7}}'
+    - '{{F7}}'
+    - '{{d7}}'
+    - '{{h7}}'
+    - '{{t7}}'
+    - '{{c7}}'
+  - - '{{u8}}'
+    - '{{F8}}'
+    - '{{d8}}'
+    - '{{h8}}'
+    - '{{t8}}'
+    - '{{c8}}'
+  - - '{{u9}}'
+    - '{{F9}}'
+    - '{{d9}}'
+    - '{{h9}}'
+    - '{{t9}}'
+    - '{{c9}}'
+  - - '{{u10}}'
+    - '{{F10}}'
+    - '{{d10}}'
+    - '{{h10}}'
+    - '{{t10}}'
+    - '{{c10}}'
+  - - '{{u11}}'
+    - '{{F11}}'
+    - '{{d11}}'
+    - '{{h11}}'
+    - '{{t11}}'
+    - '{{c11}}'
+  - - '{{u12}}'
+    - '{{F12}}'
+    - '{{d12}}'
+    - '{{h12}}'
+    - '{{t12}}'
+    - '{{c12}}'
+  - - '{{u13}}'
+    - '{{F13}}'
+    - '{{d13}}'
+    - '{{h13}}'
+    - '{{t13}}'
+    - '{{c13}}'
+  - - '{{u14}}'
+    - '{{F14}}'
+    - '{{d14}}'
+    - '{{h14}}'
+    - '{{t14}}'
+    - '{{c14}}'
+  - - '{{u15}}'
+    - '{{F15}}'
+    - '{{d15}}'
+    - '{{h15}}'
+    - '{{t15}}'
+    - '{{c15}}'
+  - - '{{u16}}'
+    - '{{F16}}'
+    - '{{d16}}'
+    - '{{h16}}'
+    - '{{t16}}'
+    - '{{c16}}'
+- 标题:
+  - 表 1  让刀量与形状
+  - Table 1  Deflection and shape
+  表头:
+  - 情况
+  - k头 / kN·mm⁻¹
+  - k尾 / kN·mm⁻¹
+  - 头架端 / µm
+  - 中间 / µm
+  - 尾座端 / µm
+  - 形状
+  表头英文:
+  - Case
+  - k head
+  - k tail
+  - Head end / µm
+  - Middle / µm
+  - Tail end / µm
+  - Shape
+  行:
+  - - SH-301
+    - '20'
+    - '20'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - SH-301 尾座软
+    - '20'
+    - '5'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - 细长轴
+    - '20'
+    - '20'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - 细长轴 + 跟刀架
+    - '20'
+    - '20'
+    - ''
+    - ''
+    - ''
+    - ''
+  行英文:
+  - - SH-301
+    - '20'
+    - '20'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - SH-301 soft tail
+    - '20'
+    - '5'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - Slender
+    - '20'
+    - '20'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - Slender + rest
+    - '20'
+    - '20'
+    - ''
+    - ''
+    - ''
+    - ''
+- 标题:
+  - 表 2  误差复映
+  - Table 2  Error reflection
+  表头:
+  - 走刀
+  - C / N·mm⁻¹
+  - ε
+  - 走刀后的跳动 / µm
+  表头英文:
+  - Pass
+  - C / N·mm⁻¹
+  - ε
+  - Runout after / µm
+  行:
+  - - 粗车
+    - '404'
+    - ''
+    - ''
+  - - 半精车
+    - '270'
+    - ''
+    - ''
+  - - 精车
+    - '174'
+    - ''
+    - ''
+  行英文:
+  - - Rough
+    - '404'
+    - ''
+    - ''
+  - - Semi-finish
+    - '270'
+    - ''
+    - ''
+  - - Finish
+    - '174'
+    - ''
+    - ''
+注意:
+- - 各部件刚度和迟滞量是示例值。真实机床刚度常常比按零件计算的低，因为接合面变形占很大比例。
+  - Stiffnesses and hysteresis are example values. Real machines are often less stiff than calculated because joint deformation dominates.
+- - 刚度、背向力是教学用的示例值；实际机床的刚度要测（54.4.5 节的生产法），背向力按刀具和切削用量估计或测量。
+  - Stiffness and force values are for teaching; measure real machines (the cutting method of 54.4.5) and estimate or measure the force.
+思考题:
+- - 机器人铣削时怎样补偿刚度不足？（提示：降低力、改姿态、实时补偿）
+  - 'How can robot milling make up for low stiffness? (Hint: lower force, better posture, real-time compensation.)'
+- - 复映系数很小，是不是说毛坯误差可以不管？想一想毛坯的硬度不均、余量不均会怎样。
+  - If ε is so small, can the blank's error be ignored? Think about uneven hardness and allowance.
+- - 为什么精车 SH-301 用两顶尖而不用一夹一顶？从刚度和基准两方面回答。
+  - Why is SH-301 finish-turned between centres rather than chuck-and-centre? Answer from stiffness and datums.
