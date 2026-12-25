@@ -1,0 +1,77 @@
+# J5-3 指导书（第 207 轮新写）。
+原理:
+- - 日光灯电路是灯管（电阻）与镇流器（电感）串联，电流落后电压 φ 角，功率因数 cos φ = P/(UI) 低。
+  - A fluorescent lamp is the tube (resistance) in series with the ballast (inductance); current lags by φ and the power factor cos φ = P/(UI) is low.
+- - 并联电容提供超前的电流，抵消一部分电感电流，总电流减小、功率因数提高，有功功率不变。补偿到 cos φ2 需要的电容：
+  - 'A parallel capacitor supplies leading current, cancels part of the inductive current, lowers the total current and raises the power factor without changing real power. For cos φ2:'
+- 式: C = P(tan φ1 − tan φ2)/(ωU²)
+步骤:
+- - 选“教室的日光灯”，C = 0，读 U、I、P，算 cos φ 提交。
+  - 'Lamp: with C = 0 read U, I, P and submit cos φ.'
+- - C 从 0 加到 8 μF（或点“C 取一组值各测一次”），记录 I、P，画 I–C 曲线，找总电流最小点；把 C 调到功率因数约 0.95 记录。
+  - Raise C from 0 to 8 μF, record I and P, plot I against C, find the minimum, then set C for about 0.95 and record.
+- - 选“机器人工作站”，按公式算补偿到 0.95 的电容，调好记录，看功率因数表。
+  - 'Robot cell: compute C for 0.95, set it, record and check the power-factor meter.'
+数据表:
+- 标题:
+  - 表  并联电容
+  - Table  Parallel capacitor
+  表头:
+  - C / μF
+  - I / A
+  - P / W
+  - cos φ
+  表头英文:
+  - C / μF
+  - I / A
+  - P / W
+  - cos φ
+  行:
+  - - '{{C1}}'
+    - '{{I1}}'
+    - '{{P1}}'
+    - '{{pf1}}'
+  - - '{{C2}}'
+    - '{{I2}}'
+    - '{{P2}}'
+    - '{{pf2}}'
+  - - '{{C3}}'
+    - '{{I3}}'
+    - '{{P3}}'
+    - '{{pf3}}'
+  - - '{{C4}}'
+    - '{{I4}}'
+    - '{{P4}}'
+    - '{{pf4}}'
+  - - '{{C5}}'
+    - '{{I5}}'
+    - '{{P5}}'
+    - '{{pf5}}'
+  - - '{{C6}}'
+    - '{{I6}}'
+    - '{{P6}}'
+    - '{{pf6}}'
+  - - '{{C7}}'
+    - '{{I7}}'
+    - '{{P7}}'
+    - '{{pf7}}'
+  - - '{{C8}}'
+    - '{{I8}}'
+    - '{{P8}}'
+    - '{{pf8}}'
+  - - '{{C9}}'
+    - '{{I9}}'
+    - '{{P9}}'
+    - '{{pf9}}'
+注意:
+- - U = 220 V、f = 50 Hz；功率表读的是有功功率。
+  - U = 220 V, f = 50 Hz; the wattmeter reads real power.
+- - 过补偿后电路变成容性，总电流又会增大。
+  - Over-correction makes the circuit capacitive and the current rises again.
+思考题:
+- - 并联电容后有功功率变不变？
+  - Does real power change with the capacitor?
+- - 为什么一般不补偿到 1？
+  - Why not correct to exactly 1?
+- - 电容能不能串联在电路里提高功率因数？
+  - Could a series capacitor do the job?

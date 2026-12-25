@@ -1,0 +1,87 @@
+# J5-6 指导书（第 207 轮新写）。
+原理:
+- - 分压式偏置共射放大电路，静态工作点：
+  - 'Voltage-divider-biased common emitter, operating point:'
+- 式: U_B ≈ VCC·Rb2/(Rb1 + Rb2)，I_C ≈ (U_B − 0.7)/Re，U_CE = VCC − I_C·Rc − I_E·Re
+- - 电压放大倍数（发射极电阻有旁路电容）：
+  - 'Voltage gain (emitter resistor bypassed):'
+- 式: A_u = −β(Rc ∥ RL)/r_be，r_be = 300 Ω + (β + 1)·26 mV/I_E
+- - 工作点太高（I_C 大、U_CE 小）输出下半周先削平：饱和失真；太低输出上半周先削平：截止失真。最大不失真输出峰值 = min(U_CE − U_CES，I_C·R′L)。
+  - 'Too high a point (large I_C, small U_CE) flattens the lower half first: saturation; too low flattens the upper half: cut-off. The largest undistorted peak = min(U_CE − U_CES, I_C·R′L).'
+步骤:
+- - 选“耳机放大器”，调 Rb1 使 U_CE 在 5.5–6.5 V，测 U_B、U_E、U_C，记录。
+  - 'Headphone amp: set Rb1 for U_CE 5.5–6.5 V, measure U_B, U_E, U_C and record.'
+- - 点“加信号”，u_i = 10 mV，分别在 RL = ∞、2.4 kΩ 时读输出峰值，算 A_u；提交 RL = 2.4 kΩ 的值。
+  - Apply the signal, u_i = 10 mV; read the output peak with RL = ∞ and 2.4 kΩ, compute A_u and submit the 2.4 kΩ value.
+- - 选“力传感器信号放大”，加大输入直到削波，读最大不失真输出峰值提交；再把 Rb1 调小、调大，看两种失真。
+  - 'Force sensor: raise the input until clipping, submit the largest undistorted peak; then lower and raise Rb1 to see both distortions.'
+数据表:
+- 标题:
+  - 表  静态工作点
+  - Table  Operating point
+  表头:
+  - Rb1 / kΩ
+  - U_B / V
+  - U_E / V
+  - U_C / V
+  - U_CE / V
+  表头英文:
+  - Rb1 / kΩ
+  - U_B / V
+  - U_E / V
+  - U_C / V
+  - U_CE / V
+  行:
+  - - '{{Rb1}}'
+    - '{{VB1}}'
+    - '{{VE1}}'
+    - '{{VC1}}'
+    - '{{VCE1}}'
+  - - '{{Rb2}}'
+    - '{{VB2}}'
+    - '{{VE2}}'
+    - '{{VC2}}'
+    - '{{VCE2}}'
+  - - '{{Rb3}}'
+    - '{{VB3}}'
+    - '{{VE3}}'
+    - '{{VC3}}'
+    - '{{VCE3}}'
+- 标题:
+  - 表  放大倍数
+  - Table  Gain
+  表头:
+  - RL
+  - u_i / mV
+  - u_o 峰值 / V
+  - '|A_u| 测量'
+  - '|A_u| 计算'
+  表头英文:
+  - RL
+  - u_i / mV
+  - u_o peak / V
+  - '|A_u| measured'
+  - '|A_u| computed'
+  行:
+  - - ∞
+    - '10'
+    - ''
+    - ''
+    - ''
+  - - 2.4 kΩ
+    - '10'
+    - ''
+    - ''
+    - ''
+注意:
+- - β 实验里不显示，可由 I_C 和 I_B 求，也可由 A_u 反算。
+  - β is not shown; get it from I_C and I_B or back out from A_u.
+- - 测放大倍数时输出不能失真。
+  - Measure the gain only with an undistorted output.
+思考题:
+- - 输出上半周被削平是什么失真？
+  - A flattened upper half is which distortion?
+- - 接负载后放大倍数为什么下降？
+  - Why does the gain drop with a load?
+- - 去掉旁路电容，放大倍数变成多少？
+  - What gain without the bypass capacitor?

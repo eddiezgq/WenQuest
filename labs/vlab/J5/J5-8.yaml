@@ -1,0 +1,105 @@
+# J5-8 指导书（第 207 轮新写）。
+原理:
+- - 组合逻辑设计：由要求列真值表 → 写逻辑表达式 → 化简 → 画电路。三人表决（少数服从多数）：
+  - 'Combinational design: requirement → truth table → expression → simplify → circuit. Majority voting:'
+- 式: Y = AB + BC + CA
+- - 74LS161 是四位二进制同步计数器，带异步清零端。把状态 M 用与非门检测出来接到清零端，状态一到 M 就立刻回 0，于是计数 0 … M−1，成为 M 进制。
+  - 'The 74LS161 is a 4-bit synchronous counter with asynchronous clear. Decoding state M with a NAND gate into the clear input sends it straight back to 0, so it counts 0 … M−1: modulo M.'
+步骤:
+- - 选“三人表决器”，先在纸上列真值表；依次选四种接法，八种开关组合各测一次（或点“八种组合各测一次”），找出与真值表一致的那种。
+  - 'Voter: write the truth table on paper; for each circuit test all eight combinations and find the one that matches.'
+- - 选“电子骰子”，想清楚检测值 M 取几，调好，加时钟看它循环一圈。
+  - 'Die: decide M, set it, and clock it through a full cycle.'
+- - 选“装箱计数器”，接成十二进制，看满 12 个回零时的换箱信号。
+  - 'Packing counter: make it modulo 12 and watch the box-change signal at the return to zero.'
+数据表:
+- 标题:
+  - 表  表决器真值表（{{impl}}）
+  - Table  Voter truth table ({{impl}})
+  表头:
+  - A
+  - B
+  - C
+  - 应有 Y
+  - 测得 Y
+  表头英文:
+  - A
+  - B
+  - C
+  - Expected Y
+  - Measured Y
+  行:
+  - - '0'
+    - '0'
+    - '0'
+    - ''
+    - '{{y000}}'
+  - - '0'
+    - '0'
+    - '1'
+    - ''
+    - '{{y001}}'
+  - - '0'
+    - '1'
+    - '0'
+    - ''
+    - '{{y010}}'
+  - - '0'
+    - '1'
+    - '1'
+    - ''
+    - '{{y011}}'
+  - - '1'
+    - '0'
+    - '0'
+    - ''
+    - '{{y100}}'
+  - - '1'
+    - '0'
+    - '1'
+    - ''
+    - '{{y101}}'
+  - - '1'
+    - '1'
+    - '0'
+    - ''
+    - '{{y110}}'
+  - - '1'
+    - '1'
+    - '1'
+    - ''
+    - '{{y111}}'
+- 标题:
+  - 表  计数器
+  - Table  Counter
+  表头:
+  - 用途
+  - 检测值 M
+  - 计数顺序
+  - 进制
+  表头英文:
+  - Use
+  - Detect M
+  - Sequence
+  - Modulus
+  行:
+  - - 电子骰子
+    - ''
+    - ''
+    - ''
+  - - 装箱计数器
+    - '{{M}}'
+    - '{{seq}}'
+    - ''
+注意:
+- - 异步清零时 M 状态只存在很短时间，看不到，但会产生毛刺。
+  - With asynchronous clear the M state lasts only an instant (unseen) but causes a glitch.
+- - 骰子点数 = Q + 1。
+  - Die value = Q + 1.
+思考题:
+- - 同步置数法怎样接成六进制？
+  - How would synchronous loading make a modulo-6 counter?
+- - 要做六十进制（秒）要几片 74LS161，怎样级联？
+  - How many 74LS161s for modulo 60, and how are they cascaded?
+- - 表决器只用与非门要几个？
+  - How many NAND gates for the voter alone?

@@ -1,0 +1,84 @@
+# J5-4 指导书（第 207 轮新写）。
+原理:
+- - 三相四线制：相电压 U_P（相线对中线），线电压 U_L（相线之间）。对称星形负载：
+  - 'Three-phase four-wire: phase voltage U_P (line to neutral), line voltage U_L (line to line). For a balanced star load:'
+- 式: U_L = √3·U_P，I_L = I_P，I_N = 0
+- - 负载不对称时，有中线则各相负载电压仍等于相电压，中线有电流；中线断开时中性点漂移，负载小（电阻大）的一相电压升高：
+  - 'With an unbalanced load and neutral, each load still gets the phase voltage and the neutral carries current. If the neutral breaks the star point shifts and the lightly loaded phase''s voltage rises:'
+- 式: V_N′ = Σ(U_x/R_x) / Σ(1/R_x)
+步骤:
+- - 选“三台机器人控制柜”，三相灯数相同、接中线，测 U_AB 和 U_A′，算 U_L/U_P 提交。
+  - 'Cabinets: equal lamps, neutral on; measure U_AB and U_A′ and submit U_L/U_P.'
+- - 改成不对称（灯数不同），接中线，测三个线电流和中线电流；再看对称时中线电流。
+  - Make it unbalanced with neutral; measure the line and neutral currents; compare with the balanced case.
+- - 选“居民楼零线断了”，中线断开，测三相负载电压，提交最高的一相。看各相灯的亮度。
+  - 'Broken neutral: measure the three load voltages, submit the highest and compare lamp brightness.'
+数据表:
+- 标题:
+  - 表  三相电路
+  - Table  Three-phase circuit
+  表头:
+  - 负载
+  - 中线
+  - U_A′
+  - U_B′
+  - U_C′
+  - U_AB
+  - I_A
+  - I_B
+  - I_C
+  - I_N
+  表头英文:
+  - Load
+  - Neutral
+  - U_A′
+  - U_B′
+  - U_C′
+  - U_AB
+  - I_A
+  - I_B
+  - I_C
+  - I_N
+  行:
+  - - '{{nA}}{{nB}}{{nC}}'
+    - '{{neu}}'
+    - '{{m0}}'
+    - '{{m1}}'
+    - '{{m2}}'
+    - '{{m3}}'
+    - '{{m4}}'
+    - '{{m5}}'
+    - '{{m6}}'
+    - '{{m7}}'
+  - - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 每盏灯 220 V / 40 W，电阻 1210 Ω；电压读到 0.1 V，电流读到 0.001 A。
+  - Each lamp is 220 V / 40 W, 1210 Ω; voltages to 0.1 V, currents to 0.001 A.
+- - 实际电路中断中线会烧坏电器，实验只在模拟里做。
+  - A broken neutral destroys appliances; do it only in simulation.
+思考题:
+- - 中线上为什么不允许装熔断器和开关？
+  - Why may the neutral carry no fuse or switch?
+- - 三角形接法有没有中线问题？
+  - Does a delta connection have a neutral problem?
+- - 中线断开时，为什么灯最少的那一相电压最高？
+  - With the neutral open, why does the phase with fewest lamps get the highest voltage?

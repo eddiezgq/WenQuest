@@ -1,0 +1,71 @@
+# J5-5 指导书（第 207 轮新写）。
+原理:
+- - 接触器线圈得电，主触点接通电机；调换任意两根相线，电机反转。按钮控制线圈：
+  - 'A contactor''s coil closes its main contacts to run the motor; swapping two phases reverses it. Buttons control the coils:'
+- - 点动：按下转、松手停。自锁：KM 的辅助常开触点并在启动按钮两端，松手后线圈靠自己的触点保持得电。
+  - 'Jog: runs while pressed. Self-holding: KM''s auxiliary normally open contact across the start button keeps the coil energised after release.'
+- - 互锁：KM1、KM2 各把一个辅助常闭触点串在对方线圈回路里，保证两个接触器不会同时吸合（否则相间短路）。
+  - 'Interlock: each contactor''s auxiliary normally closed contact sits in the other''s coil circuit, so both can never close together (which would short two phases).'
+- - 自动往返：行程开关的常闭触点断开当前方向的线圈，常开触点接通另一方向。
+  - 'Automatic reversal: a limit switch''s NC contact breaks the present direction and its NO contact starts the other.'
+步骤:
+- - 选“电动卷帘门”，自锁 0，按 SB1，看点动；自锁 1，按 SB1，松手后电机继续正转；按 SB3 停。
+  - 'Shutter: with self-holding off press SB1 (jog); with it on, the motor keeps running after release; SB3 stops.'
+- - 互锁 0，正转时直接按 SB2，看会发生什么；换熔断器复位，互锁 1，正转 → SB3 → SB2 反转。
+  - 'Interlock off: while running forward press SB2 and see what happens; reset, interlock on, forward → SB3 → SB2.'
+- - 选“机器人上料输送线”，自锁、互锁、行程开关都接上，按 SB1，看小车自动往返。画出你的控制电路图。
+  - 'Conveyor: self-holding, interlock and limit switches on; press SB1 and watch the cart shuttle. Draw your control circuit.'
+数据表:
+- 标题:
+  - 表  控制功能检查
+  - Table  Control checks
+  表头:
+  - 自锁
+  - 互锁
+  - 操作
+  - 现象
+  - 结论
+  表头英文:
+  - Self-holding
+  - Interlock
+  - Action
+  - What happened
+  - Conclusion
+  行:
+  - - 不接
+    - —
+    - 按 SB1
+    - ''
+    - ''
+  - - 接
+    - —
+    - 按 SB1 后松手
+    - ''
+    - ''
+  - - 接
+    - 不接
+    - 正转时按 SB2
+    - ''
+    - ''
+  - - 接
+    - 接
+    - 正转 → SB3 → SB2
+    - ''
+    - ''
+  - - '{{hold}}'
+    - '{{lock}}'
+    - 自动往返 {{flips}} 次
+    - ''
+    - ''
+注意:
+- - 真实电路中正反转必须有互锁，最好按钮、接触器双重互锁。
+  - A real reversing circuit must be interlocked, preferably by both buttons and contactors.
+- - 热继电器 FR 的常闭触点串在控制回路里，电机过载时切断。
+  - The thermal relay FR's NC contact in the control circuit cuts off on overload.
+思考题:
+- - 自锁和互锁各用接触器的什么触点？
+  - Which contacts give self-holding and interlocking?
+- - 为什么还要加热继电器 FR？熔断器能代替它吗？
+  - Why add FR? Can a fuse replace it?
+- - 按钮互锁（复合按钮）和接触器互锁有什么不同？
+  - How does button interlocking differ from contactor interlocking?

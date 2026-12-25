@@ -1,0 +1,79 @@
+# J5-2 指导书（第 207 轮新写）。
+原理:
+- - 任何线性有源二端网络，对外电路都可以等效为一个电压源 Uoc 与电阻 Req 串联（戴维南定理）。
+  - Any linear active two-terminal network is equivalent to a source Uoc in series with Req (Thévenin).
+- 式: Req = Uoc / Isc，U = Uoc − I·Req
+- - 负载电阻 RL = Req 时负载功率最大，Pmax = Uoc²/(4Req)，此时效率只有 50%。
+  - The load power is greatest when RL = Req, Pmax = Uoc²/(4Req), at only 50% efficiency.
+- - 不能短路的网络（如电池、充电宝），用两个负载各测一次：r = (U1 − U2)/(I2 − I1)。
+  - 'For networks that must not be shorted (batteries, power banks) use two loads: r = (U1 − U2)/(I2 − I1).'
+步骤:
+- - 选“编码器接口板”，接法 0 测开路电压，接法 2 测短路电流，算 Req 提交。
+  - 'Board: connection 0 for the open-circuit voltage, 2 for the short-circuit current; compute and submit Req.'
+- - 接法 1，RL 取一组值（或点“RL 取一组值测外特性”），记录 U、I，算功率，作 P–RL 曲线，把 RL 调到功率最大处记录。
+  - 'Connection 1: take readings for a set of RL, compute power, plot P against RL, set RL at the maximum and record.'
+- - 选“充电宝”，接两个不同负载各记一组，算内阻提交。
+  - 'Power bank: record two different loads and submit the internal resistance.'
+数据表:
+- 标题:
+  - 表  外特性
+  - Table  Load line
+  表头:
+  - RL / Ω
+  - U / V
+  - I
+  - P
+  表头英文:
+  - RL / Ω
+  - U / V
+  - I
+  - P
+  行:
+  - - '{{R1}}'
+    - '{{U1}}'
+    - '{{I1}}'
+    - ''
+  - - '{{R2}}'
+    - '{{U2}}'
+    - '{{I2}}'
+    - ''
+  - - '{{R3}}'
+    - '{{U3}}'
+    - '{{I3}}'
+    - ''
+  - - '{{R4}}'
+    - '{{U4}}'
+    - '{{I4}}'
+    - ''
+  - - '{{R5}}'
+    - '{{U5}}'
+    - '{{I5}}'
+    - ''
+  - - '{{R6}}'
+    - '{{U6}}'
+    - '{{I6}}'
+    - ''
+  - - '{{R7}}'
+    - '{{U7}}'
+    - '{{I7}}'
+    - ''
+  - - '{{R8}}'
+    - '{{U8}}'
+    - '{{I8}}'
+    - ''
+  - - '{{R9}}'
+    - '{{U9}}'
+    - '{{I9}}'
+    - ''
+注意:
+- - 电流表内阻 1.0 Ω，短路电流因此略小，想想它带来多大误差。
+  - The ammeter has 1.0 Ω, so the short-circuit current reads slightly low; estimate the error.
+- - 充电宝绝对不能短路。
+  - Never short a power bank.
+思考题:
+- - 为什么最大功率出现在 RL = Req？
+  - Why is the maximum at RL = Req?
+- - 实际电源为什么不工作在最大功率点？
+  - Why do real supplies not run at the maximum-power point?
+- - 接口板接 1 kΩ 负载时电压多少？用等效电路算，再测量对照。
+  - What voltage does the board give into 1 kΩ? Predict with the equivalent, then measure.

@@ -1,0 +1,76 @@
+# J5-9 指导书（第 207 轮新写）。
+原理:
+- - 人体电流的效应：约 1 mA 有感觉，约 10 mA 摆脱不了，30 mA 以上可能致命（与时间有关）。我国安全电压一般取 36 V 以下，潮湿场所更低；本实验按 50 V 判断外壳是否危险。
+  - 'Body current: about 1 mA is felt, about 10 mA cannot be let go, above 30 mA can be lethal (depending on time). Safe voltage is taken as 50 V here.'
+- - TT 系统中设备外壳保护接地（Rg），相线碰壳时故障电流经 Rg、Rn 回电源，外壳电压约 U·Rg/(Rg + Rn)，两者都是 4 Ω 时仍有 100 多伏——单靠接地不安全。
+  - 'In a TT system the case is earthed through Rg; a line-to-case fault returns through Rg and Rn, leaving the case at about U·Rg/(Rg + Rn), still over 100 V when both are 4 Ω: earthing alone is not safe.'
+- - 漏电保护器（RCD）检测相线和中线电流之差，超过额定动作电流（如 30 mA）在 0.1 s 内切断电源。
+  - An RCD compares line and neutral currents and cuts the supply within 0.1 s when the difference exceeds its rating (e.g. 30 mA).
+步骤:
+- - 选“机器人控制柜漏电”，人摸外壳，分别在“不接地”“只接地”“接地 + 漏电保护器”下记录外壳电压和人体电流（或点“三种情况各记一次”）。
+  - 'Cabinet: with the person touching, record the case voltage and body current for no earth, earth only, and earth plus RCD (or press the button).'
+- - 按人体 1000 Ω、鞋和地面 500 Ω 算不接地时的人体电流，提交。
+  - Compute the body current with no earth (body 1000 Ω, shoes and floor 500 Ω) and submit.
+- - 选“热水器的漏电保护器”，漏电电流从小往大调，每次“合上试验漏电”，找出刚好跳闸的电流提交。
+  - 'Water heater RCD: raise the test leakage step by step, applying it each time; submit the current where it just trips.'
+数据表:
+- 标题:
+  - 表  三种保护方式
+  - Table  Three protection cases
+  表头:
+  - 保护方式
+  - 外壳电压 / V
+  - 人体电流 / mA
+  - 是否安全
+  表头英文:
+  - Protection
+  - Case voltage / V
+  - Body current / mA
+  - Safe?
+  行:
+  - - 不接地
+    - '{{Un}}'
+    - '{{In}}'
+    - ''
+  - - 只接地
+    - '{{Ug}}'
+    - '{{Ig}}'
+    - ''
+  - - 接地 + RCD
+    - '{{Ur}}'
+    - '{{Ir}}'
+    - ''
+- 标题:
+  - 表  漏电保护器试验
+  - Table  RCD test
+  表头:
+  - 漏电电流 / mA
+  - 是否跳闸
+  表头英文:
+  - Leakage / mA
+  - Tripped?
+  行:
+  - - '{{L1}}'
+    - '{{T1}}'
+  - - '{{L2}}'
+    - '{{T2}}'
+  - - '{{L3}}'
+    - '{{T3}}'
+  - - '{{L4}}'
+    - '{{T4}}'
+  - - '{{L5}}'
+    - '{{T5}}'
+  - - '{{L6}}'
+    - '{{T6}}'
+注意:
+- - 本实验全部在模拟中进行，真实带电设备绝不能用身体去试。
+  - All of this is simulated; never test live equipment with your body.
+- - 相电压 220 V，Rn = Rg = 4 Ω，碰壳故障电阻 0.5 Ω。
+  - Phase voltage 220 V, Rn = Rg = 4 Ω, fault resistance 0.5 Ω.
+思考题:
+- - 为什么只做保护接地，外壳电压还有一百多伏？
+  - Why is the case still over 100 V with earthing alone?
+- - 漏电保护器为什么能区分漏电和正常用电？
+  - How does an RCD tell leakage from normal load current?
+- - 为什么要每月按一次试验按钮？
+  - Why press the test button monthly?

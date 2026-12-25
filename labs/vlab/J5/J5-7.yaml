@@ -1,0 +1,63 @@
+# J5-7 指导书（第 207 轮新写）。
+原理:
+- - 理想运放：开环增益无穷大、输入电流为零。负反馈时两输入端电位相等（虚短）、不取电流（虚断）。
+  - 'Ideal op-amp: infinite gain, zero input current. With negative feedback the inputs sit at the same potential (virtual short) and draw no current (virtual open).'
+- 式: 反相放大 A_u = −Rf/R1；积分器 u_o = −(1/RC)∫u_i dt；差分放大 u_o = (Rf/R1)(u₊ − u₋)
+- - 方波 ±U 输入积分器，输出三角波峰峰值 = U·(T/2)/(RC)。输出最大不超过电源（约 ±11 V），超过就削波。
+  - A ±U square wave into the integrator gives a triangle of peak-to-peak U·(T/2)/(RC). The output cannot exceed the supply (about ±11 V); beyond that it clips.
+步骤:
+- - 选“反相放大器”，选 Rf 使 A_u = −10，开机，读输出峰值，记录；再加大 Rf 看削波。
+  - 'Inverting: choose Rf for A_u = −10, power on, read the output peak and record; raise Rf to see clipping.'
+- - 选“积分器”，算出使三角波峰峰值 2.0 V 的 C，调好记录。
+  - 'Integrator: compute C for a 2.0 V triangle, set it and record.'
+- - 选“应变电桥差分放大”，选 Rf 使输出 2.00 V，记录；看输出里有没有共模电压。
+  - 'Difference amp: choose Rf for 2.00 V and record; check for any common-mode voltage in the output.'
+数据表:
+- 标题:
+  - 表  运放电路
+  - Table  Op-amp circuits
+  表头:
+  - 电路
+  - 元件值
+  - 输出最大 / V
+  - 输出最小 / V
+  - 峰峰值 / V
+  - 理论值
+  表头英文:
+  - Circuit
+  - Component
+  - Max / V
+  - Min / V
+  - Peak-to-peak / V
+  - Theory
+  行:
+  - - 反相放大
+    - Rf = {{Rf}} kΩ
+    - '{{vmax}}'
+    - '{{vmin}}'
+    - '{{vpp}}'
+    - ''
+  - - 积分器
+    - C =      nF
+    - ''
+    - ''
+    - ''
+    - ''
+  - - 差分放大
+    - Rf =      kΩ
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 输入：反相放大 1 kHz、峰值 0.20 V；积分器 1 kHz、±1 V 方波；差分 2.501 V / 2.499 V。
+  - 'Inputs: inverting 1 kHz, 0.20 V peak; integrator 1 kHz ±1 V square; difference 2.501 V / 2.499 V.'
+- - 运放看作理想；实际积分器要在电容两端并大电阻防止漂移饱和。
+  - The op-amp is ideal; a real integrator needs a large resistor across C to stop drift.
+思考题:
+- - 反相放大器的输入电阻是多少？
+  - What is the inverting amplifier's input resistance?
+- - 积分器为什么要并一个大电阻？
+  - Why the large resistor across the integrator's capacitor?
+- - 差分放大器四个电阻不匹配会怎样？为什么常用仪表放大器？
+  - What if the difference amplifier's resistors are mismatched? Why use an instrumentation amplifier?

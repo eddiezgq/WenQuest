@@ -1,0 +1,70 @@
+# J5-1 指导书（第 207 轮新写）。
+原理:
+- - 节点电流定律（KCL）：流入任一节点的电流代数和为零；回路电压定律（KVL）：沿任一闭合回路电压代数和为零。
+  - 'KCL: the algebraic sum of currents into any node is zero. KVL: the algebraic sum of voltages around any closed loop is zero.'
+- 式: 节点 A：I1 + I2 − I3 = 0；回路：E1 = U_R1 + U_R3，E2 = U_R2 + U_R3
+- - 先规定参考方向，再测量。测得值为负，表示实际方向与参考方向相反。
+  - Choose reference directions first, then measure; a negative reading means the actual direction is opposite.
+- - 节点电位法：V_A = (E1/R1 + E2/R2)/(1/R1 + 1/R2 + 1/R3)，可用来核对测量值。
+  - 'Node method: V_A = (E1/R1 + E2/R2)/(1/R1 + 1/R2 + 1/R3), useful to check the readings.'
+步骤:
+- - 选“机器人配电示教板”，按图中的参考方向依次测 I1、I2、I3（或点“六个量各测一次”），检验 I1 + I2 − I3。
+  - 'Board: measure I1, I2, I3 in the reference directions shown (or press “Measure all six”) and check I1 + I2 − I3.'
+- - 测 U_R1、U_R2、U_R3，检验两个回路的电压关系；用节点电位法算理论值比较。
+  - Measure U_R1, U_R2, U_R3, check both loops and compare with the node-method values.
+- - 选“汽车发电机与蓄电池”，测蓄电池电流 I2，带符号提交，判断蓄电池在充电还是放电。
+  - 'Car: measure the battery current I2, submit it with its sign, and decide whether the battery is charging.'
+数据表:
+- 标题:
+  - 表  支路电流与元件电压
+  - Table  Branch currents and element voltages
+  表头:
+  - ''
+  - I1
+  - I2
+  - I3
+  - U_R1 / V
+  - U_R2 / V
+  - U_R3 / V
+  表头英文:
+  - ''
+  - I1
+  - I2
+  - I3
+  - U_R1 / V
+  - U_R2 / V
+  - U_R3 / V
+  行:
+  - - 测量值
+    - '{{I1}}'
+    - '{{I2}}'
+    - '{{I3}}'
+    - '{{U_R1}}'
+    - '{{U_R2}}'
+    - '{{U_R3}}'
+  - - 理论值
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - 相对误差
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 示教板电流单位 mA，汽车电路电流单位 A。电流表读数带 ±0.5% 以内的误差，电压表 ±0.3%。
+  - Board currents in mA, car currents in A; ammeter error up to ±0.5%, voltmeter ±0.3%.
+- - 电流表要串联、电压表要并联，注意正负接线柱。
+  - Ammeters go in series, voltmeters in parallel; mind the polarity.
+思考题:
+- - 测得的电流为负说明什么？
+  - What does a negative current mean?
+- - 示教板上 E2 是在供电还是被充电？功率是多少？
+  - Is E2 on the board delivering or absorbing power, and how much?
+- - 断开 R3，三个电流怎样变？
+  - What happens to the currents if R3 is disconnected?
