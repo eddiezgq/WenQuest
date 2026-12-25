@@ -1262,6 +1262,10 @@ window.WQ = {
       c.input.value = v; c.input.dispatchEvent(new Event("input"));
     });
     (d.press || ["start"]).forEach((a) => { const b = L.dom.sec.querySelector(`[data-action="${a}"]`); if (b) b.click(); });
+    (d.steps || []).forEach((st) => {                                     // more steps, one after another (e.g. a disassembly order)
+      Object.entries(st.set || {}).forEach(([pid, v]) => { const c = L.dom.params[pid]; if (c) { c.input.value = v; c.input.dispatchEvent(new Event("input")); } });
+      (st.press || []).forEach((a) => { const b = L.dom.sec.querySelector(`[data-action="${a}"]`); if (b) b.click(); });
+    });
     return d.wait || 5;
   },
   reset(id) { const L = LABS[id]; if (L) { L.def.tasks.forEach((t) => { t.ok = false; }); L.acted = false; L.moved.clear(); paintTasks(); reset(L); } },

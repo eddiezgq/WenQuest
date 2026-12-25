@@ -1,0 +1,132 @@
+# M3-3 指导书（第 207 轮新写）。
+原理:
+- - 轴承的疲劳寿命分散很大，用统计方法描述。基本额定寿命 L10：同一批轴承中 90% 能达到的寿命。L10 = (C/P)^ε（10⁶ 转），球轴承 ε = 3，滚子轴承 ε = 10/3。
+  - 'Bearing fatigue lives scatter widely and are described statistically. The basic rating life L10 is reached by 90% of a batch: L10 = (C/P)^ε (10⁶ rev), ε = 3 for ball and 10/3 for roller bearings.'
+- - 当量动载荷 P = fp(XFr + YFa)；Fa/Fr ≤ e 时 P = fp·Fr。深沟球轴承的 e、Y 随 Fa/C0 查表。
+  - Equivalent load P = fp(XFr + YFa); P = fp·Fr when Fa/Fr ≤ e. For deep-groove ball bearings e and Y depend on Fa/C0.
+- - 寿命试验数据用中位秩 F = (i − 0.3)/(n + 0.4) 估计累计失效概率，在 F = 10% 处插值得 L10。
+  - From test data the cumulative failure probability is estimated by median rank F = (i − 0.3)/(n + 0.4); interpolating at F = 10% gives L10.
+步骤:
+- - 寿命试验机：“开始试验”（或快进），把 20 个失效时间从小到大填入表 1，算中位秩，在 F = 10% 处插值得 L10，提交（任务 1），与额定寿命 (C/P)³ 比较。
+  - 'Tester: start (or fast-forward), enter the 20 failure times in order in Table 1, compute median ranks, interpolate L10 at F = 10% and submit (task 1); compare with (C/P)³.'
+- - AGV：对 5 个候选算 Fa/C0、e、Y、P、L10h（表 2），选满足要求且 C 最小的提交（任务 2）。
+  - 'AGV: for the five candidates compute Fa/C0, e, Y, P and L10h (Table 2) and submit the smallest adequate C (task 2).'
+- - 电动车：算 95% 可靠度寿命（千公里）提交（任务 3）。
+  - 'E-bike: compute the 95% reliability life in thousand km and submit (task 3).'
+数据表:
+- 标题:
+  - 表 1  寿命试验（按失效先后）
+  - Table 1  Life test (in order of failure)
+  表头:
+  - 序号 i
+  - 失效时间 / h
+  - 中位秩 F / %
+  表头英文:
+  - i
+  - Failure time / h
+  - Median rank F / %
+  行:
+  - - '1'
+    - '{{t1}}'
+    - '{{F1}}'
+  - - '2'
+    - '{{t2}}'
+    - '{{F2}}'
+  - - '3'
+    - '{{t3}}'
+    - '{{F3}}'
+  - - '4'
+    - '{{t4}}'
+    - '{{F4}}'
+  - - '5'
+    - '{{t5}}'
+    - '{{F5}}'
+  - - '6'
+    - '{{t6}}'
+    - '{{F6}}'
+  - - '7'
+    - '{{t7}}'
+    - '{{F7}}'
+  - - '8'
+    - '{{t8}}'
+    - '{{F8}}'
+  - - '9'
+    - '{{t9}}'
+    - '{{F9}}'
+  - - '10'
+    - '{{t10}}'
+    - '{{F10}}'
+  - - '11'
+    - '{{t11}}'
+    - '{{F11}}'
+  - - '12'
+    - '{{t12}}'
+    - '{{F12}}'
+  - - '13'
+    - '{{t13}}'
+    - '{{F13}}'
+  - - '14'
+    - '{{t14}}'
+    - '{{F14}}'
+  - - '15'
+    - '{{t15}}'
+    - '{{F15}}'
+  - - '16'
+    - '{{t16}}'
+    - '{{F16}}'
+  - - '17'
+    - '{{t17}}'
+    - '{{F17}}'
+  - - '18'
+    - '{{t18}}'
+    - '{{F18}}'
+  - - '19'
+    - '{{t19}}'
+    - '{{F19}}'
+  - - '20'
+    - '{{t20}}'
+    - '{{F20}}'
+- 标题:
+  - 表 2  AGV 轴承候选
+  - Table 2  AGV bearing candidates
+  表头:
+  - 型号
+  - C / kN
+  - P / kN
+  - L10h / h
+  表头英文:
+  - Type
+  - C / kN
+  - P / kN
+  - L10h / h
+  行:
+  - - '{{n1}}'
+    - '{{C1}}'
+    - '{{P1}}'
+    - '{{L1}}'
+  - - '{{n2}}'
+    - '{{C2}}'
+    - '{{P2}}'
+    - '{{L2}}'
+  - - '{{n3}}'
+    - '{{C3}}'
+    - '{{P3}}'
+    - '{{L3}}'
+  - - '{{n4}}'
+    - '{{C4}}'
+    - '{{P4}}'
+    - '{{L4}}'
+  - - '{{n5}}'
+    - '{{C5}}'
+    - '{{P5}}'
+    - '{{L5}}'
+注意:
+- - 轴承的 C、C0 和试验数据都是示例值；正式选型要查所用厂家的样本。
+  - C, C0 and the test data are example values; real selection uses the chosen maker's catalogue.
+- - e、Y 按教材表线性插值，X = 0.56。
+  - e and Y are interpolated linearly from the textbook table; X = 0.56.
+思考题:
+- - 试验得到的 L10 比额定寿命长，说明什么？
+  - What does it mean that the tested L10 exceeds the rating?
+- - 只按径向力选 AGV 轴承会选出哪个？错在哪里？
+  - Which AGV bearing would you choose from radial load alone, and what is wrong with it?

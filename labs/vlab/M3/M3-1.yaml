@@ -1,0 +1,85 @@
+# M3-1 指导书（第 207 轮新写）。
+原理:
+- - 带靠摩擦传力。紧边拉力 F1、松边 F2，有效拉力 Fe = F1 − F2 = 2T/d。临界时 F1/F2 = e^{fα}（欧拉公式），最大有效拉力 Fe_max = 2F0(e^{fα} − 1)/(e^{fα} + 1)。
+  - A belt transmits by friction. With tight and slack tensions F1, F2 the effective pull is Fe = F1 − F2 = 2T/d. At the limit F1/F2 = e^{fα} (Euler), so Fe_max = 2F0(e^{fα} − 1)/(e^{fα} + 1).
+- - 弹性滑动：紧边、松边伸长不同，带在轮上有微小相对滑动，滑动率 ε = (v1 − v2)/v1 随 Fe 近似线性增大，不可避免。打滑：Fe 超过 Fe_max，带在整个包角上滑动，必须避免。
+  - 'Elastic slip: the two sides stretch differently, so the belt creeps on the pulleys and slip ε = (v1 − v2)/v1 grows roughly linearly with Fe; it cannot be avoided. Gross slip: Fe exceeds Fe_max and
+    the belt slides over the whole wrap; it must be avoided.'
+- - V 带靠楔形槽增大正压力，当量摩擦系数 fv = f/sin(φ/2)，φ = 40° 时约为 f 的 2.9 倍。包角 α1 ≈ π − (d2 − d1)/a。
+  - A V belt wedges into its groove, giving fv = f/sin(φ/2), about 2.9 f for φ = 40°. The small-pulley wrap is α1 ≈ π − (d2 − d1)/a.
+步骤:
+- - 实验台选平带，F0 = 300 N。T2 从 1 N·m 起每次加 1 N·m，记录滑动率、效率（表 1），直到打滑；在打滑前后细调，找出打滑起点提交（任务 1）。
+  - 'Rig, flat belt, F0 = 300 N: raise T2 from 1 N·m in 1 N·m steps, recording slip and efficiency (Table 1) until it slips; refine near the onset and submit (task 1).'
+- - 换 V 带，重复（任务 2）。在同一张图上画两条 ε–T2、η–T2 曲线。
+  - Switch to the V belt and repeat (task 2). Plot both ε–T2 and η–T2 curves on one graph.
+- - 码垛机器人：由 40 N·m、小轮 125 mm 求 Fe，按包角和 fv 求 e^{fvα}，按安全系数 1.25 求最小 F0，调好提交（任务 3）。
+  - 'Palletizer: from 40 N·m and the 125 mm pulley find Fe; from the wrap and fv find e^{fvα}; with factor 1.25 find the least F0, set it and submit (task 3).'
+- - 洗衣机：F0 = 150 N，加大滚筒负载找打滑起点，提交（任务 4）。
+  - 'Washer: F0 = 150 N; raise the drum load to find the slip onset and submit (task 4).'
+数据表:
+- 标题:
+  - 表 1  负载、滑动率与效率
+  - Table 1  Load, slip and efficiency
+  表头:
+  - 带型
+  - T2 / N·m
+  - ε / %
+  - η / %
+  - 状态
+  表头英文:
+  - Belt
+  - T2 / N·m
+  - ε / %
+  - η / %
+  - State
+  行:
+  - - '{{b1}}'
+    - '{{T1}}'
+    - '{{e1}}'
+    - '{{h1}}'
+    - '{{s1}}'
+  - - '{{b2}}'
+    - '{{T2}}'
+    - '{{e2}}'
+    - '{{h2}}'
+    - '{{s2}}'
+  - - '{{b3}}'
+    - '{{T3}}'
+    - '{{e3}}'
+    - '{{h3}}'
+    - '{{s3}}'
+  - - '{{b4}}'
+    - '{{T4}}'
+    - '{{e4}}'
+    - '{{h4}}'
+    - '{{s4}}'
+  - - '{{b5}}'
+    - '{{T5}}'
+    - '{{e5}}'
+    - '{{h5}}'
+    - '{{s5}}'
+  - - '{{b6}}'
+    - '{{T6}}'
+    - '{{e6}}'
+    - '{{h6}}'
+    - '{{s6}}'
+  - - '{{b7}}'
+    - '{{T7}}'
+    - '{{e7}}'
+    - '{{h7}}'
+    - '{{s7}}'
+  - - '{{b8}}'
+    - '{{T8}}'
+    - '{{e8}}'
+    - '{{h8}}'
+    - '{{s8}}'
+注意:
+- - 摩擦系数、带的抗拉刚度和损失力都是示例值；真实实验台还要考虑离心力和带的弯曲应力。
+  - Friction, belt stiffness and losses are example values; a real rig also has centrifugal tension and bending stress.
+- - 打滑后从动轮转速读数会抖动，这是真实现象的模拟。
+  - After slip the driven-pulley speed reading jitters, imitating the real effect.
+思考题:
+- - 为什么不能用加大初拉力的办法无限提高传动能力？
+  - Why can capacity not be raised indefinitely by more initial tension?
+- - 洗衣机小轮包角只有 146°，有哪些办法增大传动能力？
+  - The washer's small-pulley wrap is only 146°; how else can capacity be raised?

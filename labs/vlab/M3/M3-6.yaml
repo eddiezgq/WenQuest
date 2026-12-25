@@ -1,0 +1,90 @@
+# M3-6 指导书（第 207 轮新写）。
+原理:
+- - 二级展开式斜齿轮减速器由箱体（箱盖、箱座）、三根轴系（齿轮、轴、轴承、端盖）和附件（观察孔盖、通气器、油标、放油螺塞、定位销、起盖螺钉、吊环）组成。
+  - A two-stage helical reducer comprises the housing (cover and base), three shaft assemblies (gears, shafts, bearings, caps) and fittings (inspection cover, breather, dipstick, drain plug, dowels, jack
+    screws, lifting eyes).
+- - 斜齿轮中心距 a = mn(z1 + z2)/(2cosβ)；总传动比 i = (z2/z1)(z4/z3)。
+  - Helical centre distance a = mn(z1 + z2)/(2cosβ); total ratio i = (z2/z1)(z4/z3).
+- - 两端固定的深沟球轴承要用端盖垫片留 0.05–0.10 mm 轴向间隙，补偿热伸长。
+  - Deep-groove bearings fixed at both ends need 0.05–0.10 mm end play set by cap shims to absorb thermal growth.
+步骤:
+- - 按顺序拆卸（任务 1），在表 1 记下顺序和每个零件的作用。
+  - Dismantle in order (task 1); record the order and each part's function in Table 1.
+- - 数齿数、量中心距（表 2），算总传动比和高速级螺旋角提交（任务 2、3）。
+  - Count teeth and measure centres (Table 2); compute the ratio and high-speed helix angle and submit (tasks 2, 3).
+- - 选垫片厚度，提交（任务 4）；画出高速轴的轴系结构草图。
+  - Choose the shim thickness and submit (task 4); sketch the high-speed shaft assembly.
+- - 卷帘门：算还要的传动比提交（任务 5）。
+  - 'Shutter: compute the extra ratio and submit (task 5).'
+数据表:
+- 标题:
+  - 表 1  拆卸顺序
+  - Table 1  Dismantling order
+  表头:
+  - 步骤
+  - 零件
+  - 作用
+  表头英文:
+  - Step
+  - Part
+  - Function
+  行:
+  - - '1'
+    - '{{s1}}'
+    - ''
+  - - '2'
+    - '{{s2}}'
+    - ''
+  - - '3'
+    - '{{s3}}'
+    - ''
+  - - '4'
+    - '{{s4}}'
+    - ''
+  - - '5'
+    - '{{s5}}'
+    - ''
+  - - '6'
+    - '{{s6}}'
+    - ''
+  - - '7'
+    - '{{s7}}'
+    - ''
+- 标题:
+  - 表 2  齿轮参数
+  - Table 2  Gear data
+  表头:
+  - 级
+  - z 小
+  - z 大
+  - mn / mm
+  - a / mm
+  - β / °
+  表头英文:
+  - Stage
+  - z small
+  - z large
+  - mn / mm
+  - a / mm
+  - β / °
+  行:
+  - - 高速
+    - '{{z1}}'
+    - '{{z2}}'
+    - '{{mn1}}'
+    - '{{a1}}'
+    - ''
+  - - 低速
+    - '{{z3}}'
+    - '{{z4}}'
+    - '{{mn2}}'
+    - '{{a2}}'
+    - ''
+注意:
+- - 齿数、模数、中心距和间隙是示例值。真实拆装要戴手套，零件按顺序摆放，不要硬撬箱盖。
+  - Teeth, modules, centres and gaps are example values. In a real lab wear gloves, lay parts out in order and never pry the cover.
+思考题:
+- - 高速级为什么用小模数、低速级用大模数？
+  - Why does the high-speed stage use a small module and the low-speed stage a large one?
+- - 如果垫片太厚或太薄，会出现什么问题？
+  - What goes wrong if the shims are too thick or too thin?

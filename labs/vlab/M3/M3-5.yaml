@@ -1,0 +1,103 @@
+# M3-5 指导书（第 207 轮新写）。
+原理:
+- - 封闭功率流实验台：两台齿轮箱首尾相连，加载器在环里施加转矩 Tc，功率在环里循环，电机只补损失。Tm = Tc(1/η总 − 1)，单台 η = √η总。
+  - 'Closed-loop rig: two gearboxes form a loop; the loader applies Tc so power recirculates and the motor supplies only losses. Tm = Tc(1/η_tot − 1), one gearbox η = √η_tot.'
+- - 齿轮箱损失由三部分组成：啮合摩擦（与载荷成正比）、搅油（与载荷无关，随转速和黏度增大）、轴承。所以轻载效率低，载荷大时趋向啮合效率。
+  - 'Gearbox losses have three parts: mesh friction (proportional to load), churning (independent of load, rising with speed and viscosity) and bearings. Hence low efficiency at light load, approaching
+    mesh efficiency at high load.'
+- - 啮合效率近似 ηm = 1 − (πfεα/2)(1/z1 + 1/z2)。
+  - Mesh efficiency approximately ηm = 1 − (πfεα/2)(1/z1 + 1/z2).
+步骤:
+- - 实验台 n = 600 r/min，Tc 从 10 到 120 N·m 每隔 10 记录（表 1），画 η–Tc 曲线（任务 1）。
+  - 'Rig, n = 600 r/min: record Tc = 10…120 N·m (Table 1) and plot η against Tc (task 1).'
+- - 算 ηm 提交（任务 2），与高载效率比较。
+  - Compute ηm and submit (task 2); compare with the high-load efficiency.
+- - 关节：找出效率刚到 90% 的输出转矩提交（任务 3）。
+  - 'Joint: find the output torque where efficiency reaches 90% and submit (task 3).'
+- - 变速箱：−10 °C、80 °C 各记录一次，算差值提交（任务 4）。
+  - 'Gearbox: record at −10 °C and 80 °C, compute the difference and submit (task 4).'
+数据表:
+- 标题:
+  - 表 1  效率测量
+  - Table 1  Efficiency measurements
+  表头:
+  - Tc / N·m
+  - n / r/min
+  - 油温 / °C
+  - Tm / N·m
+  - η / %
+  表头英文:
+  - Tc / N·m
+  - n / r/min
+  - Oil / °C
+  - Tm / N·m
+  - η / %
+  行:
+  - - '{{T1}}'
+    - '{{n1}}'
+    - '{{t1}}'
+    - '{{m1}}'
+    - '{{e1}}'
+  - - '{{T2}}'
+    - '{{n2}}'
+    - '{{t2}}'
+    - '{{m2}}'
+    - '{{e2}}'
+  - - '{{T3}}'
+    - '{{n3}}'
+    - '{{t3}}'
+    - '{{m3}}'
+    - '{{e3}}'
+  - - '{{T4}}'
+    - '{{n4}}'
+    - '{{t4}}'
+    - '{{m4}}'
+    - '{{e4}}'
+  - - '{{T5}}'
+    - '{{n5}}'
+    - '{{t5}}'
+    - '{{m5}}'
+    - '{{e5}}'
+  - - '{{T6}}'
+    - '{{n6}}'
+    - '{{t6}}'
+    - '{{m6}}'
+    - '{{e6}}'
+  - - '{{T7}}'
+    - '{{n7}}'
+    - '{{t7}}'
+    - '{{m7}}'
+    - '{{e7}}'
+  - - '{{T8}}'
+    - '{{n8}}'
+    - '{{t8}}'
+    - '{{m8}}'
+    - '{{e8}}'
+  - - '{{T9}}'
+    - '{{n9}}'
+    - '{{t9}}'
+    - '{{m9}}'
+    - '{{e9}}'
+  - - '{{T10}}'
+    - '{{n10}}'
+    - '{{t10}}'
+    - '{{m10}}'
+    - '{{e10}}'
+  - - '{{T11}}'
+    - '{{n11}}'
+    - '{{t11}}'
+    - '{{m11}}'
+    - '{{e11}}'
+  - - '{{T12}}'
+    - '{{n12}}'
+    - '{{t12}}'
+    - '{{m12}}'
+    - '{{e12}}'
+注意:
+- - 损失模型的系数是示例值，用来体现规律；真实齿轮箱要实测。
+  - Loss coefficients are example values chosen to show the trends; real gearboxes must be measured.
+思考题:
+- - 为什么封闭功率流实验台能用小电机测大功率齿轮？
+  - Why can a closed-loop rig test high-power gears with a small motor?
+- - 协作机器人为什么常用低摩擦油封和低黏度润滑脂？
+  - Why do cobots favour low-friction seals and low-viscosity grease?

@@ -1,0 +1,141 @@
+# M3-2 指导书（第 207 轮新写）。
+原理:
+- - 动压润滑：轴颈转动把油带进收敛的楔形间隙，产生压力托起轴颈。条件是楔形间隙、足够的相对速度、有一定黏度的油。
+  - 'Hydrodynamic lubrication: the rotating journal drags oil into the converging wedge, building pressure that lifts it. It needs a wedge, enough sliding speed and viscous oil.'
+- - 短轴承理论：W = μUL³ε/(4c²(1 − ε²)²)·√[π²(1 − ε²) + 16ε²]，偏心率 ε 越大最小油膜 h_min = c(1 − ε) 越薄。
+  - 'Short-bearing theory: W = μUL³ε/(4c²(1 − ε²)²)·√[π²(1 − ε²) + 16ε²]; the larger the eccentricity ε the thinner the minimum film h_min = c(1 − ε).'
+- - 摩擦系数随轴承特性数 μn/p 变化（Stribeck 曲线）：特性数大时流体润滑，f 随它增大；特性数降到临界值以下，油膜薄到粗糙峰接触，进入混合润滑，f 急升。
+  - 'Friction varies with the bearing characteristic μn/p (the Stribeck curve): at high values the film is full and f rises with it; below a critical value asperities touch, mixed lubrication begins and
+    f climbs sharply.'
+步骤:
+- - 实验台 W = 3 kN，分别在 500、150 r/min 记录 12 个压力表读数（表 1），在极坐标纸上画压力分布（任务 1）。
+  - 'Rig, W = 3 kN: record the twelve gauges at 500 and 150 r/min (Table 1) and draw the distributions on polar paper (task 1).'
+- - W = 4 kN，转速从 1500 r/min 逐步降到 20 r/min，记录摩擦系数和最小油膜（表 2），画 f–lg(μn/p) 曲线，找出 f 最小的转速提交（任务 2）。
+  - 'W = 4 kN: lower the speed from 1500 to 20 r/min, recording friction and minimum film (Table 2); plot f against lg(μn/p) and submit the speed of least friction (task 2).'
+- - 试验台主轴：降低转速，找出 h_min 刚好 8 μm 的转速提交（任务 3）。
+  - 'Test spindle: lower the speed to find where h_min is just 8 μm and submit (task 3).'
+- - 发动机：减小黏度，找出 h_min 刚好 3 μm 的黏度提交（任务 4）。
+  - 'Engine: reduce the viscosity to find where h_min is just 3 μm and submit (task 4).'
+数据表:
+- 标题:
+  - 表 1  中截面油膜压力 / MPa（从载荷线顺转向每隔 30°）
+  - Table 1  Mid-plane film pressure / MPa (every 30° from the load line, with rotation)
+  表头:
+  - n / r/min
+  - 0°
+  - 30°
+  - 60°
+  - 90°
+  - 120°
+  - 150°
+  - 180°
+  - 210°
+  - 240°
+  - 270°
+  - 300°
+  - 330°
+  表头英文:
+  - n / r/min
+  - 0°
+  - 30°
+  - 60°
+  - 90°
+  - 120°
+  - 150°
+  - 180°
+  - 210°
+  - 240°
+  - 270°
+  - 300°
+  - 330°
+  行:
+  - - '{{n1}}'
+    - '{{p1_0}}'
+    - '{{p1_1}}'
+    - '{{p1_2}}'
+    - '{{p1_3}}'
+    - '{{p1_4}}'
+    - '{{p1_5}}'
+    - '{{p1_6}}'
+    - '{{p1_7}}'
+    - '{{p1_8}}'
+    - '{{p1_9}}'
+    - '{{p1_10}}'
+    - '{{p1_11}}'
+  - - '{{n2}}'
+    - '{{p2_0}}'
+    - '{{p2_1}}'
+    - '{{p2_2}}'
+    - '{{p2_3}}'
+    - '{{p2_4}}'
+    - '{{p2_5}}'
+    - '{{p2_6}}'
+    - '{{p2_7}}'
+    - '{{p2_8}}'
+    - '{{p2_9}}'
+    - '{{p2_10}}'
+    - '{{p2_11}}'
+- 标题:
+  - 表 2  转速与摩擦
+  - Table 2  Speed and friction
+  表头:
+  - n / r/min
+  - f
+  - h_min / μm
+  - μn/p
+  表头英文:
+  - n / r/min
+  - f
+  - h_min / μm
+  - μn/p
+  行:
+  - - '{{rn1}}'
+    - '{{rf1}}'
+    - '{{rh1}}'
+    - '{{rc1}}'
+  - - '{{rn2}}'
+    - '{{rf2}}'
+    - '{{rh2}}'
+    - '{{rc2}}'
+  - - '{{rn3}}'
+    - '{{rf3}}'
+    - '{{rh3}}'
+    - '{{rc3}}'
+  - - '{{rn4}}'
+    - '{{rf4}}'
+    - '{{rh4}}'
+    - '{{rc4}}'
+  - - '{{rn5}}'
+    - '{{rf5}}'
+    - '{{rh5}}'
+    - '{{rc5}}'
+  - - '{{rn6}}'
+    - '{{rf6}}'
+    - '{{rh6}}'
+    - '{{rc6}}'
+  - - '{{rn7}}'
+    - '{{rf7}}'
+    - '{{rh7}}'
+    - '{{rc7}}'
+  - - '{{rn8}}'
+    - '{{rf8}}'
+    - '{{rh8}}'
+    - '{{rc8}}'
+  - - '{{rn9}}'
+    - '{{rf9}}'
+    - '{{rh9}}'
+    - '{{rc9}}'
+  - - '{{rn10}}'
+    - '{{rf10}}'
+    - '{{rh10}}'
+    - '{{rc10}}'
+注意:
+- - 几何尺寸、黏度和临界油膜厚度都是示例值。短轴承理论适合 L/D 小于约 1 的轴承；负压区按 0 处理（不考虑气穴细节）。
+  - Dimensions, viscosity and critical film are example values. Short-bearing theory suits L/D below about 1; sub-ambient pressure is set to zero.
+- - μn/p 中 n 用 r/s，p 用 Pa。
+  - In μn/p, n is in r/s and p in Pa.
+思考题:
+- - 低速重载时怎样保证轴承不磨损？（提示：静压轴承、提高黏度、减小粗糙度）
+  - 'How can a bearing avoid wear at low speed and heavy load? (Hint: hydrostatic bearings, higher viscosity, smoother surfaces.)'
+- - 为什么发动机冷启动的头几秒磨损最大？
+  - Why do the first seconds of a cold engine start cause the most wear?
