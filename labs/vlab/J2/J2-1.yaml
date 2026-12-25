@@ -1,0 +1,80 @@
+# J2-1 指导书（第 207 轮新写）。
+原理:
+- - 表头满偏电流 Ig 很小（100 μA），内阻 Rg 约 1 kΩ。并联小电阻分流可扩大电流量程，串联大电阻可改成电压表：
+  - 'A movement has a small full-scale current Ig (100 μA) and resistance Rg about 1 kΩ. A shunt extends the current range; a series resistor makes a voltmeter:'
+- 式: Rs = Ig·Rg/(I − Ig)，Rm = U/Ig − Rg
+- - 半偏法测 Rg：K2 断开，调 R1 使表头满偏；合上 K2，调并联电阻箱 R2 使表头半偏。若 R1 ≫ Rg，总电流几乎不变，Rg ≈ R2。准确关系：
+  - 'Half deflection: with K2 open set R1 for full scale; close K2 and set R2 for half scale. If R1 ≫ Rg the total current hardly changes and Rg ≈ R2. Exactly:'
+- 式: R2 = R1·Rg/(R1 + Rg)，Rg = R1·R2/(R1 − R2)
+- - 校准：改装表与标准表串联（电流表）或并联（电压表），逐点比较，修正值 Δ = 标准值 − 改装表示数，作校准曲线；满量程误差超过要求时微调 Rs 或 Rm。
+  - 'Calibration: put the converted meter in series (ammeter) or parallel (voltmeter) with a standard, compare point by point, plot the correction Δ = standard − reading; trim Rs or Rm if the full-scale
+    error is too large.'
+步骤:
+- - 选“半偏法测内阻”，E = 1.5 V，K2 断开，调 R1 使满偏（100 格）；合上 K2，调 R2 使半偏（50 格），记 R1、R2。换 E = 9 V 重做，比较两次的 R2。用准确关系修正，提交 Rg。
+  - 'Half deflection with E = 1.5 V: K2 open, set R1 for 100 div; close K2, set R2 for 50 div; record R1, R2. Repeat with 9 V and compare. Correct with the exact relation and submit Rg.'
+- - 选“改装 20 mA 电流表”，按公式算 Rs 设好；标准表调到 20.00 mA，看改装表示数，微调 Rs 使满偏误差 ≤ 0.3%；点“校准五个点”，作校准曲线。
+  - '“20 mA ammeter”: set Rs from the formula; with the standard at 20.00 mA trim Rs until the full-scale error is ≤ 0.3%; press “Calibrate five points” and plot the curve.'
+- - 选“改装 5 V 电压表”，同样算 Rm、微调、校准。
+  - '“5 V voltmeter”: compute Rm, trim and calibrate the same way.'
+数据表:
+- 标题:
+  - 表  半偏法
+  - Table  Half deflection
+  表头:
+  - E / V
+  - R1 / kΩ
+  - R2 / Ω
+  - Rg（修正后）/ Ω
+  表头英文:
+  - E / V
+  - R1 / kΩ
+  - R2 / Ω
+  - Rg (corrected) / Ω
+  行:
+  - - '{{E}}'
+    - '{{R1}}'
+    - '{{R2}}'
+    - ''
+  - - ''
+    - ''
+    - ''
+    - ''
+- 标题:
+  - 表  校准
+  - Table  Calibration
+  表头:
+  - 标准表
+  - 改装表
+  - 修正值 Δ
+  表头英文:
+  - Standard
+  - Converted
+  - Correction Δ
+  行:
+  - - '{{s1}}'
+    - '{{r1}}'
+    - ''
+  - - '{{s2}}'
+    - '{{r2}}'
+    - ''
+  - - '{{s3}}'
+    - '{{r3}}'
+    - ''
+  - - '{{s4}}'
+    - '{{r4}}'
+    - ''
+  - - '{{s5}}'
+    - '{{r5}}'
+    - ''
+注意:
+- - 表头电流不要超过满偏（读数会提示），改装前先把电阻箱放在安全位置：R1 调大、R2 调大。
+  - Never exceed full scale (the reading warns you); start with R1 and R2 large.
+- - 表头真实内阻实验里不显示，只能测。
+  - The true Rg is not shown; it must be measured.
+思考题:
+- - 半偏法为什么要求 R1 远大于 Rg？
+  - Why must R1 be much larger than Rg?
+- - 改装后的 20 mA 电流表内阻是多少？接进电路会带来什么误差？
+  - What is the 20 mA ammeter's resistance, and what error does it bring into a circuit?
+- - 5 V 电压表的“每伏欧姆数”是多少？
+  - What is the 5 V voltmeter's ohms per volt?

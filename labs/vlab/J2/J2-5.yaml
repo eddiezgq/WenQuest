@@ -1,0 +1,83 @@
+# J2-5 指导书（第 207 轮新写）。
+原理:
+- - 电流 I_s 流过置于磁场 B 中的半导体薄片，载流子受洛伦兹力偏向一侧，两侧出现霍尔电压：
+  - 'Current I_s through a semiconductor plate in a field B deflects the carriers sideways and a Hall voltage appears:'
+- 式: U_H = K_H·I_s·B，B = U_H/(K_H·I_s)
+- - 实际读数还含不等位电压（两电极不在同一等势面，随 I_s 换向）和温差电压（不随换向）。I_s、B 各正反一次，四个读数：
+  - 'Readings also include a misalignment voltage (follows I_s) and a thermoelectric voltage (does not reverse). Reverse I_s and B to get four readings:'
+- 式: U_H = (U1 − U2 + U3 − U4)/4
+步骤:
+- - 选“关节电机的磁场”，I_s = 5.0 mA、I_M = 0.50 A，按 (+I_s,+B)、(+I_s,−B)、(−I_s,−B)、(−I_s,+B) 依次记录 U1—U4（或点“四种方向各测一次”）。
+  - '“Joint motor field”: I_s = 5.0 mA, I_M = 0.50 A; record U1–U4 for (+,+), (+,−), (−,−), (−,+) (or press “All four directions”).'
+- - 算 U_H 和 B 提交；再只用 U1 算一次 B，比较误差。
+  - Compute U_H and B and submit; compute B from U1 alone and compare.
+- - 选“B 与励磁电流的关系”，I_M 取 0.1—0.5 A，各测四次，作 B–I_M 图求斜率提交。
+  - '“B against magnet current”: four readings at I_M = 0.1–0.5 A, plot B against I_M and submit the slope.'
+数据表:
+- 标题:
+  - 表  换向法读数（I_s = 5.0 mA）
+  - Table  Reversal readings (I_s = 5.0 mA)
+  表头:
+  - I_M / A
+  - U1 / mV
+  - U2 / mV
+  - U3 / mV
+  - U4 / mV
+  - U_H / mV
+  - B / T
+  表头英文:
+  - I_M / A
+  - U1 / mV
+  - U2 / mV
+  - U3 / mV
+  - U4 / mV
+  - U_H / mV
+  - B / T
+  行:
+  - - '{{IM1}}'
+    - '{{U1_1}}'
+    - '{{U1_2}}'
+    - '{{U1_3}}'
+    - '{{U1_4}}'
+    - ''
+    - ''
+  - - '{{IM2}}'
+    - '{{U2_1}}'
+    - '{{U2_2}}'
+    - '{{U2_3}}'
+    - '{{U2_4}}'
+    - ''
+    - ''
+  - - '{{IM3}}'
+    - '{{U3_1}}'
+    - '{{U3_2}}'
+    - '{{U3_3}}'
+    - '{{U3_4}}'
+    - ''
+    - ''
+  - - '{{IM4}}'
+    - '{{U4_1}}'
+    - '{{U4_2}}'
+    - '{{U4_3}}'
+    - '{{U4_4}}'
+    - ''
+    - ''
+  - - '{{IM5}}'
+    - '{{U5_1}}'
+    - '{{U5_2}}'
+    - '{{U5_3}}'
+    - '{{U5_4}}'
+    - ''
+    - ''
+注意:
+- - K_H = 180 mV/(mA·T)（铭牌值）；I_s 不要超过 10 mA。
+  - K_H = 180 mV/(mA·T) (nameplate); keep I_s ≤ 10 mA.
+- - 单位：mV、mA、T 代入时注意换算。
+  - Mind the units mV, mA and T.
+思考题:
+- - 不等位电压为什么随 I_s 换向、不随 B 换向？
+  - Why does the misalignment voltage follow I_s but not B?
+- - 由 U_H 的正负怎样判断载流子是电子还是空穴？
+  - How does the sign of U_H tell electrons from holes?
+- - I_M 继续加大，B 还会成正比吗？
+  - Will B stay proportional if I_M keeps rising?

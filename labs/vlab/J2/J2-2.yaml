@@ -1,0 +1,56 @@
+# J2-2 指导书（第 207 轮新写）。
+原理:
+- - 惠斯通电桥四个臂 Rx、R1、R3、R2，对角接电源和检流计。检流计电流为零（平衡）时：
+  - 'The Wheatstone bridge has arms Rx, R1, R3, R2 with the supply and galvanometer across the diagonals. At balance (no galvanometer current):'
+- 式: Rx = (R1/R2)·R3 = k·R3
+- - 比率臂 k 的选取让 R3 有四位有效数字，测量精度最高。比率臂有误差 ε 时，交换 Rx 与 R3 再平衡得 R3′ = k·Rx，两式相乘：
+  - 'Choose k so R3 has four significant figures. If the ratio has an error, exchange Rx and R3 and balance again: R3′ = k·Rx; multiplying:'
+- 式: Rx = √(R3·R3′)
+- - 电桥灵敏度 S = Δd/(ΔR3/R3)：R3 改一点检流计偏多少格。电源电压越高、检流计越灵敏，S 越大。
+  - 'Bridge sensitivity S = Δd/(ΔR3/R3): how far the needle moves for a small change of R3. A higher supply or a more sensitive galvanometer raises S.'
+步骤:
+- - 选“应变片”，估计 Rx ≈ 350 Ω，选比率臂 0.1（R3 约 3500 Ω），调 R3 使检流计偏转在 ±0.2 格内，点“平衡了，记录”。读数里看 R3 改 1 Ω 偏多少格。
+  - '“Strain gauge”: Rx ≈ 350 Ω, ratio 0.1 (R3 about 3500 Ω); adjust R3 until the needle is within ±0.2 div and record. Note the deflection per 1 Ω.'
+- - 比率臂取 1，原位平衡记 R3；把“交换”设为 1，再平衡记 R3′；算 Rx = √(R3·R3′) 提交。与只测一次的结果比较。
+  - With ratio 1, balance and record R3; set “exchange” to 1, balance again and record R3′; submit Rx = √(R3·R3′). Compare with a single balance.
+- - 选“热敏电阻”，选合适的比率臂测出阻值。
+  - '“Thermistor”: choose a suitable ratio and measure.'
+数据表:
+- 标题:
+  - 表  电桥平衡
+  - Table  Bridge balance
+  表头:
+  - 位置
+  - 比率 k
+  - R3 / Ω
+  - Rx / Ω
+  表头英文:
+  - Position
+  - Ratio k
+  - R3 / Ω
+  - Rx / Ω
+  行:
+  - - 原位
+    - '{{ka}}'
+    - '{{R3a}}'
+    - ''
+  - - 对调
+    - '{{kb}}'
+    - '{{R3b}}'
+    - ''
+  - - 交换法结果
+    - ''
+    - ''
+    - ''
+注意:
+- - 比率臂的真实值与标称值有 0.2% 误差（不显示），单次测量会带上它。
+  - The ratio arm is 0.2% off its nominal value (not shown); a single balance carries this error.
+- - 先粗调后细调；检流计偏转方向告诉你 R3 偏大还是偏小。
+  - Adjust coarsely then finely; the needle's direction tells you whether R3 is too large or too small.
+思考题:
+- - 为什么比率臂要选得让 R3 有四位有效数字？
+  - Why should R3 have four significant figures?
+- - 电源电压提高一倍，灵敏度怎样变？
+  - How does the sensitivity change if the supply doubles?
+- - 5 kg 砝码使应变片阻值变化多少？相对变化 ΔR/R 是多少？（无载阻值 350.00 Ω）
+  - How much did 5 kg change the gauge? What is ΔR/R (unloaded 350.00 Ω)?

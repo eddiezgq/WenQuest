@@ -1,0 +1,59 @@
+# J2-4 指导书（第 207 轮新写）。
+原理:
+- - RC 电路接通阶跃电压 E 后，电容电压按指数上升，时间常数 τ = RC：
+  - 'After a step E, an RC circuit''s capacitor voltage rises exponentially with τ = RC:'
+- 式: u_C = E(1 − e^{−t/τ})，t = τ 时 u_C = 0.632E
+- - RLC 串联：α = R/(2L)，ω0 = 1/√(LC)。α < ω0 欠阻尼（振荡衰减），α = ω0 临界阻尼，α > ω0 过阻尼。临界电阻和欠阻尼振荡角频率：
+  - 'Series RLC: α = R/(2L), ω0 = 1/√(LC). α < ω0 underdamped (decaying ringing), α = ω0 critical, α > ω0 overdamped. Critical resistance and ringing frequency:'
+- 式: Rc = 2√(L/C)，ωd = √(ω0² − α²)，Td = 2π/ωd ≈ 2π√(LC)
+步骤:
+- - 选“急停按钮的 RC 消抖”，移动光标找电容电压为 3.16 V（63.2%）的时刻，即 τ；算 C = τ/R 提交。
+  - '“RC debounce”: move the cursor to where u_C = 3.16 V (63.2%); that is τ; submit C = τ/R.'
+- - 选“RLC 串联电路”，R 从小往大调，看过冲变小；找到刚好不过冲、到达最快的 R，点“这是临界阻尼，记录”。
+  - '“Series RLC”: raise R and watch the overshoot shrink; at the fastest response with no overshoot, record it as critical.'
+- - R = 100 Ω，用光标量相邻两个峰之间的时间（周期 T），由 L ≈ T²/(4π²C) 求 L 提交。
+  - With R = 100 Ω, measure the time between neighbouring peaks (T) and submit L ≈ T²/(4π²C).
+数据表:
+- 标题:
+  - 表  暂态测量
+  - Table  Transient measurements
+  表头:
+  - 电路
+  - R / Ω
+  - 光标 t / μs
+  - u_C / V
+  - 结果
+  表头英文:
+  - Circuit
+  - R / Ω
+  - Cursor t / μs
+  - u_C / V
+  - Result
+  行:
+  - - RC
+    - '10000'
+    - ''
+    - ''
+    - τ =     C =
+  - - RLC 临界
+    - '{{crit}}'
+    - ''
+    - ''
+    - Rc =
+  - - RLC 欠阻尼
+    - '100'
+    - ''
+    - ''
+    - T =     L =
+注意:
+- - RC 的 R = 10.00 kΩ；RLC 的 C = 0.100 μF。
+  - 'RC: R = 10.00 kΩ; RLC: C = 0.100 μF.'
+- - 光标读数到 0.01 V；63.2% 附近曲线较陡，光标慢慢移。
+  - Cursor readings are to 0.01 V; move slowly near 63.2%.
+思考题:
+- - 用 0 → 90% 的上升时间求 τ 要乘多少？
+  - What factor turns the 0–90% rise time into τ?
+- - 欠阻尼时振荡周期为什么比 2π√(LC) 稍长？
+  - Why is the underdamped period slightly longer than 2π√(LC)?
+- - 急停按钮的消抖时间常数取多大合适？太大有什么坏处？
+  - How large should the debounce τ be? What is the harm if it is too large?

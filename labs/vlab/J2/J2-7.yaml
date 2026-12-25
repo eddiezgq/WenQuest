@@ -1,0 +1,86 @@
+# J2-7 指导书（第 207 轮新写）。
+原理:
+- - 稳恒电流场与静电场满足同样的拉普拉斯方程，边界条件相同时电位分布相同，所以可以用导电纸上的电流场模拟静电场，用探针测电位。
+  - A steady current field and an electrostatic field obey the same Laplace equation; with the same boundaries their potentials agree, so a current field on conductive paper models the electrostatic field,
+    probed with a voltmeter.
+- - 同轴电极（内半径 a，外半径 b，电压 V0）：
+  - 'Coaxial electrodes (inner radius a, outer b, voltage V0):'
+- 式: V(r) = V0·ln(b/r)/ln(b/a)，等势线是圆，r = b(a/b)^{V/V0}
+- - 电场线处处与等势线垂直，等势线密处电场强。
+  - Field lines cross equipotentials at right angles; where the lines crowd the field is strong.
+步骤:
+- - 选“同轴电极”，移动探针，找电位 6.00 V（±0.05 V）的点，记录；绕一圈至少记 8 个。
+  - '“Coaxial”: move the probe to points at 6.00 V (±0.05 V) and record at least 8 around the centre.'
+- - 算每个点到圆心的距离，取平均，与理论半径比较，提交。
+  - Compute each point's distance from the centre, average, compare with theory and submit.
+- - 选“两平行电极”，描 3 V 和 7 V 两条等势线；在纸上画出等势线和几条电场线。
+  - '“Two electrodes”: map the 3 V and 7 V lines; draw them and some field lines.'
+数据表:
+- 标题:
+  - 表  等势点
+  - Table  Equipotential points
+  表头:
+  - '#'
+  - x / cm
+  - y / cm
+  - V / V
+  - r / cm
+  表头英文:
+  - '#'
+  - x / cm
+  - y / cm
+  - V / V
+  - r / cm
+  行:
+  - - '1'
+    - '{{x1}}'
+    - '{{y1}}'
+    - '{{v1}}'
+    - ''
+  - - '2'
+    - '{{x2}}'
+    - '{{y2}}'
+    - '{{v2}}'
+    - ''
+  - - '3'
+    - '{{x3}}'
+    - '{{y3}}'
+    - '{{v3}}'
+    - ''
+  - - '4'
+    - '{{x4}}'
+    - '{{y4}}'
+    - '{{v4}}'
+    - ''
+  - - '5'
+    - '{{x5}}'
+    - '{{y5}}'
+    - '{{v5}}'
+    - ''
+  - - '6'
+    - '{{x6}}'
+    - '{{y6}}'
+    - '{{v6}}'
+    - ''
+  - - '7'
+    - '{{x7}}'
+    - '{{y7}}'
+    - '{{v7}}'
+    - ''
+  - - '8'
+    - '{{x8}}'
+    - '{{y8}}'
+    - '{{v8}}'
+    - ''
+注意:
+- - 电极间电压 10.00 V；同轴 a = 1.00 cm、b = 7.00 cm；两平行电极圆心距 8.00 cm、半径 0.50 cm。
+  - 10.00 V between electrodes; coaxial a = 1.00 cm, b = 7.00 cm; parallel electrodes 8.00 cm apart, radius 0.50 cm.
+- - 探针读到 0.01 V；靠近内电极处电位变化快，探针要细调。
+  - The probe reads to 0.01 V; near the inner electrode the potential changes fast, so move finely.
+思考题:
+- - 为什么可以用稳恒电流场模拟静电场？
+  - Why can a steady current field model an electrostatic one?
+- - 导电纸不均匀会让等势线怎样变形？
+  - How would uneven paper distort the lines?
+- - 同轴电极中电场强度随 r 怎样变？哪里最强？
+  - How does the field vary with r between coaxial electrodes? Where is it strongest?

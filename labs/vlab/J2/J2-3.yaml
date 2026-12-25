@@ -1,0 +1,86 @@
+# J2-3 指导书（第 207 轮新写）。
+原理:
+- - 示波器把电压加在偏转板上：Y 方向偏转正比于被测电压，X 方向由锯齿波扫描。扫描与信号同步（触发）时波形稳定。
+  - The scope deflects the beam in Y by the signal and sweeps it in X with a sawtooth; when the sweep is triggered in step with the signal, the trace stands still.
+- 式: U = 格数 × V/格，T = 格数 × 时间/格，f = 1/T
+- - X-Y 方式下 X、Y 各加一个正弦，频率成整数比时出现稳定的李萨如图形：
+  - 'In X-Y mode with a sine on each axis, a whole-number frequency ratio gives a still Lissajous figure:'
+- 式: fy / fx = 图形与水平线的切点数 / 与竖直线的切点数
+- - PWM 信号的占空比 = 高电平时间 / 周期。
+  - A PWM signal's duty cycle = high time / period.
+步骤:
+- - 点“开机”。选“未知正弦信号”，调垂直灵敏度使波形占 6—8 格高，调扫描速度使屏上有 2—3 个周期，调触发电平到信号范围内使波形稳定。读峰峰值和一个周期的格数，算 Vpp、f，提交。
+  - 'Power on. “Unknown sine”: set the vertical scale for a 6–8 div trace, the sweep for 2–3 periods, and the trigger within the signal for a steady trace. Read Vpp and the period and submit.'
+- - 选“电机驱动 PWM”，读周期和高电平的格数，算频率和占空比，提交占空比。
+  - '“Motor-drive PWM”: read period and high time, compute frequency and duty, submit the duty.'
+- - 选“李萨如图形”，慢慢调 Y 路频率，图形停住时点“记录”，数切点验证频率比。
+  - '“Lissajous”: tune the Y frequency slowly; record when the figure stands still and check the ratio from the tangent points.'
+数据表:
+- 标题:
+  - 表  读数
+  - Table  Readings
+  表头:
+  - 信号
+  - V/格
+  - 格数（高）
+  - 时间/格
+  - 周期格数
+  - 结果
+  表头英文:
+  - Signal
+  - V/div
+  - Height div
+  - Time/div
+  - Period div
+  - Result
+  行:
+  - - 正弦
+    - ''
+    - ''
+    - ''
+    - ''
+    - Vpp =     f =
+  - - PWM
+    - ''
+    - ''
+    - ''
+    - ''
+    - f =     占空比 =
+- 标题:
+  - 表  李萨如图形
+  - Table  Lissajous
+  表头:
+  - fx / Hz
+  - fy / Hz
+  - 水平切点数
+  - 竖直切点数
+  - fy/fx
+  表头英文:
+  - fx / Hz
+  - fy / Hz
+  - Horizontal tangents
+  - Vertical tangents
+  - fy/fx
+  行:
+  - - '50.0'
+    - '{{fy}}'
+    - ''
+    - ''
+    - ''
+  - - '50.0'
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 触发电平超出信号范围时波形会跑动，读不准。
+  - With the trigger outside the signal the trace runs and cannot be read.
+- - 读格数时尽量让波形占满屏幕，读数误差相对就小。
+  - Fill the screen when reading divisions to keep the relative error small.
+思考题:
+- - 触发电平为什么要在信号范围内？
+  - Why must the trigger lie within the signal?
+- - PWM 频率太低，电机会怎样？
+  - What happens to the motor if the PWM frequency is too low?
+- - 李萨如图形慢慢转动时，转一圈的时间说明什么？
+  - When a Lissajous figure rotates slowly, what does the time for one turn tell you?

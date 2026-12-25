@@ -1,0 +1,86 @@
+# J2-8 指导书（第 207 轮新写）。
+原理:
+- - 铁磁材料的 B 随 H 变化不是单值的：H 从正最大减到零时 B 剩下 Br（剩磁），要加反向磁场 Hc（矫顽力）才能使 B 回到零。H 在 ±Hm 间循环一周，B–H 曲线围成磁滞回线。
+  - 'In a ferromagnet B is not a single-valued function of H: reducing H from its maximum to zero leaves Br (remanence), and a reverse field Hc (coercivity) is needed to bring B to zero. Cycling H between
+    ±Hm traces the hysteresis loop.'
+- 式: H = N1·i/L，B = R2·C2·u_C/(N2·S)
+- - Hm 由小到大，各回线顶点连成基本磁化曲线；Hm 足够大时回线不再变大，为饱和回线。回线面积等于每周期单位体积的磁滞损耗。
+  - 'Joining the tips of loops for increasing Hm gives the normal magnetization curve; when Hm is large enough the loop stops growing: the saturated loop. Its area is the hysteresis loss per cycle per unit
+    volume.'
+步骤:
+- - 选“电机硅钢片”，Hm 从小往大调，看回线变大、顶部变平（饱和）。在饱和回线上移动光标，找下降支 B = 0 处的 H（即 −Hc）和 H = 0 处下降支的 B（即 Br），提交。
+  - '“Motor lamination steel”: raise Hm and watch the loop grow and flatten (saturation). On the saturated loop move the cursor to where the falling branch has B = 0 (H = −Hc) and read B at H = 0 on the
+    falling branch (Br); submit.'
+- - 选“充电器里的铁氧体”，Hm 从小到大记录回线顶点（或点“Hm 从小到大测一组顶点”），作基本磁化曲线；读出饱和回线的 Hc 提交。
+  - '“Ferrite in a charger”: record the loop tips for increasing Hm (or press the button), plot the normal magnetization curve, and submit the saturated loop''s Hc.'
+数据表:
+- 标题:
+  - 表  基本磁化曲线
+  - Table  Normal magnetization curve
+  表头:
+  - Hm / (A/m)
+  - B / T
+  - μr = B/(μ0H)
+  表头英文:
+  - Hm / (A/m)
+  - B / T
+  - μr = B/(μ0H)
+  行:
+  - - '{{H1}}'
+    - '{{B1}}'
+    - ''
+  - - '{{H2}}'
+    - '{{B2}}'
+    - ''
+  - - '{{H3}}'
+    - '{{B3}}'
+    - ''
+  - - '{{H4}}'
+    - '{{B4}}'
+    - ''
+  - - '{{H5}}'
+    - '{{B5}}'
+    - ''
+  - - '{{H6}}'
+    - '{{B6}}'
+    - ''
+  - - '{{H7}}'
+    - '{{B7}}'
+    - ''
+  - - '{{H8}}'
+    - '{{B8}}'
+    - ''
+- 标题:
+  - 表  饱和回线参数
+  - Table  Saturated loop
+  表头:
+  - 材料
+  - Hc / (A/m)
+  - Br / T
+  - Bs / T
+  表头英文:
+  - Material
+  - Hc / (A/m)
+  - Br / T
+  - Bs / T
+  行:
+  - - 硅钢片
+    - ''
+    - ''
+    - ''
+  - - 铁氧体
+    - ''
+    - ''
+    - ''
+注意:
+- - 示波器刻度已按 H、B 标定；光标读两支的 B 到 0.001 T。
+  - The scope axes are calibrated in H and B; the cursor reads both branches to 0.001 T.
+- - 读 Hc、Br 前确认回线已经饱和。
+  - Make sure the loop is saturated before reading Hc and Br.
+思考题:
+- - 回线面积代表什么？
+  - What does the loop area represent?
+- - 电机、变压器为什么用矫顽力小的材料，永磁体为什么相反？
+  - Why do motors and transformers use low-coercivity materials, and magnets the opposite?
+- - 怎样给一块磁化了的铁退磁？
+  - How do you demagnetise a piece of iron?

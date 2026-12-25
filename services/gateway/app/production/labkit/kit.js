@@ -898,7 +898,7 @@ function build(id, def) {
     dom: { tab, tabDone: tab.querySelector(".done"), sec, canvas, chips, params, read, tasks, err, problem } };
   const api = {
     ctx, canvas, w: 0, h: 0, p: {}, scene: def.scenes[0].id, t: 0, running: false,
-    T: (zh, en) => (lang === "both" && en && zh && en !== zh ? `${zh} ${en}` : T(zh, en)), P, css, fmt, lang: () => lang,   // 中英对照时实验自己的字（画布标签、读数值、提示）也两种都给
+    T: (zh, en) => (lang === "both" && en && zh && en !== zh && String(zh).length > 2 ? `${zh} ${en}` : T(zh, en)), P, css, fmt, lang: () => lang,   // 中英对照时实验自己的字（画布标签、读数值、提示）也两种都给
     done: (tid) => done(id, tid),
     stop: () => { api.running = false; readouts(L); },
     readout: () => readouts(L),

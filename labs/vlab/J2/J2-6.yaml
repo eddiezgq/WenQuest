@@ -1,0 +1,68 @@
+# J2-6 指导书（第 207 轮新写）。
+原理:
+- - 亥姆霍兹线圈（两个相同线圈相距一个半径）中心附近磁场均匀：
+  - 'A Helmholtz pair (two equal coils one radius apart) has a uniform field near its centre:'
+- 式: Bc = (4/5)^{3/2}·μ0·N·I/R
+- - 线圈轴沿东西方向，Bc 与地磁水平分量 Bh 垂直，罗盘指向合磁场方向：
+  - 'With the coil axis east–west, Bc is perpendicular to the Earth''s horizontal component Bh and the compass points along the resultant:'
+- 式: tan θ = Bc/Bh，Bh = Bc / tan θ
+- - 电流正反各测一次取平均，消去附近铁件的附加磁场。磁倾针在磁子午面内读磁倾角 I，总磁场 B = Bh / cos I。
+  - Average both current directions to cancel stray fields from nearby iron. A dip needle in the magnetic meridian reads the dip I; the total field B = Bh / cos I.
+步骤:
+- - 选“电子罗盘校准（上海）”，罗盘为 0°（电流为零）时线圈轴沿东西。调电流使偏角约 45°，点“正反电流各测一次”，记下 I、θ。
+  - '“Compass calibration (Shanghai)”: with no current the compass reads 0° and the coil axis is east–west. Set about 45°, press “Both directions” and record I and θ.'
+- - 算 Bc（N = 50，R = 0.150 m）和 Bh 提交；再换几个电流重复，看结果是否一致。
+  - Compute Bc (N = 50, R = 0.150 m) and Bh and submit; repeat at other currents and check consistency.
+- - 把“用”设为 1（磁倾针），读磁倾角，算总磁场提交。
+  - Set “Use” to 1 (dip needle), read the dip and submit the total field.
+- - 选“盖恩斯维尔的地磁场”重做 Bh。
+  - Repeat Bh in Gainesville.
+数据表:
+- 标题:
+  - 表  亥姆霍兹线圈法
+  - Table  Helmholtz method
+  表头:
+  - I / mA
+  - 方向
+  - θ / °
+  - Bc / μT
+  - Bh / μT
+  表头英文:
+  - I / mA
+  - Direction
+  - θ / °
+  - Bc / μT
+  - Bh / μT
+  行:
+  - - '{{I1}}'
+    - '{{d1}}'
+    - '{{th1}}'
+    - ''
+    - ''
+  - - '{{I2}}'
+    - '{{d2}}'
+    - '{{th2}}'
+    - ''
+    - ''
+  - - '{{I3}}'
+    - '{{d3}}'
+    - '{{th3}}'
+    - ''
+    - ''
+  - - '{{I4}}'
+    - '{{d4}}'
+    - '{{th4}}'
+    - ''
+    - ''
+注意:
+- - 罗盘读到 0.5°；附近铁件有约 0.6 μT 的附加磁场，单方向测量会带进误差。
+  - The compass reads to 0.5°; nearby iron adds about 0.6 μT, so one direction alone carries an error.
+- - μ0 = 4π × 10⁻⁷ T·m/A。
+  - μ0 = 4π × 10⁻⁷ T·m/A.
+思考题:
+- - 为什么偏角取 45° 附近误差最小？
+  - Why is the error smallest near 45°?
+- - 线圈轴放成南北方向会怎样？
+  - What if the coil axis were north–south?
+- - 上海和盖恩斯维尔的磁倾角为什么不同？
+  - Why do Shanghai and Gainesville have different dips?
