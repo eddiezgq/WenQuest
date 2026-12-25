@@ -64,4 +64,4 @@
 - 发现：WQ-ENCIF 签核结果 max_slew_violations = 204（`factory/designs/wq-encif/out/layout/result.json`），严格说还不能流片；已写进芯片线 X2
 
 ## 跨仓库需求
-- 2026-12-25 总控：问渠电子 V1 开工——`eda/` 连历史迁到新仓库 `eddiezgq/wenquest-eda`（ADR-0002），三块真板子拷了快照；过渡期本仓库 `eda/`、`services/eda`、`factory/designs` 不动、线上照旧。改引擎请同时登记到 wenquest-eda 的 STATUS；E1 定按版本号引用后删这里那份。
+- 2026-12-25 总控：问渠电子 V1 开工——`eda/` 连历史迁到新仓库 `eddiezgq/wenquest-eda`（ADR-0002），三块真板子拷了快照；过渡期本仓库 `eda/`、`services/eda`、`factory/designs` 不动、线上照旧。改引擎请同时登记到 wenquest-eda 的 STATUS；E1 定按版本号引用后删这里那份。 **12-25 问渠电子窗口补**：wenquest-eda 的引擎已改成只认 KiCad 9，**不要拷回这里**（`factory.yml` 还是 KiCad 7，拷回会红）；E1 细则建议改成“这里留原路径的只读拷贝、按版本号取”，等 Eddie 确认；E1 施工期间电子会话要改 `eda/` 或三块板子，先在两边 STATUS 登记。
