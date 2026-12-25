@@ -146,7 +146,7 @@ jobs:
         run: python -m pytest -q tests/test_circuit.py tests/test_instruments.py -k "browser or node"
 
   design:
-    # 第 207 轮：三块板子的设计描述、KiCad 工程和产物是 eddiezgq/wenquest-eda 的只读拷贝，重新导出、逐字核对在那边用 KiCad 9.0.9 做；
+    # 第 208 轮：三块板子的设计描述、KiCad 工程和产物是 eddiezgq/wenquest-eda 的只读拷贝，重新导出、逐字核对在那边用 KiCad 9.0.9 做；
     # 这里核对拷贝没被改动，再重出归本仓库管的下单文件包、固件。
     # 第 92 轮：编码器接口芯片 WQ-ENCIF 的 RTL 仿真（Icarus）也在这里跑：与参考模型逐拍一致，波形与提交的一字不差（版图在 chip.yml）
     name: 电路板设计、芯片与固件

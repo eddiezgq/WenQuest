@@ -62,7 +62,7 @@ def test_seam_sequence():
 
 def test_pins_match_schematic():
     """固件注释和代码里用的引脚，与原理图上 U10 各脚接的网络一致（脚名取问渠电子器件文件的引脚表，出处是 KiCad 官方符号库；
-    第 207 轮前直接读 KiCad 7 的符号库，机器上没装就跳过）"""
+    第 208 轮前直接读 KiCad 7 的符号库，机器上没装就跳过）"""
     import yaml
 
     name = {int(p["num"]): p["name"] for p in yaml.safe_load(open(PINS, encoding="utf-8"))["pins"]}

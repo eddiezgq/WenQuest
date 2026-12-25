@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""问渠电子的只读拷贝（第 207 轮；eddiezgq/wenquest-eda 的 ADR-0008）。
+"""问渠电子的只读拷贝（第 208 轮；eddiezgq/wenquest-eda 的 ADR-0008）。
 
 引擎、元器件、三块真板子的源头在 https://github.com/eddiezgq/wenquest-eda ；这里按版本号取一份，放在原来的路径，
 线上三处服务和问渠 CAD 安装包照旧按这些路径取文件。根目录 eda.lock 记着取自哪个版本、每个文件的指纹。
