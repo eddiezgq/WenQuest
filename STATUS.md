@@ -62,3 +62,6 @@
   - `docs/方案/问渠电子V1开发方案与计划.md`（D1–D5，已按“开源母体 + AI 原生重构”修订）
   - `docs/方案/四专业虚拟实验室规划.md`（V0–V6）；`docs/方案/问渠图书馆方案.md`（B1–B5，11-24 起草）
 - 发现：WQ-ENCIF 签核结果 max_slew_violations = 204（`factory/designs/wq-encif/out/layout/result.json`），严格说还不能流片；已写进芯片线 X2
+
+## 跨仓库需求
+- 2026-12-25 总控：问渠电子 V1 开工——`eda/` 连历史迁到新仓库 `eddiezgq/wenquest-eda`（ADR-0002），三块真板子拷了快照；过渡期本仓库 `eda/`、`services/eda`、`factory/designs` 不动、线上照旧。改引擎请同时登记到 wenquest-eda 的 STATUS；E1 定按版本号引用后删这里那份。
