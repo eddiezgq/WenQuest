@@ -46,7 +46,22 @@ def openalex(fetcher, q: str, limit: int = 5) -> list[dict]:
     return out
 
 
-def entries(q: str) -> list[dict]:
+# Which entry links fit a question (12-25: an engineering question got the classics and social-science centres).
+CLASSICAL = re.compile(r"古籍|古代|古文|文言|诗|词|史记|论语|孟子|老子|庄子|易经|经学|方志|碑|典籍|先秦|唐|宋|元|明|清|汉")
+SOCIAL = re.compile(r"社会|经济|政治|法律|法学|历史|哲学|教育|文化|管理|宗教|民族|语言学|新闻|心理|伦理")
+
+
+def entries(q: str, fit: bool = False) -> list[dict]:
+    """All entry links (search page), or with fit=True only those that suit the question (AI librarian)."""
     reg = sources.registry()
-    return [{"source": sid, "name": name, "url": url.format(q=quote(q))}
-            for sid, name, url in ENTRY_LINKS if sid in reg]
+    if not fit:
+        return [{"source": sid, "name": name, "url": url.format(q=quote(q))}
+                for sid, name, url in ENTRY_LINKS if sid in reg]
+    want = ["paper_edu"]                                   # science and engineering: always offered
+    if SOCIAL.search(q) or CLASSICAL.search(q):
+        want.insert(0, "ncpssd")
+    if CLASSICAL.search(q):
+        want.insert(0, "nlc_guji")
+    links = {sid: (name, url) for sid, name, url in ENTRY_LINKS}
+    return [{"source": sid, "name": links[sid][0], "url": links[sid][1].format(q=quote(q))}
+            for sid in want if sid in reg and sid in links]

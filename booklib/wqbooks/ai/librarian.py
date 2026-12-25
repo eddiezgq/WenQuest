@@ -96,7 +96,7 @@ def ask(con, llm: L.LLM, question: str, work_ids: list[int] | None = None) -> di
     if not work_ids:
         items += E.catalog_hits(con, plan["terms"], exclude={h["work_id"] for h in hits}, k=5)
     ev = E.number(con, items)
-    base = {"mode": mode, "question": question, "plan": plan, "evidence": ev, "entries": live.entries(question)}
+    base = {"mode": mode, "question": question, "plan": plan, "evidence": ev, "entries": live.entries(question, fit=True)}
     if not ev:
         return _save(con, mode, work_ids, question, {**base, "found": False, "sentences": [], "removed": [],
                                                       "suggest": "", "note": "no evidence in the library"})

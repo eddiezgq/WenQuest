@@ -13,7 +13,7 @@ const T = {
     ph_ask:"例如：谐波减速器柔轮为什么容易疲劳？", mode_ask:"在全馆里查", mode_book:"只在选定的书里查", mode_compare:"比较选定的几本书",
     btn_ask:"提问", history:"问答记录", drafts:"AI 编目，等你确认", drafts_note:"书名、作者、年份、ISBN 只取文件里印着的；分类号是 AI 的建议。改好后点“确认”才入目录。",
     ai_admin:"AI 用量与设置", plan_is:"AI 理解为：", plan_terms:"检索词（可改，用 | 分开）", research:"按这些词重搜", ai_off:"AI 没用上：",
-    thinking:"正在查馆藏、核对出处…", evidence:"出处", removed:n=>`已删去 ${n} 句：没有出处或引文核对不上`, notfound:"馆里没有能回答这个问题的资料。",
+    thinking:"正在查馆藏、核对出处…", evidence:"出处", removed:n=>`已删去 ${n} 句：没有出处或引文核对不上`, notfound:"馆里没有能回答这个问题的资料。", checked_none:"查过的资料（都不相关，点开看）",
     try_else:"可以去这些地方找：", open_src:"打开原文", ask_book:"问这本书", add_cmp:"加入选定", picked_none:"（在书的详情里点“加入选定”）",
     confirm:"确认", reject:"不要", draft_all:"给还没编目的文件起草", key_ok:"已设置密钥", key_no:"没有设置密钥：在 Windows 环境变量里加 ANTHROPIC_API_KEY 后重启",
     month:"本月已用", cap:"每月上限（美元）", m_daily:"日常模型", m_deep:"比较、综述用的模型", save:"保存", book_label:"书", summary:"小结",
@@ -46,7 +46,7 @@ const T = {
     ph_ask:"e.g. Why does a harmonic-drive flexspline fail by fatigue?", mode_ask:"Search the whole library", mode_book:"Only the selected books", mode_compare:"Compare the selected books",
     btn_ask:"Ask", history:"History", drafts:"AI catalogue drafts to confirm", drafts_note:"Title, authors, year and ISBN are taken only from what is printed in the file; class numbers are AI proposals. Nothing enters the catalogue until you confirm.",
     ai_admin:"AI usage and settings", plan_is:"AI read this as: ", plan_terms:"Search terms (edit, separate with |)", research:"Search with these terms", ai_off:"AI not used: ",
-    thinking:"Searching the holdings and checking sources…", evidence:"Sources", removed:n=>`${n} sentence(s) removed: no source or quote did not match`, notfound:"Nothing in the library answers this question.",
+    thinking:"Searching the holdings and checking sources…", evidence:"Sources", removed:n=>`${n} sentence(s) removed: no source or quote did not match`, notfound:"Nothing in the library answers this question.", checked_none:"What was checked (not relevant; click to see)",
     try_else:"Places to try:", open_src:"Open text", ask_book:"Ask this book", add_cmp:"Select", picked_none:"(use “Select” in a book's details)",
     confirm:"Confirm", reject:"Discard", draft_all:"Draft records for uncatalogued files", key_ok:"API key set", key_no:"No API key: add ANTHROPIC_API_KEY to Windows environment variables and restart",
     month:"Spent this month", cap:"Monthly cap (USD)", m_daily:"Everyday model", m_deep:"Model for comparisons", save:"Save", book_label:"Book", summary:"Summary",
@@ -368,7 +368,7 @@ function renderAnswer(r) {
     ? `<div class="ans"><div class="muted small">${esc(r.question)}</div>${body}${removed}<div class="evlist"><h4>${t("evidence")}</h4>${ev}</div></div>`
     : `<div class="notfound"><b>${t("notfound")}</b>${r.suggest ? `<p>${esc(r.suggest)}</p>` : ""}
        ${r.entries?.length ? `<p>${t("try_else")} ${r.entries.map(x => `<a href="${esc(x.url)}" target="_blank">${esc(x.name)} ↗</a>`).join(" · ")}</p>` : ""}${removed}
-       ${ev ? `<div class="evlist"><h4>${t("evidence")}</h4>${ev}</div>` : ""}</div>`;
+       ${ev ? `<details class="evlist"><summary>${t("checked_none")}</summary>${ev}</details>` : ""}</div>`;
   $("#answer").onclick = e => { const a = e.target.closest("[data-n]"); if (!a) return;
     document.querySelectorAll(".ev.hit").forEach(x => x.classList.remove("hit")); const ev = $("#ev" + a.dataset.n);
     if (ev) { ev.classList.add("hit"); ev.scrollIntoView({behavior: "smooth", block: "center"}); } };

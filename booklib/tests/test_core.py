@@ -207,3 +207,12 @@ def test_oapen_and_doab_isbn_pdf_and_merge(con):
             b'<field>https://library.oapen.org/bitstream/20.500.12657/63748/1/9781350303751.pdf</field>')
     f = FakeFetcher({"https://library.oapen.org/oai/request": xoai})
     assert getfile.oapen_pdf(con, r, f) == "https://library.oapen.org/bitstream/20.500.12657/63748/1/9781350303751.pdf"
+
+
+def test_entry_links_fit_the_question():
+    from wqbooks import live
+    eng = [e["source"] for e in live.entries("谐波减速器柔轮为什么容易疲劳", fit=True)]
+    assert "nlc_guji" not in eng and "ncpssd" not in eng
+    old = [e["source"] for e in live.entries("史记的版本", fit=True)]
+    assert old[0] == "nlc_guji"
+    assert len(live.entries("anything")) == len([e for e in live.ENTRY_LINKS if e[0] in __import__("wqbooks").sources.registry()])
