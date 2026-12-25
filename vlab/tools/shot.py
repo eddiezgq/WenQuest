@@ -1,14 +1,35 @@
-"""Screenshot one lab of a built item page: python vlab/tools/shot.py ITEM LABID SCENE out.png"""
-import os, sys
+"""Screenshot a built item page after running task demos.
+
+    WQLAB_HOME=... python3 tools/shot.py ITEM PART TASKS out.png
+PART is the lab's index on the page (0, 1, ...); TASKS is a comma list of task ids to demo first, or "-".
+"""
+import os
+import sys
 from pathlib import Path
+
 from playwright.sync_api import sync_playwright
+
 HOME = Path(os.environ.get("WQLAB_HOME", Path.home() / "wenquest-vlab" / "data"))
-item, lab, scene, out = sys.argv[1:5]
-with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
-    pg = b.new_page(viewport={"width": 1280, "height": 1000})
-    pg.goto((HOME / "pages" / f"{item}.html").as_uri()); pg.wait_for_timeout(1500)
-    pg.evaluate(f"WQ.show('{lab}')")
-    if scene != "-":
-        pg.evaluate(f"document.querySelectorAll('#lab-{lab} [data-scene]').forEach(b=>{{if(b.dataset.scene==='{scene}')b.click()}})")
-    pg.wait_for_timeout(800); pg.screenshot(path=out, full_page=False); b.close()
+
+
+def main():
+    item, part, tasks, out = sys.argv[1:5]
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
+        pg = b.new_page(viewport={"width": 1280, "height": 1050})
+        pg.goto((HOME / "pages" / f"{item}.html").as_uri())
+        pg.wait_for_timeout(1200)
+        lab = list(pg.evaluate("WQ.status()")["labs"])[int(part)]
+        pg.evaluate(f"WQ.show({lab!r})")
+        pg.evaluate("WQ.speed = 20")
+        for t in ([] if tasks == "-" else tasks.split(",")):
+            pg.evaluate(f"WQ.demo({lab!r}, {t!r})")
+            pg.wait_for_timeout(2500)
+        pg.evaluate("WQ.speed = 1")
+        pg.wait_for_timeout(400)
+        pg.screenshot(path=out)
+        b.close()
+
+
+if __name__ == "__main__":
+    main()
