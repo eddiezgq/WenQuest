@@ -32,10 +32,16 @@ def main(argv=None):
     i = sub.add_parser("import")
     i.add_argument("path")
     sub.add_parser("vectors")
+    bk = sub.add_parser("backup", help="copy the database and my files to backups/, keep the newest 4")
+    bk.add_argument("--keep", type=int, default=4)
     m = sub.add_parser("model", help="download local models: meaning search (130 MB); --voice adds read-aloud (350 MB)")
     m.add_argument("--voice", action="store_true")
     a = p.parse_args(argv)
     cfg = config.load(a.home)
+    if a.cmd != "serve" and (sys.stdout is None or sys.stderr is None):   # scheduled task under pythonw: log to a file
+        sys.stdout = sys.stderr = open(cfg.home / "logs" / f"{a.cmd}.log", "a", encoding="utf-8", buffering=1)
+        import datetime as _dt
+        print(f"--- {_dt.datetime.now():%Y-%m-%d %H:%M} {a.cmd} ---")
 
     if a.cmd == "serve":
         import uvicorn
@@ -64,6 +70,23 @@ def main(argv=None):
         embed.build(con, embed.load(cfg.models), kinds=("mine",))
         for r in res:
             print(r)
+    elif a.cmd == "backup":
+        import datetime as dt
+        import shutil
+        import sqlite3
+        dest = cfg.home / "backups" / dt.datetime.now().strftime("%Y%m%d-%H%M")
+        dest.mkdir(parents=True, exist_ok=True)
+        src = sqlite3.connect(cfg.db_path)
+        out = sqlite3.connect(dest / "library.db")
+        src.backup(out)                # consistent copy even while the app is running
+        out.close()
+        src.close()
+        if any(cfg.mine.iterdir()):
+            shutil.copytree(cfg.mine, dest / "mine", dirs_exist_ok=True)
+        olds = sorted(p for p in (cfg.home / "backups").iterdir() if p.is_dir())
+        for p in olds[:-a.keep]:
+            shutil.rmtree(p, ignore_errors=True)
+        print("backup:", dest)
     elif a.cmd == "vectors":
         con = db.connect(cfg.db_path)
         print(embed.build(con, embed.load(cfg.models)))

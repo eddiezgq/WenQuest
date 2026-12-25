@@ -11,7 +11,8 @@ from .http import Fetcher
 
 CATALOGS = {"openstax": catalogs.openstax, "open_textbook_library": catalogs.open_textbook_library,
             "gutenberg": catalogs.gutenberg}
-HARVESTABLE = list(CATALOGS) + list(oai.ENDPOINTS)
+HARVESTABLE = list(CATALOGS) + list(oai.ENDPOINTS)   # catalogues first (minutes), big OAI sources last (hours)
+FIRST_RUN_YEARS = {"doaj": 10}                         # DOAJ is millions of articles: start with the last 10 years
 INTERVAL = {"openstax": 1.0, "open_textbook_library": 1.0, "gutenberg": 2.0}
 
 
@@ -33,6 +34,8 @@ def run(con, source: str, fetcher=None, full: bool = False, max_pages: int | Non
             since = None
             if row and row["last_ok"] and not full:
                 since = (dt.datetime.fromtimestamp(row["last_ok"], dt.timezone.utc) - dt.timedelta(days=1)).strftime("%Y-%m-%d")
+            elif source in FIRST_RUN_YEARS:
+                since = (dt.date.today() - dt.timedelta(days=365 * FIRST_RUN_YEARS[source])).isoformat()
             streams = [oai.harvest(fetcher, source, tier, since=since, set_spec=s, max_pages=max_pages)
                        for s in oai.ENDPOINTS[source]["sets"]]
         for stream in streams:

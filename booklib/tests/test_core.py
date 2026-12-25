@@ -136,3 +136,32 @@ def test_wikisource_skips_court_documents():
                                           {"title": "論語", "snippet": "學而"}]}}).encode()
     out = live.wikisource(FakeFetcher({live.WIKISOURCE["zh"]: body}), "论语")
     assert [x["title"] for x in out] == ["論語"]
+
+
+def test_backup_keeps_newest(cfg, con, tmp_path, monkeypatch):
+    import datetime as real_dt
+
+    from wqbooks import __main__ as cli
+    stamps = iter(["20260101-0000", "20260102-0000", "20260103-0000"])
+
+    class FakeNow(real_dt.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return real_dt.datetime.strptime(next(stamps), "%Y%m%d-%H%M")
+    monkeypatch.setattr(real_dt, "datetime", FakeNow)
+    for _ in range(3):
+        cli.main(["--home", str(cfg.home), "backup", "--keep", "2"])
+    left = sorted(p.name for p in (cfg.home / "backups").iterdir())
+    assert left == ["20260102-0000", "20260103-0000"]
+    assert (cfg.home / "backups" / "20260103-0000" / "library.db").exists()
+
+
+def test_doaj_first_run_starts_ten_years_back(con):
+    import datetime as dt
+
+    from wqbooks.harvest.http import FakeFetcher
+    empty = b'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"><error code="noRecordsMatch"/></OAI-PMH>'
+    f = FakeFetcher({"https://doaj.org/oai.article": empty})
+    run.run(con, "doaj", fetcher=f, log=lambda *_: None)
+    year = dt.date.today().year - 10
+    assert any(f"from={year}" in c for c in f.calls)
