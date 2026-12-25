@@ -34,19 +34,20 @@ jobs:
           $lnk = Get-ChildItem ([Environment]::GetFolderPath("Desktop")) -Filter *.lnk | Where-Object { $_.Length -gt 0 }
           if (-not $lnk) { throw "no desktop shortcut" } else { Write-Host "shortcut: $($lnk.Name)" }
           Get-ScheduledTask -TaskName "WenQuestLibrary-Harvest", "WenQuestLibrary-Backup" | Format-Table TaskName, State
-      - name: Harvest two catalogues, serve, search, read aloud
+      - name: Harvest two catalogues, serve, search, read aloud (Gutenberg 77k verified separately, 12-25)
         shell: powershell
         run: |
           $R = "$env:USERPROFILE\wenquest-library"; $Lib = "$R\app\booklib"; $Py = "$R\app\venv\Scripts\python.exe"
           Disable-ScheduledTask -TaskName "WenQuestLibrary-Harvest" | Out-Null   # keep the 03:30 task out of this test
           Push-Location $Lib
           & $Py -m wqbooks --home $R harvest openstax; if ($LASTEXITCODE) { throw "harvest openstax" }
-          & $Py -m wqbooks --home $R harvest gutenberg
-          Write-Host "gutenberg exit $LASTEXITCODE (may be refused from a data-centre address)"
+          & $Py -m wqbooks --home $R harvest open_textbook_library --max-pages 5; if ($LASTEXITCODE) { throw "harvest otl" }
           Start-Process -FilePath "$R\app\venv\Scripts\pythonw.exe" -ArgumentList "-m wqbooks --home `"$R`" serve --no-browser" -WorkingDirectory $Lib
           $a = $null
           for ($n = 0; $n -lt 30 -and -not $a; $n++) { Start-Sleep 3; try { $a = Invoke-RestMethod "http://127.0.0.1:8765/api/admin" } catch {} }
-          if (-not $a) { Get-Content "$R\logs\server.log" -ErrorAction SilentlyContinue; throw "server did not start" } Write-Host "works $($a.works) vectors $($a.vectors) model $($a.embedder)"
+          if (-not $a) { Get-ChildItem "$R\logs"; Get-Content "$R\logs\server.log" -ErrorAction SilentlyContinue; throw "server did not start" }
+          Get-Content "$R\logs\server.log" -ErrorAction SilentlyContinue
+          Write-Host "works $($a.works) vectors $($a.vectors) model $($a.embedder)"
           if ($a.works -lt 100) { throw "too few works" }
           $s = Invoke-RestMethod "http://127.0.0.1:8765/api/search?q=%E5%BE%AE%E7%A7%AF%E5%88%86"
           Write-Host "calculus (zh) -> $($s.total): $($s.results[0].title)"

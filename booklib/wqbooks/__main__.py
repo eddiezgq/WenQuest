@@ -38,19 +38,41 @@ def main(argv=None):
     m.add_argument("--voice", action="store_true")
     a = p.parse_args(argv)
     cfg = config.load(a.home)
-    if a.cmd != "serve" and (sys.stdout is None or sys.stderr is None):   # scheduled task under pythonw: log to a file
-        sys.stdout = sys.stderr = open(cfg.home / "logs" / f"{a.cmd}.log", "a", encoding="utf-8", buffering=1)
+    if sys.stdout is None or sys.stderr is None:   # pythonw (desktop icon, scheduled task): log to a file
+        name = "server" if a.cmd == "serve" else a.cmd
+        sys.stdout = sys.stderr = open(cfg.home / "logs" / f"{name}.log", "a", encoding="utf-8", buffering=1)
         import datetime as _dt
         print(f"--- {_dt.datetime.now():%Y-%m-%d %H:%M} {a.cmd} ---")
+    try:
+        _run(a, cfg)
+    except SystemExit:
+        raise
+    except BaseException:
+        import traceback
+        traceback.print_exc()          # lands in the log file when there is no console
+        raise
 
+
+def _run(a, cfg):
     if a.cmd == "serve":
+        import socket
+        url = f"http://127.0.0.1:{a.port}/"
+        with socket.socket() as sk:
+            busy = sk.connect_ex(("127.0.0.1", a.port)) == 0
+        if busy:                       # already running (icon double-clicked twice): just open the page
+            if not a.no_browser:
+                webbrowser.open(url)
+            return
+        import threading
+
         import uvicorn
 
         from .app import create
         app = create(cfg)
         if not a.no_browser:
-            webbrowser.open(f"http://127.0.0.1:{a.port}/")
-        uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning")
+            threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+        print(f"serving {url}")
+        uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning", log_config=None)
     elif a.cmd == "harvest":
         from .lock import Busy, FileLock
         try:
