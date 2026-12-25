@@ -29,6 +29,7 @@ jobs:
           $cmd = (Get-ItemProperty "HKCU:\Software\Classes\wqlab\shell\open\command")."(default)"
           Write-Host "wqlab:// -> $cmd"
           if ($cmd -notlike "*wqlab open*") { throw "wqlab:// not registered" }
+          Get-ScheduledTask -TaskName "WenQuestVLab-Update" | Format-Table TaskName, State
       - name: Open a wqlab:// link the way Windows does (server starts by itself), then check pages
         shell: powershell
         run: |
@@ -47,7 +48,7 @@ jobs:
           if ($p.Headers["Content-Security-Policy"] -notlike "default-src 'none'*") { throw "lab page CSP missing" }
           if ($p.Content -notmatch 'data-lang="both"') { throw "lab page not bilingual" }
           $i = Invoke-RestMethod "http://127.0.0.1:8766/api/item/M2-6"
-          if (-not $i.guide."原理") { throw "guide missing" }
+          if (@($i.guide.PSObject.Properties).Count -lt 4) { throw "guide missing" }   # 原理、步骤、数据表、注意、思考题 (no Chinese in this script: PowerShell 5.1 reads it as ANSI)
           Write-Host "lab page and guide ok"
       - name: Run the installer again while the app is open (this is how Eddie updates)
         shell: powershell
@@ -67,4 +68,5 @@ jobs:
           & powershell -ExecutionPolicy Bypass -File "$env:TEMP\wqlab-uninstall.ps1"
           if (Test-Path "$R\app") { throw "app still there" }
           if (Test-Path "HKCU:\Software\Classes\wqlab") { throw "wqlab:// still registered" }
+          if (Get-ScheduledTask -TaskName "WenQuestVLab-Update" -ErrorAction SilentlyContinue) { throw "update task still there" }
           Write-Host "uninstalled"

@@ -123,6 +123,12 @@ Set-ItemProperty -Path "$K\shell\open\command" -Name "(default)" -Value "`"$VPyw
 $site = & $VPy -c "import sysconfig; print(sysconfig.get_paths()['purelib'])"
 Set-Content -Encoding ASCII -Path (Join-Path $site.Trim() "wenquest-vlab.pth") -Value "$App\vlab"
 
+# 每周日 5:10 自动更新一次（跟上平台改过的实验）/ weekly update so local labs follow the platform
+$upd = "`$f = `"`$env:TEMP\wqlab-install.ps1`"; iwr -UseBasicParsing https://raw.githubusercontent.com/$Repo/$Branch/vlab/install.ps1 -OutFile `$f; & powershell -NoProfile -ExecutionPolicy Bypass -File `$f -NoLaunch -Root `"$Root`" -Branch $Branch"
+$set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 1)
+$act = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command `"$upd`""
+Register-ScheduledTask -TaskName "WenQuestVLab-Update" -Action $act -Trigger (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Sunday -At 5:10am) -Settings $set -Description "问渠虚拟实验室每周更新 / weekly update" -Force | Out-Null
+
 if (-not $NoLaunch) { Start-Process -FilePath $VPyw -ArgumentList "-m wqlab open" -WorkingDirectory "$App\vlab" }
 Write-Host ""
 Write-Host "装好了。以后双击桌面“问渠虚拟实验室”打开；再运行一次本脚本就是更新。" -ForegroundColor Green
