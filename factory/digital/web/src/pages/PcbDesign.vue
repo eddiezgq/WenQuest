@@ -143,7 +143,7 @@
 
     <section v-if="d && tab === 'dl'" class="card">
       <ul class="dl">
-        <li><a :href="url('kicad-project.zip')" download>{{ t('KiCad 工程（原理图 + PCB，KiCad 7 能打开）') }}</a></li>
+        <li><a :href="url('kicad-project.zip')" download>{{ t('KiCad 工程（原理图 + PCB，KiCad 9 能打开）') }}</a></li>
         <li><a :href="url('gerber.zip')" download>{{ t('Gerber 与钻孔文件（给板厂）') }}</a></li>
         <li><a :href="url('bom.csv')" download>BOM (CSV)</a> · <a :href="url('pos.csv')" download>{{ t('贴片坐标（CSV，给贴片机编程）') }}</a></li>
         <li><a :href="url(stem + '.step')" download>{{ t('三维 STEP（FreeCAD）') }}</a></li>

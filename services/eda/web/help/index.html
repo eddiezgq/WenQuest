@@ -82,7 +82,7 @@
   <li>KiCad 里打开“首选项 → 插件”，勾选“启用 KiCad API”，重启 KiCad。第一次会自动给插件装它要的 Python 库（kicad-python、shapely、PyYAML），要等一会儿，装好后板子编辑器的工具栏上多一个绿色圆形按钮。</li>
   <li>按下按钮，浏览器里开一个只在本机的结果页：每条结果点“定位”，KiCad 里选中那个器件并放大；“把摆放读回设计描述”在 <code>design.yaml</code> 旁边写一份 <code>design.readback.yaml</code>（原文件不动）；“出报告”写在工程文件夹的 <code>wqeda-report/</code>。</li>
 </ol>
-<p>工艺能力表：工程文件夹里放 <code>wqeda-factory.yaml</code> 就按它查；没有就用插件自带的示例工厂（虚构，示例值）。KiCad 9 的插件还不能在编辑器侧边嵌面板，所以结果在浏览器里看。KiCad 7、8 用命令行：<code>python3 -m wqeda.report</code>、<code>python3 -m wqeda.readback</code>。</p>
+<p>工艺能力表：工程文件夹里放 <code>wqeda-factory.yaml</code> 就按它查；没有就用插件自带的示例工厂（虚构，示例值）。KiCad 9 的插件还不能在编辑器侧边嵌面板，所以结果在浏览器里看。命令行：<code>python3 -m wqeda.report</code>、<code>python3 -m wqeda.readback</code>。只认 KiCad 9，KiCad 7、8 的工程先用 KiCad 9 打开另存。</p>
 
 <h2>English, in brief</h2>
 <p>Write a requirement; AI drafts the specification and block parameters with a source for every number (requirement quote, derived rule, AI assumption, entered by you, template default). Code checks the draft, expands the circuit and runs the calculations and simulations; required values the requirement does not give are left empty with a question, never guessed. Edit, recalculate, tick the confirmation and download the design description. Board checks re-check the template's routed board against your specification (process, layout constraints, thermal estimate) without re-routing, so a larger current shows up as a failing trace width. This version covers one board family (three-phase motor drive). Example design, not for production.</p>

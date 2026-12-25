@@ -1,7 +1,7 @@
 {
  "source": "https://github.com/eddiezgq/wenquest-eda",
  "version": "1.0.0",
- "commit": "d65aa38b38535412945ed3aa913e19ba924bc095",
+ "commit": "e6825db4f4bdbe3227fe698ddda2ade20dd91874",
  "files": {
   "eda/examples/drv-joint-24v/calc.html": "247ecbfccee1a64682775e9fbb6e2e4f125ec17e018ca518facfa407d1a76ae2",
   "eda/examples/drv-joint-24v/calc.md": "36ec30906da033840fe956a418089f94e38531a4ee516ca3409438a92bb0398a",
@@ -15,7 +15,7 @@
   "eda/examples/pcba-demo/bom.csv": "383fd57d63673b36c62688fd6c7a667209331492becd9af9ca3b22fe26a2da5a",
   "eda/examples/pcba-demo/pos.csv": "28a270b1e86992d189657dc27249bc70b07659bc7ed2db854cee35acf2f36f4e",
   "eda/examples/pcba-demo/variant.yaml": "0c5a4a447e545f30a90f54f4ee28e09fb1c4987263f3cc5a934c4c322230792d",
-  "eda/kicad-plugin/README.md": "bb5f85b6be0d19580a4731baa1b9b683679de10027f219dc48ed70f7325114d0",
+  "eda/kicad-plugin/README.md": "cd6ed2e8bcfad7239403df6a9a2954f4fbc883d78a2de858d0c1115207ae3c89",
   "eda/kicad-plugin/check.py": "ad0e77999440d42657448245f6649e76fad3362029d1565690c36b4107caaabf",
   "eda/kicad-plugin/pack.py": "d68793fc79d9463e143aa215ad80c2a19bafca2d4e8b0db81a9267412c4a37a7",
   "eda/kicad-plugin/plugin.json": "9da517d056d9ab0b19a29399ba22328ce0a854a7ca913a6fa4dbb627d4e1d143",
