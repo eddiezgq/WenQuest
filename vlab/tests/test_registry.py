@@ -59,3 +59,11 @@ def test_lab_pages_build_without_problems(tmp_path):
     res = pages.build(cat, tmp_path)
     assert all(v in ("built", "fresh") for v in res.values()), res
     assert os.listdir(tmp_path) or not any(it["code"] for it in cat.items.values())
+
+
+def test_platform_report_templates_up_to_date():
+    """Every finished item has its platform report template, built from the current guide (vlab/tools/reports.py)."""
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, str(ROOT / "vlab" / "tools" / "reports.py"), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr

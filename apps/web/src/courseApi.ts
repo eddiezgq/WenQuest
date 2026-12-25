@@ -380,6 +380,9 @@ export const reportApi = {
   setLink: (cmid: number, book: string, lab: string) =>
     request<{ linked: boolean; book?: string; lab?: string; title?: Pair }>("PUT", `/api/v1/assignments/${cmid}/lab-link`, { book, lab }),
   unlink: (cmid: number) => request<{ linked: boolean }>("DELETE", `/api/v1/assignments/${cmid}/lab-link`),
+  // 第 207 轮：问渠虚拟实验室（book = "vlab"）——在本机做（wqlab:// 链接带票据）、上传本机导出的 .wqlab
+  vlabOpen: (item: string) => request<{ url: string; ttl: number }>("GET", `/api/v1/vlab/${item}/open`),
+  vlabUpload: (item: string, file: unknown) => request<{ filled: number }>("POST", `/api/v1/reports/vlab/${item}/records`, { file }),
   studentReport: (cmid: number, uid: number, ver = 0) =>
     request<{ ver: number; at: number; doc: ReportDoc; versions: ReportVersion[] }>("GET", `/api/v1/assignments/${cmid}/reports/${uid}${ver ? `?ver=${ver}` : ""}`),
 };

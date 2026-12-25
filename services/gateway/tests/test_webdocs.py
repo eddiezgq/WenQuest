@@ -180,7 +180,8 @@ def test_only_linked_assignments_take_the_report(client):
     assert client.post("/api/v1/reports/physics/1_5/submit", headers=s, json={"cmid": 50}).json()["error"] == "not_linked"
     assert client.get("/api/v1/reports/physics/2_1", headers=s).status_code == 404
     labs = client.get("/api/v1/report-labs", headers=s).json()["books"]
-    assert labs == [{"book": "physics", "title": "大学物理", "labs": [{"lab": "1_5", "no": "1.5", "title": ["长度测量", "Measuring length"]}]}]
+    assert labs[0] == {"book": "physics", "title": "大学物理", "labs": [{"lab": "1_5", "no": "1.5", "title": ["长度测量", "Measuring length"]}]}
+    assert [b["book"] for b in labs] == ["physics", "vlab"]      # 第 207 轮：虚拟实验室的项目排在教材后面
 
 
 def test_jwt_is_hs256():

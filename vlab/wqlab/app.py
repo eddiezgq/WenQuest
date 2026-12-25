@@ -5,11 +5,11 @@ import os
 import re
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, pages, registry
+from . import __version__, pages, records, registry
 
 STATIC = Path(__file__).parent / "static"
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,6 +27,8 @@ def create(root: Path = ROOT, data: Path | None = None) -> FastAPI:
     built = pages.build(cat, out)
     app = FastAPI(title="WenQuest Virtual Lab", version=__version__)
     app.state.cat, app.state.built = cat, built
+    recs = records.Records(out.parent)
+    app.state.records = recs
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     def shell():
@@ -68,5 +70,52 @@ def create(root: Path = ROOT, data: Path | None = None) -> FastAPI:
             raise HTTPException(404, "this item has no interactive lab yet")
         html = p.read_text(encoding="utf-8")
         return HTMLResponse(html, headers={"Content-Security-Policy": pages.page_csp(cat, html), "Cache-Control": "no-store"})
+
+    # ---------- 实验记录（第 207 轮 E 段）----------
+    # 写操作要求自定义请求头 X-WQLab：别的网站的页面发不出带这个头的请求（浏览器先预检，本服务不放行）
+    def local_only(req: Request):
+        if req.headers.get("x-wqlab") != "1":
+            raise HTTPException(403, "local portal only")
+
+    def known(iid: str):
+        if not ITEM.match(iid) or iid not in cat.items:
+            raise HTTPException(404, "no such item")
+
+    @app.get("/api/records/{iid}")
+    def list_records(iid: str):
+        known(iid)
+        t = recs.ticket(iid)
+        return {"records": recs.list(iid), "platform": t["p"] if t else None}
+
+    @app.post("/api/records/{iid}")
+    async def add_record(iid: str, req: Request):
+        local_only(req)
+        known(iid)
+        body = await req.json()
+        if not isinstance(body, dict) or body.get("type") != "wq-lab-record":
+            raise HTTPException(400, "not a lab record")
+        return recs.add(iid, body)
+
+    @app.delete("/api/records/{iid}")
+    def clear_records(iid: str, req: Request):
+        local_only(req)
+        known(iid)
+        recs.clear(iid)
+        return {"ok": True}
+
+    @app.get("/api/records/{iid}/export")
+    def export_records(iid: str):
+        known(iid)
+        name = f"{iid}-records.wqlab"
+        return JSONResponse(recs.export(iid, __version__), headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+    @app.post("/api/tickets/{iid}")
+    async def set_ticket(iid: str, req: Request):
+        local_only(req)
+        known(iid)
+        body = await req.json()
+        if not recs.set_ticket(iid, str(body.get("t", "")), str(body.get("p", ""))):
+            raise HTTPException(400, "ticket refused")
+        return {"ok": True}
 
     return app

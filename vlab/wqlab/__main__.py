@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -10,21 +11,33 @@ import threading
 import time
 import urllib.request
 import webbrowser
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 PORT = 8766
 ITEM = re.compile(r"^[A-Z]\d{1,2}-\d{1,2}$")
 
 
-def target(url: str) -> str:
-    """wqlab://lab/J1-6 (from the learning platform) → the portal page to show; anything unknown → home."""
+def parse(url: str) -> tuple[str | None, str | None, str | None]:
+    """wqlab://lab/J1-6 or wqlab://open?lab=J1-6&t=<ticket>&p=<platform> (from the learning platform) → (item, ticket, platform)."""
     u = urlparse(url.strip().strip('"'))
     if u.scheme != "wqlab":
-        return "#/"
+        return None, None, None
     parts = [p for p in ((u.netloc or "") + (u.path or "")).split("/") if p]
-    if len(parts) == 2 and parts[0] in ("lab", "item") and ITEM.match(parts[1]):
-        return f"#/item/{parts[1]}"
-    return "#/"
+    q = parse_qs(u.query)
+    item = None
+    if len(parts) == 2 and parts[0] in ("lab", "item"):
+        item = parts[1]
+    elif parts == ["open"]:
+        item = (q.get("lab") or [None])[0]
+    if not item or not ITEM.match(item):
+        return None, None, None
+    return item, (q.get("t") or [None])[0], (q.get("p") or [None])[0]
+
+
+def target(url: str) -> str:
+    """The portal page to show for a wqlab:// link; anything unknown → home."""
+    item = parse(url)[0]
+    return f"#/item/{item}" if item else "#/"
 
 
 def _up(port: int) -> bool:
@@ -83,6 +96,15 @@ def main(argv=None):
                 if _up(a.port):
                     break
                 time.sleep(1)
+        item, ticket, platform = parse(a.url)
+        if item and ticket and platform:
+            req = urllib.request.Request(f"http://127.0.0.1:{a.port}/api/tickets/{item}", method="POST",
+                                         data=json.dumps({"t": ticket, "p": platform}).encode(),
+                                         headers={"Content-Type": "application/json", "X-WQLab": "1"})
+            try:
+                urllib.request.urlopen(req, timeout=5).read()
+            except Exception as e:
+                print(f"ticket not kept: {e}")
         print(f"open {page}")
         if not a.no_browser:
             webbrowser.open(page)

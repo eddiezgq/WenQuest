@@ -11,6 +11,9 @@
         <view class="b-actions">
           <!-- #ifdef H5 -->
           <view v-if="st?.lab_url && !teacherView" class="wq-btn small" @click="labOpen = !labOpen">{{ labOpen ? t("report.hideLab") : t("report.showLab") }}</view>
+          <view v-if="book === 'vlab' && !teacherView && !readonly" class="wq-btn small" @click="openLocal">{{ t("report.vlabOpen") }}</view>
+          <view v-if="book === 'vlab' && !teacherView && !readonly" class="wq-btn small" @click="pickWqlab">{{ t("report.vlabUpload") }}</view>
+          <input v-if="book === 'vlab'" ref="wqlabInput" type="file" accept=".wqlab,application/json" style="display:none" @change="uploadWqlab" />
           <!-- #endif -->
           <view v-if="!teacherView" class="wq-btn small" :class="{ disabled: busy }" @click="exportAs('docx')">{{ t("report.exportWord") }}</view>
           <view v-if="st?.pdf && !teacherView" class="wq-btn small" :class="{ disabled: busy }" @click="exportAs('pdf')">{{ t("report.exportPdf") }}</view>
@@ -66,7 +69,7 @@
                     </template>
                     <text v-if="b.grow && !readonly" class="td x wq-link" @click="dropRow(b, i)">✕</text>
                   </view>
-                  <text v-if="b.records && !b.rows.length" class="tb-empty wq-muted">{{ st?.lab_url ? t("report.recordsHint") : t("report.recordsHintNoLab") }}</text>
+                  <text v-if="b.records && !b.rows.length" class="tb-empty wq-muted">{{ book === "vlab" ? t("report.recordsHintVlab") : st?.lab_url ? t("report.recordsHint") : t("report.recordsHintNoLab") }}</text>
                 </view>
               </view>
               <text v-if="b.grow && !readonly" class="wq-link add-row" @click="addRow(b)">＋ {{ t("report.addRow") }}</text>
@@ -271,6 +274,30 @@ window.addEventListener("message", onMessage);
 onUnmounted(() => window.removeEventListener("message", onMessage));
 // #endif
 onUnmounted(() => { if (timer) clearTimeout(timer); });
+
+// ---------- 第 207 轮：问渠虚拟实验室（在学生本机做实验，记录交回这里） ----------
+const wqlabInput = ref<HTMLInputElement | null>(null);
+async function openLocal() {
+  try {
+    const r = await reportApi.vlabOpen(lab.value);
+    // #ifdef H5
+    window.location.href = r.url;      // 装了问渠虚拟实验室的电脑会直接打开这一项；记录带票据交回本报告
+    // #endif
+    uni.showToast({ title: t("report.vlabOpened"), icon: "none", duration: 4000 });
+  } catch (e) { error.value = e instanceof ApiError ? errorText(e.code) : String(e); }
+}
+function pickWqlab() { wqlabInput.value?.click(); }
+async function uploadWqlab(ev: Event) {
+  const f = (ev.target as HTMLInputElement).files?.[0];
+  if (!f) return;
+  try {
+    const file = JSON.parse(await f.text());
+    const r = await reportApi.vlabUpload(lab.value, file);
+    uni.showToast({ title: t("report.vlabUploaded", { n: r.filled }), icon: "none" });
+    await load();
+  } catch (e) { error.value = e instanceof ApiError && e.code !== "bad_file" ? errorText(e.code) : t("report.vlabBadFile"); }
+  (ev.target as HTMLInputElement).value = "";
+}
 
 // ---------- hand in, export, versions ----------
 async function submit() {

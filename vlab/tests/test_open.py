@@ -11,3 +11,10 @@ def test_lab_link():
 def test_bad_links_go_home():
     for u in ("wqlab://", "wqlab://lab/../../etc", "wqlab://lab/j1-6", "http://lab/J1-6", "wqlab://lab/J1-6/x", "wqlab://evil/J1-6"):
         assert target(u) == "#/", u
+
+
+def test_platform_link():
+    from wqlab.__main__ import parse
+    assert parse("wqlab://open?lab=J1-6&t=abc&p=https://learn.wenquestrobotics.com") == ("J1-6", "abc", "https://learn.wenquestrobotics.com")
+    assert target("wqlab://open?lab=M2-6&t=x") == "#/item/M2-6"
+    assert parse("wqlab://open?lab=../x") == (None, None, None)

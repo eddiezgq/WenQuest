@@ -93,11 +93,44 @@ async function item(id) {
     <h1>${esc(it.id)} ${bi(it.name, it.name_en)}</h1>
     <p class="muted">${it.hours} 学时 · ${KIND[it.kind][0]}（${KIND[it.kind][1]}） ${badge(it.status)}</p>`;
   const body = d.playable
-    ? `<iframe class="labframe" src="/lab/${encodeURIComponent(it.id)}" title="${esc(it.name)}"></iframe>${guide(d.guide)}`
+    ? `<iframe class="labframe" id="labframe" src="/lab/${encodeURIComponent(it.id)}" title="${esc(it.name)}"></iframe>
+       <section class="records" id="records"></section>${guide(d.guide)}`
     : `<div class="empty">这个实验项目还在${STATUS[it.status][0]}，做好后在这里直接做。<br><span class="en">This item is ${STATUS[it.status][1].toLowerCase()}; once ready you will do it here.</span>
        ${it.note ? `<p class="small">${esc(it.note)}</p>` : ""}</div>`;
   $("#main").innerHTML = head + body;
+  if (d.playable) {
+    CUR = it.id;
+    const f = $("#labframe");
+    f.addEventListener("load", () => f.contentWindow.postMessage({ type: "wq-report-host" }, "*"));   // shows the kit's “记入报告” button
+    records();
+  }
 }
+
+// ---------- 实验记录（第 207 轮 E 段）：实验页点“记入报告”→ 存本机；平台带票据打开的，同时交到平台 ----------
+let CUR = null;
+const H = { "Content-Type": "application/json", "X-WQLab": "1" };
+async function records() {
+  const box = $("#records");
+  if (!box || !CUR) return;
+  const d = await (await fetch(`/api/records/${CUR}`)).json();
+  const rows = d.records.slice().reverse().map((r) => `<tr><td>${r.n}</td><td>${esc(r.time)}</td><td>${esc(r.lab)}</td><td>${esc(r.scene)}</td>
+      <td class="small">${esc(r.readings)}</td><td>${r.sent ? "✓ " + bi("已交平台", "sent") : `<span class="muted">${bi("本机", "local")}</span>`}${r.send_note && !r.sent ? `<br><span class="small">${esc(r.send_note)}</span>` : ""}</td></tr>`).join("");
+  box.innerHTML = `<h2>${bi("实验记录", "Lab records")} <span class="muted small">${d.records.length}</span></h2>
+    <p class="muted small">${d.platform
+      ? bi(`这次是从学习平台打开的：点实验页里的“记入报告”，记录会交到 ${d.platform}，自动填进你的实验报告。`, "Opened from the learning platform: each “Record to report” goes to your report there.")
+      : bi("点实验页里的“记入报告”，记录存在本机；做完点“导出记录”，在学习平台的实验报告页上传，数据会自动填进报告。", "Press “Record to report” in the lab; records stay on this computer. Export them and upload the file on the platform's report page.")}</p>
+    ${rows ? `<div class="scroll"><table><thead><tr><th>#</th><th>${bi("时间", "Time")}</th><th>${bi("部分", "Part")}</th><th>${bi("场景", "Scene")}</th><th>${bi("读数", "Readings")}</th><th>${bi("去向", "Status")}</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
+    <p><a class="btn" href="/api/records/${CUR}/export" download>${bi("导出记录（.wqlab）", "Export records (.wqlab)")}</a>
+       ${d.records.length ? `<button class="btn" id="clearrec">${bi("清空本机记录", "Clear local records")}</button>` : ""}</p>`;
+  const c = $("#clearrec");
+  if (c) c.onclick = async () => { if (window.confirm("清空这个实验在本机的记录？ / Clear this item's local records?")) { await fetch(`/api/records/${CUR}`, { method: "DELETE", headers: H }); records(); } };
+}
+window.addEventListener("message", async (e) => {
+  const f = $("#labframe"), d = e.data || {};
+  if (!f || e.source !== f.contentWindow || d.type !== "wq-lab-record" || !CUR) return;
+  await fetch(`/api/records/${CUR}`, { method: "POST", headers: H, body: JSON.stringify(d) });
+  records();
+});
 
 function route() {
   const h = location.hash.replace(/^#\/?/, "").split("/");

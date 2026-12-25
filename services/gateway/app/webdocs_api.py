@@ -34,6 +34,9 @@ from .session import Session
 
 BOOK = re.compile(r"^[a-z][a-z0-9_-]{0,40}$")
 LAB = re.compile(r"^(\d{1,3})_(\d{1,3})$")
+VITEM = re.compile(r"^[A-Z]\d{1,2}-\d{1,2}$")       # 问渠虚拟实验室的实验项目（第 207 轮），book 固定为 "vlab"
+VLAB_REPORTS = Path(__file__).parent / "production" / "vlab_reports"   # vlab/tools/reports.py 生成
+VLAB_TICKET_TTL = 24 * 3600
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 TMP_TTL = 300
 
@@ -161,6 +164,11 @@ def register(app, m) -> None:
         return Path(state.settings.textbook_dir)
 
     def template(book: str, lab: str) -> dict:
+        if book == "vlab":
+            p = VLAB_REPORTS / f"{lab}-report.json"
+            if VITEM.match(lab) and p.exists():
+                return json.loads(p.read_text(encoding="utf-8"))
+            raise EngineError("not_found", "no such virtual-lab item", 404)
         if not (BOOK.match(book) and LAB.match(lab)):
             raise EngineError("not_found", "no such lab", 404)
         for sub in ("lab", "gpulab"):
@@ -170,6 +178,8 @@ def register(app, m) -> None:
         raise EngineError("not_found", "this lab has no online report yet", 404)
 
     def lab_url(book: str, lab: str, tpl: dict, lang: str) -> str | None:
+        if book == "vlab":
+            return None      # 虚拟实验室的实验在学生本机做（报告页上“在本机做”）
         ch, k = LAB.match(lab).groups()
         if tpl.get("gpu") or not (root() / book / "lab" / f"ch{int(ch):02d}.html").exists():
             return None
@@ -412,7 +422,75 @@ def register(app, m) -> None:
                 labs.sort(key=lambda x: [int(n) for n in x["lab"].split("_")])
                 if labs:
                     out.append({"book": d.name, "title": json.loads(idx.read_text(encoding="utf-8")).get("title", d.name), "labs": labs})
+        vl = []
+        for p in sorted(VLAB_REPORTS.glob("*-report.json")):
+            t = json.loads(p.read_text(encoding="utf-8"))
+            vl.append({"lab": p.name[:-len("-report.json")], "no": t.get("lab", ""), "title": t.get("title")})
+        if vl:
+            out.append({"book": "vlab", "title": ["问渠虚拟实验室", "WenQuest Virtual Lab"], "labs": vl})
         return {"books": out}
+
+    # ---------- 问渠虚拟实验室（第 207 轮 E 段，细则第五节）----------
+    # 报告页“在本机做”：签一张 24 小时有效、只能交这个学生这个项目实验记录的票据，放进 wqlab:// 链接；
+    # 本机实验室带票据把记录交到 /api/v1/lab-records；没票据或断网时导出 .wqlab，在报告页上传。
+    def vlab_fill(user: int, item: str, recs: list[dict]) -> int:
+        tpl = template("vlab", item)
+        cur = store().get(user, "vlab", item)
+        if cur and cur["status"] == "submitted":
+            raise EngineError("report_submitted", "this report has been handed in; records can be added after the teacher reopens it", 409)
+        doc = doc_of(tpl, cur["body"]) if cur else webdoc.blank(tpl)
+        table = next((b for b in doc["blocks"] if b["t"] == "table" and b.get("records")), None)
+        n = 0
+        for r in recs:
+            if not isinstance(r, dict):
+                continue
+            if table is not None and len(table["rows"]) < 200:
+                table["rows"].append([str(r.get("time", ""))[:20], (str(r.get("scene", "")) + "（本机）")[:200],
+                                      str(r.get("params", ""))[:200], str(r.get("readings", ""))[:200]])
+            vals = r.get("values") if isinstance(r.get("values"), dict) else {}
+            webdoc.fill(doc, tpl, {str(k)[:41]: v for k, v in list(vals.items())[:200] if isinstance(v, (str, int, float))})
+            n += 1
+        store().save(user, "vlab", item, doc)
+        return n
+
+    @app.get("/api/v1/vlab/{item}/open")
+    async def vlab_open(item: str, sess: Annotated[Session, Depends(m.current)]):
+        template("vlab", item)
+        tok = state.codec.fernet.encrypt(json.dumps({"k": "vlab", "u": sess.user_id, "i": item}).encode()).decode()
+        base = state.settings.public_url.rstrip("/")
+        from urllib.parse import quote
+        return {"url": f"wqlab://open?lab={item}&t={quote(tok, safe='')}&p={quote(base, safe='')}", "ttl": VLAB_TICKET_TTL}
+
+    class LabRecordIn(BaseModel):
+        ticket: str = Field(max_length=2000)
+        item: str = Field(max_length=9)
+        record: dict
+
+    @app.post("/api/v1/lab-records")
+    async def lab_records(body: LabRecordIn):
+        """From the student's own computer (no session): the ticket says who and which item, and only allows this."""
+        try:
+            t = json.loads(state.codec.fernet.decrypt(body.ticket.encode(), ttl=VLAB_TICKET_TTL).decode())
+        except (InvalidToken, ValueError):
+            raise EngineError("bad_ticket", "ticket expired or invalid", 401)
+        if t.get("k") != "vlab" or t.get("i") != body.item:
+            raise EngineError("bad_ticket", "ticket is for another item", 403)
+        if len(json.dumps(body.record)) > 20000:
+            raise EngineError("too_large", "record too large", 413)
+        return {"filled": vlab_fill(int(t["u"]), body.item, [body.record])}
+
+    class WqlabIn(BaseModel):
+        file: dict
+
+    @app.post("/api/v1/reports/vlab/{item}/records")
+    async def upload_wqlab(item: str, body: WqlabIn, sess: Annotated[Session, Depends(m.current)]):
+        """An exported .wqlab file uploaded on the report page."""
+        f = body.file
+        if f.get("kind") != "wqlab-records" or f.get("item") != item or not isinstance(f.get("records"), list):
+            raise EngineError("bad_file", "this is not a records file for this item", 400)
+        if len(json.dumps(f)) > 2_000_000:
+            raise EngineError("too_large", "file too large", 413)
+        return {"filled": vlab_fill(sess.user_id, item, f["records"][:200])}
 
     @app.get("/api/v1/assignments/{cmid}/lab-link")
     async def get_link(cmid: int, sess: Annotated[Session, Depends(m.current)]):
