@@ -18,6 +18,8 @@ def fetch(con, cfg, record_id: int, fetcher) -> dict:
     if r["local_path"] and Path(r["local_path"]).exists():
         return {"local_path": r["local_path"], "cached": True}
     url = r["read_url"] or ""
+    if not DIRECT.search(url) and r["source"] == "oapen":
+        url = oapen_pdf(con, r, fetcher) or url
     if not DIRECT.search(url):
         raise ValueError("this source does not give a direct file; open it on the source's site")
     ext = DIRECT.search(url).group(1).lower()
@@ -34,3 +36,24 @@ def fetch(con, cfg, record_id: int, fetcher) -> dict:
         chunks = []
     con.commit()
     return {"local_path": str(dest), "cached": False, "chunks": len(chunks)}
+
+
+def oapen_pdf(con, r, fetcher) -> str | None:
+    """OAPEN's own OAI records carry no file link. Use the OAPEN file link that DOAB gives for the same book,
+    or read it from the OAPEN book page (citation_pdf_url / bitstream link)."""
+    for (u,) in con.execute("SELECT read_url FROM records WHERE work_id=? AND read_url LIKE 'https://library.oapen.org/bitstream/%'",
+                            (r["work_id"],)):
+        if DIRECT.search(u or ""):
+            return u
+    if not r["url"] or not hasattr(fetcher, "get"):
+        return None
+    try:
+        html = fetcher.get(r["url"]).decode("utf-8", "replace")
+    except Exception:
+        return None
+    m = re.search(r'name="citation_pdf_url"\s+content="([^"]+)"', html) or \
+        re.search(r'href="(/bitstream/handle/[^"]+\.pdf)[^"]*"', html)
+    if not m:
+        return None
+    u = m.group(1)
+    return u if u.startswith("http") else "https://library.oapen.org" + u

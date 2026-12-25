@@ -325,6 +325,8 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
                 r["source_name"] = sources.name(r["source"])
                 r["local"] = bool(r["local_path"] and Path(r["local_path"]).exists())
                 r["ext"] = Path(r["local_path"]).suffix.lower() if r["local"] else None
+                r["can_get"] = (r["tier"] == "A" and not r["local"]
+                                and (bool(getfile.DIRECT.search(r["read_url"] or "")) or r["source"] == "oapen"))
                 r.pop("local_path", None)
             pos = con.execute("SELECT position FROM reading WHERE work_id=?", (work_id,)).fetchone()
             w["position"] = pos["position"] if pos else None

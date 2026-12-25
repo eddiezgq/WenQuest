@@ -234,7 +234,7 @@ async function openWork(id) {
   const d = $("#dbody"); d.innerHTML = "…"; $("#drawer").classList.remove("hidden");
   let w; try { w = await api("/api/work/" + id); } catch (e) { d.textContent = e.message; return; }
   const recs = w.records.map(r => {
-    const canGet = r.tier === "A" && !r.local && /\.(pdf|epub)(\?|$)/i.test(r.read_url || "");
+    const canGet = r.can_get;
     const canRead = r.tier === "A" && r.local;
     return `<div class="rec"><span class="tier ${r.tier}">${t("t_" + r.tier)}</span><b>${esc(r.source_name)}</b>
       <span class="lic">${esc(r.license || t("unknown"))}</span>

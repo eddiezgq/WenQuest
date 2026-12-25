@@ -49,6 +49,8 @@ def parse_record(rec: etree._Element, source: str, kind: str, tier: str) -> dict
     urls = [i for i in ids if i.startswith("http")]
     doi = next((i for i in ids if re.match(r"(https?://(dx\.)?doi\.org/|doi:)?10\.\d+/", i, re.IGNORECASE)), None)
     isbn = [re.sub(r"^(urn:)?isbn:?\s*", "", i, flags=re.IGNORECASE) for i in ids if re.match(r"(urn:)?isbn", i, re.IGNORECASE)]
+    isbn += [m.group(0) for i in ids if i.startswith("ONIX_") for m in [re.search(r"97[89]\d{10}", i)] if m]  # OAPEN/DOAB
+    pdfs = [u for u in urls if re.search(r"/bitstream/.+\.pdf$", u, re.IGNORECASE)]
     langs = [LANG.get(x.lower(), x.lower()[:2]) for x in all_("language")]
     ids = [i for i in ids if not i.startswith("https://pubmed.")] if source == "pmc" else ids
     url = next((u for u in urls if "arxiv.org/abs" in u or "handle" in u or "doabooks" in u or "/articles/PMC" in u
@@ -69,12 +71,12 @@ def parse_record(rec: etree._Element, source: str, kind: str, tier: str) -> dict
         "source": source, "source_id": ident, "tier": tier, "kind": kind,
         "title": re.sub(r"\s+", " ", titles[0]),
         "authors": all_("creator"),
-        "year": _year(all_("date")),
+        "year": _year([(e.text or "") for e in dc.findall("dc:date", NS) if e.get("type") == "Issued"] + all_("date")),
         "lang": langs[0] if langs else ("en" if source == "arxiv" else None),
         "subjects": all_("subject")[:12],
         "abstract": re.sub(r"\s+", " ", " ".join(all_("description")))[:4000],
         "isbn": isbn, "doi": doi,
-        "url": url, "read_url": url,
+        "url": url, "read_url": pdfs[0] if pdfs else url,
         "license": "; ".join(all_("rights")) or None,
         "container": container, "journal": journal,
     }

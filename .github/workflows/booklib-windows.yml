@@ -75,6 +75,30 @@ jobs:
           if (-not (Test-Path "$R\app\booklib\README.md")) { throw "files not refreshed" }
           Stop-Process -Id $hold.Id -Force
           Write-Host "updated app is serving"
+      - name: OAPEN / DOAB from a Windows machine (report only)
+        shell: powershell
+        continue-on-error: true
+        run: |
+          $R = "$env:USERPROFILE\wenquest-library"; $Py = "$R\app\venv\Scripts\python.exe"
+          Push-Location "$R\app\booklib"
+          & $Py -m wqbooks --home $R harvest oapen --max-pages 1
+          & $Py -m wqbooks --home $R harvest doab --max-pages 1
+          $code = @"
+          import sqlite3, sys
+          from wqbooks import config, db, getfile
+          from wqbooks.harvest.http import Fetcher
+          cfg = config.load(sys.argv[1]); con = db.connect(cfg.db_path); f = Fetcher(min_interval=2)
+          ok = 0
+          for (rid,) in con.execute("SELECT id FROM records WHERE source='oapen' LIMIT 5").fetchall():
+              try:
+                  print("oapen", rid, getfile.fetch(con, cfg, rid, f)); ok += 1; break
+              except Exception as e:
+                  print("oapen", rid, type(e).__name__, str(e)[:120])
+          print("OAPEN full text fetched:", ok)
+          "@
+          $code | Out-File -Encoding utf8 oapen_try.py
+          & $Py oapen_try.py $R
+          Pop-Location
       - name: Unit tests on Windows
         shell: powershell
         run: |

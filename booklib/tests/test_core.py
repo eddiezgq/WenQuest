@@ -175,3 +175,31 @@ def test_harvest_lock_is_exclusive(tmp_path):
                 pass
     with FileLock(tmp_path / "h.lock"):   # released after the first one ends
         pass
+
+
+def test_oapen_and_doab_isbn_pdf_and_merge(con):
+    from lxml import etree
+
+    from wqbooks import getfile
+    from wqbooks.harvest.http import FakeFetcher
+    rec = lambda body: etree.fromstring(  # noqa: E731
+        ('<record xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" '
+         'xmlns:dc="http://purl.org/dc/elements/1.1/"><header><identifier>%s</identifier></header><metadata><oai_dc:dc>%s'
+         '</oai_dc:dc></metadata></record>') % body)
+    doab = oai.parse_record(rec(("oai:doab:1", '<dc:title>Collective Intentionality</dc:title><dc:creator>Rota, Andrea</dc:creator>'
+        '<dc:date>2023-07-10T06:56:33Z</dc:date><dc:date type="Issued">2022</dc:date>'
+        '<dc:identifier>ONIX_20230704_9781350303751_2</dc:identifier>'
+        '<dc:identifier>https://library.oapen.org/handle/20.500.12657/63748</dc:identifier>'
+        '<dc:identifier>https://library.oapen.org/bitstream/20.500.12657/63748/1/9781350303751.pdf</dc:identifier>')),
+        "doab", "book", "B")
+    assert doab["isbn"] == ["9781350303751"] and doab["year"] == 2022 and doab["read_url"].endswith(".pdf")
+    oap = oai.parse_record(rec(("oai:oapen:63748", '<dc:title>Collective Intentionality</dc:title><dc:creator>Rota, Andrea</dc:creator>'
+        '<dc:identifier>ONIX_20230704_9781350303751_25</dc:identifier>'
+        '<dc:identifier>https://library.oapen.org/handle/20.500.12657/63748</dc:identifier>')), "oapen", "book", "A")
+    w1, w2 = db.upsert(con, doab), db.upsert(con, oap)
+    assert w1 == w2
+    r = con.execute("SELECT * FROM records WHERE source='oapen'").fetchone()
+    assert getfile.oapen_pdf(con, r, None).endswith("9781350303751.pdf")
+    html = b'<meta name="citation_pdf_url" content="https://library.oapen.org/bitstream/handle/x/1/a.pdf">'
+    con.execute("DELETE FROM records WHERE source='doab'")
+    assert getfile.oapen_pdf(con, r, FakeFetcher({r["url"]: html})) == "https://library.oapen.org/bitstream/handle/x/1/a.pdf"
