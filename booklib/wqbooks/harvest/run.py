@@ -54,24 +54,45 @@ def run(con, source: str, fetcher=None, full: bool = False, max_pages: int | Non
                 since = (dt.date.today() - dt.timedelta(days=365 * FIRST_RUN_YEARS[source])).isoformat()
             sets = journals.pmc_sets(con) if source == "pmc" else oai.ENDPOINTS[source]["sets"]
             streams = [oai.harvest(fetcher, source, tier, since=since, set_spec=s, max_pages=max_pages) for s in sets]
+        # Records are collected in memory and written in short bursts, so the database is never held for writing while
+        # we wait on the network (12-25: a long write transaction across slow OAI pages locked the AI librarian out).
+        batch: list = []
+        t0 = time.monotonic()
+
+        def flush():
+            nonlocal n, t0
+            if batch:
+                for r in batch:
+                    db.upsert(con, r)
+                con.commit()
+                before, n = n, n + len(batch)
+                batch.clear()
+                if n // 500 > before // 500:
+                    log(f"{source}: {n}")
+            t0 = time.monotonic()
+
         for stream in streams:
             try:
                 for rec in stream:
-                    db.upsert(con, rec)
-                    n += 1
-                    if n % 500 == 0:
-                        con.commit()
-                        log(f"{source}: {n}")
+                    batch.append(rec)
+                    if len(batch) >= 200 or time.monotonic() - t0 >= 5:
+                        flush()
             except RuntimeError as e:
                 if source != "pmc":
+                    flush()
                     raise
                 log(f"pmc: one journal skipped ({e})")   # a renamed or closed journal must not stop the others
+        flush()
         con.commit()
         total = con.execute("SELECT COUNT(*) FROM records WHERE source=?", (source,)).fetchone()[0]
         db.set_state(con, source, last_ok=started, count=total)
         con.commit()
         log(f"{source}: done, {n} records this run, {total} in total")
     except Exception as e:  # keep what we got; try again tomorrow
+        try:
+            flush()
+        except Exception:
+            pass
         con.commit()
         db.set_state(con, source, last_error=f"{type(e).__name__}: {e}"[:500])
         con.commit()
