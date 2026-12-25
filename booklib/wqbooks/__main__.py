@@ -75,22 +75,21 @@ def _run(a, cfg):
         uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning", log_config=None)
     elif a.cmd == "harvest":
         from .lock import Busy, FileLock
-        try:
-            with FileLock(cfg.home / "logs" / "harvest.lock"):
-                con = db.connect(cfg.db_path)
-                todo = harvest_run.HARVESTABLE if a.source == "all" else [a.source]
-                bad = 0
-                for src in todo:
-                    try:
-                        harvest_run.run(con, src, full=a.full, max_pages=a.max_pages)
-                    except Exception as e:
-                        bad += 1
-                        print(f"{src}: failed ({e}); will retry next run", file=sys.stderr)
-                embed.build(con, embed.load(cfg.models))
-        except Busy:
-            print("another harvest is already running; this one is skipped")
-            return
-        sys.exit(1 if bad == len(todo) else 0)
+        con = db.connect(cfg.db_path)
+        todo = harvest_run.HARVESTABLE if a.source == "all" else [a.source]
+        bad = ran = 0
+        for src in todo:      # one lock per source: a long arXiv run does not block the quick journal lists
+            try:
+                with FileLock(cfg.home / "logs" / f"harvest-{src}.lock"):
+                    ran += 1
+                    harvest_run.run(con, src, full=a.full, max_pages=a.max_pages)
+            except Busy:
+                print(f"{src}: already being harvested by another run; skipped")
+            except Exception as e:
+                bad += 1
+                print(f"{src}: failed ({e}); will retry next run", file=sys.stderr)
+        embed.build(con, embed.load(cfg.models))
+        sys.exit(1 if ran and bad == ran else 0)
     elif a.cmd == "import":
         con = db.connect(cfg.db_path)
         from pathlib import Path

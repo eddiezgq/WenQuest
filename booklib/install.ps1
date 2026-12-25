@@ -51,6 +51,10 @@ if (-not $Py) {
 Write-Host "Python: $Py"
 
 Step "3/8 取程序 / get the program ($Repo, $Branch)"
+# 更新前先关掉正在运行的图书馆页面服务（收割可以继续跑）/ stop the running app before replacing files
+Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" -ErrorAction SilentlyContinue |
+  Where-Object { $_.CommandLine -like "*wqbooks*" -and $_.CommandLine -like "* serve*" } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 # 按文件从 GitHub 下载图书馆用到的两处（不用 git：仓库别处有 Windows 不认的文件名）
 # Download just the two parts the library needs, file by file (no git needed).
 if (Test-Path $Lib) { Remove-Item -Recurse -Force $Lib }

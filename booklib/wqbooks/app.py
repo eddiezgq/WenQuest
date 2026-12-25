@@ -42,7 +42,10 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
     def page(name):
-        return HTMLResponse((STATIC / name).read_text(encoding="utf-8"))
+        """HTML is never cached, and asset links carry the version, so an update shows at once."""
+        html = (STATIC / name).read_text(encoding="utf-8")
+        html = re.sub(r'(/static/(?:app\.js|app\.css|vendor/[\w.-]+))"', rf'\1?v={__version__}"', html)
+        return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
     @app.get("/")
     def home():
@@ -488,7 +491,7 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
             from .lock import Busy, FileLock
             c2 = db.connect(cfg.db_path)
             try:
-                with FileLock(cfg.home / "logs" / "harvest.lock"):
+                with FileLock(cfg.home / "logs" / f"harvest-{source}.lock"):
                     harvest_run.run(c2, source, fetcher=fetcher, full=full,
                                     log=lambda m: job["log"].append(str(m)[-300:]) or job["log"].__delitem__(slice(0, -20)))
                     embed.build(c2, emb, log=lambda m: job["log"].append(str(m)))

@@ -59,6 +59,17 @@ jobs:
           }
           & $Py -m wqbooks --home $R backup; if ($LASTEXITCODE) { throw "backup" }
           Pop-Location
+      - name: Run the installer again while the app is open (this is how Eddie updates)
+        shell: powershell
+        run: |
+          $R = "$env:USERPROFILE\wenquest-library"
+          $f = "$env:TEMP\wqlib-install.ps1"
+          & powershell -NoProfile -ExecutionPolicy Bypass -File $f -NoHarvest -NoKeyPrompt -NoVoice -Branch "${{ github.ref_name }}"
+          if ($LASTEXITCODE) { throw "update failed" }
+          Start-Sleep 8
+          $h = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8765/"
+          if ($h.Content -notmatch "app\.js\?v=") { throw "old page still served after update" }
+          Write-Host "updated app is serving"
       - name: Unit tests on Windows
         shell: powershell
         run: |

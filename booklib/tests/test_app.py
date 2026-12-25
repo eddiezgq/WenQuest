@@ -106,3 +106,11 @@ def test_ai_without_key_is_clear_and_search_still_works(client, monkeypatch):
     assert r.status_code == 400 and "API" in r.json()["detail"]
     s = client.get("/api/search", params={"q": "Romeo", "ai": "1"}).json()
     assert s["ai_error"] and s["results"]
+
+
+def test_pages_are_not_cached_and_assets_versioned(client):
+    from wqbooks import __version__
+    r = client.get("/")
+    assert r.headers["cache-control"] == "no-store"
+    assert f"/static/app.js?v={__version__}" in r.text and f"/static/app.css?v={__version__}" in r.text
+    assert f"vendor/pdf.min.mjs?v={__version__}" in client.get("/reader").text
