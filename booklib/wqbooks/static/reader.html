@@ -79,19 +79,23 @@
 <script type="module">
 import * as pdfjsLib from "/static/vendor/pdf.min.mjs";
 pdfjsLib.GlobalWorkerOptions.workerSrc = "/static/vendor/pdf.worker.min.mjs";
-const L = localStorage.getItem("wq-lang") || "zh";
-const TT = {zh:{back:"返回",bookmark:"书签",toc:"目录",notes:"高亮、批注、书签",highlight:"高亮",annotate:"批注",
+const L = localStorage.getItem("wq-lang") || "bi";   // zh | en | bi
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TTD = {zh:{back:"返回",bookmark:"书签",toc:"目录",notes:"高亮、批注、书签",highlight:"高亮",annotate:"批注",
   later:"AI 导读、问这本书、划词解释、对照译文、朗读：B、C 段加入。",note_prompt:"批注：",saved:"已保存",del:"删除",nofile:"这本书还没有取到本机。",guide:"本节导读",tr:"对照译文",speak:"朗读",stop:"停止",ask:"问",askph:"问这本书…",explain:"解释",
   working:"AI 处理中…",summary:"要点",gloss:"术语",prereq:"先修",none:"这本书里没有找到能回答的段落。",trpdf:"本页译文",
   later:"朗读：C 段加入。"},
   en:{back:"Back",bookmark:"Bookmark",toc:"Contents",notes:"Highlights, notes, bookmarks",highlight:"Highlight",annotate:"Note",
   later:"AI guide, ask this book, explain, side-by-side translation and read-aloud come in segments B and C.",note_prompt:"Note:",saved:"Saved",del:"Delete",nofile:"This book is not on this computer yet.",guide:"Section guide",tr:"Side-by-side translation",speak:"Read aloud",stop:"Stop",ask:"Ask",askph:"Ask this book…",explain:"Explain",
   working:"AI working…",summary:"Key points",gloss:"Terms",prereq:"Know first",none:"No passage in this book answers that.",trpdf:"This page, translated",
-  later:"Read-aloud comes in segment C."}}[L];
-document.querySelectorAll("[data-t]").forEach(e => e.textContent = TT[e.dataset.t] ?? e.textContent);
-document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = TT[e.dataset.tp] ?? e.placeholder);
+  later:"Read-aloud comes in segment C."}};
+const TT = new Proxy({}, {get: (_, k) => { const z = TTD.zh[k] ?? "", e = TTD.en[k] ?? "";
+  return L === "zh" ? z : L === "en" ? e : (z === e ? z : `${z} · ${e}`); }});
+document.querySelectorAll("[data-t]").forEach(el => { const k = el.dataset.t, z = TTD.zh[k], e = TTD.en[k];
+  if (z === undefined) return;
+  if (L === "bi" && z !== e) el.innerHTML = `${esc(z)}<span class="en">${esc(e)}</span>`; else el.textContent = TT[k]; });
+document.querySelectorAll("[data-tp]").forEach(el => { const k = el.dataset.tp; if (TTD.zh[k]) el.placeholder = L === "bi" ? `${TTD.zh[k]} / ${TTD.en[k]}` : TT[k]; });
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const api = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.status); return r.json(); };
 const toast = m => { const e = $("#toast"); e.textContent = m; e.classList.remove("hidden"); setTimeout(() => e.classList.add("hidden"), 2000); };
 const P = new URLSearchParams(location.search);

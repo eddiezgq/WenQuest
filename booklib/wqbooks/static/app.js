@@ -1,6 +1,9 @@
 "use strict";
 const T = {
-  zh: {nav_subjects:"学科", nav_shelves:"书架与笔记", today_new:"今日新到", path_title:"阅读路线", path_note:"说一个目标，AI 只从馆藏里挑书，由浅入深排好，并说明为什么选。",
+  zh: {nav_journals:"期刊", ph_journal:"刊名、出版者、主题", all_lang:"所有语言", all_src:"全部来源", jr_note:"期刊信息来自 DOAJ（CC BY-SA 4.0）和 PubMed Central。",
+    jr_count:n=>`共 ${n} 种期刊`, back_jr:"← 全部期刊", jr_sub:"订阅这本刊", jr_subbed:"已订阅", jr_held:"馆里已收", jr_live:"最新文章（OpenAlex 实时）", jr_site:"期刊网站",
+    publisher:"出版者", country:"国家", license:"许可", apc:"作者付费", issn:"ISSN", jr_notharv:"这本刊还没收割：订阅后下次收割就收。", in_journal:"刊名",
+    mode_next_zh:"中", mode_next_en:"EN", mode_next_bi:"中英",nav_subjects:"学科", nav_shelves:"书架与笔记", today_new:"今日新到", path_title:"阅读路线", path_note:"说一个目标，AI 只从馆藏里挑书，由浅入深排好，并说明为什么选。",
     ph_path:"例如：三个月入门多体动力学", go:"生成", review_title:"文献综述起步", review_note:"给一个题目，AI 把馆里相关文献分组、写各组要点，全部带出处。只做起步材料，不代写。",
     ph_review:"例如：谐波减速器柔轮疲劳", subs_title:"订阅主题（新书新论文通报）", ph_sub:"例如：柔性机械臂", subscribe:"订阅", ph_shelf:"新书架名称", add:"新建",
     export_notes:"导出全部笔记（Markdown）", pick_shelf:"选一个书架。", sec_textbook:"核心教材", sec_book:"图书与专著", sec_paper:"近三年论文", sec_mine:"我的文档",
@@ -15,7 +18,7 @@ const T = {
     confirm:"确认", reject:"不要", draft_all:"给还没编目的文件起草", key_ok:"已设置密钥", key_no:"没有设置密钥：在 Windows 环境变量里加 ANTHROPIC_API_KEY 后重启",
     month:"本月已用", cap:"每月上限（美元）", m_daily:"日常模型", m_deep:"比较、综述用的模型", save:"保存", book_label:"书", summary:"小结",
     f_title:"书名", f_authors:"作者（; 分开）", f_year:"年份", f_isbn:"ISBN", f_abstract:"摘要", f_keywords:"关键词（; 分开）", f_clc:"中图分类号", f_lcc:"美国国会图书馆分类", brand:"问渠图书馆", nav_search:"检索", nav_mine:"我的文库", nav_admin:"书库与管理",
-    hero_title:"一个搜索框，搜遍合法免费书库", motto:"问渠那得清如许，为有源头活水来 · Every answer has a source",
+    hero_title:"一个搜索框，搜遍合法免费书库", motto:"问渠那得清如许，为有源头活水来",
     ph_search:"书名、作者、主题，中英文都可以…", btn_search:"检索", recent:"最近在读", holdings:"馆藏", try:"试试",
     mine_intro:"把自己的 PDF、EPUB、Word、Markdown 拖进来：全文入库，只存在这台电脑上。", drop:"拖文件到这里，或点这里选择",
     ph_folder:"或输入一个文件夹路径，导入里面所有文件", btn_scan:"导入文件夹", mine_list:"已导入",
@@ -30,7 +33,10 @@ const T = {
     authors:"作者", year:"年份", subjects:"主题", copies:"各来源与许可", read:"阅读", get:"取到本机", open:"原站",
     abstract:"简介", contents:"目录", fetching:"正在取全文…", fetched:"已取到本机", noabs:"（暂无简介）",
     imported:"已导入", dup:"已有，跳过", hi:"你好", livefail:"连不上", unknown:"未知"},
-  en: {nav_subjects:"Subjects", nav_shelves:"Shelves & notes", today_new:"New today", path_title:"Reading path", path_note:"Name a goal; AI picks only from the holdings, orders them from easy to advanced, and says why.",
+  en: {nav_journals:"Journals", ph_journal:"Title, publisher or subject", all_lang:"All languages", all_src:"All sources", jr_note:"Journal data from DOAJ (CC BY-SA 4.0) and PubMed Central.",
+    jr_count:n=>`${n} journals`, back_jr:"← All journals", jr_sub:"Subscribe", jr_subbed:"Subscribed", jr_held:"In the library", jr_live:"Latest articles (OpenAlex, live)", jr_site:"Journal site",
+    publisher:"Publisher", country:"Country", license:"Licence", apc:"APC", issn:"ISSN", jr_notharv:"Not harvested yet: subscribe and the next harvest will collect it.", in_journal:"Journal",
+    mode_next_zh:"中", mode_next_en:"EN", mode_next_bi:"中英",nav_subjects:"Subjects", nav_shelves:"Shelves & notes", today_new:"New today", path_title:"Reading path", path_note:"Name a goal; AI picks only from the holdings, orders them from easy to advanced, and says why.",
     ph_path:"e.g. Learn multibody dynamics in three months", go:"Generate", review_title:"Literature review starter", review_note:"Give a topic; AI groups related works in the library and summarises each group, every sentence cited. A starting point, not a ghost-written review.",
     ph_review:"e.g. flexspline fatigue in harmonic drives", subs_title:"Subscribed topics (new-arrival alerts)", ph_sub:"e.g. flexible manipulators", subscribe:"Subscribe", ph_shelf:"New shelf name", add:"Create",
     export_notes:"Export all notes (Markdown)", pick_shelf:"Pick a shelf.", sec_textbook:"Core textbooks", sec_book:"Books and monographs", sec_paper:"Papers, last three years", sec_mine:"My files",
@@ -62,8 +68,14 @@ const T = {
     abstract:"About", contents:"Contents", fetching:"Fetching full text…", fetched:"Saved on this computer", noabs:"(no description yet)",
     imported:"Imported", dup:"Already there", hi:"Hello", livefail:"unreachable", unknown:"unknown"}
 };
-let L = localStorage.getItem("wq-lang") || "zh";
-const t = k => T[L][k] ?? k;
+let L = localStorage.getItem("wq-lang") || "bi";     // zh | en | bi (Chinese and English side by side, default)
+function t(k) {
+  const z = T.zh[k] ?? k, e = T.en[k] ?? k;
+  if (L === "zh") return z;
+  if (L === "en") return e;
+  if (typeof z === "function") return (...a) => { const A = z(...a), B = e(...a); return A === B ? A : `${A} · ${B}`; };
+  return z === e ? z : `${z} · ${String(e).replace(/^← /, "")}`;
+}
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const api = async (u, o) => { const r = await fetch(u, o); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || j.error || r.status); return j; };
@@ -72,12 +84,22 @@ const kindName = k => t("k_" + k);
 const LANGS = {en:"English", zh:"中文", de:"Deutsch", fr:"Français", es:"Español"};
 
 function applyLang() {
-  document.documentElement.lang = L;
-  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t(e.dataset.t));
-  document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = t(e.dataset.tp));
-  $("#lang").textContent = L === "zh" ? "EN" : "中文";
+  document.documentElement.lang = L === "en" ? "en" : "zh";
+  document.querySelectorAll("[data-t]").forEach(el => {
+    const k = el.dataset.t, z = T.zh[k] ?? k, e = T.en[k] ?? k;
+    if (L === "bi" && typeof z === "string" && z !== e) {
+      if (el.tagName === "OPTION") el.textContent = `${z} / ${e}`;
+      else el.innerHTML = `${esc(z)}<span class="en">${esc(e)}</span>`;
+    } else el.textContent = t(k);
+  });
+  document.querySelectorAll("[data-tp]").forEach(el => { const z = T.zh[el.dataset.tp], e = T.en[el.dataset.tp];
+    el.placeholder = L === "bi" ? `${z} / ${e}` : t(el.dataset.tp); });
+  $("#brandname").textContent = L === "en" ? "WenQuest Library" : "问渠图书馆";
+  const next = {zh: "en", en: "bi", bi: "zh"}[L];
+  $("#lang").textContent = T.zh["mode_next_" + next];
+  $("#lang").title = "中文 / English / 中英对照";
 }
-$("#lang").onclick = () => { L = L === "zh" ? "en" : "zh"; localStorage.setItem("wq-lang", L); applyLang(); route(); };
+$("#lang").onclick = () => { L = {zh: "en", en: "bi", bi: "zh"}[L]; localStorage.setItem("wq-lang", L); applyLang(); route(); };
 
 /* ---------- routing ---------- */
 const state = {q: "", f: {}, page: 1};
@@ -85,7 +107,7 @@ function route() {
   const h = location.hash.slice(1) || "/";
   const [path, qs] = h.split("?");
   const view = path.startsWith("/mine") ? "mine" : path.startsWith("/admin") ? "admin" : path.startsWith("/ask") ? "ask"
-    : path.startsWith("/subjects") ? "subjects" : path.startsWith("/shelves") ? "shelves" : "search";
+    : path.startsWith("/subjects") ? "subjects" : path.startsWith("/shelves") ? "shelves" : path.startsWith("/journals") ? "journals" : "search";
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + view));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === view));
   if (view === "search") {
@@ -97,6 +119,7 @@ function route() {
     if (state.q) doSearch(); else home();
     if (p.get("work")) openWork(+p.get("work"));
   } else if (view === "mine") loadMine(); else if (view === "ask") loadAsk(new URLSearchParams(qs || ""));
+  else if (view === "journals") loadJournals(decodeURIComponent(path.split("/").slice(2).join("/")), new URLSearchParams(qs || ""));
   else if (view === "subjects") loadSubjects(path.split("/")[2]); else if (view === "shelves") loadShelves(+(path.split("/")[2] || 0));
   else loadAdmin();
 }
@@ -162,7 +185,7 @@ function item(r) {
     ${r.abstract ? `<div class="rabs">${esc(r.abstract)}</div>` : ""}
     ${r.passage ? `<div class="passage"><b>${esc(r.passage.loc || "")}</b> ${esc(r.passage.text)}</div>` : ""}
     <div class="tags">${tiers.map(x => `<span class="tier ${x}">${t("t_" + x)}</span>`).join("")}
-      <span class="tag">${esc(kindName(r.kind))}</span>${r.lang ? `<span class="tag">${esc(LANGS[r.lang] || r.lang)}</span>` : ""}
+      <span class="tag">${esc(kindName(r.kind))}</span>${r.container ? `<span class="tag">${esc(r.container)}</span>` : ""}${r.lang ? `<span class="tag">${esc(LANGS[r.lang] || r.lang)}</span>` : ""}
       ${srcs.map(s => `<span class="tag">${esc(s)}</span>`).join("")}
       <span class="why">${r.why.map(w => t("why_" + w)).join(" + ")}</span></div></li>`;
 }
@@ -226,7 +249,8 @@ async function openWork(id) {
       ${w.lang ? `<dt>${t("lang")}</dt><dd>${esc(LANGS[w.lang] || w.lang)}</dd>` : ""}
       ${w.subjects.length ? `<dt>${t("subjects")}</dt><dd>${esc(w.subjects.join("; "))}</dd>` : ""}
       ${w.isbn.length ? `<dt>ISBN</dt><dd>${esc(w.isbn.join(", "))}</dd>` : ""}
-      ${w.doi ? `<dt>DOI</dt><dd>${esc(w.doi)}</dd>` : ""}</dl>
+      ${w.doi ? `<dt>DOI</dt><dd>${esc(w.doi)}</dd>` : ""}
+      ${w.journal ? `<dt>${t("in_journal")}</dt><dd><a href="#/journals/${encodeURIComponent(w.journal)}">${esc(w.journal_title || w.container || w.journal)}</a></dd>` : ""}</dl>
     <h4>${t("copies")}</h4><div class="recs">${recs}</div>
     <h4>${t("abstract")}</h4><p>${esc(w.abstract) || `<span class="muted">${t("noabs")}</span>`}</p>
     ${w.toc.length ? `<h4>${t("contents")}</h4><div class="toc">${w.toc.map(x => esc(x.loc)).join("<br>")}</div>` : ""}
@@ -397,6 +421,54 @@ $("#revf").onsubmit = async e => {
       const n = e2.target.closest("[data-n]"); if (n) $("#rv" + n.dataset.n)?.scrollIntoView({behavior: "smooth", block: "center"}); };
   } catch (er) { $("#revout").innerHTML = `<p class="bad">${esc(er.message)}</p>`; }
 };
+
+/* ---------- journals ---------- */
+const jstate = {q: "", subject: "", lang: "", source: "", page: 1};
+async function loadJournals(key, p) {
+  $("#jr-home").classList.toggle("hidden", !!key); $("#jr-page").classList.toggle("hidden", !key);
+  if (key) return journalPage(key);
+  if (!$("#jrsubj").dataset.done) {
+    const ov = await api("/api/subjects").catch(() => []);
+    $("#jrsubj").innerHTML = ov.map(x => `<span class="chip" data-s="${x.id}">${esc(L === "en" ? x.en : L === "zh" ? x.zh : x.zh + " " + x.en)}</span>`).join("");
+    $("#jrsubj").dataset.done = "1";
+    $("#jrsubj").onclick = e => { const c = e.target.closest("[data-s]"); if (!c) return;
+      jstate.subject = jstate.subject === c.dataset.s ? "" : c.dataset.s; jstate.page = 1; listJournals(); };
+  }
+  listJournals();
+}
+async function listJournals() {
+  document.querySelectorAll("#jrsubj .chip").forEach(c => c.classList.toggle("on", c.dataset.s === jstate.subject));
+  const r = await api("/api/journals?" + new URLSearchParams(jstate)).catch(e => ({items: [], total: 0, err: e.message}));
+  $("#jrmeta").textContent = r.err || t("jr_count")(r.total);
+  $("#jrlist").innerHTML = r.items.map(j => `<li data-k="${esc(j.key)}"><div class="rtitle">${esc(j.title)}</div>
+    ${j.alt_title ? `<div class="rby">${esc(j.alt_title)}</div>` : ""}
+    <div class="jmeta">${j.publisher ? `<span>${esc(j.publisher)}</span>` : ""}${j.country ? `<span>${esc(j.country)}</span>` : ""}
+      ${j.languages.length ? `<span>${esc(j.languages.join(", "))}</span>` : ""}${j.apc ? `<span>${t("apc")}: ${esc(j.apc)}</span>` : ""}</div>
+    <div class="tags"><span class="tag">${j.source === "pmc" ? "PubMed Central" : "DOAJ"}</span>${j.held ? `<span class="tier A">${t("jr_held")} ${j.held}</span>` : ""}
+      ${j.subjects.slice(0, 4).map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div></li>`).join("");
+  $("#jrlist").onclick = e => { const li = e.target.closest("[data-k]"); if (li) location.hash = "/journals/" + encodeURIComponent(li.dataset.k); };
+  const pages = Math.ceil(r.total / (r.size || 30));
+  $("#jrpager").innerHTML = pages > 1 ? `<button id="jpp" ${jstate.page <= 1 ? "disabled" : ""}>${t("prev")}</button><span class="muted">${jstate.page} / ${pages}</span><button id="jnp" ${jstate.page >= pages ? "disabled" : ""}>${t("next")}</button>` : "";
+  if (pages > 1) { $("#jpp").onclick = () => { jstate.page--; listJournals(); }; $("#jnp").onclick = () => { jstate.page++; listJournals(); }; }
+}
+$("#jrf").onsubmit = e => { e.preventDefault(); Object.assign(jstate, {q: $("#jrq").value.trim(), lang: $("#jrlang").value, source: $("#jrsrc").value, page: 1}); listJournals(); };
+async function journalPage(key) {
+  $("#jr-page").innerHTML = "…";
+  let j; try { j = await api("/api/journals/" + encodeURIComponent(key)); } catch (e) { $("#jr-page").textContent = e.message; return; }
+  const kv = [[t("publisher"), j.publisher], [t("country"), j.country], [t("lang"), j.languages.join(", ")], [t("license"), j.license],
+    [t("apc"), j.apc], [t("issn"), [j.issn, j.eissn].filter(Boolean).join(" / ")]].filter(x => x[1]);
+  $("#jr-page").innerHTML = `<p><a href="#/journals">${t("back_jr")}</a></p><h2>${esc(j.title)}</h2>${j.alt_title ? `<div class="muted">${esc(j.alt_title)}</div>` : ""}
+    <dl class="kv">${kv.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    ${j.subjects.length ? `<div class="tags">${j.subjects.map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div>` : ""}
+    <div class="row" style="margin:14px 0"><button id="jsub" class="${j.subscribed ? "" : "primary"}" ${j.subscribed ? "disabled" : ""}>${j.subscribed ? t("jr_subbed") : t("jr_sub")}</button>
+      ${j.url ? `<a href="${esc(j.url)}" target="_blank" rel="noopener"><button>${t("jr_site")} ↗</button></a>` : ""}</div>
+    ${!j.harvested ? `<p class="muted small">${t("jr_notharv")}</p>` : ""}
+    <div class="two"><div class="card"><h3>${t("jr_held")}（${j.held}）</h3>${j.latest.length ? `<ul class="plain">${j.latest.map(a => `<li><a data-w="${a.id}">${esc(a.title)}</a> <span class="muted small">${a.year || ""}</span></li>`).join("")}</ul>` : "—"}</div>
+      <div class="card jlive"><h3>${t("jr_live")}</h3>${j.live.length ? j.live.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}<small>${esc(a.date || "")}</small></a>`).join("") : `<span class="muted small">${j.live_error ? t("livefail") : "—"}</span>`}</div></div>
+    <p class="muted small" style="margin-top:12px">${esc(j.attribution)}</p>`;
+  $("#jr-page").onclick = e => { const a = e.target.closest("[data-w]"); if (a) openWork(+a.dataset.w); };
+  const b = $("#jsub"); if (b && !j.subscribed) b.onclick = async () => { await J("/api/subs", {kind: "journal", target: j.key, topic: j.title}); toast(t("jr_subbed")); journalPage(key); };
+}
 
 /* ---------- shelves ---------- */
 async function loadShelves(id) {

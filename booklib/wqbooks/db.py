@@ -22,7 +22,9 @@ CREATE TABLE IF NOT EXISTS works(
   isbn TEXT NOT NULL DEFAULT '[]',
   doi TEXT,
   updated REAL,
-  created REAL
+  created REAL,
+  container TEXT,
+  journal TEXT
 );
 CREATE TABLE IF NOT EXISTS work_keys(key TEXT PRIMARY KEY, work_id INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS records(
@@ -51,7 +53,14 @@ CREATE TABLE IF NOT EXISTS reading(work_id INTEGER PRIMARY KEY, position TEXT, u
 CREATE TABLE IF NOT EXISTS shelves(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, created REAL);
 CREATE TABLE IF NOT EXISTS shelf_items(shelf_id INTEGER NOT NULL, work_id INTEGER NOT NULL, note TEXT, added REAL,
   PRIMARY KEY(shelf_id, work_id));
-CREATE TABLE IF NOT EXISTS subs(id INTEGER PRIMARY KEY, topic TEXT NOT NULL, terms TEXT NOT NULL, created REAL, seen REAL);
+CREATE TABLE IF NOT EXISTS subs(id INTEGER PRIMARY KEY, topic TEXT NOT NULL, terms TEXT NOT NULL, created REAL, seen REAL,
+  kind TEXT NOT NULL DEFAULT 'topic', target TEXT);
+CREATE TABLE IF NOT EXISTS journals(
+  key TEXT PRIMARY KEY, source TEXT NOT NULL, title TEXT NOT NULL, alt_title TEXT, issn TEXT, eissn TEXT, url TEXT,
+  publisher TEXT, country TEXT, languages TEXT, subjects TEXT, lcc TEXT, license TEXT, apc TEXT, articles INTEGER,
+  updated REAL);
+CREATE VIRTUAL TABLE IF NOT EXISTS journals_fts USING fts5(key UNINDEXED, title, alt_title, publisher, subjects,
+  tokenize='trigram');
 CREATE TABLE IF NOT EXISTS notes(
   id INTEGER PRIMARY KEY, work_id INTEGER NOT NULL, kind TEXT NOT NULL, loc TEXT, quote TEXT, note TEXT,
   color TEXT, created REAL);
@@ -69,8 +78,16 @@ def connect(path: str | Path) -> sqlite3.Connection:
     if "created" not in cols:  # databases made by 0.1 (segment A)
         con.execute("ALTER TABLE works ADD COLUMN created REAL")
         con.execute("UPDATE works SET created = updated")
-        con.commit()
+    for col in ("container", "journal"):
+        if col not in cols:
+            con.execute(f"ALTER TABLE works ADD COLUMN {col} TEXT")
+    scols = {r[1] for r in con.execute("PRAGMA table_info(subs)")}
+    if "kind" not in scols:
+        con.execute("ALTER TABLE subs ADD COLUMN kind TEXT NOT NULL DEFAULT 'topic'")
+        con.execute("ALTER TABLE subs ADD COLUMN target TEXT")
+    con.commit()
     con.execute("CREATE INDEX IF NOT EXISTS works_created ON works(created)")
+    con.execute("CREATE INDEX IF NOT EXISTS works_journal ON works(journal)")
     return con
 
 
@@ -92,6 +109,8 @@ def _merge(old: sqlite3.Row, new: dict) -> dict:
         "abstract": old["abstract"] if len(old["abstract"] or "") >= len(new.get("abstract") or "") else new["abstract"],
         "isbn": sorted(set(lst(old["isbn"])) | set(new.get("isbn") or [])),
         "doi": old["doi"] or new.get("doi"),
+        "container": old["container"] or new.get("container"),
+        "journal": old["journal"] or new.get("journal"),
     }
     return merged
 
@@ -112,7 +131,8 @@ def upsert(con: sqlite3.Connection, rec: dict) -> int:
             if hit:
                 work_id = hit["work_id"]
                 break
-    w = {f: rec.get(f) for f in ("title", "authors", "year", "lang", "kind", "subjects", "abstract", "isbn", "doi")}
+    w = {f: rec.get(f) for f in ("title", "authors", "year", "lang", "kind", "subjects", "abstract", "isbn", "doi",
+                                 "container", "journal")}
     w["authors"] = w["authors"] or []
     w["subjects"] = w["subjects"] or []
     w["isbn"] = w["isbn"] or []
@@ -120,20 +140,22 @@ def upsert(con: sqlite3.Connection, rec: dict) -> int:
     w["kind"] = w["kind"] or "book"
     if work_id is None:
         cur = con.execute(
-            "INSERT INTO works(title,authors,year,lang,kind,subjects,abstract,isbn,doi,updated,created) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO works(title,authors,year,lang,kind,subjects,abstract,isbn,doi,updated,created,container,journal) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (w["title"], json.dumps(w["authors"], ensure_ascii=False), w["year"], w["lang"], w["kind"],
-             json.dumps(w["subjects"], ensure_ascii=False), w["abstract"], json.dumps(w["isbn"]), w["doi"], now, now))
+             json.dumps(w["subjects"], ensure_ascii=False), w["abstract"], json.dumps(w["isbn"]), w["doi"], now, now,
+             w["container"], w["journal"]))
         work_id = cur.lastrowid
         merged = w
     else:
         old = con.execute("SELECT * FROM works WHERE id=?", (work_id,)).fetchone()
         merged = _merge(old, w)
         con.execute(
-            "UPDATE works SET title=?,authors=?,year=?,lang=?,kind=?,subjects=?,abstract=?,isbn=?,doi=?,updated=? WHERE id=?",
+            "UPDATE works SET title=?,authors=?,year=?,lang=?,kind=?,subjects=?,abstract=?,isbn=?,doi=?,updated=?,"
+            "container=?,journal=? WHERE id=?",
             (merged["title"], json.dumps(merged["authors"], ensure_ascii=False), merged["year"], merged["lang"],
              merged["kind"], json.dumps(merged["subjects"], ensure_ascii=False), merged["abstract"],
-             json.dumps(merged["isbn"]), merged["doi"], now, work_id))
+             json.dumps(merged["isbn"]), merged["doi"], now, merged["container"], merged["journal"], work_id))
         con.execute("DELETE FROM works_fts WHERE rowid=?", (work_id,))
     con.execute("INSERT INTO works_fts(rowid,title,authors,abstract,subjects) VALUES(?,?,?,?,?)",
                 (work_id, *_fts_text(merged)))

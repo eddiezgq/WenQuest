@@ -16,7 +16,10 @@ ENDPOINTS = {
     "oapen": {"url": "https://library.oapen.org/oai/request", "kind": "book", "interval": 2.0, "sets": [None]},
     "doab": {"url": "https://directory.doabooks.org/oai/request", "kind": "book", "interval": 2.0, "sets": [None]},
     "doaj": {"url": "https://doaj.org/oai.article", "kind": "paper", "interval": 2.0, "sets": [None]},
+    # PubMed Central: one OAI set per journal; which journals is decided at run time (journals.pmc_sets)
+    "pmc": {"url": "https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/", "kind": "paper", "interval": 0.5, "sets": []},
 }
+ISSN = re.compile(r"^\d{4}-\d{3}[\dXx]$")
 
 
 def _year(dates: list[str]) -> int | None:
@@ -47,7 +50,19 @@ def parse_record(rec: etree._Element, source: str, kind: str, tier: str) -> dict
     doi = next((i for i in ids if re.match(r"(https?://(dx\.)?doi\.org/|doi:)?10\.\d+/", i, re.IGNORECASE)), None)
     isbn = [re.sub(r"^(urn:)?isbn:?\s*", "", i, flags=re.IGNORECASE) for i in ids if re.match(r"(urn:)?isbn", i, re.IGNORECASE)]
     langs = [LANG.get(x.lower(), x.lower()[:2]) for x in all_("language")]
-    url = next((u for u in urls if "arxiv.org/abs" in u or "handle" in u or "doabooks" in u), urls[0] if urls else None)
+    ids = [i for i in ids if not i.startswith("https://pubmed.")] if source == "pmc" else ids
+    url = next((u for u in urls if "arxiv.org/abs" in u or "handle" in u or "doabooks" in u or "/articles/PMC" in u
+                or "doaj.org/article" in u), urls[0] if urls else None)
+    container, journal = None, None
+    src = all_("source")
+    if source == "doaj":
+        issns = [i.upper() for i in ids if ISSN.match(i)]
+        journal = issns[0] if issns else None
+        container = re.split(r",\s*(Vol|Iss|Pp)\b", src[0])[0].strip() if src else None
+    elif source == "pmc":
+        sets = [e.text for e in header.findall("o:setSpec", NS) if e.text and e.text != "pmc-open"]
+        journal = f"pmc:{sets[0]}" if sets else None
+        container = src[0] if src else None
     if url and url.startswith("http://"):
         url = "https://" + url[7:]
     return {
@@ -61,6 +76,7 @@ def parse_record(rec: etree._Element, source: str, kind: str, tier: str) -> dict
         "isbn": isbn, "doi": doi,
         "url": url, "read_url": url,
         "license": "; ".join(all_("rights")) or None,
+        "container": container, "journal": journal,
     }
 
 

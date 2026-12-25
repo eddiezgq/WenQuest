@@ -57,12 +57,19 @@ def overview(con) -> list[dict]:
 
 
 # ---- subscriptions / new arrivals ----
-def subscribe(con, topic: str, terms: list[str] | None = None) -> int:
+def subscribe(con, topic: str, terms: list[str] | None = None, kind: str = "topic", target: str | None = None) -> int:
     topic = topic.strip()
     if not topic:
         raise ValueError("empty topic")
-    cur = con.execute("INSERT INTO subs(topic, terms, created, seen) VALUES(?,?,?,?)",
-                      (topic, json.dumps(terms or [topic], ensure_ascii=False), time.time(), time.time() - 7 * 86400))
+    if kind == "journal":
+        if not target or not con.execute("SELECT 1 FROM journals WHERE key=?", (target,)).fetchone():
+            raise ValueError("unknown journal")
+        hit = con.execute("SELECT id FROM subs WHERE kind='journal' AND target=?", (target,)).fetchone()
+        if hit:
+            return hit[0]
+    cur = con.execute("INSERT INTO subs(topic, terms, created, seen, kind, target) VALUES(?,?,?,?,?,?)",
+                      (topic, json.dumps(terms or [topic], ensure_ascii=False), time.time(), time.time() - 7 * 86400,
+                       kind, target))
     con.commit()
     return cur.lastrowid
 
@@ -73,8 +80,8 @@ def unsubscribe(con, sub_id: int) -> None:
 
 
 def subs(con) -> list[dict]:
-    return [{"id": r["id"], "topic": r["topic"], "terms": json.loads(r["terms"]), "seen": r["seen"]}
-            for r in con.execute("SELECT * FROM subs ORDER BY id")]
+    return [{"id": r["id"], "topic": r["topic"], "terms": json.loads(r["terms"]), "seen": r["seen"], "kind": r["kind"],
+             "target": r["target"]} for r in con.execute("SELECT * FROM subs ORDER BY id")]
 
 
 def new_arrivals(con, days: float = 1.0, per_topic: int = 10) -> list[dict]:
@@ -82,6 +89,10 @@ def new_arrivals(con, days: float = 1.0, per_topic: int = 10) -> list[dict]:
     since = time.time() - days * 86400
     out = []
     for s in subs(con):
-        ids = _gather(con, s["terms"], {"since": since}, per_topic)
+        if s["kind"] == "journal":
+            ids = [r[0] for r in con.execute("SELECT id FROM works WHERE journal=? AND created>=? ORDER BY created DESC LIMIT ?",
+                                             (s["target"], since, per_topic))]
+        else:
+            ids = _gather(con, s["terms"], {"since": since}, per_topic)
         out.append({**s, "since": since, "items": [_brief(con, i) for i in ids]})
     return out

@@ -1,0 +1,34 @@
+# PubMed Central 默认收哪些刊（OAI set 名）。订阅别的 PMC 期刊会自动加进来。
+# Default PubMed Central journals to harvest (OAI set names). Subscribing to another PMC journal adds it.
+pmc_sets:
+  - fvets          # Frontiers in Veterinary Science
+  - bmcvetres      # BMC Veterinary Research
+  - vetsciences    # Veterinary Sciences
+  - jvim           # Journal of Veterinary Internal Medicine
+  - vetmedsci      # Veterinary Medicine and Science
+  - bmcanes        # BMC Anesthesiology
+  - brjana         # BJA: British Journal of Anaesthesia
+  - jmeddevices    # Journal of Medical Devices
+  - mder           # Medical Devices: Evidence and Research
+  - frobt          # Frontiers in Robotics and AI
+  - soro           # Soft Robotics
+  - jmechrobotics  # Journal of Mechanisms and Robotics
+  - jmechdes       # Journal of Mechanical Design
+  - jbe            # Journal of Biomechanical Engineering
+  - frontneurorobo # Frontiers in Neurorobotics
+  - bmengon        # BioMedical Engineering OnLine
+  - aplbio         # APL Bioengineering
+  - bmcbiomeng     # BMC Biomedical Engineering
+# 期刊按学科归类时，除了 subjects.yaml 的检索词，再看 LCC 分类号开头。
+# Journal-to-subject: besides subjects.yaml terms, match LCC class prefixes.
+lcc:
+  mech: [TJ, TA, TS]
+  robotics: [TJ210, TJ211]
+  micro: [TK7800, TK7870, TK7871, TK7872, TK7874, TK7875]
+  cs_ai: [QA75, QA76, Q300, Q325, Q334]
+  mbd: [QA801, QA802, QA803, QA804, QA805, QA806, QA807, QA808, QA809, QA810, QA811, QA812, QA813, QA814, QA815]
+  fem: [TA347, TA640, TA641, TA642, TA643, TA644, TA645]
+  cad_kernel: [T385, QA448, TA174]
+  fixture: [TJ1180, TJ1185, TS176, TS183]
+  sewing: [TS1500, TJ1501, TT700, TT705]
+  history: [D, E, F, DS]

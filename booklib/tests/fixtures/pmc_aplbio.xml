@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-12-25T14:07:13Z</responseDate>
+    <request verb="ListRecords" from="2026-10-01" set="aplbio" metadataPrefix="oai_dc">https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/</request>
+    
+    
+    <ListRecords>
+        
+        <record>
+    <header>
+    <identifier>oai:pubmedcentral.nih.gov:13661182</identifier>
+    <datestamp>2026-10-14</datestamp>
+    
+        
+        <setSpec>aplbio</setSpec>
+        
+    
+        
+        <setSpec>pmc-open</setSpec>
+        
+    
+</header>
+    <metadata>
+        
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd"><dc:title>Wireless bioelectronic control architectures for muscle-powered biohybrid robotic systems</dc:title><dc:creator>Tetsuka, Hiroyuki</dc:creator><dc:creator>Hirano, Minoru</dc:creator><dc:source>APL Bioeng</dc:source><dc:subject>Perspectives</dc:subject><dc:description>Wireless bioelectronic interfaces are increasingly used to control tissue-engineered, muscle-powered biohybrid robotic systems. However, a unifying engineering framework linking device design to system-level control remains underdeveloped. Here, we formulate wireless control in biohybrid robotics as a coupled co-design problem integrating signal delivery, spatial selectivity, scalability, sensing and feedback, controller implementation, biological life support, and interface stability. We analyze three representative actuation and control strategies—wireless electrical stimulation, wireless optoelectronic stimulation, and neuromuscular integration—which operate in distinct regimes with characteristic trade-offs. Across these modalities, the tissue–device interface emerges as a key constraint governing the interplay among electrical or optical signal delivery, circuit performance, sensing, and biomechanical response. We outline practical design principles spanning electromagnetic field distribution, circuit architecture, actuator mechanics, multi-actuator addressing, and closed-loop control. Rather than treating neural organoids as an inevitable end point, we compare conventional electronic controllers, neuronal culture–silicon interfaces, and organoid–microelectrode array systems as alternative trajectories toward closed-loop autonomy. This system-level perspective provides design guidelines for stable, scalable, and application-driven biohybrid robotic systems.</dc:description><dc:publisher>American Institute of Physics</dc:publisher><dc:date>2026-10-13</dc:date><dc:identifier>https://pmc.ncbi.nlm.nih.gov/articles/PMC13661182/</dc:identifier><dc:identifier>https://pubmed.ncbi.nlm.nih.gov/42871859/</dc:identifier><dc:identifier>https://doi.org/10.1063/5.0339053</dc:identifier><dc:type>Text</dc:type><dc:language>en</dc:language><dc:rights>© 2026 Author(s). All article content, except where otherwise noted, is licensed under a Creative Commons Attribution (CC BY) license (https://creativecommons.org/licenses/by/4.0/).</dc:rights><dc:rights>https://creativecommons.org/licenses/by/4.0/</dc:rights></oai_dc:dc>
+        
+    </metadata>
+</record>
+        
+        <record>
+    <header>
+    <identifier>oai:pubmedcentral.nih.gov:13694203</identifier>
+    <datestamp>2026-10-24</datestamp>
+    
+        
+        <setSpec>aplbio</setSpec>
+        
+    
+</header>
+    <metadata>
+        
+        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd"><dc:title>Erratum: “Mechanomedicine: Translating mechanical forces into therapeutic strategies” [APL Bioeng. 9, 040401 (2025)]</dc:title><dc:creator>O'Neill, Geraldine M.</dc:creator><dc:creator>Zhu, Cheng</dc:creator><dc:creator>Kim, Dong-Hwee</dc:creator><dc:creator>Shin, Jennifer H.</dc:creator><dc:source>APL Bioeng</dc:source><dc:subject>Errata</dc:subject><dc:publisher>American Institute of Physics</dc:publisher><dc:date>2026-10-23</dc:date><dc:identifier>https://pmc.ncbi.nlm.nih.gov/articles/PMC13694203/</dc:identifier><dc:identifier>https://pubmed.ncbi.nlm.nih.gov/42921638/</dc:identifier><dc:identifier>https://doi.org/10.1063/5.0363323</dc:identifier><dc:type>Text</dc:type><dc:language>en</dc:language><dc:rights>© 2026 Author(s). Published under an exclusive license by AIP Publishing.</dc:rights></oai_dc:dc>
+        
+    </metadata>
+</record>
+        
+        <resumptionToken/>
+    </ListRecords>
+
+</OAI-PMH>

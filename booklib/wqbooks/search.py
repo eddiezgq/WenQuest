@@ -188,7 +188,7 @@ def search(con, q: str, f: dict | None = None, index: VecIndex | None = None, em
             "sources": [{"source": r["source"], "tier": r["tier"], "license": r["license"], "url": r["url"]}
                         for r in w["records"]],
             "best_tier": w["best_tier"], "readable": w["readable"], "has_fulltext": w["has_fulltext"],
-            "passage": passages.get(wid), "score": round(score, 5),
+            "passage": passages.get(wid), "score": round(score, 5), "container": w.get("container"), "journal": w.get("journal"),
             "why": [n for n, lst in (("keyword", kw), ("meaning", sem), ("fulltext", ins)) if wid in lst],
         })
     return {"q": q, "filters": f, "total": total, "page": page, "size": size, "results": out,

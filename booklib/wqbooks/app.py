@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-from . import __version__, cite, config, db, embed, getfile, live, mine, search, sources, subjects, tts
+from . import __version__, cite, config, db, embed, getfile, journals, live, mine, search, sources, subjects, tts
 from .ai import catalog as ai_catalog
 from .ai import librarian, plans, reading
 from .ai import llm as L
@@ -75,6 +75,13 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
     async def api_sub_add(req: Request):
         b = await req.json()
         terms = [t.strip() for t in b.get("terms") or [] if t.strip()]
+        if b.get("kind") == "journal":
+            try:
+                with lock:
+                    return {"id": subjects.subscribe(con, b.get("topic") or b.get("target", ""), [b.get("target", "")],
+                                                     kind="journal", target=b.get("target"))}
+            except ValueError as e:
+                raise HTTPException(400, str(e)) from e
         try:
             with lock:
                 if not terms and llm.available:          # AI widens the topic to both languages
@@ -106,6 +113,29 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
                 except Exception as e:
                     s["reason_error"] = f"{type(e).__name__}"
         return out
+
+    # ---------------- journals ----------------
+    @app.get("/api/journals")
+    def api_journals(q: str = "", subject: str = "", lang: str = "", source: str = "", page: int = 1):
+        try:
+            with lock:
+                return journals.find(con, q, subject, lang, source, max(page, 1))
+        except KeyError as e:
+            raise HTTPException(404, "unknown subject") from e
+
+    @app.get("/api/journals/{key:path}")
+    def api_journal(key: str, live_latest: bool = True):
+        with lock:
+            d = journals.detail(con, key)
+        if not d:
+            raise HTTPException(404)
+        d["live"], d["live_error"] = [], None
+        if live_latest:
+            try:
+                d["live"] = journals.openalex_latest(live_fetcher or Fetcher(min_interval=0.2, retries=0, timeout=8), d)
+            except Exception as e:
+                d["live_error"] = type(e).__name__
+        return d
 
     # ---------------- shelves, notes, citations ----------------
     @app.get("/api/shelves")
@@ -295,6 +325,9 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
                 r.pop("local_path", None)
             pos = con.execute("SELECT position FROM reading WHERE work_id=?", (work_id,)).fetchone()
             w["position"] = pos["position"] if pos else None
+            if w.get("journal"):
+                jr = con.execute("SELECT title FROM journals WHERE key=?", (w["journal"],)).fetchone()
+                w["journal_title"] = jr[0] if jr else w.get("container")
             toc = [dict(x) for x in con.execute(
                 "SELECT loc, MIN(seq) AS seq FROM chunks WHERE work_id=? GROUP BY loc ORDER BY seq LIMIT 400", (work_id,))]
             w["toc"] = [] if all(re.fullmatch(r"p\.\d+", x["loc"] or "") for x in toc) else toc  # page numbers are no contents
@@ -431,6 +464,11 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
             rows.append({"id": sid, "name": s["name"], "tier": sources.tier(sid), "harvestable": sid in harvest_run.HARVESTABLE,
                          "records": counts.get(sid, 0), "state": states.get(sid), "job": jobs.get(sid),
                          "probe": s.get("probe")})
+        for jl, nm in (("doaj_journals", "DOAJ 期刊清单 / journal list"), ("pmc_journals", "PubMed Central 期刊清单 / journal list")):
+            with lock:
+                jn = con.execute("SELECT COUNT(*) FROM journals WHERE source=?", (jl.split("_")[0],)).fetchone()[0]
+            rows.append({"id": jl, "name": nm, "tier": "B", "harvestable": True, "records": jn, "state": states.get(jl),
+                         "job": jobs.get(jl)})
         rows.append({"id": "mine", "name": sources.name("mine"), "tier": "A", "harvestable": False,
                      "records": counts.get("mine", 0), "state": None, "job": None})
         size = sum(f.stat().st_size for f in cfg.data.rglob("*") if f.is_file())

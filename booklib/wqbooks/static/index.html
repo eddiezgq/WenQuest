@@ -10,12 +10,13 @@
 <header class="top">
   <a class="brand" href="#/" data-nav="search">
     <span class="seal">渠</span>
-    <span class="names"><b data-t="brand">问渠图书馆</b><small>WenQuest Library</small></span>
+    <span class="names"><b id="brandname">问渠图书馆</b><small>WenQuest Library</small></span>
   </a>
   <nav>
     <a href="#/" data-nav="search" data-t="nav_search">检索</a>
     <a href="#/ask" data-nav="ask" data-t="nav_ask">AI 馆员</a>
     <a href="#/subjects" data-nav="subjects" data-t="nav_subjects">学科</a>
+    <a href="#/journals" data-nav="journals" data-t="nav_journals">期刊</a>
     <a href="#/shelves" data-nav="shelves" data-t="nav_shelves">书架与笔记</a>
     <a href="#/mine" data-nav="mine" data-t="nav_mine">我的文库</a>
     <a href="#/admin" data-nav="admin" data-t="nav_admin">书库与管理</a>
@@ -28,7 +29,7 @@
   <section id="v-search" class="view">
     <div id="hero" class="hero">
       <h1 data-t="hero_title">一个搜索框，搜遍合法免费书库</h1>
-      <p class="motto" data-t="motto">问渠那得清如许，为有源头活水来 · Every answer has a source</p>
+      <p class="motto" data-t="motto">问渠那得清如许，为有源头活水来</p>
     </div>
     <form id="sform" class="sbox" autocomplete="off">
       <input id="q" name="q" type="search" data-tp="ph_search" placeholder="书名、作者、主题，中英文都可以…" autofocus>
@@ -100,6 +101,25 @@
         <div id="sublist" class="chips" style="margin-top:8px"></div></div>
     </div>
     <div id="subj-page" class="hidden"></div>
+  </section>
+
+  <!-- journals -->
+  <section id="v-journals" class="view hidden">
+    <div id="jr-home">
+      <h2 data-t="nav_journals">期刊</h2>
+      <form id="jrf" class="row">
+        <input id="jrq" data-tp="ph_journal" placeholder="刊名、出版者、主题">
+        <select id="jrlang"><option value="" data-t="all_lang">所有语言</option><option value="en">English</option><option value="zh">中文</option></select>
+        <select id="jrsrc"><option value="" data-t="all_src">全部来源</option><option value="doaj">DOAJ</option><option value="pmc">PubMed Central</option></select>
+        <button class="primary" data-t="btn_search">检索</button>
+      </form>
+      <div id="jrsubj" class="chips" style="margin:10px 0"></div>
+      <div id="jrmeta" class="rmeta"></div>
+      <ol id="jrlist" class="rlist"></ol>
+      <div id="jrpager" class="pager"></div>
+      <p class="muted small" data-t="jr_note">期刊信息来自 DOAJ（CC BY-SA 4.0）和 PubMed Central。</p>
+    </div>
+    <div id="jr-page" class="hidden"></div>
   </section>
 
   <!-- shelves -->

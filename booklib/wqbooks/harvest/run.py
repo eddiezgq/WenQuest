@@ -5,20 +5,36 @@ import datetime as dt
 import time
 import traceback
 
-from .. import db, sources
+from .. import db, journals, sources
 from . import catalogs, oai
 from .http import Fetcher
 
 CATALOGS = {"openstax": catalogs.openstax, "open_textbook_library": catalogs.open_textbook_library,
             "gutenberg": catalogs.gutenberg}
-HARVESTABLE = list(CATALOGS) + list(oai.ENDPOINTS)   # catalogues first (minutes), big OAI sources last (hours)
-FIRST_RUN_YEARS = {"doaj": 10}                         # DOAJ is millions of articles: start with the last 10 years
+JOURNAL_LISTS = {"doaj_journals": ("doaj", journals.harvest_doaj), "pmc_journals": ("pmc", journals.harvest_pmc)}
+# journal lists and catalogues first (minutes), big OAI sources last (hours)
+HARVESTABLE = list(JOURNAL_LISTS) + list(CATALOGS) + ["oapen", "doab", "pmc", "arxiv", "doaj"]
+FIRST_RUN_YEARS = {"doaj": 10, "pmc": 5}                         # DOAJ is millions of articles: start with the last 10 years
 INTERVAL = {"openstax": 1.0, "open_textbook_library": 1.0, "gutenberg": 2.0}
 
 
 def run(con, source: str, fetcher=None, full: bool = False, max_pages: int | None = None, log=print) -> int:
     if source not in HARVESTABLE:
         raise KeyError(f"{source} has no harvester")
+    if source in JOURNAL_LISTS:
+        reg, fn = JOURNAL_LISTS[source]
+        sources.tier(reg)                          # must be registered
+        fetcher = fetcher or Fetcher(min_interval=1.0)
+        db.set_state(con, source, last_run=time.time(), last_error=None)
+        try:
+            n = fn(con, fetcher, log=log)
+        except Exception as e:
+            db.set_state(con, source, last_error=f"{type(e).__name__}: {e}"[:500])
+            con.commit()
+            raise
+        db.set_state(con, source, last_ok=time.time(), count=n)
+        con.commit()
+        return n
     tier = sources.tier(source)
     fetcher = fetcher or Fetcher(min_interval=oai.ENDPOINTS.get(source, {}).get("interval", INTERVAL.get(source, 2.0)))
     started = time.time()
@@ -36,15 +52,20 @@ def run(con, source: str, fetcher=None, full: bool = False, max_pages: int | Non
                 since = (dt.datetime.fromtimestamp(row["last_ok"], dt.timezone.utc) - dt.timedelta(days=1)).strftime("%Y-%m-%d")
             elif source in FIRST_RUN_YEARS:
                 since = (dt.date.today() - dt.timedelta(days=365 * FIRST_RUN_YEARS[source])).isoformat()
-            streams = [oai.harvest(fetcher, source, tier, since=since, set_spec=s, max_pages=max_pages)
-                       for s in oai.ENDPOINTS[source]["sets"]]
+            sets = journals.pmc_sets(con) if source == "pmc" else oai.ENDPOINTS[source]["sets"]
+            streams = [oai.harvest(fetcher, source, tier, since=since, set_spec=s, max_pages=max_pages) for s in sets]
         for stream in streams:
-            for rec in stream:
-                db.upsert(con, rec)
-                n += 1
-                if n % 500 == 0:
-                    con.commit()
-                    log(f"{source}: {n}")
+            try:
+                for rec in stream:
+                    db.upsert(con, rec)
+                    n += 1
+                    if n % 500 == 0:
+                        con.commit()
+                        log(f"{source}: {n}")
+            except RuntimeError as e:
+                if source != "pmc":
+                    raise
+                log(f"pmc: one journal skipped ({e})")   # a renamed or closed journal must not stop the others
         con.commit()
         total = con.execute("SELECT COUNT(*) FROM records WHERE source=?", (source,)).fetchone()[0]
         db.set_state(con, source, last_ok=started, count=total)

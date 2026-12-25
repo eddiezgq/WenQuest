@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-12-25T14:07:05Z</responseDate>
+    <request verb="ListSets">https://pmc.ncbi.nlm.nih.gov/api/oai/v1/mh/</request>
+    
+    <ListSets>
+    
+        <set>
+            <setSpec>pmc-open</setSpec>
+            <setName>PMC Open Access Subset</setName>
+        </set>
+    
+       
+        <set>
+            <setSpec>threebio</setSpec>
+            <setName>3 Biotech</setName>
+            <setDescription>
+                <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+                    <dc:publisher>Springer</dc:publisher>
+                    <dc:identifier>https://pmc.ncbi.nlm.nih.gov/journals/?term=101565857</dc:identifier>
+                </oai_dc:dc>
+            </setDescription>
+        </set>
+       
+        <set>
+            <setSpec>aplbio</setSpec>
+            <setName>APL Bioengineering</setName>
+            <setDescription>
+                <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+                    <dc:publisher>American Institute of Physics</dc:publisher>
+                    <dc:identifier>https://pmc.ncbi.nlm.nih.gov/journals/?term=101726398</dc:identifier>
+                </oai_dc:dc>
+            </setDescription>
+        </set>
+       
+        </ListSets>
+
+</OAI-PMH>
