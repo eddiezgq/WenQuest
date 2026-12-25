@@ -27,7 +27,14 @@ def T(zh: str, en: str) -> str:
     WQ_LANG=zhen 是课件专用的中英对照模式（第 205 轮）：图上同时写中文和英文，中文在上、英文在下。
     教材本身只用 zh 和 en 两种，不受影响。"""
     if LANG == "zhen":
-        return zh if zh == en or not en else f"{zh}\n{en}"
+        if zh == en or not en:
+            return zh
+        # 多行的文字块（图里的清单）一律只给中文：英文整块接在下面会把行数翻倍、撑爆固定高度的框，
+        # 并排塞进同一行又会横着戳出框外——两种都试过，都糊（2026-12-25 图 1.7.1）。
+        # 这种图的英文由课件的标题和说明承担。要中英并排的清单，figure 程序自己按 BILINGUAL 分支写。
+        if "\n" in zh or "\n" in en:
+            return zh
+        return f"{zh}\n{en}"
     return en if LANG == "en" else zh
 
 

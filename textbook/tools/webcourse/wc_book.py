@@ -202,6 +202,13 @@ def bilingual_figs(book: str, lesson: str, want: set[str], tmp: Path) -> dict:
         r = subprocess.run([sys.executable, prog.name], cwd=d, env=env, capture_output=True, text=True, timeout=900)
         if r.returncode:
             raise SystemExit(f"中英对照插图：{prog.name} 跑不过\n{r.stderr[-1500:]}")
+    # 中英对照是给每条文字多加一行英文，排得满的图很容易糊成一团（2026-12-25 图 1.7.1 踩过）。
+    # 这里当场查一遍文字有没有叠在一起，有就停住，不让它进课件。
+    chk = subprocess.run([sys.executable, str(TB / "tools" / "figcheck.py"), str(outdir)],
+                         capture_output=True, text=True, timeout=600)
+    if chk.returncode:
+        bad = "\n".join(l for l in chk.stdout.splitlines() if l.startswith("✗"))
+        raise SystemExit(f"中英对照插图里有文字叠在一起，先把图改好再出课件：\n{bad}")
     got = {p.stem: p for p in outdir.glob("*.svg")}
     missing = sorted(want - set(got))
     if missing:
