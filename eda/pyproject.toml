@@ -4,5 +4,11 @@ line-length = 120
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+# 从 WenQuest 迁来的生成脚本和仿真例题，沿用原来的长行；其余规则照查
+"designs/tools/*.py" = ["E501", "B007"]
+"wqeda/cae/*.py" = ["E501", "E741", "B905"]
+"tests/designs/*.py" = ["E501", "E702"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -107,12 +107,13 @@ jobs:
         run: |
           pip install -q -r requirements-dev.txt
           python -m pytest -q -rf 2>&1 | tee "$RUNNER_TEMP/bearing.txt" || { grep -E "^(FAILED|ERROR)" "$RUNNER_TEMP/bearing.txt" | sed 's/^/::error::/'; exit 1; }
-      - name: WenQuest Electronics drafting desk and wqeda tests (问渠电子, 第 105 轮)
+      - name: WenQuest Electronics drafting desk (问渠电子, 第 105 轮); wqeda copy is untouched (第 207 轮)
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends ngspice >/dev/null
           pip install -q -r services/eda/requirements-dev.txt gerbonara==1.6.3 shapely==2.1.2
           (cd services/eda && python -m pytest -q -rf) 2>&1 | tee "$RUNNER_TEMP/eda.txt" || { grep -E "^(FAILED|ERROR)" "$RUNNER_TEMP/eda.txt" | sed 's/^/::error::/'; exit 1; }
-          python -m pytest -q -rf eda/tests 2>&1 | tee "$RUNNER_TEMP/wqeda.txt" || { grep -E "^(FAILED|ERROR)" "$RUNNER_TEMP/wqeda.txt" | sed 's/^/::error::/'; exit 1; }
+          # 第 207 轮：引擎的测试在 eddiezgq/wenquest-eda 跑；这里核对拷贝没被改动
+          python tools/eda_sync.py check
       - name: Animator code check tests
         working-directory: services/animator
         run: pip install -q fastapi==0.141.1 pydantic==2.13.3 pytest && python -m pytest -q

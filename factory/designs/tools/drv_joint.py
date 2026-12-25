@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """关节伺服驱动板 DRV-JOINT 的设计数据（第 88 轮，电子 E4；第 102 轮起从设计描述读）。
 
-设计本身在 `factory/designs/drv-joint/design.yaml`（问渠电子的四层设计描述：规格、功能块、电路、板子），
-B 版是它上面的改动清单 `factory/designs/drv-joint-b/variant.yaml`。本模块读它们、展开（变体、ICT 测试点、测试点网格），
+设计本身在 `designs/drv-joint/design.yaml`（问渠电子的四层设计描述：规格、功能块、电路、板子），
+B 版是它上面的改动清单 `designs/drv-joint-b/variant.yaml`。本模块读它们、展开（变体、ICT 测试点、测试点网格），
 把结果放成原来的名字（PARTS、PLACEMENT、POURS……），build.py、sch.py、pcb.py、dfm.py 照旧用。改设计请改 YAML。
 示例设计，未经硬件验证，不能直接投产。"""
 from __future__ import annotations

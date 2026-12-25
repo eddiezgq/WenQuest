@@ -35,6 +35,7 @@
 | 前端（uni-app，网页 + 微信小程序） | `apps/web/` | `npm ci && npm test && npm run build:h5` |
 | 接口网关（FastAPI） | `services/gateway/` | `pip install -r requirements-dev.txt && python -m pytest -q` |
 | Moodle 插件 | `plugins/` | — |
+| 问渠电子（只读拷贝） | `eda/`、`factory/designs/` 三块板子（固件、下单文件除外） | 不在这里改；到 eddiezgq/wenquest-eda 改、发版本，再 `python3 tools/eda_sync.py fetch <提交号>`；核对用 `check` |
 | 部署 | `.github/workflows/deploy.yml`、`deploy/` | 推送 main 只跑检查、不上线；**自动上线已停（2026-12-09 Eddie“停止自动上线”，国内硬盘满）——`deploy.yml` 与 `factory.yml` 的 `schedule` 都注释掉了，上线一律靠手动 `gh workflow run`，所以"等定时上线"等不来，写完要问 Eddie 上一次**；Eddie 11-24：不要频繁手动上线，全部完成、核查后再上线，确需马上上线先问他；**数字工厂**用 `factory.yml`，同样推送只跑检查、手动上线（原定时 UTC 21:13 已停，第 183 轮）；手动 `gh workflow run deploy.yml --ref main` 默认增量（没改的教材跳过），全量重建要加 `-f fresh=true`（几个小时的用量，第 116 轮） |
 | 本地完整环境（Moodle + 网关 + 网页端） | `tools/local/setup.sh`，说明见 `docs/帮助/本地测试环境.md` | 推送前用老师和学生账号实际走一遍 |
 

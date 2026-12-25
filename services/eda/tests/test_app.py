@@ -1,10 +1,10 @@
-"""第 105 轮：起草台服务。模型用替身（不经网关、不调真模型）；仿真关掉（EDA_SIM=0），仿真核对在 eda/tests 里测。"""
+"""第 105 轮：起草台服务。模型用替身（不经网关、不调真模型）；仿真关掉（EDA_SIM=0），仿真核对在 eddiezgq/wenquest-eda 里测。"""
 
 import os
 import sys
 
 os.environ.setdefault("EDA_SIM", "0")
-os.environ.setdefault("EDA_THERMAL", "0")  # 第 111 轮：热分析要 CalculiX，在 eda/tests 里测
+os.environ.setdefault("EDA_THERMAL", "0")  # 第 111 轮：热分析要 CalculiX，在 eddiezgq/wenquest-eda 里测
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import pytest  # noqa: E402

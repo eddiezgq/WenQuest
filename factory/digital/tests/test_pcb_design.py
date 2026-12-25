@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """第 88 轮（电子 E4）：关节驱动板 DRV-JOINT 的 KiCad 设计与电路板厂清单、电路分析例题一致；提交的产物齐全、检查通过。
-（产物由 factory/designs/tools/build.py 用 KiCad 生成；这里只读产物和设计描述，不需要 KiCad。）"""
+（产物由 eddiezgq/wenquest-eda 用 KiCad 9 生成，本仓库是只读拷贝（tools/eda_sync.py）；这里只读产物和设计描述，不需要 KiCad。）"""
 import hashlib
 import json
 import os

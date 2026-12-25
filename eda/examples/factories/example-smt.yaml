@@ -1,6 +1,7 @@
-# 演示工厂的工艺能力表（问渠电子 wqeda.capability/1）。
+# 演示工厂的工艺能力表（问渠电子 wqeda.capability/1.0）。
 # 工厂是虚构的；数值都是示例值，不是任何标准或真实工厂的值。真实工厂请按自己的能力填，不知道的项留空（检查判“未知”）。
-format: wqeda.capability/1
+format: wqeda.capability/1.0
+source: 示例值
 factory: 示例贴片厂（Example SMT Co.，虚构）
 fictional: true
 example_values: true
@@ -17,3 +18,6 @@ pcb:
   pitch_min_mm: 0.4            # 第 112 轮补：示例值
   fine_pitch_mm: 0.65
   pad_min_mm: 0.2
+  layers_max: 8                # 示例值（E1）
+  copper_oz_max: 3
+  thickness_mm: [0.8, 2.4]

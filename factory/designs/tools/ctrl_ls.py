@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""平缝机控制器 CTRL-LS 的设计数据（第 159 轮 159d1）：读设计描述 `factory/designs/ctrl-ls/design.yaml`、由功能块展开，
+"""平缝机控制器 CTRL-LS 的设计数据（第 159 轮 159d1）：读设计描述 `designs/ctrl-ls/design.yaml`、由功能块展开，
 放成原理图生成程序（sch.py）要的名字。和 drv_joint.py 同一个做法；改设计请改 YAML。示例设计，未经硬件验证，不能直接投产。"""
 from __future__ import annotations
 

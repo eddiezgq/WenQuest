@@ -1,5 +1,5 @@
 """第 105 轮：问渠电子的 AI 起草接口——要登录、每天限次、每次留记录、服务回填校验结论；单元类型限在目录里。
-模型用替身（不联网、不调真模型）；校验和判定在问渠电子（eda/wqeda/ai），见 eda/tests/test_ai.py。"""
+模型用替身（不联网、不调真模型）；校验和判定在问渠电子（eda/wqeda/ai），见 eddiezgq/wenquest-eda 的 tests/test_ai.py。"""
 import sqlite3
 from pathlib import Path
 

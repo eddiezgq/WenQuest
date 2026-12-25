@@ -3,7 +3,7 @@
 
 判定规矩：
   - 没录这个参数 → unknown（未知）
-  - 录了但没核对（checked: false）→ pending（待核对）：照样把数和要求列出来，但不算通过
+  - 录了但没核对（checked: false）→ pending（待核对）：照样把数和要求列出来，但不算通过；数已经不够的直接判不通过
   - 核对过 → 按数判 pass / fail
 读文件，只做计算：不联网、不调 AI。"""
 
@@ -13,11 +13,29 @@ import glob
 import os
 
 from .blocks import common as c
-from .schema.design import read_yaml
+from .schema import structure
+from .schema.design import DesignError, format_problem, read_yaml
 
-FORMAT = "wqeda.part/1"
+FORMAT = "wqeda.part/1.0"
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PARTS_DIR = os.path.join(HERE, "parts")
+
+
+def validate(doc):
+    """一份器件文件的问题清单"""
+    if not isinstance(doc, dict):
+        return ["器件文件应是一个映射（mapping）"]
+    if doc.get("format") != FORMAT:
+        return [format_problem(doc, FORMAT)]
+    p = structure.check("part", doc)
+    nums = [q["num"] for q in doc.get("pins") or [] if isinstance(q, dict) and "num" in q]
+    if len(set(nums)) != len(nums):
+        p.append("pins：引脚号重复")
+    for k, v in (doc.get("params") or {}).items():
+        lo, hi = (v.get("min"), v.get("max")) if isinstance(v, dict) else (None, None)
+        if structure.is_type(lo, "number") and structure.is_type(hi, "number") and lo > hi:
+            p.append("params.{}：下限比上限大".format(k))
+    return p
 
 
 class Devices:
@@ -29,8 +47,10 @@ class Devices:
         out = {}
         for path in sorted(glob.glob(os.path.join(folder, "*.yaml"))):
             doc = read_yaml(path)
-            if isinstance(doc, dict) and doc.get("format") == FORMAT:
-                out[doc["part"]] = doc
+            bad = validate(doc)
+            if bad:  # 坏文件不能悄悄跳过：跳过了，用到它的判定会变成“未知”，看不出是文件写坏了
+                raise DesignError(["{}：{}".format(os.path.basename(path), m) for m in bad])
+            out[doc["part"]] = doc
         return cls(out)
 
     def _p(self, part, key):
@@ -61,9 +81,7 @@ class Devices:
         p = self._p(part, key)
         if p is None or ok is None:
             return c.UNKNOWN
-        if not p.get("checked"):
-            return c.PENDING
-        return c.PASS if ok else c.FAIL
+        return c.verdict(ok, bool(p.get("checked")))
 
     def judge(self, part, key, name, need, unit="", rule=""):
         """额定值 ≥ 要求"""

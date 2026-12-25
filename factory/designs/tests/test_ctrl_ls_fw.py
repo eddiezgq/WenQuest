@@ -12,7 +12,7 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 FW = os.path.join(os.path.dirname(HERE), "ctrl-ls", "fw")
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-SYM = "/usr/share/kicad/symbols/MCU_ST_STM32G4.kicad_sym"
+PINS = os.path.join(ROOT, "eda", "parts", "STM32G431CBT6.yaml")
 # 159c 的复算结果、第 138 轮的机构模型只在问渠仓库里（freecad-ai-parts 同步了 factory/，没有 docs/ 和 tools/wqls/）
 REF159C = os.path.join(ROOT, "docs", "设计", "WQ-LS", "GC", "控制器仿真", "仿真结果.json")
 WQLS = os.path.join(ROOT, "tools", "wqls")
@@ -60,13 +60,12 @@ def test_seam_sequence():
     assert 200 <= tr[0]["ang"] <= 202 and 330 <= tr[1]["ang"] <= 332
 
 
-@pytest.mark.skipif(not os.path.exists(SYM), reason="没有 KiCad 官方符号库")
 def test_pins_match_schematic():
-    """固件注释和代码里用的引脚，与原理图上 U10 各脚接的网络一致（脚名取 KiCad 官方符号库 STM32G431C_6-8-B_Tx）"""
-    t = open(SYM, encoding="utf-8").read()
-    i = t.index('(symbol "STM32G431C_6-8-B_Tx"')
-    blk = t[i:t.index('\n  (symbol "', i + 10)]
-    name = {int(m.group(2)): m.group(1) for m in re.finditer(r'\(pin \w+ \w+.*?\(name "([^"]+)".*?\(number "(\d+)"', blk, re.S)}
+    """固件注释和代码里用的引脚，与原理图上 U10 各脚接的网络一致（脚名取问渠电子器件文件的引脚表，出处是 KiCad 官方符号库；
+    第 207 轮前直接读 KiCad 7 的符号库，机器上没装就跳过）"""
+    import yaml
+
+    name = {int(p["num"]): p["name"] for p in yaml.safe_load(open(PINS, encoding="utf-8"))["pins"]}
     sys.path.insert(0, os.path.join(os.path.dirname(HERE), "tools"))
     import ctrl_ls as D
 
