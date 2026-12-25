@@ -94,3 +94,27 @@ ul.plain{list-style:none;margin:0;padding:0} ul.plain li{padding:3px 0}
 .tbl .err{color:var(--err);font-size:12.5px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:30;font-size:14px}
 @media (max-width:820px){.results-wrap{grid-template-columns:1fr}.home-extra{grid-template-columns:1fr}.top{gap:12px;padding:10px 14px}main{padding:14px}}
+
+.aitoggle{display:block;max-width:760px;margin:-10px auto 0;color:var(--ink2);font-size:13.5px}
+body.searching .aitoggle{margin:-10px 0 12px;max-width:none}
+.plan{background:#fff;border:1px solid #16585e33;border-left:4px solid var(--brand);border-radius:10px;padding:10px 14px;margin-bottom:10px;font-size:14px}
+.plan .row{margin-top:6px} .plan input{flex:1;font-size:13.5px;padding:6px 10px}
+.plan .err{color:var(--err)}
+.askgrid{display:grid;grid-template-columns:1fr 240px;gap:28px}
+.askbox textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical}
+.askbox .row{margin-top:8px;align-items:center} .askbox select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line)}
+.ans{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-top:16px;font-size:15.5px;line-height:1.85}
+.ans sup a{font-size:11px;font-weight:700;text-decoration:none;background:#16585e14;border-radius:4px;padding:0 4px;margin-left:1px;cursor:pointer}
+.ans h4{margin:12px 0 4px}
+.evlist{margin-top:12px} .ev{border-top:1px solid var(--line);padding:8px 0;font-size:13.5px}
+.ev.hit{background:#b8862b14} .ev b{color:var(--brand)} .ev .t{color:var(--ink2)}
+.removed{margin-top:10px;font-size:13px;color:var(--muted)} .removed summary{cursor:pointer}
+.notfound{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:16px 20px;margin-top:16px}
+.chip.on{background:#16585e;color:#fff;border-color:#16585e}
+.draft{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.draft .grid{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center;font-size:14px}
+.draft input,.draft textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:7px;padding:6px 9px}
+.draft .probs{color:var(--err);font-size:12.5px;margin:6px 0}
+.aiform{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.aiform select,.aiform input{padding:6px 8px}
+@media (max-width:820px){.askgrid{grid-template-columns:1fr}}

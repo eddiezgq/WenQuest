@@ -61,7 +61,7 @@ def harvested(con, fake):
 def make_files(folder: Path) -> dict:
     """Small sample files of every supported type (test data, invented)."""
     import docx
-    import fitz
+    import pymupdf as fitz
     from ebooklib import epub
     folder.mkdir(parents=True, exist_ok=True)
     out = {}

@@ -157,12 +157,22 @@ def rrf(*lists: list[int]) -> list[tuple[int, float]]:
 
 
 def search(con, q: str, f: dict | None = None, index: VecIndex | None = None, embedder=None,
-           page: int = 1, size: int = 20) -> dict:
+           page: int = 1, size: int = 20, terms: list[str] | None = None) -> dict:
+    """terms: extra search terms (from the AI's reading of the request, or edited by the reader). Each runs on its own
+    and all lists are merged, so a Chinese request also finds English titles and the other way round."""
     f = {k: v for k, v in (f or {}).items() if k in FILTERS and v not in (None, "", False)}
-    kw = keyword(con, q, f)
-    sem = semantic(con, index, embedder, q, f) if index is not None else []
-    ins, passages = inside(con, q, f)
-    merged = rrf(kw, sem, ins)
+    variants = list(dict.fromkeys([q, *(terms or [])]))
+    kw_lists = [keyword(con, v, f) for v in variants if v.strip()]
+    sem_lists = [semantic(con, index, embedder, v, f) for v in variants if v.strip()] if index is not None else []
+    ins, passages = [], {}
+    for v in variants:
+        i, p = inside(con, v, f)
+        ins += [x for x in i if x not in ins]
+        for k2, val in p.items():
+            passages.setdefault(k2, val)
+    kw = list(dict.fromkeys(x for lst in kw_lists for x in lst))
+    sem = list(dict.fromkeys(x for lst in sem_lists for x in lst))
+    merged = rrf(*kw_lists, *sem_lists, ins)
     total = len(merged)
     out = []
     for wid, score in merged[(page - 1) * size: page * size]:

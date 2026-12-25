@@ -14,6 +14,7 @@
   </a>
   <nav>
     <a href="#/" data-nav="search" data-t="nav_search">检索</a>
+    <a href="#/ask" data-nav="ask" data-t="nav_ask">AI 馆员</a>
     <a href="#/mine" data-nav="mine" data-t="nav_mine">我的文库</a>
     <a href="#/admin" data-nav="admin" data-t="nav_admin">书库与管理</a>
   </nav>
@@ -31,6 +32,7 @@
       <input id="q" name="q" type="search" data-tp="ph_search" placeholder="书名、作者、主题，中英文都可以…" autofocus>
       <button type="submit" class="primary" data-t="btn_search">检索</button>
     </form>
+    <label class="aitoggle"><input type="checkbox" id="aion"> <span data-t="ai_toggle">AI 理解我的提问（中英文都搜）</span></label>
     <div id="home-extra" class="home-extra">
       <div class="card"><h3 data-t="recent">最近在读</h3><ul id="recent" class="plain"></ul></div>
       <div class="card"><h3 data-t="holdings">馆藏</h3><div id="holdings"></div></div>
@@ -39,12 +41,39 @@
     <div id="results-wrap" class="results-wrap hidden">
       <aside id="facets" class="facets"></aside>
       <div class="results">
+        <div id="plan" class="plan hidden"></div>
         <div id="rmeta" class="rmeta"></div>
         <ol id="results" class="rlist"></ol>
         <div id="pager" class="pager"></div>
         <div id="live" class="live"></div>
         <div id="entries" class="entries"></div>
       </div>
+    </div>
+  </section>
+
+  <!-- AI librarian -->
+  <section id="v-ask" class="view hidden">
+    <div class="askgrid">
+      <div>
+        <h2 data-t="nav_ask">AI 馆员</h2>
+        <p class="muted" data-t="ask_intro">只根据馆里有的书回答；每句话标出处，点编号看原文；引用的原话由程序逐字核对，核不上的句子不显示。查不到就说查不到。</p>
+        <form id="askf" class="askbox">
+          <textarea id="askq" rows="3" data-tp="ph_ask" placeholder="例如：谐波减速器柔轮为什么容易疲劳？"></textarea>
+          <div class="row">
+            <select id="askmode">
+              <option value="ask" data-t="mode_ask">在全馆里查</option>
+              <option value="book" data-t="mode_book">只在选定的书里查</option>
+              <option value="compare" data-t="mode_compare">比较选定的几本书</option>
+            </select>
+            <span id="picked" class="chips"></span>
+            <button class="primary" data-t="btn_ask">提问</button>
+          </div>
+        </form>
+        <div id="answer"></div>
+      </div>
+      <aside>
+        <h4 data-t="history">问答记录</h4><ul id="history" class="plain small"></ul>
+      </aside>
     </div>
   </section>
 
@@ -61,6 +90,9 @@
       <button class="ghost" data-t="btn_scan">导入文件夹</button>
     </form>
     <div id="import-log" class="log"></div>
+    <div id="drafts-wrap" class="hidden"><h3 data-t="drafts">AI 编目，等你确认</h3>
+      <p class="muted small" data-t="drafts_note">书名、作者、年份、ISBN 只取文件里印着的；分类号是 AI 的建议。改好后点“确认”才入目录。</p>
+      <div id="drafts"></div></div>
     <h3 data-t="mine_list">已导入</h3>
     <ol id="mine-list" class="rlist"></ol>
   </section>
@@ -74,6 +106,8 @@
         <th data-t="th_last">上次收割</th><th data-t="th_status">状态</th><th></th></tr></thead>
       <tbody id="admin-rows"></tbody>
     </table>
+    <h3 data-t="ai_admin">AI 用量与设置</h3>
+    <div id="ai-admin" class="card"></div>
     <p class="muted small" data-t="tier_note">甲：全文可存本机、可在问渠里读；乙：只收书目，全文到原站看；丙：只给入口。</p>
   </section>
 </main>

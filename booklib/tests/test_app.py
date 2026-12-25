@@ -64,3 +64,45 @@ def test_admin(client):
     gut = next(s for s in a["sources"] if s["id"] == "gutenberg")
     assert gut["records"] == 2 and gut["harvestable"] and gut["tier"] == "A"
     assert client.post("/api/harvest/ncpssd").status_code == 400
+
+
+def test_ai_endpoints_with_fake_model(cfg, fake, tmp_path, monkeypatch):
+    from wqbooks.ai import llm as L
+    plan = {"intent": "找有限元", "terms": ["finite element", "stiffness matrix"], "kind": "", "lang": "", "year_from": 0,
+            "year_to": 0}
+
+    def respond(name, system, user):
+        if name == "search_plan":
+            return plan
+        if name == "answer":
+            return {"found": True, "suggest": "", "sentences": [{"text": "刚度矩阵要组装。", "cites": [1], "quotes": []}]}
+        if name == "catalogue_record":
+            return {"title": "FEM", "authors": [], "year": 0, "isbn": "", "language": "en", "abstract": "", "keywords": [],
+                    "clc": "", "lcc": ""}
+        raise KeyError(name)
+    a = appmod.create(cfg, embedder=embed.HashEmbedder(), fetcher=fake, live_fetcher=fake,
+                      llm_client=L.FakeClient(respond))
+    c = TestClient(a)
+    files = make_files(tmp_path / "f")
+    with open(files["pdf"], "rb") as f:
+        imp = c.post("/api/import", files=[("files", ("fem.pdf", f, "application/pdf"))]).json()[0]
+    assert imp["catalog"]["status"] == "pending"                       # drafted on import, not applied
+    assert c.get("/api/ai/catalog").json()[0]["work_id"] == imp["work_id"]
+    r = c.get("/api/search", params={"q": "有限元资料", "ai": "1"}).json()
+    assert r["plan"]["terms"] == plan["terms"] and r["results"]          # Chinese request finds the English file
+    r2 = c.get("/api/search", params={"q": "有限元资料", "terms": "stiffness"}).json()
+    assert r2["plan"]["terms"] == ["stiffness"]                          # edited terms, no AI call
+    ans = c.post("/api/ai/ask", json={"question": "刚度矩阵怎么来？"}).json()
+    assert ans["sentences"] and ans["evidence"]
+    st = c.get("/api/ai/status").json()
+    assert st["key"] and st["month_cost"] > 0 and st["calls"] >= 3
+    assert c.put("/api/ai/settings", json={"model_daily": "gpt-x"}).status_code == 400
+    assert c.put("/api/ai/settings", json={"monthly_cap_usd": "5"}).json()["cap"] == 5
+
+
+def test_ai_without_key_is_clear_and_search_still_works(client, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    r = client.post("/api/ai/ask", json={"question": "Romeo"})
+    assert r.status_code == 400 and "API" in r.json()["detail"]
+    s = client.get("/api/search", params={"q": "Romeo", "ai": "1"}).json()
+    assert s["ai_error"] and s["results"]

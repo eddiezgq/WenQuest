@@ -1,6 +1,14 @@
 "use strict";
 const T = {
-  zh: {brand:"问渠图书馆", nav_search:"检索", nav_mine:"我的文库", nav_admin:"书库与管理",
+  zh: {nav_ask:"AI 馆员", ai_toggle:"AI 理解我的提问（中英文都搜）", ask_intro:"只根据馆里有的书回答；每句话标出处，点编号看原文；引用的原话由程序逐字核对，核不上的句子不显示。查不到就说查不到。",
+    ph_ask:"例如：谐波减速器柔轮为什么容易疲劳？", mode_ask:"在全馆里查", mode_book:"只在选定的书里查", mode_compare:"比较选定的几本书",
+    btn_ask:"提问", history:"问答记录", drafts:"AI 编目，等你确认", drafts_note:"书名、作者、年份、ISBN 只取文件里印着的；分类号是 AI 的建议。改好后点“确认”才入目录。",
+    ai_admin:"AI 用量与设置", plan_is:"AI 理解为：", plan_terms:"检索词（可改，用 | 分开）", research:"按这些词重搜", ai_off:"AI 没用上：",
+    thinking:"正在查馆藏、核对出处…", evidence:"出处", removed:n=>`已删去 ${n} 句：没有出处或引文核对不上`, notfound:"馆里没有能回答这个问题的资料。",
+    try_else:"可以去这些地方找：", open_src:"打开原文", ask_book:"问这本书", add_cmp:"加入选定", picked_none:"（在书的详情里点“加入选定”）",
+    confirm:"确认", reject:"不要", draft_all:"给还没编目的文件起草", key_ok:"已设置密钥", key_no:"没有设置密钥：在 Windows 环境变量里加 ANTHROPIC_API_KEY 后重启",
+    month:"本月已用", cap:"每月上限（美元）", m_daily:"日常模型", m_deep:"比较、综述用的模型", save:"保存", book_label:"书", summary:"小结",
+    f_title:"书名", f_authors:"作者（; 分开）", f_year:"年份", f_isbn:"ISBN", f_abstract:"摘要", f_keywords:"关键词（; 分开）", f_clc:"中图分类号", f_lcc:"美国国会图书馆分类", brand:"问渠图书馆", nav_search:"检索", nav_mine:"我的文库", nav_admin:"书库与管理",
     hero_title:"一个搜索框，搜遍合法免费书库", motto:"问渠那得清如许，为有源头活水来 · Every answer has a source",
     ph_search:"书名、作者、主题，中英文都可以…", btn_search:"检索", recent:"最近在读", holdings:"馆藏", try:"试试",
     mine_intro:"把自己的 PDF、EPUB、Word、Markdown 拖进来：全文入库，只存在这台电脑上。", drop:"拖文件到这里，或点这里选择",
@@ -16,7 +24,15 @@ const T = {
     authors:"作者", year:"年份", subjects:"主题", copies:"各来源与许可", read:"阅读", get:"取到本机", open:"原站",
     abstract:"简介", contents:"目录", fetching:"正在取全文…", fetched:"已取到本机", noabs:"（暂无简介）",
     imported:"已导入", dup:"已有，跳过", hi:"你好", livefail:"连不上", unknown:"未知"},
-  en: {brand:"WenQuest Library", nav_search:"Search", nav_mine:"My files", nav_admin:"Sources & admin",
+  en: {nav_ask:"AI librarian", ai_toggle:"Let AI read my request (search both languages)", ask_intro:"Answers only from what the library holds. Every sentence cites a source you can open; quotes are checked word for word by code, and sentences that fail are not shown. If nothing is found, it says so.",
+    ph_ask:"e.g. Why does a harmonic-drive flexspline fail by fatigue?", mode_ask:"Search the whole library", mode_book:"Only the selected books", mode_compare:"Compare the selected books",
+    btn_ask:"Ask", history:"History", drafts:"AI catalogue drafts to confirm", drafts_note:"Title, authors, year and ISBN are taken only from what is printed in the file; class numbers are AI proposals. Nothing enters the catalogue until you confirm.",
+    ai_admin:"AI usage and settings", plan_is:"AI read this as: ", plan_terms:"Search terms (edit, separate with |)", research:"Search with these terms", ai_off:"AI not used: ",
+    thinking:"Searching the holdings and checking sources…", evidence:"Sources", removed:n=>`${n} sentence(s) removed: no source or quote did not match`, notfound:"Nothing in the library answers this question.",
+    try_else:"Places to try:", open_src:"Open text", ask_book:"Ask this book", add_cmp:"Select", picked_none:"(use “Select” in a book's details)",
+    confirm:"Confirm", reject:"Discard", draft_all:"Draft records for uncatalogued files", key_ok:"API key set", key_no:"No API key: add ANTHROPIC_API_KEY to Windows environment variables and restart",
+    month:"Spent this month", cap:"Monthly cap (USD)", m_daily:"Everyday model", m_deep:"Model for comparisons", save:"Save", book_label:"Book", summary:"Summary",
+    f_title:"Title", f_authors:"Authors (; separated)", f_year:"Year", f_isbn:"ISBN", f_abstract:"Abstract", f_keywords:"Keywords (; separated)", f_clc:"CLC", f_lcc:"LCC", brand:"WenQuest Library", nav_search:"Search", nav_mine:"My files", nav_admin:"Sources & admin",
     hero_title:"One search box across legal free libraries", motto:"Every answer has a source",
     ph_search:"Title, author, topic — Chinese or English…", btn_search:"Search", recent:"Reading", holdings:"Holdings", try:"Try",
     mine_intro:"Drop your own PDF, EPUB, Word or Markdown files here. Full text is indexed and stays on this computer.",
@@ -56,24 +72,28 @@ const state = {q: "", f: {}, page: 1};
 function route() {
   const h = location.hash.slice(1) || "/";
   const [path, qs] = h.split("?");
-  const view = path.startsWith("/mine") ? "mine" : path.startsWith("/admin") ? "admin" : "search";
+  const view = path.startsWith("/mine") ? "mine" : path.startsWith("/admin") ? "admin" : path.startsWith("/ask") ? "ask" : "search";
   document.querySelectorAll(".view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + view));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === view));
   if (view === "search") {
     const p = new URLSearchParams(qs || "");
     state.q = p.get("q") || ""; state.page = +(p.get("page") || 1);
     state.f = {}; for (const k of ["kind","lang","source","tier","readable"]) if (p.get(k)) state.f[k] = p.get(k);
+    state.terms = p.get("terms") || "";
     $("#q").value = state.q;
     if (state.q) doSearch(); else home();
     if (p.get("work")) openWork(+p.get("work"));
-  } else if (view === "mine") loadMine(); else loadAdmin();
+  } else if (view === "mine") loadMine(); else if (view === "ask") loadAsk(new URLSearchParams(qs || "")); else loadAdmin();
 }
 window.addEventListener("hashchange", route);
-function go(q, f = state.f, page = 1) {
+function go(q, f = state.f, page = 1, terms = "") {
   const p = new URLSearchParams({q}); for (const [k, v] of Object.entries(f)) if (v) p.set(k, v); if (page > 1) p.set("page", page);
+  if (terms) p.set("terms", terms);
   location.hash = "/?" + p.toString();
 }
 $("#sform").onsubmit = e => { e.preventDefault(); const q = $("#q").value.trim(); if (q) go(q, {}); };
+$("#aion").checked = localStorage.getItem("wq-ai") !== "0";
+$("#aion").onchange = () => { localStorage.setItem("wq-ai", $("#aion").checked ? "1" : "0"); if (state.q) doSearch(); };
 
 /* ---------- home ---------- */
 async function home() {
@@ -98,9 +118,12 @@ async function doSearch() {
   $("#home-extra").classList.add("hidden"); $("#results-wrap").classList.remove("hidden");
   $("#results").innerHTML = ""; $("#rmeta").textContent = "…"; $("#live").innerHTML = ""; $("#entries").innerHTML = "";
   const p = new URLSearchParams({q: state.q, page: state.page}); for (const [k, v] of Object.entries(state.f)) p.set(k, v);
+  if (state.terms) p.set("terms", state.terms); else if ($("#aion").checked) p.set("ai", "1");
+  $("#plan").classList.add("hidden");
   let r;
   try { r = await api("/api/search?" + p); } catch (e) { $("#rmeta").textContent = e.message; return; }
   $("#rmeta").textContent = t("results")(r.total, r.ms);
+  showPlan(r);
   $("#results").innerHTML = r.results.length ? r.results.map(item).join("") : `<div class="empty">${t("nores")}</div>`;
   $("#results").onclick = e => { const li = e.target.closest("li[data-id]"); if (li) openWork(+li.dataset.id); };
   facets(r.facets || {});
@@ -140,6 +163,16 @@ function facets(fc) {
     const f = {...state.f}; f[l.dataset.k] = f[l.dataset.k] === l.dataset.v ? "" : l.dataset.v; go(state.q, f);
   };
 }
+function showPlan(r) {
+  const el = $("#plan");
+  if (!r.plan && !r.ai_error) { el.classList.add("hidden"); return; }
+  el.classList.remove("hidden");
+  el.innerHTML = (r.ai_error ? `<div class="err">${t("ai_off")}${esc(r.ai_error)}</div>` : "") +
+    (r.plan ? `${r.plan.intent ? `<div><b>${t("plan_is")}</b>${esc(r.plan.intent)}</div>` : ""}
+     <form class="row" id="planf"><input id="planterms" title="${t("plan_terms")}" value="${esc(r.plan.terms.join(" | "))}">
+     <button class="ghost">${t("research")}</button></form>` : "");
+  const f = $("#planf"); if (f) f.onsubmit = e => { e.preventDefault(); go(state.q, state.f, 1, $("#planterms").value); };
+}
 async function liveSearch(q) {
   try {
     const r = await api("/api/live?q=" + encodeURIComponent(q));
@@ -177,7 +210,11 @@ async function openWork(id) {
       ${w.doi ? `<dt>DOI</dt><dd>${esc(w.doi)}</dd>` : ""}</dl>
     <h4>${t("copies")}</h4><div class="recs">${recs}</div>
     <h4>${t("abstract")}</h4><p>${esc(w.abstract) || `<span class="muted">${t("noabs")}</span>`}</p>
-    ${w.toc.length ? `<h4>${t("contents")}</h4><div class="toc">${w.toc.map(x => esc(x.loc)).join("<br>")}</div>` : ""}`;
+    ${w.toc.length ? `<h4>${t("contents")}</h4><div class="toc">${w.toc.map(x => esc(x.loc)).join("<br>")}</div>` : ""}
+    ${w.has_fulltext ? `<div class="row" style="margin-top:14px"><button class="primary" id="askbook">${t("ask_book")}</button>
+      <button id="addcmp">${t("add_cmp")}</button></div>` : ""}`;
+  const ab = d.querySelector("#askbook"); if (ab) ab.onclick = () => { setPicked([{id: w.id, title: w.title}]); location.hash = "/ask?mode=book"; $("#drawer").classList.add("hidden"); };
+  const ac = d.querySelector("#addcmp"); if (ac) ac.onclick = () => { const p = getPicked(); if (!p.some(x => x.id === w.id)) p.push({id: w.id, title: w.title}); setPicked(p); toast("✓ " + w.title); };
   d.querySelectorAll("[data-get]").forEach(b => b.onclick = async () => {
     b.disabled = true; b.textContent = t("fetching");
     try { await api("/api/fetch/" + b.dataset.get, {method: "POST"}); toast(t("fetched")); openWork(id); }
@@ -190,6 +227,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") $("#drawer")
 
 /* ---------- my files ---------- */
 async function loadMine() {
+  loadDrafts();
   const all = await api("/api/mine").catch(() => []);
   $("#mine-list").innerHTML = all.map(item).join("") || `<div class="empty">—</div>`;
   $("#mine-list").onclick = e => { const li = e.target.closest("li[data-id]"); if (li) openWork(+li.dataset.id); };
@@ -217,6 +255,77 @@ $("#scanf").onsubmit = async e => {
     loadMine(); } catch (er) { $("#import-log").innerHTML = `<div class="bad">${esc(er.message)}</div>`; }
 };
 
+/* ---------- AI catalogue drafts ---------- */
+const DF = ["title","authors","year","isbn","abstract","keywords","clc","lcc"];
+async function loadDrafts() {
+  const ds = await api("/api/ai/catalog").catch(() => []);
+  $("#drafts-wrap").classList.toggle("hidden", !ds.length);
+  $("#drafts").innerHTML = ds.map(d => `<form class="draft" data-w="${d.work_id}"><div class="muted small">${esc(d.current_title)}</div>
+    ${d.problems.length ? `<div class="probs">${d.problems.map(esc).join("<br>")}</div>` : ""}
+    <div class="grid">${DF.map(k => { const v = Array.isArray(d.draft[k]) ? d.draft[k].join("; ") : (d.draft[k] || "");
+      return `<label>${t("f_" + k)}</label>` + (k === "abstract" ? `<textarea name="${k}" rows="3">${esc(v)}</textarea>` : `<input name="${k}" value="${esc(v || "")}">`); }).join("")}</div>
+    <div class="row" style="margin-top:8px"><button class="primary">${t("confirm")}</button><button type="button" data-rej="1">${t("reject")}</button></div></form>`).join("");
+  $("#drafts").querySelectorAll("form").forEach(f => {
+    f.onsubmit = async e => { e.preventDefault(); const o = {};
+      for (const k of DF) { const v = f.elements[k].value.trim(); o[k] = ["authors","keywords"].includes(k) ? v.split(/[;；]/).map(x => x.trim()).filter(Boolean) : k === "year" ? (+v || 0) : v; }
+      try { await api(`/api/ai/catalog/${f.dataset.w}/confirm`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(o)}); loadMine(); }
+      catch (er) { toast(er.message); } };
+    f.querySelector("[data-rej]").onclick = async () => { await api(`/api/ai/catalog/${f.dataset.w}/reject`, {method: "POST"}); loadDrafts(); };
+  });
+}
+
+/* ---------- AI librarian ---------- */
+const getPicked = () => { try { return JSON.parse(localStorage.getItem("wq-picked") || "[]"); } catch { return []; } };
+const setPicked = p => { localStorage.setItem("wq-picked", JSON.stringify(p)); renderPicked(); };
+function renderPicked() {
+  const p = getPicked();
+  $("#picked").innerHTML = p.length ? p.map(x => `<span class="chip on" data-x="${x.id}" title="×">${esc(x.title.slice(0, 30))} ×</span>`).join("") : `<span class="muted small">${t("picked_none")}</span>`;
+  $("#picked").onclick = e => { const c = e.target.closest("[data-x]"); if (c) setPicked(getPicked().filter(x => x.id !== +c.dataset.x)); };
+}
+async function loadAsk(p) {
+  if (p.get("mode")) $("#askmode").value = p.get("mode");
+  renderPicked();
+  const h = await api("/api/ai/history").catch(() => []);
+  $("#history").innerHTML = h.map(x => `<li><a data-qa="${x.id}">${esc(x.question.slice(0, 40))}</a></li>`).join("") || "<li class=muted>—</li>";
+  $("#history").onclick = async e => { const a = e.target.closest("[data-qa]"); if (a) renderAnswer(await api("/api/ai/history/" + a.dataset.qa)); };
+}
+$("#askf").onsubmit = async e => {
+  e.preventDefault(); const q = $("#askq").value.trim(); if (!q) return;
+  const mode = $("#askmode").value; const ids = getPicked().map(x => x.id);
+  $("#answer").innerHTML = `<div class="ans muted">${t("thinking")}</div>`;
+  try {
+    const r = await api("/api/ai/ask", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: q, mode, work_ids: mode === "ask" ? [] : ids})});
+    renderAnswer(r); loadAsk(new URLSearchParams());
+  } catch (er) { $("#answer").innerHTML = `<div class="notfound">${esc(er.message)}</div>`; }
+};
+const sent = s => `${esc(s.text)}${s.cites.map(c => `<sup><a data-n="${c}">${c}</a></sup>`).join("")}`;
+function evLink(e) {
+  if (e.kind !== "fulltext" || !e.record_id) return "";
+  const m = /^p\.(\d+)$/.exec(e.loc || ""); const at = m ? `&page=${m[1]}` : e.seq != null ? `&seq=${e.seq}` : "";
+  return ` · <a href="/reader?work=${e.work_id}&rec=${e.record_id}${at}" target="_blank">${t("open_src")}</a>`;
+}
+function renderAnswer(r) {
+  let body = "";
+  if (r.mode === "compare") {
+    const titles = Object.fromEntries((r.evidence || []).map(e => [e.work_id, e.title]));
+    body = (r.books || []).map(b => `<h4>${esc(titles[b.work_id] || t("book_label") + " " + b.work_id)}</h4><p>${b.sentences.map(sent).join(" ") || "—"}</p>`).join("") +
+      (r.summary?.length ? `<h4>${t("summary")}</h4><p>${r.summary.map(sent).join(" ")}</p>` : "");
+  } else body = `<p>${(r.sentences || []).map(sent).join(" ")}</p>`;
+  const found = r.mode === "compare" ? r.found : r.found && r.sentences?.length;
+  const ev = (r.evidence || []).map(e => `<div class="ev" id="ev${e.n}"><b>[${e.n}]</b> 《${esc(e.title)}》 ${esc(e.loc || "")}${evLink(e)}
+      <div class="t">${esc(e.text.slice(0, 400))}${e.text.length > 400 ? "…" : ""}</div></div>`).join("");
+  const removed = r.removed?.length ? `<details class="removed"><summary>${t("removed")(r.removed.length)}</summary>${r.removed.map(x => `<div>· ${esc(x.text)} <i>(${esc(x.reason)})</i></div>`).join("")}</details>` : "";
+  $("#answer").innerHTML = found
+    ? `<div class="ans"><div class="muted small">${esc(r.question)}</div>${body}${removed}<div class="evlist"><h4>${t("evidence")}</h4>${ev}</div></div>`
+    : `<div class="notfound"><b>${t("notfound")}</b>${r.suggest ? `<p>${esc(r.suggest)}</p>` : ""}
+       ${r.entries?.length ? `<p>${t("try_else")} ${r.entries.map(x => `<a href="${esc(x.url)}" target="_blank">${esc(x.name)} ↗</a>`).join(" · ")}</p>` : ""}${removed}
+       ${ev ? `<div class="evlist"><h4>${t("evidence")}</h4>${ev}</div>` : ""}</div>`;
+  $("#answer").onclick = e => { const a = e.target.closest("[data-n]"); if (!a) return;
+    document.querySelectorAll(".ev.hit").forEach(x => x.classList.remove("hit")); const ev = $("#ev" + a.dataset.n);
+    if (ev) { ev.classList.add("hit"); ev.scrollIntoView({behavior: "smooth", block: "center"}); } };
+}
+
 /* ---------- admin ---------- */
 const fmtTime = s => s ? new Date(s * 1000).toLocaleString(L === "zh" ? "zh-CN" : "en-US") : t("never");
 async function loadAdmin() {
@@ -238,6 +347,18 @@ async function loadAdmin() {
     pollAdmin();
   };
   if (a.sources.some(s => s.job?.running)) pollAdmin();
+  const ai = await api("/api/ai/status").catch(() => null);
+  if (ai) {
+    const opt = sel => ai.models.map(m => `<option ${m === sel ? "selected" : ""}>${m}</option>`).join("");
+    $("#ai-admin").innerHTML = `<div class="aiform"><span>${ai.key ? "✓ " + t("key_ok") : "✗ " + t("key_no")}</span>
+      <span>${t("month")}: <b>$${ai.month_cost.toFixed(2)}</b> / $${ai.cap}</span></div>
+      <form class="aiform" id="aiset" style="margin-top:10px"><label>${t("cap")} <input name="monthly_cap_usd" type="number" min="0" step="1" value="${ai.cap}" style="width:80px"></label>
+      <label>${t("m_daily")} <select name="model_daily">${opt(ai.model_daily)}</select></label>
+      <label>${t("m_deep")} <select name="model_deep">${opt(ai.model_deep)}</select></label><button>${t("save")}</button></form>
+      ${Object.keys(ai.by_feature).length ? `<div class="muted small" style="margin-top:8px">${Object.entries(ai.by_feature).map(([k, v]) => `${k} $${v.toFixed(3)}`).join(" · ")}</div>` : ""}`;
+    $("#aiset").onsubmit = async e => { e.preventDefault(); const f = e.target; const body = {monthly_cap_usd: f.monthly_cap_usd.value, model_daily: f.model_daily.value, model_deep: f.model_deep.value};
+      try { await api("/api/ai/settings", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)}); toast("✓"); loadAdmin(); } catch (er) { toast(er.message); } };
+  }
 }
 function pollAdmin() { clearTimeout(pollAdmin.h); pollAdmin.h = setTimeout(() => { if (location.hash.startsWith("#/admin")) loadAdmin(); }, 2500); }
 

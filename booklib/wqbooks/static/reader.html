@@ -29,6 +29,13 @@
   .note .meta a{cursor:pointer}
   #selbar{position:fixed;z-index:9;display:none;gap:6px;background:var(--ink);padding:5px;border-radius:9px}
   #selbar button{background:transparent;border:0;color:#fff;padding:4px 10px}
+  .side .row{display:flex;gap:6px} .side .row input{flex:1;min-width:0;padding:7px 10px} .side .row button{padding:7px 12px}
+  .aibox td:first-child{white-space:nowrap}
+  .aibox{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:8px 0;font-size:13.5px;line-height:1.7}
+  .aibox .lab{color:var(--accent);font-size:11.5px;font-weight:600}
+  .aibox sup{font-size:10px;color:var(--brand);font-weight:700}
+  .aibox table{border-collapse:collapse;width:100%} .aibox td{border-top:1px solid var(--line);padding:2px 4px;vertical-align:top}
+  .trp{color:#2c5d63;background:#16585e0a;border-left:3px solid var(--brand);padding:6px 10px;margin:-6px 0 16px;font:15px/1.8 var(--sans)}
   .epnav{position:absolute;top:50%;transform:translateY(-50%);font-size:28px;border:0;background:#fff9;z-index:3}
   #eprev{left:8px} #enext{right:8px}
 </style>
@@ -52,12 +59,19 @@
     <div id="text" class="hidden"></div>
   </div>
   <aside class="side" id="side">
+    <h4>AI</h4>
+    <div class="row" style="flex-wrap:wrap;gap:6px">
+      <button id="b-guide" data-t="guide">本节导读</button>
+      <button id="b-tr" data-t="tr">对照译文</button>
+    </div>
+    <form id="askbook" class="row" style="margin-top:8px"><input id="askq" data-tp="askph" placeholder="问这本书…"><button data-t="ask">问</button></form>
+    <div id="aiout"></div>
     <h4 data-t="toc">目录</h4><div id="toc" class="small"></div>
     <h4 data-t="notes">高亮、批注、书签</h4><div id="notes"></div>
-    <p class="muted small" data-t="later">AI 导读、问这本书、划词解释、对照译文、朗读：B、C 段加入。</p>
+    <p class="muted small" data-t="later">朗读：C 段加入。</p>
   </aside>
 </div>
-<div id="selbar"><button id="hl" data-t="highlight">高亮</button><button id="nt" data-t="annotate">批注</button></div>
+<div id="selbar"><button id="hl" data-t="highlight">高亮</button><button id="nt" data-t="annotate">批注</button><button id="ex" data-t="explain">解释</button></div>
 <div id="toast" class="toast hidden"></div>
 <script src="/static/vendor/jszip.min.js"></script>
 <script src="/static/vendor/epub.min.js"></script>
@@ -66,10 +80,15 @@ import * as pdfjsLib from "/static/vendor/pdf.min.mjs";
 pdfjsLib.GlobalWorkerOptions.workerSrc = "/static/vendor/pdf.worker.min.mjs";
 const L = localStorage.getItem("wq-lang") || "zh";
 const TT = {zh:{back:"返回",bookmark:"书签",toc:"目录",notes:"高亮、批注、书签",highlight:"高亮",annotate:"批注",
-  later:"AI 导读、问这本书、划词解释、对照译文、朗读：B、C 段加入。",note_prompt:"批注：",saved:"已保存",del:"删除",nofile:"这本书还没有取到本机。"},
+  later:"AI 导读、问这本书、划词解释、对照译文、朗读：B、C 段加入。",note_prompt:"批注：",saved:"已保存",del:"删除",nofile:"这本书还没有取到本机。",guide:"本节导读",tr:"对照译文",ask:"问",askph:"问这本书…",explain:"解释",
+  working:"AI 处理中…",summary:"要点",gloss:"术语",prereq:"先修",none:"这本书里没有找到能回答的段落。",trpdf:"本页译文",
+  later:"朗读：C 段加入。"},
   en:{back:"Back",bookmark:"Bookmark",toc:"Contents",notes:"Highlights, notes, bookmarks",highlight:"Highlight",annotate:"Note",
-  later:"AI guide, ask this book, explain, side-by-side translation and read-aloud come in segments B and C.",note_prompt:"Note:",saved:"Saved",del:"Delete",nofile:"This book is not on this computer yet."}}[L];
+  later:"AI guide, ask this book, explain, side-by-side translation and read-aloud come in segments B and C.",note_prompt:"Note:",saved:"Saved",del:"Delete",nofile:"This book is not on this computer yet.",guide:"Section guide",tr:"Side-by-side translation",ask:"Ask",askph:"Ask this book…",explain:"Explain",
+  working:"AI working…",summary:"Key points",gloss:"Terms",prereq:"Know first",none:"No passage in this book answers that.",trpdf:"This page, translated",
+  later:"Read-aloud comes in segment C."}}[L];
 document.querySelectorAll("[data-t]").forEach(e => e.textContent = TT[e.dataset.t] ?? e.textContent);
+document.querySelectorAll("[data-tp]").forEach(e => e.placeholder = TT[e.dataset.tp] ?? e.placeholder);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const api = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.status); return r.json(); };
@@ -83,7 +102,8 @@ const savePos = pos => { clearTimeout(saveTimer); saveTimer = setTimeout(() => a
 const w = await api(`/api/work/${workId}`);
 document.title = w.title + " · 问渠图书馆"; $("#ttl").textContent = w.title;
 const rec = w.records.find(r => r.id === recId) || w.records.find(r => r.local);
-const pos = w.position ? JSON.parse(w.position) : null;
+let pos = w.position ? JSON.parse(w.position) : null;
+if (P.get("page")) pos = {page: +P.get("page")}; else if (P.get("seq")) pos = {seq: +P.get("seq")};
 if (!rec || !rec.local) { $("#text").classList.remove("hidden"); $("#text").textContent = TT.nofile; }
 else if (rec.ext === ".pdf") await openPdf(`/files/${rec.id}`);
 else if (rec.ext === ".epub") openEpub(`/files/${rec.id}`);
@@ -210,6 +230,64 @@ async function loadNotes() {
     const d = e.target.closest("[data-del]"); if (d) { await api(`/api/notes/${workId}/${d.dataset.del}`, {method: "DELETE"}); loadNotes(); }
   };
 }
+
+/* ---------- AI reading aids ---------- */
+const post = (u, b) => api(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(b)});
+const out = html => { $("#aiout").innerHTML = html; };
+const busy = () => out(`<div class="aibox muted">${TT.working}</div>`);
+const fail = e => out(`<div class="aibox" style="color:var(--err)">${esc(e.message)}</div>`);
+const kind = rec?.ext === ".pdf" ? "pdf" : rec?.ext === ".epub" ? "epub" : "text";
+function where() {
+  const c = current() || {};
+  if (kind === "pdf") return {page: c.page || 1};
+  if (kind === "text") { const p = $("#text").querySelector(`p[data-seq="${c.seq ?? 0}"]`); let h = p; while (h && h.tagName !== "H3") h = h.previousElementSibling; return {loc: h ? h.textContent : null, seq: c.seq}; }
+  return {loc: w.toc?.[0]?.loc || null};
+}
+$("#b-guide").onclick = async () => {
+  busy();
+  try { const g = await post("/api/ai/guide", {work_id: workId, ...where()});
+    out(`<div class="aibox"><div class="lab">${esc(g.label)}</div><p>${esc(g.summary)}</p>
+      ${g.points.length ? `<b>${TT.summary}</b><ul>${g.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      ${g.glossary.length ? `<b>${TT.gloss}</b><table>${g.glossary.map(x => `<tr><td>${esc(x.en)}</td><td>${esc(x.zh)}</td><td class="muted">${esc(x.note)}</td></tr>`).join("")}</table>` : ""}
+      ${g.prereq.length ? `<b>${TT.prereq}</b>: ${g.prereq.map(esc).join("；")}` : ""}</div>`); } catch (e) { fail(e); }
+};
+let trOn = false;
+async function trVisible() {
+  if (!trOn) return;
+  const st = $("#stage"), top = st.scrollTop, bot = top + st.clientHeight * 1.5;
+  for (const p of $("#text").querySelectorAll("p[data-seq]")) {
+    if (p.offsetTop < top - 200 || p.offsetTop > bot || p.dataset.tr) continue;
+    p.dataset.tr = "1";
+    const d = document.createElement("div"); d.className = "trp"; d.textContent = "…"; p.after(d);
+    try { const r = await post("/api/ai/translate", {work_id: workId, seq: +p.dataset.seq}); d.textContent = r.text; d.title = r.label; }
+    catch (e) { d.textContent = e.message; }
+  }
+}
+$("#b-tr").onclick = async () => {
+  if (kind === "text") { trOn = !trOn; if (!trOn) { document.querySelectorAll(".trp").forEach(x => x.remove()); document.querySelectorAll("p[data-tr]").forEach(p => delete p.dataset.tr); } else trVisible(); return; }
+  if (kind !== "pdf") { out(`<div class="aibox muted">EPUB: ${esc(TT.explain)} ↔ ${esc(TT.tr)} — select text, then “${TT.explain}”.</div>`); return; }
+  busy();
+  try { const page = where().page; const seqs = await api(`/api/ai/page-seqs/${workId}/${page}`); const parts = [];
+    for (const sq of seqs) parts.push(await post("/api/ai/translate", {work_id: workId, seq: sq}));
+    out(`<div class="aibox"><div class="lab">${esc(parts[0]?.label || "")}</div><b>${TT.trpdf} (p.${page})</b>${parts.map(x => `<p>${esc(x.text)}</p>`).join("")}</div>`);
+  } catch (e) { fail(e); }
+};
+$("#stage").addEventListener("scroll", () => { clearTimeout(trVisible.h); trVisible.h = setTimeout(trVisible, 300); });
+const sentHtml = s => `${esc(s.text)}${s.cites.map(c => `<sup>[${c}]</sup>`).join("")}`;
+const evHtml = ev => ev.map(e => `<div class="muted small"><b>[${e.n}]</b> ${esc(e.loc || "")}: ${esc(e.text.slice(0, 160))}…</div>`).join("");
+$("#askbook").onsubmit = async e => {
+  e.preventDefault(); const q = $("#askq").value.trim(); if (!q) return; busy();
+  try { const r = await post("/api/ai/ask", {question: q, mode: "book", work_ids: [workId]});
+    out(r.found ? `<div class="aibox"><p>${r.sentences.map(sentHtml).join(" ")}</p>${evHtml(r.evidence)}</div>` : `<div class="aibox muted">${TT.none}</div>`);
+  } catch (er) { fail(er); }
+};
+$("#ex").onclick = async () => {
+  const sel = pending?.quote; $("#selbar").style.display = "none"; if (!sel) return; busy();
+  const wh = where();
+  try { const r = await post("/api/ai/explain", {work_id: workId, text: sel, seq: wh.seq ?? null, page: wh.page ?? null});
+    out(`<div class="aibox"><div class="lab">“${esc(sel.slice(0, 80))}”</div><p>${r.sentences.map(sentHtml).join(" ") || TT.none}</p>${evHtml(r.evidence)}</div>`);
+  } catch (er) { fail(er); }
+};
 </script>
 </body>
 </html>

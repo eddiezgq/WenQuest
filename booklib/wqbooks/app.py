@@ -15,6 +15,10 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__, config, db, embed, getfile, live, mine, search, sources
+from .ai import catalog as ai_catalog
+from .ai import librarian, reading
+from .ai import llm as L
+from .ai.understand import understand
 from .harvest import run as harvest_run
 from .harvest.http import Fetcher
 
@@ -24,13 +28,14 @@ MEDIA = {".pdf": "application/pdf", ".epub": "application/epub+zip", ".md": "tex
          ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 
 
-def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_fetcher=None) -> FastAPI:
+def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_fetcher=None, llm_client=None) -> FastAPI:
     cfg = cfg or config.load()
     con = db.connect(cfg.db_path)
     lock = threading.RLock()
     index = search.VecIndex()
     emb = embedder if embedder is not None else embed.load(cfg.models)
     jobs: dict[str, dict] = {}
+    llm = L.LLM(con, client=llm_client)
     app = FastAPI(title="WenQuest Library", version=__version__)
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
@@ -41,18 +46,39 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
     def home():
         return page("index.html")
 
+    @app.get("/ask")
+    def ask_page():
+        return page("index.html")
+
     @app.get("/reader")
     def reader():
         return page("reader.html")
 
     @app.get("/api/search")
     def api_search(q: str = "", kind: str = "", lang: str = "", source: str = "", tier: str = "",
-                   readable: bool = False, year_from: int | None = None, year_to: int | None = None, page: int = 1):
+                   readable: bool = False, year_from: int | None = None, year_to: int | None = None, page: int = 1,
+                   ai: bool = False, terms: str = ""):
         t0 = time.perf_counter()
+        f = {"kind": kind, "lang": lang, "source": source, "tier": tier, "readable": readable,
+             "year_from": year_from, "year_to": year_to}
+        plan, ai_error = None, None
+        term_list = [t.strip() for t in terms.split("|") if t.strip()]   # terms edited by the reader win
+        if ai and q and not term_list:
+            try:
+                with lock:
+                    plan = understand(con, llm, q)
+                term_list = plan["terms"]
+                for k, v in plan["filters"].items():
+                    if not f.get(k):
+                        f[k] = v
+            except (L.NoKey, L.CapReached) as e:
+                ai_error = str(e)
+            except Exception as e:  # AI trouble must not stop plain search
+                ai_error = f"{type(e).__name__}: {e}"[:200]
         with lock:
-            res = search.search(con, q, {"kind": kind, "lang": lang, "source": source, "tier": tier,
-                                         "readable": readable, "year_from": year_from, "year_to": year_to},
-                                index=index, embedder=emb, page=max(page, 1))
+            res = search.search(con, q, f, index=index, embedder=emb, page=max(page, 1), terms=term_list)
+        res["plan"] = plan or ({"intent": "", "terms": term_list, "filters": {}} if term_list else None)
+        res["ai_error"] = ai_error
         res["ms"] = round((time.perf_counter() - t0) * 1000)
         res["entries"] = live.entries(q) if q else []
         return res
@@ -185,6 +211,12 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
                     res = mine.import_file(con, cfg, tmp.name, original_name=uf.filename)
                     if not res["duplicate"]:
                         embed.build(con, emb, kinds=("mine",), log=lambda *_: None)
+                if not res["duplicate"] and llm.available:   # AI drafts the catalogue record; the owner confirms
+                    try:
+                        with lock:
+                            res["catalog"] = ai_catalog.draft(con, llm, res["work_id"], file_name=uf.filename or "")
+                    except Exception as e:
+                        res["catalog_error"] = f"{type(e).__name__}: {e}"[:200]
                 out.append(res)
             except Exception as e:
                 out.append({"file": uf.filename, "error": str(e)})
@@ -246,6 +278,103 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
                 c2.close()
         threading.Thread(target=work, daemon=True).start()
         return job
+
+    # ---------------- AI ----------------
+    def ai_call(fn):
+        try:
+            with lock:
+                return fn()
+        except L.NoKey as e:
+            raise HTTPException(400, "没有设置 Claude API 密钥（环境变量 ANTHROPIC_API_KEY） / API key not set") from e
+        except L.CapReached as e:
+            raise HTTPException(429, f"本月 AI 用量已到上限 / {e}") from e
+        except (ValueError, KeyError) as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.get("/api/ai/status")
+    def api_ai_status():
+        with lock:
+            by_feature = {r[0]: round(r[1], 4) for r in con.execute(
+                "SELECT feature, SUM(cost) FROM ai_usage WHERE ts>=? GROUP BY feature",
+                (time.mktime(time.localtime()[:2] + (1, 0, 0, 0, 0, 0, -1)),))}
+            return {"key": llm.available, "month_cost": round(L.month_cost(con), 4),
+                    "cap": float(L.setting(con, "monthly_cap_usd")), "model_daily": L.setting(con, "model_daily"),
+                    "model_deep": L.setting(con, "model_deep"), "models": list(L.PRICES), "by_feature": by_feature,
+                    "calls": con.execute("SELECT COUNT(*) FROM ai_usage").fetchone()[0]}
+
+    @app.put("/api/ai/settings")
+    async def api_ai_settings(req: Request):
+        body = await req.json()
+        return ai_call(lambda: [L.set_setting(con, k, v) for k, v in body.items()] and api_ai_status())
+
+    @app.post("/api/ai/ask")
+    async def api_ai_ask(req: Request):
+        b = await req.json()
+        q = (b.get("question") or "").strip()
+        if not q:
+            raise HTTPException(400, "empty question")
+        ids = [int(x) for x in b.get("work_ids") or []]
+        if b.get("mode") == "compare":
+            return ai_call(lambda: librarian.compare(con, llm, q, ids))
+        return ai_call(lambda: librarian.ask(con, llm, q, ids or None))
+
+    @app.get("/api/ai/history")
+    def api_ai_history():
+        with lock:
+            return librarian.history(con)
+
+    @app.get("/api/ai/history/{qa_id}")
+    def api_ai_history_one(qa_id: int):
+        with lock:
+            r = librarian.get(con, qa_id)
+        if not r:
+            raise HTTPException(404)
+        return r
+
+    @app.post("/api/ai/catalog/{work_id}")
+    def api_ai_catalog(work_id: int):
+        def go():
+            name = con.execute("SELECT source_id FROM records WHERE work_id=?", (work_id,)).fetchone()
+            return ai_catalog.draft(con, llm, work_id, file_name=name[0] if name else "")
+        return ai_call(go)
+
+    @app.get("/api/ai/catalog")
+    def api_ai_catalog_pending():
+        with lock:
+            return ai_catalog.pending(con)
+
+    @app.post("/api/ai/catalog/{work_id}/confirm")
+    async def api_ai_catalog_confirm(work_id: int, req: Request):
+        fields = await req.json()
+        res = ai_call(lambda: ai_catalog.confirm(con, work_id, fields))
+        with lock:
+            embed.build(con, emb, kinds=("mine",), log=lambda *_: None)
+        return res
+
+    @app.post("/api/ai/catalog/{work_id}/reject")
+    def api_ai_catalog_reject(work_id: int):
+        return ai_call(lambda: ai_catalog.reject(con, work_id) or {"ok": True})
+
+    @app.post("/api/ai/guide")
+    async def api_ai_guide(req: Request):
+        b = await req.json()
+        return ai_call(lambda: reading.guide(con, llm, int(b["work_id"]), b.get("loc"), b.get("page")))
+
+    @app.post("/api/ai/translate")
+    async def api_ai_translate(req: Request):
+        b = await req.json()
+        return ai_call(lambda: reading.translate(con, llm, int(b["work_id"]), int(b["seq"])))
+
+    @app.get("/api/ai/page-seqs/{work_id}/{page}")
+    def api_page_seqs(work_id: int, page: int):
+        with lock:
+            return [r[0] for r in con.execute("SELECT seq FROM chunks WHERE work_id=? AND loc=? ORDER BY seq",
+                                              (work_id, f"p.{page}"))]
+
+    @app.post("/api/ai/explain")
+    async def api_ai_explain(req: Request):
+        b = await req.json()
+        return ai_call(lambda: reading.explain(con, llm, int(b["work_id"]), b.get("text", ""), b.get("seq"), b.get("page")))
 
     @app.exception_handler(Exception)
     async def err(_req, exc):  # keep the page alive, show the reason
