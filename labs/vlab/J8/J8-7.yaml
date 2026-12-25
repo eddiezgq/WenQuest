@@ -1,0 +1,96 @@
+# J8-7 指导书（第 207 轮新写）。
+原理:
+- - 建模的基本流程：提出假设 → 选模型形式 → 用数据估计参数 → 用没参与拟合的数据检验 → 预测并说明误差。
+  - 'Modelling workflow: assumptions → model form → estimate parameters from data → test on data not used for fitting → forecast with an error statement.'
+- - 拟合误差小不等于预测准：模型越灵活，越容易把噪声也拟合进去（过拟合），外推时偏差变大。按检验误差选模型。
+  - 'A small fitting error is not an accurate forecast: flexible models also fit the noise (overfitting) and drift when extrapolated. Choose by test error.'
+- - 电池放电：末段电压快速下降，与可用容量耗尽有关；物理型模型 V = a + bt + c·ln(1 − t/Q) 中 Q 表示放空时间的尺度，对 a、b、c 是线性最小二乘，Q 靠扫描选定。
+  - 'Battery discharge: the late steep drop comes from exhausting usable capacity; in V = a + bt + c·ln(1 − t/Q) Q sets the time to empty, a, b, c follow from linear least squares and Q is chosen by scanning.'
+- - 种群增长：指数模型 y = e^{a + bt} 只适合早期；逻辑斯蒂 y = K/(1 + e^{−(a + bt)}) 有环境容量 K，取 ln[y/(K − y)] 后对 a、b 线性。
+  - 'Population growth: the exponential y = e^{a + bt} fits only early on; the logistic y = K/(1 + e^{−(a + bt)}) has a capacity K and is linear in a, b after taking ln[y/(K − y)].'
+步骤:
+- - 选“AGV 电池还能跑多久”，分别用线性、二次、物理型模型拟合（物理型试几个 Q），把拟合误差、检验误差和预测截止时刻填入表 1（任务 1）。
+  - 'Battery: fit linear, quadratic and physical models (several Q), entering training and test errors and predicted cutoff in Table 1 (task 1).'
+- - 选检验误差最小的模型，读出它预测的截止时刻，提交（任务 2）。
+  - Pick the model with smallest test error, read its cutoff and submit (task 2).
+- - 选“细菌培养的生长曲线”，先拟合指数模型，再用逻辑斯蒂模型扫 K，把误差和第 36 h 的预测填入表 2，在误差最小的 K 处拟合（任务 3）；比较两种模型对第 36 h 的预测。
+  - 'Bacteria: fit the exponential model, then scan K for the logistic, record errors and 36 h forecasts in Table 2 and fit at the best K (task 3); compare the two forecasts at 36 h.'
+- - 写一篇建模小论文：问题、假设、模型、参数估计、检验、预测与误差、模型的局限。
+  - 'Write a short modelling paper: problem, assumptions, model, estimation, testing, forecast and error, limitations.'
+数据表:
+- 标题:
+  - 表 1  电池模型比较
+  - Table 1  Battery model comparison
+  表头:
+  - 模型
+  - 拟合误差 / V
+  - 检验误差 / V
+  - 预测截止时刻 / min
+  表头英文:
+  - Model
+  - Train error / V
+  - Test error / V
+  - Cutoff / min
+  行:
+  - - '{{m1}}'
+    - '{{e1}}'
+    - '{{v1}}'
+    - '{{c1}}'
+  - - '{{m2}}'
+    - '{{e2}}'
+    - '{{v2}}'
+    - '{{c2}}'
+  - - '{{m3}}'
+    - '{{e3}}'
+    - '{{v3}}'
+    - '{{c3}}'
+  - - '{{m4}}'
+    - '{{e4}}'
+    - '{{v4}}'
+    - '{{c4}}'
+  - - '{{m5}}'
+    - '{{e5}}'
+    - '{{v5}}'
+    - '{{c5}}'
+  - - '{{m6}}'
+    - '{{e6}}'
+    - '{{v6}}'
+    - '{{c6}}'
+- 标题:
+  - 表 2  生长模型比较
+  - Table 2  Growth model comparison
+  表头:
+  - 模型
+  - 均方根误差
+  - 第 36 h 预测
+  表头英文:
+  - Model
+  - RMS error
+  - Forecast at 36 h
+  行:
+  - - '{{m1}}'
+    - '{{e1}}'
+    - '{{p1}}'
+  - - '{{m2}}'
+    - '{{e2}}'
+    - '{{p2}}'
+  - - '{{m3}}'
+    - '{{e3}}'
+    - '{{p3}}'
+  - - '{{m4}}'
+    - '{{e4}}'
+    - '{{p4}}'
+  - - '{{m5}}'
+    - '{{e5}}'
+    - '{{p5}}'
+  - - '{{m6}}'
+    - '{{e6}}'
+    - '{{p6}}'
+注意:
+- - 两组数据都是按已知规律加固定种子噪声生成的仿真数据（示例值），所以能给出“真实”截止时刻；真实项目里没有这个答案，只能靠检验集估计误差。
+  - Both data sets are simulated from known laws with fixed-seed noise (example values), which is why a "true" cutoff exists; real projects lack that answer and must estimate error from held-out data.
+思考题:
+- - 用检验集选了模型以后，再用同一检验集报告精度为什么偏乐观？应该怎么做？
+  - After using the test set to choose a model, why is reporting accuracy on it optimistic? What should be done?
+- - 调度系统用你的预测安排回充，应该留多少余量？依据是什么？
+  - If dispatch schedules charging from your forecast, how much margin should it keep, and why?

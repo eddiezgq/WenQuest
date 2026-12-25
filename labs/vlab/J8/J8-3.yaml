@@ -1,0 +1,66 @@
+# J8-3 指导书（第 207 轮新写）。
+原理:
+- - 实对称矩阵的特征向量互相正交。点云的协方差矩阵最大特征值对应的特征向量就是数据最分散的方向（主方向），二维时 θ = ½·atan2(2Sxy, Sxx − Syy)。
+  - Eigenvectors of a real symmetric matrix are orthogonal. The eigenvector of the largest eigenvalue of a point cloud's covariance is its most spread direction (principal axis); in 2D θ = ½·atan2(2Sxy,
+    Sxx − Syy).
+- - 多自由度振动 M ẍ + K x = 0 的固有频率由 M⁻¹K 的特征值 ω² 给出，f = ω/(2π)。
+  - For vibration M ẍ + K x = 0 the natural frequencies come from the eigenvalues ω² of M⁻¹K, with f = ω/(2π).
+- - 幂法反复用 A 乘向量并归一化，收敛到绝对值最大的特征值，速度取决于 |λ2/λ1|；反幂法对 A⁻¹ 做幂法，求最小特征值。
+  - The power method repeatedly multiplies by A and normalises, converging to the largest eigenvalue at a rate set by |λ2/λ1|; inverse iteration applies it to A⁻¹ for the smallest.
+步骤:
+- - 选“点云主方向”，点“取出数据”，记下 Sxx、Syy、Sxy（表 1），算 θ 并提交（任务 1）。
+  - 'Point cloud: show the data, record Sxx, Syy, Sxy (Table 1), compute θ and submit (task 1).'
+- - 选“三层楼的振动”，幂法一步一步迭代，把每步瑞利商填入表 2，直到收敛（任务 2）。
+  - 'Building: step the power method, record each Rayleigh quotient in Table 2 until it converges (task 2).'
+- - 改用反幂法求最小特征值，算 f1 并提交（任务 3）。
+  - Use inverse iteration for the smallest eigenvalue, compute f1 and submit (task 3).
+数据表:
+- 标题:
+  - 表 1  点云协方差
+  - Table 1  Point-cloud covariance
+  表头:
+  - Sxx / mm²
+  - Syy / mm²
+  - Sxy / mm²
+  表头英文:
+  - Sxx / mm²
+  - Syy / mm²
+  - Sxy / mm²
+  行:
+  - - '{{Sxx}}'
+    - '{{Syy}}'
+    - '{{Sxy}}'
+- 标题:
+  - 表 2  幂法迭代（瑞利商）
+  - Table 2  Power iteration (Rayleigh quotient)
+  表头:
+  - 步
+  - λ
+  表头英文:
+  - Step
+  - λ
+  行:
+  - - '1'
+    - '{{l1}}'
+  - - '2'
+    - '{{l2}}'
+  - - '3'
+    - '{{l3}}'
+  - - '4'
+    - '{{l4}}'
+  - - '5'
+    - '{{l5}}'
+  - - '6'
+    - '{{l6}}'
+  - - '7'
+    - '{{l7}}'
+  - - '8'
+    - '{{l8}}'
+注意:
+- - 点云按固定种子生成；楼层刚度与质量是示例值。
+  - The point cloud uses a fixed seed; storey stiffness and mass are example values.
+思考题:
+- - 点云如果是圆形分布，主方向还有意义吗？对应的两个特征值是什么关系？
+  - If the cloud were circular, would a principal axis still mean anything? How would the two eigenvalues compare?
+- - 为什么幂法在这个楼房问题上收敛得慢？怎样用位移加速？
+  - Why does the power method converge slowly here? How can a shift speed it up?

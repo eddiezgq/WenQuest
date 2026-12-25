@@ -1,0 +1,192 @@
+# J8-5 指导书（第 207 轮新写；第二部分取自线性代数 21.7）。
+原理:
+- - 约束优化：在满足所有约束的可行域内找目标最小（大）的点。最优解常落在约束边界上，起作用的约束称为“紧约束”。
+  - Constrained optimisation finds the best objective within the feasible region; the optimum usually lies on a boundary, and the constraints that hold with equality are active.
+- - 悬臂方管：I = [b⁴ − (b − 2t)⁴]/12，δ = FL³/(3EI)，σ = FL(b/2)/I，m = ρL[b² − (b − 2t)²]。
+  - 'Cantilever square tube: I = [b⁴ − (b − 2t)⁴]/12, δ = FL³/(3EI), σ = FL(b/2)/I, m = ρL[b² − (b − 2t)²].'
+- - 线性规划：目标和约束都是线性的，可行域是凸多边形，最优解在顶点上（图解法：平移等利润线）。
+  - 'Linear programming: linear objective and constraints give a convex polygon whose optimum is at a vertex (graphical method: slide the iso-profit line).'
+- - 无约束极值：令导数为零。圆柱罐 S = 2πr² + 2V/r，dS/dr = 0 得 r = (V/2π)^{1/3}，h = 2r。
+  - 'Unconstrained optimum: set the derivative to zero. For a can S = 2πr² + 2V/r, dS/dr = 0 gives r = (V/2π)^{1/3}, h = 2r.'
+- - 目标函数 F(θ) = ‖Aθ − b‖² 的微分为 dF = 2(Aθ − b)ᵀA dθ，所以梯度 ∇F = 2Aᵀ(Aθ − b)，黑塞矩阵为 2AᵀA。令梯度为零即正规方程。
+  - The differential of F(θ) = ‖Aθ − b‖² is dF = 2(Aθ − b)ᵀA dθ, so ∇F = 2Aᵀ(Aθ − b) and the Hessian is 2AᵀA. Setting the gradient to zero gives the normal equations.
+- 式: ∇F = 2Aᵀ(Aθ − b)          (21.7.5)；  eₖ₊₁ = (I − 2ηAᵀA)eₖ          (21.7.6)；  0 < η < 1/λ_max(AᵀA)          (21.7.7)
+- - 梯度下降的误差每步乘以 I − 2ηAᵀA，谱半径小于 1 才收敛。最优固定步长 η = 1/(λ_min + λ_max) 时收敛因子为 (κ − 1)/(κ + 1)，κ 为 AᵀA 的条件数。把自变量去均值、除以标准差，可使 κ 接近 1。
+  - Each gradient-descent step multiplies the error by I − 2ηAᵀA, which converges only if its spectral radius is below 1. The optimal fixed step η = 1/(λ_min + λ_max) gives the factor (κ − 1)/(κ + 1), κ
+    the condition number of AᵀA. Centering and scaling the variable can bring κ close to 1.
+步骤:
+- - 选“机械臂连杆轻量化”，调 b、t，观察三项约束，在可行域里找最轻的方案并“记录”，填表 1（任务 1）。
+  - 'Link: adjust b and t, watch the three constraints, record the lightest feasible design (Table 1, task 1).'
+- - 选“关节模组生产计划”，求可行域各顶点的利润，调到最优产量“记录”，填表 2（任务 2）。
+  - 'Production plan: compute the profit at each vertex, set the optimum and record (Table 2, task 2).'
+- - 选“易拉罐用料最省”，求最优半径提交（任务 3）。
+  - 'Can: compute the optimal radius and submit (task 3).'
+- - 标定场景，f = 0：移动检验点，记录解析梯度、有限差分和相对差（任务 1）。
+  - 'Calibration scene, f = 0: move the probe and record the analytic gradient, the finite difference and their relative difference (task 1).'
+- - f = 0，迭代 30 步：步长取 0.5、0.9、0.99、1.01、1.05（以 1/λ_max 为单位），记录收敛因子与 F(θ) − F*（表 1，任务 2）。
+  - 'f = 0, 30 iterations: step 0.5, 0.9, 0.99, 1.01, 1.05 (units of 1/λ_max); record the factor and F(θ) − F* (Table 1, task 2).'
+- - 按“最优步长”，f 取 0、0.5、0.9、1，记录条件数、收敛因子、迭代 60 步（f = 1 时 1 步）后的 F(θ) − F*（表 2，任务 3、4）。
+  - Press “Optimal step”; for f = 0, 0.5, 0.9, 1 record κ, the factor and F(θ) − F* after 60 iterations (1 when f = 1) (Table 2, tasks 3, 4).
+- - 出租车场景：完成任务 5，写出拟合的单价和起步价。
+  - 'Taxi scene: complete task 5 and state the fitted price per km and flag fall.'
+数据表:
+- 标题:
+  - 表 1  连杆方案
+  - Table 1  Link designs
+  表头:
+  - b / mm
+  - t / mm
+  - 质量 / g
+  - 可行
+  表头英文:
+  - b / mm
+  - t / mm
+  - Mass / g
+  - Feasible
+  行:
+  - - '{{b1}}'
+    - '{{t1}}'
+    - '{{m1}}'
+    - '{{ok1}}'
+  - - '{{b2}}'
+    - '{{t2}}'
+    - '{{m2}}'
+    - '{{ok2}}'
+  - - '{{b3}}'
+    - '{{t3}}'
+    - '{{m3}}'
+    - '{{ok3}}'
+  - - '{{b4}}'
+    - '{{t4}}'
+    - '{{m4}}'
+    - '{{ok4}}'
+  - - '{{b5}}'
+    - '{{t5}}'
+    - '{{m5}}'
+    - '{{ok5}}'
+  - - '{{b6}}'
+    - '{{t6}}'
+    - '{{m6}}'
+    - '{{ok6}}'
+- 标题:
+  - 表 2  生产计划
+  - Table 2  Production plans
+  表头:
+  - A / 台
+  - B / 台
+  - 利润 / 元
+  - 可行
+  表头英文:
+  - A
+  - B
+  - Profit
+  - Feasible
+  行:
+  - - '{{a1}}'
+    - '{{q1}}'
+    - '{{p1}}'
+    - '{{ok1}}'
+  - - '{{a2}}'
+    - '{{q2}}'
+    - '{{p2}}'
+    - '{{ok2}}'
+  - - '{{a3}}'
+    - '{{q3}}'
+    - '{{p3}}'
+    - '{{ok3}}'
+  - - '{{a4}}'
+    - '{{q4}}'
+    - '{{p4}}'
+    - '{{ok4}}'
+  - - '{{a5}}'
+    - '{{q5}}'
+    - '{{p5}}'
+    - '{{ok5}}'
+  - - '{{a6}}'
+    - '{{q6}}'
+    - '{{p6}}'
+    - '{{ok6}}'
+- 标题:
+  - 表 1  步长与收敛（f = 0，迭代 30 步）
+  - Table 1  Step size and convergence (f = 0, 30 iterations)
+  表头:
+  - η·λ_max
+  - 收敛因子 ρ(I − 2ηAᵀA)
+  - F(θ) − F*
+  - 收敛 / 发散
+  表头英文:
+  - η·λ_max
+  - Factor ρ(I − 2ηAᵀA)
+  - F(θ) − F*
+  - Converges / diverges
+  行:
+  - - '0.5'
+    - ''
+    - ''
+    - ''
+  - - '0.9'
+    - ''
+    - ''
+    - ''
+  - - '0.99'
+    - ''
+    - ''
+    - ''
+  - - '1.01'
+    - ''
+    - ''
+    - ''
+  - - '1.05'
+    - ''
+    - ''
+    - ''
+- 标题:
+  - 表 2  去均值的比例与条件数（最优步长）
+  - Table 2  Centering and condition number (optimal step)
+  表头:
+  - f
+  - κ(AᵀA)
+  - 收敛因子
+  - 迭代步数
+  - F(θ) − F*
+  表头英文:
+  - f
+  - κ(AᵀA)
+  - Factor
+  - Iterations
+  - F(θ) − F*
+  行:
+  - - '0'
+    - ''
+    - ''
+    - '60'
+    - ''
+  - - '0.5'
+    - ''
+    - ''
+    - '60'
+    - ''
+  - - '0.9'
+    - ''
+    - ''
+    - '60'
+    - ''
+  - - '1'
+    - ''
+    - ''
+    - '1'
+    - ''
+注意:
+- - 材料常数取铝合金典型值（E = 70 GPa，ρ = 2700 kg/m³）；利润和工时是示例值。
+  - Material constants are typical aluminium values (E = 70 GPa, ρ = 2700 kg/m³); profits and hours are example values.
+- - 连杆最优解由程序在 0.5 mm × 0.05 mm 网格上搜索得到。
+  - The link optimum is found by a grid search at 0.5 mm × 0.05 mm.
+- - 图中两轴同比例，等值线的长短轴之比为 √κ。κ 大时路径在狭长的山谷两壁之间来回折返，前进很慢。
+  - Both axes use the same scale; the level sets have axis ratio √κ. When κ is large the path zigzags across a narrow valley and advances slowly.
+- - 有限差分的步长取 10⁻⁶ 左右；步长太小，舍入误差反而变大。
+  - Use a finite-difference step of about 10⁻⁶; a smaller step makes rounding errors larger.
+思考题:
+- - 连杆的最优解上哪些约束是紧的？应力约束为什么远没有用满？
+  - Which constraints are active at the link optimum? Why is the stress limit far from reached?
+- - A 的利润涨到多少时，最优顶点会换？
+  - At what profit for A does the optimal vertex change?

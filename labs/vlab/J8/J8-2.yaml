@@ -1,0 +1,106 @@
+# J8-2 指导书（第 207 轮新写）。
+原理:
+- - 线性方程组 Ax = b 的解对数据误差的敏感程度由条件数 κ(A) = ‖A‖·‖A⁻¹‖ 决定：相对误差可能被放大到 κ 倍。
+  - 'The sensitivity of Ax = b to data errors is governed by the condition number κ(A) = ‖A‖·‖A⁻¹‖: relative errors can be amplified up to κ times.'
+- - TCP 标定：机器人以不同姿态让工具尖端碰同一点，R_i t + c = p_i，用最小二乘求工具偏置 t 和固定点 c。姿态转角范围小时，各方程几乎平行，条件数很大，测量误差被放大。
+  - 'TCP calibration: the robot touches one point in several orientations, R_i t + c = p_i, and least squares gives the tool offset t and the point c. With a small rotation range the equations are nearly
+    parallel, the condition number is large and measurement errors are amplified.'
+- - 迭代法：雅可比法用上一轮的值更新所有分量；高斯-赛德尔法随算随用新值，约快一倍；SOR 在高斯-赛德尔的增量上乘松弛因子 ω，最佳 ω_opt = 2/(1 + sin(π/(n + 1)))。
+  - 'Iterative methods: Jacobi updates every component from the previous sweep; Gauss–Seidel uses new values at once and is about twice as fast; SOR scales the Gauss–Seidel increment by ω, with optimum
+    ω_opt = 2/(1 + sin(π/(n + 1))).'
+步骤:
+- - 选“TCP 标定的病态方程”，转角范围 s 从 5° 起逐步加大，每次“求解”，把条件数和 TCP 误差填入表 1；找出误差小于 0.2 mm 的最小转角范围（任务 1）。
+  - 'TCP: increase the range s from 5°, solve each time, record the condition number and TCP error in Table 1, and find the smallest range with error < 0.2 mm (task 1).'
+- - 选“杆的热传导”，n = 20，分别用雅可比和高斯-赛德尔求解，记录迭代次数（任务 2）。
+  - 'Heat in a rod, n = 20: solve by Jacobi and by Gauss–Seidel and record the iterations (task 2).'
+- - 改用 SOR，ω 从 1.0 到 1.95 每隔 0.05 试一次，填入表 2；在最少的附近细调，与 ω_opt 比较，调到最佳处求解（任务 3）。
+  - Switch to SOR, try ω from 1.0 to 1.95 in steps of 0.05 (Table 2), refine near the minimum, compare with ω_opt and solve there (task 3).
+数据表:
+- 标题:
+  - 表 1  TCP 标定：转角范围、条件数与误差
+  - 'Table 1  TCP calibration: range, condition number and error'
+  表头:
+  - 转角范围 s / °
+  - 条件数 κ
+  - TCP 误差 / mm
+  表头英文:
+  - Range s / °
+  - Condition κ
+  - TCP error / mm
+  行:
+  - - '{{s1}}'
+    - '{{k1}}'
+    - '{{e1}}'
+  - - '{{s2}}'
+    - '{{k2}}'
+    - '{{e2}}'
+  - - '{{s3}}'
+    - '{{k3}}'
+    - '{{e3}}'
+  - - '{{s4}}'
+    - '{{k4}}'
+    - '{{e4}}'
+  - - '{{s5}}'
+    - '{{k5}}'
+    - '{{e5}}'
+  - - '{{s6}}'
+    - '{{k6}}'
+    - '{{e6}}'
+  - - '{{s7}}'
+    - '{{k7}}'
+    - '{{e7}}'
+  - - '{{s8}}'
+    - '{{k8}}'
+    - '{{e8}}'
+  - - '{{s9}}'
+    - '{{k9}}'
+    - '{{e9}}'
+- 标题:
+  - 表 2  热传导：迭代法与迭代次数
+  - 'Table 2  Heat in a rod: method and iterations'
+  表头:
+  - 方法
+  - ω
+  - 迭代次数
+  表头英文:
+  - Method
+  - ω
+  - Iterations
+  行:
+  - - '{{m1}}'
+    - '{{w1}}'
+    - '{{it1}}'
+  - - '{{m2}}'
+    - '{{w2}}'
+    - '{{it2}}'
+  - - '{{m3}}'
+    - '{{w3}}'
+    - '{{it3}}'
+  - - '{{m4}}'
+    - '{{w4}}'
+    - '{{it4}}'
+  - - '{{m5}}'
+    - '{{w5}}'
+    - '{{it5}}'
+  - - '{{m6}}'
+    - '{{w6}}'
+    - '{{it6}}'
+  - - '{{m7}}'
+    - '{{w7}}'
+    - '{{it7}}'
+  - - '{{m8}}'
+    - '{{w8}}'
+    - '{{it8}}'
+  - - '{{m9}}'
+    - '{{w9}}'
+    - '{{it9}}'
+注意:
+- - 测量噪声按固定种子生成，重新打开页面结果不变。
+  - Measurement noise uses a fixed seed, so results repeat on reopening.
+- - 迭代停止条件是相邻两次的最大改变量小于 10⁻⁶。
+  - Iteration stops when the largest change between sweeps is below 10⁻⁶.
+思考题:
+- - 实际标定时，转角范围受什么限制？除了加大转角，还有什么办法降低条件数？
+  - What limits the rotation range in practice? Besides a larger range, how else can the condition number be reduced?
+- - n 加倍时，三种迭代法的迭代次数各大约变成多少倍？对很大的问题应该选什么方法？
+  - When n doubles, roughly how do the iteration counts of the three methods grow? Which method suits very large problems?

@@ -1,0 +1,198 @@
+# J8-6 指导书（第 207 轮新写；第二部分取自线性代数 10.5）。
+原理:
+- - 重复定位精度（GB/T 12642，对应 ISO 9283）：同一指令位置重复 n 次，求实际位置的重心，l_j 为各点到重心的距离，RP = l̄ + 3S_l，S_l = √[Σ(l_j − l̄)²/(n − 1)]。
+  - 'Positioning repeatability (ISO 9283): repeat one commanded pose n times, find the barycentre, l_j is each point''s distance to it, RP = l̄ + 3S_l with S_l = √[Σ(l_j − l̄)²/(n − 1)].'
+- - 一元线性回归 y = a + bx：b = Sxy/Sxx，a = ȳ − b x̄；残差方差 s² = Σe²/(n − 2)，SE(b) = s/√Sxx；b 的 95% 置信区间 b ± t(0.975, n − 2)·SE(b)，n = 10 时 t = 2.306。
+  - 'Simple regression y = a + bx: b = Sxy/Sxx, a = ȳ − b x̄; residual variance s² = Σe²/(n − 2), SE(b) = s/√Sxx; 95% CI b ± t(0.975, n − 2)·SE(b), with t = 2.306 for n = 10.'
+- - 用 d 次多项式 c₀ + c₁x + … + c_d x^d 拟合 n 个数据点，是一个 n × (d + 1) 的超定方程组 V c = y（V 为范德蒙德矩阵），取最小二乘解（10.4、10.5 节）。
+  - Fitting a degree-d polynomial to n points is an n × (d + 1) overdetermined system V c = y (V a Vandermonde matrix), solved in the least-squares sense (Sections 10.4, 10.5).
+- 式: 训练误差 = √(Σ(p(x_i) − y_i)²/n)（训练点）；  检验误差 = 同样的式子（另外的检验点）；  d + 1 = n 时多项式插值，训练误差为零
+- - 次数越高，可调的系数越多，训练误差只降不升；但多出来的系数开始拟合噪声，在训练点之间乱摆，检验误差反而上升，这就是过拟合。
+  - 'A higher degree has more coefficients, so the training error never increases; but the extra coefficients start fitting the noise and swing between the points, so the test error rises: overfitting.'
+步骤:
+- - 选“重复定位精度”，点“取出测量数据”，把 30 个 l_j 填入表 1，算 l̄、S_l 和 RP，提交（任务 1），与 ±0.02 mm 比较。
+  - 'Repeatability: show the data, enter the 30 l_j in Table 1, compute l̄, S_l and RP, submit (task 1) and compare with ±0.02 mm.'
+- - 选“减速器温升回归”，取出数据填表 2，算 b 提交（任务 2）。
+  - 'Temperature: show the data (Table 2), compute b and submit (task 2).'
+- - 算 SE(b) 和 95% 置信区间，判断 0.020 °C/rpm 是否在区间内，选好后提交（任务 3）。
+  - Compute SE(b) and the 95% CI, decide whether 0.020 °C/rpm lies inside and submit (task 3).
+- - 在 12 个训练点的场景中，从 1 次开始逐次增大，记录训练误差和检验误差（表 1），找出检验误差最小的次数（任务 1）。
+  - With 12 training points, increase the degree from 1 and record both errors (Table 1); find the degree with the smallest test error (task 1).
+- - 增大到训练误差为零（任务 2），观察拟合曲线在训练点之间的形状，记下检验误差。
+  - Increase until the training error is zero (task 2); look at the curve between the points and record the test error.
+- - 切换到 36 个训练点的场景，重复表 1 的测量，取 11 次（任务 3），比较两个场景。
+  - Switch to 36 training points, repeat Table 1, set degree 11 (task 3) and compare the two scenes.
+数据表:
+- 标题:
+  - 表 1  各点到重心的距离 l_j / mm
+  - Table 1  Distances l_j to the barycentre / mm
+  表头:
+  - j
+  - l_j
+  - j
+  - l_j
+  - j
+  - l_j
+  表头英文:
+  - j
+  - l_j
+  - j
+  - l_j
+  - j
+  - l_j
+  行:
+  - - '1'
+    - '{{l1}}'
+    - '11'
+    - '{{l11}}'
+    - '21'
+    - '{{l21}}'
+  - - '2'
+    - '{{l2}}'
+    - '12'
+    - '{{l12}}'
+    - '22'
+    - '{{l22}}'
+  - - '3'
+    - '{{l3}}'
+    - '13'
+    - '{{l13}}'
+    - '23'
+    - '{{l23}}'
+  - - '4'
+    - '{{l4}}'
+    - '14'
+    - '{{l14}}'
+    - '24'
+    - '{{l24}}'
+  - - '5'
+    - '{{l5}}'
+    - '15'
+    - '{{l15}}'
+    - '25'
+    - '{{l25}}'
+  - - '6'
+    - '{{l6}}'
+    - '16'
+    - '{{l16}}'
+    - '26'
+    - '{{l26}}'
+  - - '7'
+    - '{{l7}}'
+    - '17'
+    - '{{l17}}'
+    - '27'
+    - '{{l27}}'
+  - - '8'
+    - '{{l8}}'
+    - '18'
+    - '{{l18}}'
+    - '28'
+    - '{{l28}}'
+  - - '9'
+    - '{{l9}}'
+    - '19'
+    - '{{l19}}'
+    - '29'
+    - '{{l29}}'
+  - - '10'
+    - '{{l10}}'
+    - '20'
+    - '{{l20}}'
+    - '30'
+    - '{{l30}}'
+- 标题:
+  - 表 2  转速与温升
+  - Table 2  Speed and temperature rise
+  表头:
+  - x / rpm
+  - y / °C
+  表头英文:
+  - x / rpm
+  - y / °C
+  行:
+  - - '{{x1}}'
+    - '{{y1}}'
+  - - '{{x2}}'
+    - '{{y2}}'
+  - - '{{x3}}'
+    - '{{y3}}'
+  - - '{{x4}}'
+    - '{{y4}}'
+  - - '{{x5}}'
+    - '{{y5}}'
+  - - '{{x6}}'
+    - '{{y6}}'
+  - - '{{x7}}'
+    - '{{y7}}'
+  - - '{{x8}}'
+    - '{{y8}}'
+  - - '{{x9}}'
+    - '{{y9}}'
+  - - '{{x10}}'
+    - '{{y10}}'
+- 标题:
+  - 表 1  次数与误差（单位 mN）
+  - Table 1  Degree and error (mN)
+  表头:
+  - 次数
+  - 训练误差（12 点）
+  - 检验误差（12 点）
+  - 训练误差（36 点）
+  - 检验误差（36 点）
+  表头英文:
+  - Degree
+  - Training (12)
+  - Test (12)
+  - Training (36)
+  - Test (36)
+  行:
+  - - '1'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '2'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '3'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '5'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '8'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '10'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '11'
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 两组数据都是按固定种子生成的仿真数据（示例值），不是某台真实机器人或减速器的测量结果。
+  - Both data sets are simulated with a fixed seed (example values), not measurements of a real robot or gearbox.
+- - 测量噪声 σ = 30 mN。训练误差明显小于噪声时，说明模型在拟合噪声。
+  - The noise σ is 30 mN. A training error well below the noise means the model is fitting the noise.
+- - 温度先换算成 x = (T − 40)/20 再拟合；直接用 T 的幂次，范德蒙德矩阵非常病态（10.5 节）。
+  - Temperatures are scaled to x = (T − 40)/20 before fitting; powers of T itself make the Vandermonde matrix very ill-conditioned (Section 10.5).
+思考题:
+- - 标准为什么用 l̄ + 3S_l 而不用最大偏差？
+  - Why does the standard use l̄ + 3S_l rather than the largest deviation?
+- - 置信区间不含 0.020，能说厂家的数字是“错的”吗？还要考虑什么？
+  - If the interval excludes 0.020, is the maker's figure "wrong"? What else must be considered?
+- - 实际工作中没有“真实曲线”可看，也往往没有额外的检验数据。怎样选择次数？（提示：把数据分成几份轮流检验，即交叉验证。）
+  - 'In practice there is no true curve and often no separate test data. How would you choose the degree? (Hint: split the data and take turns testing, i.e. cross-validation.)'
