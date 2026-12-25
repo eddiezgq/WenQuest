@@ -78,17 +78,25 @@ def _run(a, cfg):
         con = db.connect(cfg.db_path)
         todo = harvest_run.HARVESTABLE if a.source == "all" else [a.source]
         bad = ran = 0
+        try:
+            emb = embed.load(cfg.models)
+        except Exception as e:   # no model yet: keyword search still works; vectors are built on a later run
+            print(f"vectors skipped: {e}", file=sys.stderr)
+            emb = None
         for src in todo:      # one lock per source: a long arXiv run does not block the quick journal lists
             try:
                 with FileLock(cfg.home / "logs" / f"harvest-{src}.lock"):
                     ran += 1
                     harvest_run.run(con, src, full=a.full, max_pages=a.max_pages)
+                if emb is not None:   # meaning search for books as each source finishes, not after arXiv's hours
+                    embed.build(con, emb)
             except Busy:
                 print(f"{src}: already being harvested by another run; skipped")
             except Exception as e:
                 bad += 1
                 print(f"{src}: failed ({e}); will retry next run", file=sys.stderr)
-        embed.build(con, embed.load(cfg.models))
+        if emb is not None:
+            embed.build(con, emb)
         sys.exit(1 if ran and bad == ran else 0)
     elif a.cmd == "import":
         con = db.connect(cfg.db_path)

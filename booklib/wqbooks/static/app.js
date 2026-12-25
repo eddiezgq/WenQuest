@@ -506,7 +506,7 @@ async function loadAdmin() {
   $("#admin-rows").innerHTML = a.sources.map(s => {
     const st = s.state, job = s.job;
     const status = job?.running ? t("running") : st?.last_error ? `<span class="err">${t("failed")}: ${esc(st.last_error)}</span>` : st?.last_ok ? t("ok") : "—";
-    return `<tr><td><b>${esc(s.name)}</b><div class="muted small">${esc(s.id)}${s.probe ? " · " + esc(s.probe) : ""}</div></td>
+    return `<tr><td><b>${esc(s.name)}</b><div class="muted small"${s.probe ? ` title="${esc(s.probe)}"` : ""}>${esc(s.id)}</div></td>
       <td><span class="tier ${s.tier}">${t("t_" + s.tier)}</span></td><td>${s.records.toLocaleString()}</td>
       <td>${st ? fmtTime(st.last_ok) : "—"}</td><td>${status}${job?.log?.length ? `<div class="muted small">${esc(job.log.at(-1))}</div>` : ""}</td>
       <td>${s.harvestable ? `<button data-h="${s.id}" ${job?.running ? "disabled" : ""}>${t("harvest")}</button>` : ""}</td></tr>`;
