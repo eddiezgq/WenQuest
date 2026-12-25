@@ -1,0 +1,72 @@
+# M2-1 指导书（第 207 轮新写。）
+原理:
+- - 机构运动简图只画与运动有关的东西：构件画成线，转动副画成小圆，移动副画成滑块和导路，机架画阴影。构件的外形、截面与运动无关。
+  - 'A kinematic sketch keeps only what matters for motion: links as lines, revolute pairs as small circles, prismatic pairs as a block on a guide, the frame hatched. Shapes and sections are irrelevant.'
+- - 平面机构中，每个活动构件有 3 个自由度；每个低副（转动副、移动副）去掉 2 个，每个高副（齿轮啮合、凸轮接触）去掉 1 个。
+  - In a planar mechanism each moving link has 3 freedoms; each lower pair (revolute, prismatic) removes 2, each higher pair (gear mesh, cam contact) removes 1.
+- 式: F = 3n − 2P_L − P_H − F′
+- - F′ 是局部自由度：不影响输出运动的自由度，例如滚子绕自身销轴的转动。机构运动确定的条件：F > 0 且 F 等于原动件数。
+  - F′ counts local freedoms that do not affect the output, such as a roller spinning on its pin. The motion is determined when F > 0 and F equals the number of drivers.
+- - 复合铰链：m 个构件在同一处铰接，算 m − 1 个转动副。
+  - 'Compound hinge: m links pinned at one point count as m − 1 revolute pairs.'
+步骤:
+- - 选“机器人平行夹爪”，点“动起来”观察，点“给构件编号”。逐个找出活动构件，再找出每两个构件之间的运动副，判断是转动副还是移动副。
+  - Choose “Robot parallel gripper”, press “Run” and watch; press “Number the links”. Identify every moving link, then every pair between two links, revolute or prismatic.
+- - 在草稿纸上画运动简图，填表，把 n、P_L、P_H、F′ 调好提交。
+  - Draw the kinematic sketch on paper, fill in the table, set n, P_L, P_H, F′ and submit.
+- - 对“牛头刨床”“内燃机”做同样的事。内燃机里注意齿轮、凸轮是高副，滚子是局部自由度。
+  - Do the same for the shaper and the engine; in the engine the gear and the cam are higher pairs and the roller is a local freedom.
+数据表:
+- 标题:
+  - 表  自由度计算
+  - Table  Mobility
+  表头:
+  - 机构
+  - n
+  - P_L
+  - P_H
+  - F′
+  - F
+  - 原动件数
+  表头英文:
+  - Mechanism
+  - n
+  - P_L
+  - P_H
+  - F′
+  - F
+  - Drivers
+  行:
+  - - 平行夹爪
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - '1'
+  - - 牛头刨床
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - '1'
+  - - 内燃机
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - '1'
+注意:
+- - 机架不算活动构件。固连在一起、没有相对运动的零件（如曲轴和小齿轮）算一个构件。
+  - The frame is not a moving link. Parts fixed together with no relative motion (e.g. crankshaft and small gear) form one link.
+- - 实验报告里附上三个机构的运动简图（手画拍照即可）。
+  - Attach the three kinematic sketches (hand-drawn photos are fine) to the report.
+思考题:
+- - F 小于原动件数、大于原动件数时各会怎样？
+  - What happens if F is less than, or greater than, the number of drivers?
+- - 平行夹爪的两根手指为什么总是对称地动？
+  - Why do the gripper's two fingers always move symmetrically?
+- - 把内燃机的滚子换成尖顶从动件，自由度怎么算？有什么坏处？
+  - If the engine's roller is replaced by a knife-edge follower, how does the count change? What is the drawback?

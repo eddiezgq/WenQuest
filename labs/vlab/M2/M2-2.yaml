@@ -1,0 +1,81 @@
+# M2-2 指导书（第 207 轮新写。）
+原理:
+- - 铰链四杆机构有曲柄的条件（格拉霍夫）：最短杆 + 最长杆 ≤ 其余两杆之和，且最短杆是连架杆或机架。最短杆为曲柄时是曲柄摇杆机构，最短杆为机架时是双曲柄机构。
+  - 'A four-bar has a crank (Grashof) when shortest + longest ≤ the sum of the other two and the shortest is a side link or the ground: shortest as crank gives a crank-rocker, shortest as ground a double
+    crank.'
+- - 曲柄摇杆机构中，曲柄与连杆两次共线时摇杆处在两个极限位置，此时 AC = b − a 和 b + a。两位置曲柄所夹锐角为极位夹角 θ：
+  - 'In a crank-rocker the rocker reaches its limits when crank and coupler are collinear, with AC = b − a and b + a. The acute angle between the two crank positions is θ:'
+- 式: cos∠DAC = (AC² + d² − c²)/(2·AC·d)，θ = |∠DAC₁ − ∠DAC₂|，K = (180° + θ)/(180° − θ)
+- - 传动角 γ 是连杆与摇杆所夹的锐角，γ 越大传力越好；最小传动角出现在曲柄与机架共线的两个位置之一。
+  - The transmission angle γ is the acute angle between coupler and rocker; larger is better. Its minimum occurs at one of the two positions where crank and ground are collinear.
+步骤:
+- - 选“机器人：送料摆杆”，默认杆长 40、120、80、110 mm。点“转动曲柄”，看摇杆角曲线和极限位置（灰线）。按公式算 θ、K，提交。
+  - 'Choose “Robot: feeder rocker” with the default lengths 40, 120, 80, 110 mm. Press “Turn the crank”, watch the rocker curve and the limit positions (grey). Compute θ and K and submit.'
+- - 调杆长满足送料杆要求（摆角 40° ± 1°、K ≥ 1.20、γmin ≥ 40°），转动曲柄确认。记下每次尝试的杆长和读数。
+  - Adjust the lengths to meet the feeder requirements (swing 40° ± 1°, K ≥ 1.20, γmin ≥ 40°) and turn the crank to confirm. Record each attempt.
+- - 选“惯性筛”，调成双曲柄机构，观察从动曲柄角速度比的变化。
+  - Choose “Shaker screen”, make a double crank and watch the follower's speed ratio.
+数据表:
+- 标题:
+  - 表  四杆机构
+  - Table  Four-bar linkage
+  表头:
+  - a / mm
+  - b / mm
+  - c / mm
+  - d / mm
+  - 类型
+  - ψ / °
+  - θ / °
+  - K
+  - γmin / °
+  表头英文:
+  - a / mm
+  - b / mm
+  - c / mm
+  - d / mm
+  - Type
+  - ψ / °
+  - θ / °
+  - K
+  - γmin / °
+  行:
+  - - '{{a}}'
+    - '{{b}}'
+    - '{{c}}'
+    - '{{d}}'
+    - '{{type}}'
+    - '{{swing}}'
+    - '{{theta}}'
+    - '{{K}}'
+    - '{{gmin}}'
+  - - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 装配取“曲柄在 0° 时 C 在机架上方”的一支，运动中不换装配。
+  - The assembly branch with C above the ground at φ = 0 is used throughout.
+- - 曲柄不能整周转时，曲柄只在能装配的范围内来回摆。
+  - If the crank cannot turn fully, it swings back and forth within the range that can be assembled.
+思考题:
+- - 为什么要求传动角大于 40°？
+  - Why should the transmission angle exceed 40°?
+- - 死点出现在什么位置？缝纫机靠什么通过死点？
+  - Where are the dead points? How does a treadle sewing machine get through them?
+- - K 越大越好吗？
+  - Is a larger K always better?

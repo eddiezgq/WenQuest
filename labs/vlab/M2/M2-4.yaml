@@ -1,0 +1,77 @@
+# M2-4 指导书（第 207 轮新写。）
+原理:
+- - 公法线长度：用公法线千分尺的两个平行量爪跨 k 个齿，量爪与两侧渐开线齿廓相切，两切点连线是两齿廓的公法线，也是基圆的切线：
+  - 'Span measurement: the parallel anvils of a span micrometer straddle k teeth, touching the two involute flanks; the line joining the contact points is their common normal, tangent to the base circle:'
+- 式: W_k = m cos α [(k − 0.5)π + z inv α] + 2xm sin α，inv α = tan α − α
+- - 相邻跨齿数之差等于基圆齿距：pb = W_{k+1} − W_k = πm cos α。由 pb 算出 m cos α，在标准模数和压力角（20°、15°）里找对得上的一组。
+  - 'The difference for adjacent k is the base pitch: pb = W_{k+1} − W_k = πm cos α. From pb get m cos α and find the standard module and pressure angle (20° or 15°) that fit.'
+- - 跨齿数取 k ≈ zα/180° + 0.5（取整），量爪大致切在分度圆附近。
+  - Choose k ≈ zα/180° + 0.5 (rounded) so the anvils touch near the pitch circle.
+步骤:
+- - 选“关节减速器太阳轮”，数齿数，按公式选 k，点“量 W_k 和 W_k+1”；再“量齿顶圆 da”。
+  - Choose “Joint gearbox sun gear”, count the teeth, pick k, press “Measure W_k and W_k+1”, then “Measure da”.
+- - 算 pb 和 m cos α，判断模数和压力角，调好提交。
+  - Compute pb and m cos α, decide the module and pressure angle, set them and submit.
+- - 由 W_k 求 x，用 da = m(z + 2 + 2x) 核对，提交。
+  - Compute x from W_k, check with da = m(z + 2 + 2x), and submit.
+- - 选“老式车床挂轮”重做一遍。
+  - Repeat with the old lathe change gear.
+数据表:
+- 标题:
+  - 表  测量与计算
+  - Table  Measurements and results
+  表头:
+  - 齿轮
+  - z
+  - k
+  - W_k / mm
+  - W_k+1 / mm
+  - da / mm
+  - pb / mm
+  - m / mm
+  - α
+  - x
+  表头英文:
+  - Gear
+  - z
+  - k
+  - W_k / mm
+  - W_k+1 / mm
+  - da / mm
+  - pb / mm
+  - m / mm
+  - α
+  - x
+  行:
+  - - 太阳轮
+    - '{{z}}'
+    - ''
+    - ''
+    - ''
+    - '{{da}}'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - 挂轮
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 公法线读到 0.01 mm，带 ±0.005 mm 以内的误差；齿顶圆读到 0.02 mm。
+  - Spans read to 0.01 mm with errors up to ±0.005 mm; the tip diameter to 0.02 mm.
+- - 标准模数系列（第一系列部分）：0.5、0.8、1、1.25、1.5、2、2.5、3 mm。
+  - 'Standard modules (part of series 1): 0.5, 0.8, 1, 1.25, 1.5, 2, 2.5, 3 mm.'
+思考题:
+- - 为什么用公法线而不直接量齿厚？
+  - Why measure the span rather than the tooth thickness?
+- - 跨齿数取得太多或太少会怎样？
+  - What goes wrong if k is too large or too small?
+- - 只量齿顶圆为什么判断不了变位？
+  - Why can't the tip diameter alone reveal the shift?

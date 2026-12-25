@@ -1,0 +1,98 @@
+# M2-5 指导书（第 207 轮新写。）
+原理:
+- - 从动件运动规律用无量纲 u = φ/Φ 写：等速 s = hu；等加速等减速 s = 2hu²（前半）；余弦加速度 s = h(1 − cos πu)/2；正弦加速度 s = h(u − sin 2πu / 2π)。
+  - 'Write the laws with u = φ/Φ: constant velocity s = hu; constant acceleration s = 2hu² (first half); cosine s = h(1 − cos πu)/2; sine s = h(u − sin 2πu / 2π).'
+- 式: v = hω f′(u)/Φ，a = hω² f″(u)/Φ²
+- - 速度突变处加速度理论上无穷大，称刚性冲击（等速规律）；加速度有限值突变称柔性冲击（等加速等减速、余弦）；正弦规律速度、加速度都连续，无冲击，适合高速。
+  - 'Where velocity jumps the acceleration is theoretically infinite: rigid impact (constant velocity). A finite jump in acceleration is a soft impact (constant acceleration, cosine). The sine law keeps
+    both continuous, so it suits high speed.'
+- - 对心直动从动件的压力角：tan α = (ds/dφ)/(r0 + s)。基圆越小，压力角越大；一般推程 α ≤ 30°。
+  - 'Pressure angle of a central translating follower: tan α = (ds/dφ)/(r0 + s). A smaller base circle gives a larger angle; usually α ≤ 30° on the rise.'
+步骤:
+- - 选“高速送料凸轮”，依次把规律设为 0、1、2、3，点“转动凸轮”，比较 s、v、a 曲线和读数里的冲击类型。
+  - Choose “High-speed feed cam”, set the law to 0, 1, 2 and 3 in turn, press “Turn the cam”, and compare the s, v, a curves and the impact type.
+- - 余弦规律、h = 20 mm、Φ = 120°、n = 300 r/min：按公式算最大加速度并提交。
+  - 'Cosine law, h = 20 mm, Φ = 120°, n = 300 r/min: compute the maximum acceleration and submit.'
+- - 选无冲击的规律，调基圆半径使 αmax ≤ 30°，转动凸轮。
+  - Choose the impact-free law and adjust r0 so αmax ≤ 30°; turn the cam.
+- - 选“发动机配气凸轮”，等加速等减速、h = 10 mm、Φ = 90°，从大到小调 r0，找出 αmax ≤ 30° 的最小整数值，提交。
+  - Choose “Engine valve cam”, constant acceleration, h = 10 mm, Φ = 90°; reduce r0 step by step to the smallest whole value with αmax ≤ 30°, and submit.
+数据表:
+- 标题:
+  - 表  四种规律比较（h = 20 mm，Φ = 120°，n = 300 r/min，r0 = 40 mm）
+  - Table  Four laws (h = 20 mm, Φ = 120°, n = 300 r/min, r0 = 40 mm)
+  表头:
+  - 规律
+  - v_max / (m/s)
+  - a_max / (m/s²)
+  - αmax / °
+  - 冲击
+  表头英文:
+  - Law
+  - v_max / (m/s)
+  - a_max / (m/s²)
+  - αmax / °
+  - Impact
+  行:
+  - - 等速
+    - ''
+    - ∞
+    - ''
+    - ''
+  - - 等加速等减速
+    - ''
+    - ''
+    - ''
+    - ''
+  - - 余弦加速度
+    - ''
+    - ''
+    - ''
+    - ''
+  - - 正弦加速度
+    - ''
+    - ''
+    - ''
+    - ''
+- 标题:
+  - 表  当前设置
+  - Table  Current setting
+  表头:
+  - 规律
+  - h / mm
+  - Φ / °
+  - r0 / mm
+  - n / (r/min)
+  - v_max
+  - a_max
+  - αmax / °
+  表头英文:
+  - Law
+  - h / mm
+  - Φ / °
+  - r0 / mm
+  - n / (r/min)
+  - v_max
+  - a_max
+  - αmax / °
+  行:
+  - - '{{law}}'
+    - '{{h}}'
+    - '{{Phi}}'
+    - '{{r0}}'
+    - '{{n}}'
+    - '{{vmax}}'
+    - '{{amax}}'
+    - '{{alpha}}'
+注意:
+- - 凸轮为对心直动滚子从动件，滚子半径 5 mm；远休止 30°，回程与推程同规律、同转角。
+  - Central translating roller follower, roller radius 5 mm; 30° far dwell; the return uses the same law and angle as the rise.
+- - 图中凸轮廓线为示意（理论廓线径向内缩滚子半径）。
+  - The drawn profile is schematic (the pitch curve shrunk radially by the roller radius).
+思考题:
+- - 等速规律为什么只适合低速？
+  - Why is the constant-velocity law only for low speeds?
+- - 正弦规律的最大加速度比余弦规律大，为什么高速时反而选它？
+  - The sine law has a larger peak acceleration than the cosine law; why prefer it at high speed?
+- - 压力角太大会发生什么？除了加大基圆，还有什么办法？
+  - What happens if the pressure angle is too large? Besides a larger base circle, what else can help?

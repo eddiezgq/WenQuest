@@ -1,0 +1,94 @@
+# M2-7 指导书（第 207 轮新写。）
+原理:
+- - 设计步骤：明确运动要求（行程或摆角、急回 K、传力 γmin）→ 选机构类型 → 定尺寸 → 校核 → 比较方案。
+  - 'Steps: state the requirements (stroke or swing, time ratio K, transmission angle γmin) → choose a type → size it → check → compare alternatives.'
+- - 偏置曲柄滑块：H = √((b+a)² − e²) − √((b−a)² − e²)，θ = asin(e/(b−a)) − asin(e/(b+a))，γmin = 90° − asin((a+e)/b)。偏距加大 θ 增大，但传动角变小。
+  - 'Offset slider-crank: H = √((b+a)² − e²) − √((b−a)² − e²), θ = asin(e/(b−a)) − asin(e/(b+a)), γmin = 90° − asin((a+e)/b). A larger offset raises θ but lowers γmin.'
+- - 摆动导杆机构：导杆摆角 ψ = θ = 2 asin(a/d)，滑块对导杆的传动角始终 90°；导杆端经连杆带滑枕，H = 2c sin(ψ/2)。
+  - 'Slotted lever: lever swing ψ = θ = 2 asin(a/d), and the block drives the lever at 90° throughout; a link from the lever tip drives the ram, H = 2c sin(ψ/2).'
+- - 曲柄摇杆：见 M2-2。
+  - 'Crank-rocker: see M2-2.'
+- 式: K = (180° + θ)/(180° − θ)
+步骤:
+- - 推料机构：先用偏置曲柄滑块试几组尺寸，记录 H、K、γmin，看能不能同时满足；再换摆动导杆，按 θ ≥ 30°（K ≥ 1.4）先定 a/d，再由 H 定 c，最后选连杆 b。每个方案点“校核这个方案”。
+  - 'Pusher: try several offset slider-cranks, record H, K, γmin and see whether all can be met; then switch to the slotted lever: fix a/d from θ ≥ 30° (K ≥ 1.4), then c from H, then choose b. Press “Check
+    this design” for each.'
+- - 雨刷：用曲柄摇杆机构，摆角 90° ± 2°、γmin ≥ 35°；先估算再微调。
+  - 'Wiper: a crank-rocker with a 90° ± 2° swing and γmin ≥ 35°; estimate first, then fine-tune.'
+- - 写设计说明：要求、方案比较、最终尺寸、校核结果、仍存在的问题。
+  - 'Write the design note: requirements, comparison, final dimensions, checks, remaining issues.'
+数据表:
+- 标题:
+  - 表  方案比较
+  - Table  Design comparison
+  表头:
+  - 方案
+  - 类型
+  - a / b / c / d（mm）
+  - H 或 ψ
+  - K
+  - γmin / °
+  - 满足?
+  表头英文:
+  - '#'
+  - Type
+  - a / b / c / d (mm)
+  - H or ψ
+  - K
+  - γmin / °
+  - Pass?
+  行:
+  - - '1'
+    - '{{type1}}'
+    - '{{dim1}}'
+    - '{{H1}}'
+    - '{{K1}}'
+    - '{{g1}}'
+    - '{{ok1}}'
+  - - '2'
+    - '{{type2}}'
+    - '{{dim2}}'
+    - '{{H2}}'
+    - '{{K2}}'
+    - '{{g2}}'
+    - '{{ok2}}'
+  - - '3'
+    - '{{type3}}'
+    - '{{dim3}}'
+    - '{{H3}}'
+    - '{{K3}}'
+    - '{{g3}}'
+    - '{{ok3}}'
+  - - '4'
+    - '{{type4}}'
+    - '{{dim4}}'
+    - '{{H4}}'
+    - '{{K4}}'
+    - '{{g4}}'
+    - '{{ok4}}'
+  - - '5'
+    - '{{type5}}'
+    - '{{dim5}}'
+    - '{{H5}}'
+    - '{{K5}}'
+    - '{{g5}}'
+    - '{{ok5}}'
+  - - '6'
+    - '{{type6}}'
+    - '{{dim6}}'
+    - '{{H6}}'
+    - '{{K6}}'
+    - '{{g6}}'
+    - '{{ok6}}'
+注意:
+- - 这是设计性实验（4 学时），评分看方案比较和设计说明，不只看是否通过校核。
+  - This is a design lab (4 hours); grading weighs the comparison and the note, not just passing the check.
+- - 校核只按公式计算，未计构件强度和惯性力。
+  - The check uses the formulas only; strength and inertia forces are not included.
+思考题:
+- - 牛头刨床为什么用导杆机构而不用曲柄滑块？
+  - Why does a shaper use a slotted lever rather than a slider-crank?
+- - 你的方案里传动角最小的位置在哪里？
+  - Where is the minimum transmission angle in your design?
+- - 如果要求推到位后停一会儿，基本机构还够吗？可以怎样组合（例如加凸轮或槽轮）？
+  - If the pusher must dwell at the end, is a basic mechanism enough? How could you combine mechanisms (e.g. add a cam or a Geneva wheel)?

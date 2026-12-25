@@ -1,0 +1,82 @@
+# M2-3 指导书（第 207 轮新写。）
+原理:
+- - 范成法：刀具与齿坯按一对齿轮（齿条与齿轮）啮合的关系运动，刀具在各个位置的包络线就是渐开线齿廓。齿条刀具平移 v = rω，r = mz/2 为分度圆半径。
+  - 'Generation: cutter and blank move like a meshing rack and gear; the envelope of the cutter positions is the involute profile. The rack moves at v = rω, with r = mz/2.'
+- - 刀具齿顶线超过啮合极限点时，刀具会切掉齿根附近已经形成的渐开线，叫根切。用标准刀具（ha* = 1，α = 20°）不根切的最少齿数：
+  - 'If the cutter''s addendum line passes the limit point of contact, it removes part of the involute near the root: undercutting. With a standard rack (ha* = 1, α = 20°) the minimum number of teeth is:'
+- 式: z_min = 2ha*/sin²α ≈ 17，x_min = ha*(z_min − z)/z_min
+- - 把刀具从标准位置向外移 xm（正变位），可避免根切；变位后分度圆齿厚 s = m(π/2 + 2x tan α)，齿顶圆 da = m(z + 2ha* + 2x)，齿根圆 df = m(z − 2ha* − 2c* + 2x)。
+  - Moving the cutter out by xm (positive shift) avoids undercutting; then s = m(π/2 + 2x tan α), da = m(z + 2ha* + 2x), df = m(z − 2ha* − 2c* + 2x).
+步骤:
+- - 选“舵机减速器小齿轮”（m = 0.5 mm，z = 10），x = 0，点“开始范成”，观察齿根被刀具挖进去。
+  - Choose “Servo gearbox pinion” (m = 0.5 mm, z = 10) with x = 0, press “Generate” and watch the root being dug out.
+- - 算出 x_min，取到 0.01 往上取，调好再范成一次，比较齿形。
+  - Compute x_min, round up to 0.01, generate again and compare.
+- - 算变位后的分度圆齿厚并提交；再算 da、df，和读数对照。
+  - Compute the shifted tooth thickness and submit; also compute da and df and compare with the readings.
+- - 选“机械钟表齿轮”（z = 40），负变位到 x ≤ −0.6，范成并观察。
+  - Choose “Clock gear” (z = 40), shift down to x ≤ −0.6, generate and observe.
+数据表:
+- 标题:
+  - 表  齿轮尺寸
+  - Table  Gear dimensions
+  表头:
+  - m / mm
+  - z
+  - x
+  - d / mm
+  - db / mm
+  - da / mm
+  - df / mm
+  - s / mm
+  - 根切?
+  表头英文:
+  - m / mm
+  - z
+  - x
+  - d / mm
+  - db / mm
+  - da / mm
+  - df / mm
+  - s / mm
+  - Undercut?
+  行:
+  - - '0.5'
+    - '10'
+    - '0'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '{{m}}'
+    - '{{z}}'
+    - '{{x}}'
+    - '{{d}}'
+    - '{{db}}'
+    - '{{da}}'
+    - '{{df}}'
+    - '{{s}}'
+    - ''
+  - - '1'
+    - '40'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 刀具为标准齿条：α = 20°，ha* = 1，c* = 0.25，不计刀尖圆角。
+  - 'The cutter is a standard rack: α = 20°, ha* = 1, c* = 0.25, without tip rounding.'
+- - 把范成结果截图贴进实验报告：x = 0 和 x = x_min 各一张。
+  - 'Paste screenshots of the results into the report: one at x = 0 and one at x = x_min.'
+思考题:
+- - 为什么齿数少的齿轮会根切？
+  - Why are gears with few teeth undercut?
+- - 正变位后齿顶为什么会变尖？变位系数能无限加大吗？
+  - Why does a positive shift make the tip pointed? Can the shift grow without limit?
+- - 一对正、负变位齿轮（x₁ = −x₂）装在一起，中心距变不变？
+  - If a gear with x₁ meshes with one with x₂ = −x₁, does the centre distance change?

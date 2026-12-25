@@ -1,0 +1,92 @@
+# M2-6 指导书（第 207 轮新写。）
+原理:
+- - 刚性转子的不平衡可以等效为两个任选平面（校正平面 I、II）上的不平衡量 U₁、U₂。两个轴承的振动是它们的线性组合，用复数（振幅和相位）表示：
+  - 'A rigid rotor''s unbalance is equivalent to unbalances U₁, U₂ in any two planes (I, II). The vibrations at the two bearings are linear in them, written as complex numbers (amplitude and phase):'
+- 式: A = α_A1 U₁ + α_A2 U₂，B = α_B1 U₁ + α_B2 U₂
+- - 影响系数法：原始振动 A₀、B₀；平面 I 加试重 T 后 A₁、B₁，则 α_A1 = (A₁ − A₀)/T，α_B1 = (B₁ − B₀)/T；平面 II 同理。再解二元一次复数方程组得 U₁、U₂，校正质量 m = −U/r（加在反方向）。
+  - 'Influence coefficients: original A₀, B₀; with trial T in plane I, A₁, B₁, so α_A1 = (A₁ − A₀)/T, α_B1 = (B₁ − B₀)/T; likewise for plane II. Solve the 2×2 complex system for U₁, U₂; the correction is
+    m = −U/r (on the opposite side).'
+步骤:
+- - 选“电主轴转子”，点“原始 + 两次试重各测一次”，记下三次的振幅、相位（试重 3 g，在 0°，半径 50 mm）。
+  - Choose “Spindle rotor”, press “Original run + both trial runs” and record the three amplitudes and phases (trial 3 g at 0°, radius 50 mm).
+- - 把读数写成复数，求四个影响系数，再解出 U₁、U₂，算两个平面的校正质量和方位。
+  - Write the readings as complex numbers, find the four influence coefficients, solve for U₁, U₂, and compute both corrections.
+- - 把校正质量、方位调好，点“装上校正质量，开机测振”，两处振动都要降到原来的 5% 以下。
+  - Set the corrections and press “Fit the corrections and measure”; both bearings must fall below 5% of the original.
+- - 选“汽车轮胎动平衡”重做一遍（试重 10 g，半径 190 mm）。
+  - Repeat with the car tyre (trial 10 g, radius 190 mm).
+数据表:
+- 标题:
+  - 表  振动读数（振幅 μm ∠相位 °）
+  - Table  Vibration (amplitude μm ∠ phase °)
+  表头:
+  - ''
+  - A 振幅
+  - A 相位
+  - B 振幅
+  - B 相位
+  表头英文:
+  - ''
+  - A amp.
+  - A phase
+  - B amp.
+  - B phase
+  行:
+  - - 原始
+    - '{{oAa}}'
+    - '{{oAp}}'
+    - '{{oBa}}'
+    - '{{oBp}}'
+  - - 平面 I 试重
+    - '{{t1Aa}}'
+    - '{{t1Ap}}'
+    - '{{t1Ba}}'
+    - '{{t1Bp}}'
+  - - 平面 II 试重
+    - '{{t2Aa}}'
+    - '{{t2Ap}}'
+    - '{{t2Ba}}'
+    - '{{t2Bp}}'
+  - - 校正后
+    - '{{nAa}}'
+    - '{{nAp}}'
+    - '{{nBa}}'
+    - '{{nBp}}'
+- 标题:
+  - 表  校正结果
+  - Table  Corrections
+  表头:
+  - 平面
+  - U / (g·mm)
+  - ∠U / °
+  - 校正质量 / g
+  - 方位 / °
+  表头英文:
+  - Plane
+  - U / (g·mm)
+  - ∠U / °
+  - Correction / g
+  - Angle / °
+  行:
+  - - I
+    - ''
+    - ''
+    - ''
+    - ''
+  - - II
+    - ''
+    - ''
+    - ''
+    - ''
+注意:
+- - 相位从转子上的键相标记量起，逆转向为正；校正方位同一约定。
+  - Phases are measured from the key mark on the rotor; corrections use the same convention.
+- - 振幅读到 0.1 μm、相位读到 1°；校正质量调到 0.1 g、方位调到 1°，能做到的残余振动约 1%～3%。
+  - Amplitudes read to 0.1 μm and phases to 1°; with corrections set to 0.1 g and 1° the residual is about 1–3%.
+思考题:
+- - 只在一个平面加配重，为什么一般平衡不了两个轴承？
+  - Why can't a weight in one plane usually balance both bearings?
+- - 什么样的转子只做静平衡就够了？
+  - Which rotors need only static balancing?
+- - 试重加多大合适？太小、太大各有什么问题？
+  - How large should the trial mass be? What goes wrong if it is too small or too large?

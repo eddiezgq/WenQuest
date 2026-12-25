@@ -12,10 +12,10 @@ J1-6: {status: done, note: "新写：三种钢球，斯托克斯公式 + 管壁�
 J1-7: {status: done, note: "新写：每 10 s 读温度，外推法修正散热；铝合金、铸铁"}
 J1-8: {status: done, note: "新写：稳态加热 + 冷却法求 T2 处散热速率；尼龙、软木"}
 
-M2-1: {status: new, note: "看机构（缝纫机挑线、牛头刨、内燃机）画运动简图、算自由度"}
-M2-2: {status: adapt, from: ["web-editions/sewing labs/takeup.html"], note: "平面四杆机构：杆长、曲柄条件、急回、压力角、运动曲线"}
-M2-3: {status: new, note: "渐开线齿轮范成：齿条刀具包络，根切与变位"}
-M2-4: {status: new, note: "齿轮参数测定：公法线长度、齿顶圆，反算模数、压力角、变位系数"}
-M2-5: {status: adapt, from: ["web-editions/sewing labs/cam.html", "问渠凸轮"], note: "凸轮机构运动规律：等速、等加速、余弦、正弦，冲击比较"}
-M2-6: {status: new, note: "刚性转子动平衡：两校正面，影响系数法"}
-M2-7: {status: new, note: "机构创新组合设计：在给定构件库里拼一个满足运动要求的机构（设计性）"}
+M2-1: {status: done, note: "新写：平行夹爪、牛头刨、内燃机三个机构动起来数构件与运动副，含局部自由度"}
+M2-2: {status: done, from: ["web-editions/sewing labs/takeup.html"], note: "新写（参考挑线机构）：格拉霍夫、摆角、θ、K、γmin，送料摆杆设计与双曲柄"}
+M2-3: {status: done, note: "新写：齿条刀具范成（刀具形状逐位置挖出齿形），根切与正、负变位"}
+M2-4: {status: done, note: "新写：公法线 W_k、W_k+1 与齿顶圆，反算 m、α（20°/15°）、x"}
+M2-5: {status: done, from: ["web-editions/sewing labs/cam.html", "问渠凸轮"], note: "新写：四种运动规律 s-v-a、冲击、压力角与最小基圆"}
+M2-6: {status: done, note: "新写：影响系数法双面动平衡（复数），电主轴与轮胎"}
+M2-7: {status: done, note: "新写（设计性）：曲柄滑块 / 摆动导杆 / 曲柄摇杆选型定尺寸，推料机构与雨刷"}
