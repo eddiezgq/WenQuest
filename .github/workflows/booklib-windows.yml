@@ -18,7 +18,7 @@ jobs:
         shell: powershell
         run: |
           $f = "$env:TEMP\wqlib-install.ps1"
-          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/booklib/install.ps1" -OutFile $f
+          for ($n = 1; $n -le 5; $n++) { try { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/booklib/install.ps1" -OutFile $f; break } catch { Start-Sleep (5 * $n) } }
           $extra = @("-NoLaunch", "-NoHarvest", "-NoKeyPrompt", "-Branch", "${{ github.ref_name }}")
           if ("${{ inputs.voice }}" -ne "true") { $extra += "-NoVoice" }
           & powershell -NoProfile -ExecutionPolicy Bypass -File $f @extra

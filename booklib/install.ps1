@@ -55,20 +55,24 @@ Step "3/8 取程序 / get the program ($Repo, $Branch)"
 # Download just the two parts the library needs, file by file (no git needed).
 if (Test-Path $Lib) { Remove-Item -Recurse -Force $Lib }
 $headers = @{ "User-Agent" = "WenQuestLibraryInstaller" }
+function Retry([scriptblock]$do) {          # GitHub sometimes answers 503 for a moment: try again
+  for ($n = 1; ; $n++) { try { return & $do } catch { if ($n -ge 5) { throw }; Start-Sleep -Seconds (3 * $n) } }
+}
 function Get-Dir($path) {
-  $items = Invoke-RestMethod -Headers $headers "https://api.github.com/repos/$Repo/contents/$($path)?ref=$Branch"
+  $items = Retry { Invoke-RestMethod -Headers $headers "https://api.github.com/repos/$Repo/contents/$($path)?ref=$Branch" }
   foreach ($it in $items) {
     $dest = Join-Path $App ($it.path -replace "/", "\")
     if ($it.type -eq "dir") { New-Item -ItemType Directory -Force -Path $dest | Out-Null; Get-Dir $it.path }
     elseif ($it.type -eq "file") {
       New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
-      Invoke-WebRequest -Headers $headers -UseBasicParsing $it.download_url -OutFile $dest
+      $u = $it.download_url
+      Retry { Invoke-WebRequest -Headers $headers -UseBasicParsing $u -OutFile $dest } | Out-Null
     }
   }
 }
 Get-Dir "booklib"
 New-Item -ItemType Directory -Force -Path "$App\library" | Out-Null
-Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/$Repo/$Branch/library/sources.yaml" -OutFile "$App\library\sources.yaml"
+Retry { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/$Repo/$Branch/library/sources.yaml" -OutFile "$App\library\sources.yaml" } | Out-Null
 if (-not (Test-Path "$Lib\wqbooks\__main__.py")) { throw "程序没有取全 / program files missing" }
 
 Step "4/8 Python 环境与依赖 / virtual environment and packages"
