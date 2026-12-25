@@ -64,11 +64,16 @@ jobs:
         run: |
           $R = "$env:USERPROFILE\wenquest-library"
           $f = "$env:TEMP\wqlib-install.ps1"
+          # a process sitting in booklib, like a long first harvest on Eddie's PC
+          $hold = Start-Process powershell -WorkingDirectory "$R\app\booklib" -ArgumentList "-NoProfile -Command Start-Sleep 900" -PassThru -WindowStyle Hidden
+          Remove-Item -Force "$R\app\booklib\README.md"     # the update must bring it back
           & powershell -NoProfile -ExecutionPolicy Bypass -File $f -NoHarvest -NoKeyPrompt -NoVoice -Branch "${{ github.ref_name }}"
           if ($LASTEXITCODE) { throw "update failed" }
           Start-Sleep 8
           $h = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8765/"
           if ($h.Content -notmatch "app\.js\?v=") { throw "old page still served after update" }
+          if (-not (Test-Path "$R\app\booklib\README.md")) { throw "files not refreshed" }
+          Stop-Process -Id $hold.Id -Force
           Write-Host "updated app is serving"
       - name: Unit tests on Windows
         shell: powershell

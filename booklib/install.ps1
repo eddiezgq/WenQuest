@@ -57,7 +57,13 @@ Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" -ErrorAction Silently
   ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 # 按文件从 GitHub 下载图书馆用到的两处（不用 git：仓库别处有 Windows 不认的文件名）
 # Download just the two parts the library needs, file by file (no git needed).
-if (Test-Path $Lib) { Remove-Item -Recurse -Force $Lib }
+# 先下载到临时文件夹，再用 robocopy 换进去：后台收割正在用 booklib 文件夹，不能整个删掉
+# Download to a staging folder first, then mirror into place (a running harvest keeps booklib open)
+$Stage = Join-Path $App "_new"
+if (Test-Path $Stage) { Remove-Item -Recurse -Force $Stage }
+New-Item -ItemType Directory -Force -Path $Stage | Out-Null
+$Final = $App
+$App = $Stage
 $headers = @{ "User-Agent" = "WenQuestLibraryInstaller" }
 function Retry([scriptblock]$do) {          # GitHub sometimes answers 503 for a moment: try again
   for ($n = 1; ; $n++) { try { return & $do } catch { if ($n -ge 5) { throw }; Start-Sleep -Seconds (3 * $n) } }
@@ -77,6 +83,14 @@ function Get-Dir($path) {
 Get-Dir "booklib"
 New-Item -ItemType Directory -Force -Path "$App\library" | Out-Null
 Retry { Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/$Repo/$Branch/library/sources.yaml" -OutFile "$App\library\sources.yaml" } | Out-Null
+$App = $Final
+if (-not (Test-Path "$Stage\booklib\wqbooks\__main__.py")) { throw "程序没有下载全 / download incomplete" }
+foreach ($part in @("booklib", "library")) {
+  robocopy (Join-Path $Stage $part) (Join-Path $App $part) /MIR /R:3 /W:2 /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+  if ($LASTEXITCODE -ge 8) { throw "替换程序文件失败（robocopy $LASTEXITCODE）/ could not replace program files" }
+}
+$global:LASTEXITCODE = 0
+Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
 if (-not (Test-Path "$Lib\wqbooks\__main__.py")) { throw "程序没有取全 / program files missing" }
 
 Step "4/8 Python 环境与依赖 / virtual environment and packages"
