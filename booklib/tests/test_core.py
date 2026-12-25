@@ -165,3 +165,13 @@ def test_doaj_first_run_starts_ten_years_back(con):
     run.run(con, "doaj", fetcher=f, log=lambda *_: None)
     year = dt.date.today().year - 10
     assert any(f"from={year}" in c for c in f.calls)
+
+
+def test_harvest_lock_is_exclusive(tmp_path):
+    from wqbooks.lock import Busy, FileLock
+    with FileLock(tmp_path / "h.lock"):
+        with pytest.raises(Busy):
+            with FileLock(tmp_path / "h.lock"):
+                pass
+    with FileLock(tmp_path / "h.lock"):   # released after the first one ends
+        pass

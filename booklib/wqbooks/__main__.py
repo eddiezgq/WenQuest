@@ -52,16 +52,22 @@ def main(argv=None):
             webbrowser.open(f"http://127.0.0.1:{a.port}/")
         uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning")
     elif a.cmd == "harvest":
-        con = db.connect(cfg.db_path)
-        todo = harvest_run.HARVESTABLE if a.source == "all" else [a.source]
-        bad = 0
-        for src in todo:
-            try:
-                harvest_run.run(con, src, full=a.full, max_pages=a.max_pages)
-            except Exception as e:
-                bad += 1
-                print(f"{src}: failed ({e}); will retry next run", file=sys.stderr)
-        embed.build(con, embed.load(cfg.models))
+        from .lock import Busy, FileLock
+        try:
+            with FileLock(cfg.home / "logs" / "harvest.lock"):
+                con = db.connect(cfg.db_path)
+                todo = harvest_run.HARVESTABLE if a.source == "all" else [a.source]
+                bad = 0
+                for src in todo:
+                    try:
+                        harvest_run.run(con, src, full=a.full, max_pages=a.max_pages)
+                    except Exception as e:
+                        bad += 1
+                        print(f"{src}: failed ({e}); will retry next run", file=sys.stderr)
+                embed.build(con, embed.load(cfg.models))
+        except Busy:
+            print("another harvest is already running; this one is skipped")
+            return
         sys.exit(1 if bad == len(todo) else 0)
     elif a.cmd == "import":
         con = db.connect(cfg.db_path)

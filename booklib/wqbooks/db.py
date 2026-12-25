@@ -61,8 +61,9 @@ TIER_RANK = {"A": 0, "B": 1, "C": 2}
 
 
 def connect(path: str | Path) -> sqlite3.Connection:
-    con = sqlite3.connect(str(path), check_same_thread=False)
+    con = sqlite3.connect(str(path), check_same_thread=False, timeout=120)   # wait for another writer, don't fail
     con.row_factory = sqlite3.Row
+    con.execute("PRAGMA busy_timeout=120000")
     con.executescript(SCHEMA)
     cols = {r[1] for r in con.execute("PRAGMA table_info(works)")}
     if "created" not in cols:  # databases made by 0.1 (segment A)

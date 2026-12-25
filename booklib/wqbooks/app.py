@@ -447,12 +447,17 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
         job = jobs[source] = {"running": True, "log": [], "started": time.time()}
 
         def work():
+            from .lock import Busy, FileLock
             c2 = db.connect(cfg.db_path)
             try:
-                harvest_run.run(c2, source, fetcher=fetcher, full=full,
-                                log=lambda m: job["log"].append(str(m)[-300:]) or job["log"].__delitem__(slice(0, -20)))
-                embed.build(c2, emb, log=lambda m: job["log"].append(str(m)))
+                with FileLock(cfg.home / "logs" / "harvest.lock"):
+                    harvest_run.run(c2, source, fetcher=fetcher, full=full,
+                                    log=lambda m: job["log"].append(str(m)[-300:]) or job["log"].__delitem__(slice(0, -20)))
+                    embed.build(c2, emb, log=lambda m: job["log"].append(str(m)))
                 job["ok"] = True
+            except Busy:
+                job["ok"] = False
+                job["error"] = "另一个收割正在进行，稍后再试 / another harvest is running"
             except Exception as e:
                 job["ok"] = False
                 job["error"] = f"{type(e).__name__}: {e}"[:300]
