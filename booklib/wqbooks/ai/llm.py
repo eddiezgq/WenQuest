@@ -75,7 +75,8 @@ def cache_put(con, feature: str, key_parts, value) -> None:
 
 
 class LLM:
-    """One structured call = one forced tool call. Usage and cost are logged before the result is returned."""
+    """One structured call = one tool call (tool_choice auto; asked once more if the model answers in text).
+    Usage and cost are logged before the result is returned."""
 
     def __init__(self, con, client=None):
         self.con = con
@@ -103,19 +104,38 @@ class LLM:
         if month_cost(self.con) >= cap:
             raise CapReached(f"monthly AI cap of {cap:g} USD reached")
         model = self.model(tier)
-        resp = self.client().messages.create(
-            model=model, max_tokens=max_tokens, system=system,
-            tools=[tool], tool_choice={"type": "tool", "name": tool["name"]},
-            messages=[{"role": "user", "content": user}])
-        u = resp.usage
-        self.con.execute("INSERT INTO ai_usage(ts,feature,model,in_tok,out_tok,cost) VALUES(?,?,?,?,?,?)",
-                         (time.time(), feature, model, u.input_tokens, u.output_tokens,
-                          cost_of(model, u.input_tokens, u.output_tokens)))
-        self.con.commit()
-        for block in resp.content:
-            if getattr(block, "type", "") == "tool_use":
-                return dict(block.input)
+        # Claude Sonnet 5.5 / Opus 5.5 reject forced tool use (tool_choice "tool"/"any" -> 400, seen on Eddie's PC 12-25):
+        # offer the one tool with tool_choice "auto", tell the model it must answer through it, and ask once more if it didn't.
+        sys2 = system + f"\n\nAnswer ONLY by calling the tool `{tool['name']}` exactly once. Do not reply with plain text."
+        msgs = [{"role": "user", "content": user}]
+        for attempt in range(2):
+            resp = self.client().messages.create(
+                model=model, max_tokens=max_tokens, system=sys2,
+                tools=[tool], tool_choice={"type": "auto"}, messages=msgs)
+            u = resp.usage
+            self.con.execute("INSERT INTO ai_usage(ts,feature,model,in_tok,out_tok,cost) VALUES(?,?,?,?,?,?)",
+                             (time.time(), feature, model, u.input_tokens, u.output_tokens,
+                              cost_of(model, u.input_tokens, u.output_tokens)))
+            self.con.commit()
+            for block in resp.content:
+                if getattr(block, "type", "") == "tool_use" and getattr(block, "name", None) in (None, tool["name"]):
+                    return dict(block.input)
+            if attempt == 0:
+                msgs = msgs + [{"role": "assistant", "content": [b for b in _as_params(resp.content)] or "(no answer)"},
+                               {"role": "user", "content": f"Please give your answer by calling `{tool['name']}` now."}]
         raise RuntimeError("model returned no structured answer")
+
+
+def _as_params(content) -> list:
+    """Turn response blocks back into request blocks (text and thinking only; we never sent a tool result)."""
+    out = []
+    for b in content:
+        t = getattr(b, "type", "")
+        if t == "text" and getattr(b, "text", ""):
+            out.append({"type": "text", "text": b.text})
+        elif t == "thinking":
+            out.append({"type": "thinking", "thinking": b.thinking, "signature": getattr(b, "signature", "")})
+    return out
 
 
 class _Usage:
@@ -125,7 +145,7 @@ class _Usage:
 
 class _Block:
     def __init__(self, data):
-        self.type, self.input = "tool_use", data
+        self.type, self.input, self.name = "tool_use", data, None
 
 
 class _Resp:
@@ -143,4 +163,4 @@ class FakeClient:
 
     def create(self, **kw):
         self.calls.append(kw)
-        return _Resp(self.responder(kw["tool_choice"]["name"], kw["system"], kw["messages"][0]["content"]))
+        return _Resp(self.responder(kw["tools"][0]["name"], kw["system"], kw["messages"][0]["content"]))

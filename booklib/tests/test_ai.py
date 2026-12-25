@@ -70,7 +70,8 @@ def test_nothing_found_does_not_call_model_for_answer(lib):
     llm, client = fake_llm(con, {"search_plan": {**PLAN, "terms": ["不存在的书名xyz"]}, "answer": {}})
     r = librarian.ask(con, llm, "《不存在的书名xyz》第三章讲什么？")
     assert r["found"] is False and r["sentences"] == [] and r["evidence"] == []
-    assert [c["tool_choice"]["name"] for c in client.calls] == ["search_plan"]
+    assert [c["tools"][0]["name"] for c in client.calls] == ["search_plan"]
+    assert all(c["tool_choice"] == {"type": "auto"} for c in client.calls)  # Sonnet/Opus 5.5 reject forced tool use
     assert r["entries"]  # tier-C places to try instead
 
 
@@ -197,3 +198,33 @@ def test_fallback_terms():
     assert fallback_terms("What are the seven process categories?") == ["seven", "process", "categories"]
     assert fallback_terms("柔轮为什么会坏？") == ["柔轮"]
     assert fallback_terms("这本书里关于刚度矩阵怎么组装") == ["刚度矩阵", "组装"]
+
+
+def test_structured_asks_again_when_model_answers_in_text(tmp_path):
+    """tool_choice is auto, so the model may reply in text; we ask once more, then give up clearly."""
+    import sqlite3
+
+    from wqbooks.ai import llm as L
+
+    class Text:
+        type, text = "text", "Here is my answer in prose."
+
+    class R:
+        def __init__(self, content):
+            self.content, self.usage = content, L._Usage(10, 5)
+
+    replies = [R([Text()]), R([L._Block({"ok": True})])]
+
+    class C:
+        def __init__(self):
+            self.messages, self.calls = self, []
+
+        def create(self, **kw):
+            self.calls.append(kw)
+            return replies[len(self.calls) - 1]
+
+    con = sqlite3.connect(tmp_path / "a.db")
+    c = C()
+    ai = L.LLM(con, client=c)
+    assert ai.structured("t", "sys", "q", {"name": "answer", "input_schema": {"type": "object"}}) == {"ok": True}
+    assert len(c.calls) == 2 and c.calls[1]["messages"][1]["role"] == "assistant"
