@@ -51,37 +51,24 @@ if (-not $Py) {
 Write-Host "Python: $Py"
 
 Step "3/8 取程序 / get the program ($Repo, $Branch)"
-$git = Get-Command git -ErrorAction SilentlyContinue
-if ($git) {
-  if (Test-Path (Join-Path $App ".git")) {
-    git -C $App fetch --depth 1 origin $Branch; git -C $App reset --hard "origin/$Branch"
-  } else {
-    if (Test-Path $Lib) { Remove-Item -Recurse -Force $Lib }
-    # 只检出图书馆用到的两处，仓库其余部分不下载（里面有 Windows 不认的文件名）
-    git clone --no-checkout --depth 1 --filter=blob:none --branch $Branch "https://github.com/$Repo.git" "$App\_tmp"
-    git -C "$App\_tmp" sparse-checkout set --no-cone /booklib/ /library/sources.yaml
-    git -C "$App\_tmp" checkout $Branch
-    Get-ChildItem -Force "$App\_tmp" | Move-Item -Destination $App -Force
-    Remove-Item -Recurse -Force "$App\_tmp"
-  }
-} else {
-  # 没有 git：按文件从 GitHub 下载 / no git: download file by file
-  $headers = @{ "User-Agent" = "WenQuestLibraryInstaller" }
-  function Get-Dir($path) {
-    $items = Invoke-RestMethod -Headers $headers "https://api.github.com/repos/$Repo/contents/$($path)?ref=$Branch"
-    foreach ($it in $items) {
-      $dest = Join-Path $App ($it.path -replace "/", "\")
-      if ($it.type -eq "dir") { New-Item -ItemType Directory -Force -Path $dest | Out-Null; Get-Dir $it.path }
-      elseif ($it.type -eq "file") {
-        New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
-        Invoke-WebRequest -Headers $headers -UseBasicParsing $it.download_url -OutFile $dest
-      }
+# 按文件从 GitHub 下载图书馆用到的两处（不用 git：仓库别处有 Windows 不认的文件名）
+# Download just the two parts the library needs, file by file (no git needed).
+if (Test-Path $Lib) { Remove-Item -Recurse -Force $Lib }
+$headers = @{ "User-Agent" = "WenQuestLibraryInstaller" }
+function Get-Dir($path) {
+  $items = Invoke-RestMethod -Headers $headers "https://api.github.com/repos/$Repo/contents/$($path)?ref=$Branch"
+  foreach ($it in $items) {
+    $dest = Join-Path $App ($it.path -replace "/", "\")
+    if ($it.type -eq "dir") { New-Item -ItemType Directory -Force -Path $dest | Out-Null; Get-Dir $it.path }
+    elseif ($it.type -eq "file") {
+      New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+      Invoke-WebRequest -Headers $headers -UseBasicParsing $it.download_url -OutFile $dest
     }
   }
-  Get-Dir "booklib"
-  New-Item -ItemType Directory -Force -Path "$App\library" | Out-Null
-  Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/$Repo/$Branch/library/sources.yaml" -OutFile "$App\library\sources.yaml"
 }
+Get-Dir "booklib"
+New-Item -ItemType Directory -Force -Path "$App\library" | Out-Null
+Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/$Repo/$Branch/library/sources.yaml" -OutFile "$App\library\sources.yaml"
 if (-not (Test-Path "$Lib\wqbooks\__main__.py")) { throw "程序没有取全 / program files missing" }
 
 Step "4/8 Python 环境与依赖 / virtual environment and packages"
