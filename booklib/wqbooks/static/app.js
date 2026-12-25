@@ -31,7 +31,7 @@ const T = {
     t_A:"甲·全文", t_B:"乙·书目", t_C:"丙·入口", why_keyword:"关键词", why_meaning:"意思相近", why_fulltext:"全文命中",
     live:"实时查询的书库", entries:"到国内公益平台搜同一个词（需在原站登录）", prev:"上一页", next:"下一页",
     authors:"作者", year:"年份", subjects:"主题", copies:"各来源与许可", read:"阅读", get:"取到本机", open:"原站",
-    abstract:"简介", contents:"目录", fetching:"正在取全文…", fetched:"已取到本机", noabs:"（暂无简介）",
+    abstract:"简介", contents:"目录", fetching:"正在取全文…", fetched:"已取到本机", blocked:"原站拦住了自动下载（防机器人验证或服务器出错），请点“原站”在浏览器里打开下载", noabs:"（暂无简介）",
     imported:"已导入", dup:"已有，跳过", hi:"你好", livefail:"连不上", unknown:"未知"},
   en: {nav_journals:"Journals", ph_journal:"Title, publisher or subject", all_lang:"All languages", all_src:"All sources", jr_note:"Journal data from DOAJ (CC BY-SA 4.0) and PubMed Central.",
     jr_count:n=>`${n} journals`, back_jr:"← All journals", jr_sub:"Subscribe", jr_subbed:"Subscribed", jr_held:"In the library", jr_live:"Latest articles (OpenAlex, live)", jr_site:"Journal site",
@@ -65,7 +65,7 @@ const T = {
     t_A:"A · full text", t_B:"B · catalogue", t_C:"C · link", why_keyword:"keyword", why_meaning:"similar meaning", why_fulltext:"in full text",
     live:"Searched live", entries:"Same words on Chinese public platforms (sign-in there)", prev:"Previous", next:"Next",
     authors:"Authors", year:"Year", subjects:"Subjects", copies:"Copies and licences", read:"Read", get:"Get a copy", open:"At source",
-    abstract:"About", contents:"Contents", fetching:"Fetching full text…", fetched:"Saved on this computer", noabs:"(no description yet)",
+    abstract:"About", contents:"Contents", fetching:"Fetching full text…", fetched:"Saved on this computer", blocked:"The source site blocked the automatic download (anti-bot check or server error); click \u201cAt source\u201d to open and download it in your browser", noabs:"(no description yet)",
     imported:"Imported", dup:"Already there", hi:"Hello", livefail:"unreachable", unknown:"unknown"}
 };
 let L = localStorage.getItem("wq-lang") || "bi";     // zh | en | bi (Chinese and English side by side, default)
@@ -266,7 +266,7 @@ async function openWork(id) {
   d.querySelectorAll("[data-get]").forEach(b => b.onclick = async () => {
     b.disabled = true; b.textContent = t("fetching");
     try { await api("/api/fetch/" + b.dataset.get, {method: "POST"}); toast(t("fetched")); openWork(id); }
-    catch (e) { b.textContent = e.message; }
+    catch (e) { b.textContent = e.message === "source_blocked" ? t("blocked") : e.message; }
   });
 }
 $("#dclose").onclick = () => $("#drawer").classList.add("hidden");

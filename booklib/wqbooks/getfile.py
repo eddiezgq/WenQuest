@@ -7,6 +7,13 @@ from pathlib import Path
 from . import db, fulltext
 
 DIRECT = re.compile(r"\.(pdf|epub)(\?.*)?$", re.IGNORECASE)
+MAGIC = {"pdf": b"%PDF", "epub": b"PK"}
+
+
+class SourceBlocked(Exception):
+    """The source site refused or answered with a web page instead of the file
+    (e.g. OAPEN's Anubis anti-bot check, 403/429/5xx). We never try to get past such checks:
+    the reader opens the book on the source's site in the browser instead."""
 
 
 def fetch(con, cfg, record_id: int, fetcher) -> dict:
@@ -26,7 +33,19 @@ def fetch(con, cfg, record_id: int, fetcher) -> dict:
     dest = cfg.fulltext / r["source"] / f"{re.sub(r'[^A-Za-z0-9_.-]', '_', r['source_id'])}.{ext}"
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix(dest.suffix + ".part")
-    fetcher.download(url, tmp)
+    try:
+        fetcher.download(url, tmp)
+        with open(tmp, "rb") as f:
+            head = f.read(8)
+    except SourceBlocked:
+        tmp.unlink(missing_ok=True)
+        raise
+    except Exception as e:  # HTTP error after the fetcher's retries
+        tmp.unlink(missing_ok=True)
+        raise SourceBlocked(str(e)) from e
+    if not head.startswith(MAGIC[ext]):  # an HTML page (anti-bot check, error page), not the file
+        tmp.unlink(missing_ok=True)
+        raise SourceBlocked("source answered with a web page, not the file")
     tmp.replace(dest)
     con.execute("UPDATE records SET local_path=? WHERE id=?", (str(dest), record_id))
     try:

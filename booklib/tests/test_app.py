@@ -114,3 +114,24 @@ def test_pages_are_not_cached_and_assets_versioned(client):
     assert r.headers["cache-control"] == "no-store"
     assert f"/static/app.js?v={__version__}" in r.text and f"/static/app.css?v={__version__}" in r.text
     assert f"vendor/pdf.min.mjs?v={__version__}" in client.get("/reader").text
+
+
+def test_blocked_download_is_reported_not_saved(client):
+    """A source that answers with an anti-bot / error page (OAPEN's Anubis, 12-25) gives 502 source_blocked,
+    and no half file is left behind."""
+    con = client.app.state.con
+    rid = con.execute("SELECT id FROM records WHERE tier='A' LIMIT 1").fetchone()[0]
+    con.execute("UPDATE records SET read_url='https://example.org/book.pdf', local_path=NULL WHERE id=?", (rid,))
+    con.commit()
+
+    def html_page(url, dest):
+        with open(dest, "wb") as f:
+            f.write(b"<!doctype html><title>Oh noes!</title>Anubis")
+    import wqbooks.harvest.http as http
+    http.FakeFetcher.download = staticmethod(html_page)
+    try:
+        r = client.post(f"/api/fetch/{rid}")
+    finally:
+        del http.FakeFetcher.download
+    assert r.status_code == 502 and r.json()["detail"] == "source_blocked"
+    assert con.execute("SELECT local_path FROM records WHERE id=?", (rid,)).fetchone()[0] is None

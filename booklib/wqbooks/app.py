@@ -345,6 +345,8 @@ def create(cfg: config.Config | None = None, embedder=None, fetcher=None, live_f
                 return getfile.fetch(con, cfg, record_id, fetcher or Fetcher(min_interval=2.0))
         except PermissionError as e:
             raise HTTPException(403, str(e)) from e
+        except getfile.SourceBlocked as e:
+            raise HTTPException(502, "source_blocked") from e
         except (ValueError, KeyError) as e:
             raise HTTPException(400, str(e)) from e
 
