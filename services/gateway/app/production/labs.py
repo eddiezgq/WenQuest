@@ -141,7 +141,7 @@ def page(labs: list[tuple[str, str]], *, course: list[str], chapter: list[str], 
         lab_id = no.replace(".", "-")
         scripts.append(f"<script>\nWQ.begin({_js_string(lab_id)});\ntry {{\n{code}\n}} catch (e) {{ WQ.fail({_js_string(lab_id)}, e); }}\n</script>")
     return f"""<!doctype html>
-<html lang="{'en' if lang == 'en' else 'zh-CN'}" data-lang="{'en' if lang == 'en' else 'zh'}" data-key="{esc(key)}"{' data-physics="1"' if physics else ''} data-title="{esc(json.dumps(title, ensure_ascii=False))}">
+<html lang="{'en' if lang == 'en' else 'zh-CN'}" data-lang="{lang if lang in ('en', 'both') else 'zh'}" data-key="{esc(key)}"{' data-physics="1"' if physics else ''} data-title="{esc(json.dumps(title, ensure_ascii=False))}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

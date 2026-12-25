@@ -197,3 +197,9 @@ canvas.plctrace { width: 100%; display: block; background: var(--stage); border-
 
 /* 第 122 轮：记入报告 */
 .btn.torep { margin-top: 8px; width: 100%; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* 中英对照（第 207 轮）：英文在中文下面，小一号、浅一点；按钮、标签里同一行 */
+.en { display: block; font-size: .86em; color: var(--muted); font-weight: 400; margin-top: 1px; }
+.btn .en, .lbl .en, h3 .en, .tag .en, .tab .en, label .en { display: inline; margin: 0 0 0 .4em; }
+.goal > b .en { display: inline; margin: 0 .4em 0 .2em; }
+.btn.primary .en { color: inherit; opacity: .8; }

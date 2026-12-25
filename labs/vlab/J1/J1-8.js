@@ -110,11 +110,11 @@ WQ.lab({
     const t = api.running ? s.t : (r.steady ? 6000 : 0), pts = [];
     for (let k = 0; k <= t; k += 60) pts.push([k / 60, T2at_J18(api.scene, k)]);
     const px = w * 0.5, pw = w * 0.46, ph = h * 0.32;
-    const o1 = api.plot(px, h * 0.06, pw, ph, [{ pts, color: css("--red") }], { xmin: 0, xmax: 100, ymin: 20, ymax: 80, xlabel: api.T("加热 t / min", "heating t / min"), ylabel: "T2 / °C" });
+    const o1 = api.plot(px, h * 0.06, pw, ph, [{ pts, color: css("--red") }], { xmin: 0, xmax: 100, ymin: 20, ymax: 80, xlabel: "t / min", ylabel: api.T("加热：T2 / °C", "heating: T2 / °C") });
     for (let T = 20; T <= 80; T += 20) api.label(String(T), px - 6, o1.Y(T) + 4, css("--muted"), 10, "right");
     for (let m = 0; m < 100; m += 20) api.label(String(m), o1.X(m), h * 0.06 + ph + 14, css("--muted"), 10, "center");
     const y2 = h * 0.56, cpts = (r.cool || []).map(([tt, T]) => [tt, T]);
-    const o2 = api.plot(px, y2, pw, ph, [{ pts: cpts, color: css("--accent") }], { xmin: 0, xmax: 600, ymin: 30, ymax: 80, xlabel: api.T("冷却法 t / s", "cooling run t / s"), ylabel: "T / °C" });
+    const o2 = api.plot(px, y2, pw, ph, [{ pts: cpts, color: css("--accent") }], { xmin: 0, xmax: 600, ymin: 30, ymax: 80, xlabel: "t / s", ylabel: api.T("冷却法：下盘 T / °C", "cooling run: plate T / °C") });
     cpts.forEach((q) => api.circle(o2.X(q[0]), o2.Y(q[1]), 2.5, css("--accent")));
     for (let T = 30; T <= 80; T += 10) api.label(String(T), px - 6, o2.Y(T) + 4, css("--muted"), 10, "right");
     for (let tt = 0; tt < 600; tt += 120) api.label(String(tt), o2.X(tt), y2 + ph + 14, css("--muted"), 10, "center");

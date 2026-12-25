@@ -60,7 +60,7 @@ def build(cat: Catalog, out: Path, only: list[str] | None = None) -> dict[str, s
             result[iid] = "; ".join(problems)
             continue
         html = kit.page(labs, course=["问渠虚拟实验室", "WenQuest Virtual Lab"],
-                        chapter=[lab["name"], lab.get("name_en") or lab["name"]], key="wq-vlab")
+                        chapter=[lab["name"], lab.get("name_en") or lab["name"]], key="wq-vlab", lang="both")
         page.write_text(html, encoding="utf-8")
         stamp_p.write_text(stamp)
         result[iid] = "built"

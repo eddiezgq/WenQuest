@@ -13,6 +13,8 @@ const KEY = document.documentElement.dataset.key || "wq-lab";
 let lang = store.get(KEY + "-lang") || document.documentElement.dataset.lang || "zh";
 if (/(^|[-#])en$/.test(location.hash)) lang = "en";
 else if (/(^|[-#])zh$/.test(location.hash)) lang = "zh";   // opened from the Chinese text: Chinese, whatever was chosen last time
+if (!["zh", "en", "both"].includes(lang)) lang = "zh";
+// "both" = 中英对照（第 207 轮，虚拟实验室默认）：页面文字中文在上、英文在下；画布上的短标签和实验自己拼的字符串仍用中文。
 const T = (zh, en) => (lang === "en" ? (en || zh) : (zh || en));
 const P = (pair) => (Array.isArray(pair) ? T(pair[0], pair[1]) : String(pair == null ? "" : pair));
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -37,11 +39,18 @@ function rich(e, str) {
   String(str == null ? "" : str).split(/\*\*([^*]+)\*\*/).forEach((x, i) => { if (x) e.appendChild(i % 2 ? el("b", "", x) : document.createTextNode(x)); });
   return e;
 }
+function biInto(e, zh, en) {   // zh / en / 中英对照 into one element
+  if (lang === "en") return rich(e, en || zh);
+  rich(e, zh || en);
+  if (lang === "both" && en && en !== zh) e.appendChild(rich(el("span", "en"), en));
+  return e;
+}
+const biPair = (e, pair) => (Array.isArray(pair) ? biInto(e, pair[0], pair[1]) : rich(e, pair));
 function biText(e, pair) {   // an element whose text follows the language switch
   e.dataset.zh = Array.isArray(pair) ? pair[0] : pair;
   e.dataset.en = Array.isArray(pair) ? (pair[1] || pair[0]) : pair;
   e.classList.add("bi");
-  rich(e, lang === "en" ? e.dataset.en : e.dataset.zh);
+  biInto(e, e.dataset.zh, e.dataset.en);
   return e;
 }
 
@@ -71,7 +80,7 @@ function rect(ctx, x, y, w, h, fill, stroke, r = 0) {
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
 }
 function circle(ctx, x, y, r, fill, stroke) {
-  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2);   // 画布还没尺寸时半径可能为负（教材窗口 12-22 报）
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.5; ctx.stroke(); }
 }
@@ -669,7 +678,7 @@ function paintTasks() {
       const b = el("span", "box", t.ok ? "✓" : ""); b.setAttribute("aria-hidden", "true");
       const s = el("span", "t");
       if (t.robot) s.appendChild(el("span", "tag", T("机器人", "Robot")));
-      s.append(...rich(el("span"), P(t.text)).childNodes);
+      s.append(...biPair(el("span"), t.text).childNodes);
       const tip = t.pre && !t.ok ? moveHint(L, t) : "";
       if (tip) s.appendChild(el("span", "tip", tip));
       li.append(b, s);
@@ -712,14 +721,18 @@ function done(lab, id) {
 // ---------- language ----------
 function applyLang() {
   document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
-  document.querySelectorAll(".bi").forEach((e) => { rich(e, lang === "en" ? e.dataset.en : e.dataset.zh); });
-  $("lang").textContent = lang === "en" ? "中文" : "EN";
+  document.querySelectorAll(".bi").forEach((e) => { biInto(e, e.dataset.zh, e.dataset.en); });
+  $("lang").textContent = LANG_NEXT[lang][1];
   ORDER.forEach((id) => { const L = LABS[id]; paintParams(L); paintProblem(L); readouts(L); });
   LANG_HOOKS.forEach((f) => { try { f(); } catch (e) { /* a lab's own repaint */ } });
   document.title = P(JSON.parse(document.documentElement.dataset.title || '["虚拟实验","Virtual lab"]'));
   paintTasks();
 }
-$("lang").onclick = () => { lang = lang === "en" ? "zh" : "en"; store.set(KEY + "-lang", lang); applyLang(); };
+// 按钮显示“下一个”：默认中文的页面在 中文 ↔ EN 之间切换；默认中英对照的页面（虚拟实验室）三种轮换。
+const LANG_NEXT = document.documentElement.dataset.lang === "both"
+  ? { both: ["en", "EN"], en: ["zh", "中文"], zh: ["both", "中英"] }
+  : { zh: ["en", "EN"], en: ["zh", "中文"], both: ["en", "EN"] };
+$("lang").onclick = () => { lang = LANG_NEXT[lang][0]; store.set(KEY + "-lang", lang); applyLang(); };
 
 // ---------- one lab ----------
 function fail(id, e) {
@@ -742,7 +755,7 @@ function paintParams(L) {
 function paintProblem(L) {
   const pr = L.sceneDef.problem;
   L.dom.problem.hidden = !pr;
-  if (pr) { L.dom.problem.innerHTML = ""; L.dom.problem.append(el("b", "", P(pr.title)), rich(el("span"), P(pr.text))); }
+  if (pr) { L.dom.problem.innerHTML = ""; L.dom.problem.append(biPair(el("b"), pr.title), biPair(el("span"), pr.text)); }
 }
 function setScene(L, sid) {
   const sc = L.def.scenes.find((s) => s.id === sid) || L.def.scenes[0];
@@ -777,7 +790,7 @@ function readouts(L) {
   const rows = safe(L, () => (L.def.readouts ? L.def.readouts(L.api, L.state) : [])) || [];
   const dl = L.dom.read;
   if (dl.childElementCount !== rows.length * 2) dl.innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
-  rows.forEach((r, i) => { dl.children[2 * i].textContent = P(r[0]); dl.children[2 * i + 1].textContent = String(r[1]); });
+  rows.forEach((r, i) => { biPair(dl.children[2 * i], r[0]); dl.children[2 * i + 1].textContent = String(r[1]); });
 }
 
 // ---------- 记入报告（第 122 轮） ----------
@@ -885,7 +898,7 @@ function build(id, def) {
     dom: { tab, tabDone: tab.querySelector(".done"), sec, canvas, chips, params, read, tasks, err, problem } };
   const api = {
     ctx, canvas, w: 0, h: 0, p: {}, scene: def.scenes[0].id, t: 0, running: false,
-    T, P, css, fmt, lang: () => lang,
+    T: (zh, en) => (lang === "both" && en && zh && en !== zh ? `${zh} ${en}` : T(zh, en)), P, css, fmt, lang: () => lang,   // 中英对照时实验自己的字（画布标签、读数值、提示）也两种都给
     done: (tid) => done(id, tid),
     stop: () => { api.running = false; readouts(L); },
     readout: () => readouts(L),

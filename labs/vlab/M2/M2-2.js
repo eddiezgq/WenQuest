@@ -153,7 +153,7 @@ WQ.lab({
     const pts = A.curve.filter(Boolean), px = w * 0.56, pw = w * 0.4;
     const ps = pts.map((p) => [p[0], p[1]]);
     const ymin = ps.length ? Math.floor(Math.min(...ps.map((p) => p[1])) / 10) * 10 - 10 : 0, ymax = ps.length ? Math.ceil(Math.max(...ps.map((p) => p[1])) / 10) * 10 + 10 : 180;
-    const o1 = api.plot(px, h * 0.06, pw, h * 0.36, [{ pts: ps, color: "#2e7d32" }], { xmin: 0, xmax: 360, ymin, ymax, xlabel: api.T("曲柄转角 φ / °", "crank angle φ / °"), ylabel: api.T("摇杆角 ψ / °", "rocker angle ψ / °") });
+    const o1 = api.plot(px, h * 0.06, pw, h * 0.36, [{ pts: ps, color: "#2e7d32" }], { xmin: 0, xmax: 360, ymin, ymax, xlabel: "φ / °", ylabel: api.T("摇杆角 ψ / °", "rocker angle ψ / °") });
     const om = []; for (let i = 1; i < pts.length; i++) if (pts[i][0] - pts[i - 1][0] === 1) om.push([pts[i][0], pts[i][1] - pts[i - 1][1]]);
     const om3 = Math.max(0.5, Math.ceil(Math.max(...om.map((p) => Math.abs(p[1])), 0) * 2.4) / 2);
     const o2 = api.plot(px, h * 0.56, pw, h * 0.34, [{ pts: om, color: css("--accent") }], { xmin: 0, xmax: 360, ymin: -om3, ymax: om3, xlabel: "φ / °", ylabel: api.T("角速度比 ω₃/ω₁", "speed ratio ω₃/ω₁") });
