@@ -203,3 +203,7 @@ def test_oapen_and_doab_isbn_pdf_and_merge(con):
     html = b'<meta name="citation_pdf_url" content="https://library.oapen.org/bitstream/handle/x/1/a.pdf">'
     con.execute("DELETE FROM records WHERE source='doab'")
     assert getfile.oapen_pdf(con, r, FakeFetcher({r["url"]: html})) == "https://library.oapen.org/bitstream/handle/x/1/a.pdf"
+    xoai = (b'<field>https://library.oapen.org/bitstream/20.500.12657/63748/6/9781350303751.pdf.txt</field>'
+            b'<field>https://library.oapen.org/bitstream/20.500.12657/63748/1/9781350303751.pdf</field>')
+    f = FakeFetcher({"https://library.oapen.org/oai/request": xoai})
+    assert getfile.oapen_pdf(con, r, f) == "https://library.oapen.org/bitstream/20.500.12657/63748/1/9781350303751.pdf"

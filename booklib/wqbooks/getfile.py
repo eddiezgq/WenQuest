@@ -45,7 +45,17 @@ def oapen_pdf(con, r, fetcher) -> str | None:
                             (r["work_id"],)):
         if DIRECT.search(u or ""):
             return u
-    if not r["url"] or not hasattr(fetcher, "get"):
+    if not hasattr(fetcher, "get"):
+        return None
+    try:   # OAPEN's OAI in the 'xoai' format lists the files of a book, and OAI answers everywhere
+        xml = fetcher.get("https://library.oapen.org/oai/request",
+                          {"verb": "GetRecord", "metadataPrefix": "xoai", "identifier": r["source_id"]}).decode("utf-8", "replace")
+        m = re.search(r"https://library\.oapen\.org/bitstream/[^<\"\s]+?\.pdf(?=[<\"\s])", xml)
+        if m:
+            return m.group(0)
+    except Exception:
+        pass
+    if not r["url"]:
         return None
     try:
         html = fetcher.get(r["url"]).decode("utf-8", "replace")
