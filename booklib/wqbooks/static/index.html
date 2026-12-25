@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>问渠图书馆 · WenQuest Library</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/" data-nav="search">
+    <span class="seal">渠</span>
+    <span class="names"><b data-t="brand">问渠图书馆</b><small>WenQuest Library</small></span>
+  </a>
+  <nav>
+    <a href="#/" data-nav="search" data-t="nav_search">检索</a>
+    <a href="#/mine" data-nav="mine" data-t="nav_mine">我的文库</a>
+    <a href="#/admin" data-nav="admin" data-t="nav_admin">书库与管理</a>
+  </nav>
+  <button id="lang" class="ghost" title="中文 / English">EN</button>
+</header>
+
+<main>
+  <!-- search -->
+  <section id="v-search" class="view">
+    <div id="hero" class="hero">
+      <h1 data-t="hero_title">一个搜索框，搜遍合法免费书库</h1>
+      <p class="motto" data-t="motto">问渠那得清如许，为有源头活水来 · Every answer has a source</p>
+    </div>
+    <form id="sform" class="sbox" autocomplete="off">
+      <input id="q" name="q" type="search" data-tp="ph_search" placeholder="书名、作者、主题，中英文都可以…" autofocus>
+      <button type="submit" class="primary" data-t="btn_search">检索</button>
+    </form>
+    <div id="home-extra" class="home-extra">
+      <div class="card"><h3 data-t="recent">最近在读</h3><ul id="recent" class="plain"></ul></div>
+      <div class="card"><h3 data-t="holdings">馆藏</h3><div id="holdings"></div></div>
+      <div class="card"><h3 data-t="try">试试</h3><div id="tries" class="chips"></div></div>
+    </div>
+    <div id="results-wrap" class="results-wrap hidden">
+      <aside id="facets" class="facets"></aside>
+      <div class="results">
+        <div id="rmeta" class="rmeta"></div>
+        <ol id="results" class="rlist"></ol>
+        <div id="pager" class="pager"></div>
+        <div id="live" class="live"></div>
+        <div id="entries" class="entries"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- my files -->
+  <section id="v-mine" class="view hidden">
+    <h2 data-t="nav_mine">我的文库</h2>
+    <p class="muted" data-t="mine_intro">把自己的 PDF、EPUB、Word、Markdown 拖进来：全文入库，只存在这台电脑上。</p>
+    <label id="drop" class="drop">
+      <input id="files" type="file" multiple accept=".pdf,.epub,.docx,.md,.markdown,.txt" hidden>
+      <span data-t="drop">拖文件到这里，或点这里选择</span>
+    </label>
+    <form id="scanf" class="row">
+      <input id="folder" data-tp="ph_folder" placeholder="或输入一个文件夹路径，导入里面所有文件">
+      <button class="ghost" data-t="btn_scan">导入文件夹</button>
+    </form>
+    <div id="import-log" class="log"></div>
+    <h3 data-t="mine_list">已导入</h3>
+    <ol id="mine-list" class="rlist"></ol>
+  </section>
+
+  <!-- admin -->
+  <section id="v-admin" class="view hidden">
+    <h2 data-t="nav_admin">书库与管理</h2>
+    <div id="admin-sum" class="sum"></div>
+    <table class="tbl">
+      <thead><tr><th data-t="th_source">书库</th><th data-t="th_tier">档</th><th data-t="th_records">条数</th>
+        <th data-t="th_last">上次收割</th><th data-t="th_status">状态</th><th></th></tr></thead>
+      <tbody id="admin-rows"></tbody>
+    </table>
+    <p class="muted small" data-t="tier_note">甲：全文可存本机、可在问渠里读；乙：只收书目，全文到原站看；丙：只给入口。</p>
+  </section>
+</main>
+
+<!-- detail drawer -->
+<div id="drawer" class="drawer hidden" role="dialog" aria-modal="true">
+  <div class="drawer-in">
+    <button id="dclose" class="ghost close" aria-label="close">×</button>
+    <div id="dbody"></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

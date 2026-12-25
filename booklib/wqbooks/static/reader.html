@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阅读 · 问渠图书馆</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/vendor/textlayer.css">
+<style>
+  body{overflow:hidden}
+  .rbar{display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--line);background:#fffdf8}
+  .rbar .ttl{flex:1;font:600 15px var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rbar input{width:64px;padding:5px 8px}
+  .rwrap{display:grid;grid-template-columns:1fr 320px;height:calc(100vh - 51px)}
+  .rwrap.noside{grid-template-columns:1fr 0}
+  #stage{overflow:auto;background:#eceeec;position:relative}
+  #pdf{display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0}
+  .pg{position:relative;background:#fff;box-shadow:0 1px 6px #0002}
+  .pg canvas{display:block}
+  #epub{height:100%;background:#fff;max-width:860px;margin:0 auto}
+  #text{max-width:760px;margin:0 auto;background:#fff;padding:40px 56px;min-height:100%;font:17px/1.85 var(--serif)}
+  #text h3{font:600 15px var(--sans);color:var(--muted);margin:28px 0 8px}
+  #text p{margin:0 0 14px;white-space:pre-wrap}
+  .side{border-left:1px solid var(--line);background:var(--paper);overflow:auto;padding:14px 16px}
+  .side h4{margin:14px 0 6px;font-size:13px;color:var(--muted)}
+  .note{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px;font-size:13.5px}
+  .note q{display:block;border-left:3px solid var(--accent);padding-left:8px;color:var(--ink2);quotes:none}
+  .note .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:4px}
+  .note .meta a{cursor:pointer}
+  #selbar{position:fixed;z-index:9;display:none;gap:6px;background:var(--ink);padding:5px;border-radius:9px}
+  #selbar button{background:transparent;border:0;color:#fff;padding:4px 10px}
+  .epnav{position:absolute;top:50%;transform:translateY(-50%);font-size:28px;border:0;background:#fff9;z-index:3}
+  #eprev{left:8px} #enext{right:8px}
+</style>
+</head>
+<body>
+<div class="rbar">
+  <a href="/" class="ghost">← <span data-t="back">返回</span></a>
+  <span class="ttl" id="ttl">…</span>
+  <span id="pdfctl" class="hidden">
+    <button id="zout">−</button><button id="zin">+</button>
+    <input id="pgno" type="number" min="1"> / <span id="pgn">?</span>
+  </span>
+  <button id="bm" data-t="bookmark">书签</button>
+  <button id="toggle" class="ghost">☰</button>
+</div>
+<div class="rwrap" id="wrap">
+  <div id="stage">
+    <div id="pdf" class="hidden"></div>
+    <div id="epub" class="hidden"></div>
+    <button id="eprev" class="epnav hidden">‹</button><button id="enext" class="epnav hidden">›</button>
+    <div id="text" class="hidden"></div>
+  </div>
+  <aside class="side" id="side">
+    <h4 data-t="toc">目录</h4><div id="toc" class="small"></div>
+    <h4 data-t="notes">高亮、批注、书签</h4><div id="notes"></div>
+    <p class="muted small" data-t="later">AI 导读、问这本书、划词解释、对照译文、朗读：B、C 段加入。</p>
+  </aside>
+</div>
+<div id="selbar"><button id="hl" data-t="highlight">高亮</button><button id="nt" data-t="annotate">批注</button></div>
+<div id="toast" class="toast hidden"></div>
+<script src="/static/vendor/jszip.min.js"></script>
+<script src="/static/vendor/epub.min.js"></script>
+<script type="module">
+import * as pdfjsLib from "/static/vendor/pdf.min.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "/static/vendor/pdf.worker.min.mjs";
+const L = localStorage.getItem("wq-lang") || "zh";
+const TT = {zh:{back:"返回",bookmark:"书签",toc:"目录",notes:"高亮、批注、书签",highlight:"高亮",annotate:"批注",
+  later:"AI 导读、问这本书、划词解释、对照译文、朗读：B、C 段加入。",note_prompt:"批注：",saved:"已保存",del:"删除",nofile:"这本书还没有取到本机。"},
+  en:{back:"Back",bookmark:"Bookmark",toc:"Contents",notes:"Highlights, notes, bookmarks",highlight:"Highlight",annotate:"Note",
+  later:"AI guide, ask this book, explain, side-by-side translation and read-aloud come in segments B and C.",note_prompt:"Note:",saved:"Saved",del:"Delete",nofile:"This book is not on this computer yet."}}[L];
+document.querySelectorAll("[data-t]").forEach(e => e.textContent = TT[e.dataset.t] ?? e.textContent);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error((await r.json().catch(()=>({}))).detail || r.status); return r.json(); };
+const toast = m => { const e = $("#toast"); e.textContent = m; e.classList.remove("hidden"); setTimeout(() => e.classList.add("hidden"), 2000); };
+const P = new URLSearchParams(location.search);
+const workId = +P.get("work"), recId = +P.get("rec");
+let current = () => null, jump = () => {};
+let saveTimer;
+const savePos = pos => { clearTimeout(saveTimer); saveTimer = setTimeout(() => api(`/api/reading/${workId}`, {method:"PUT", headers:{"Content-Type":"application/json"}, body: JSON.stringify({position: pos})}), 800); };
+
+const w = await api(`/api/work/${workId}`);
+document.title = w.title + " · 问渠图书馆"; $("#ttl").textContent = w.title;
+const rec = w.records.find(r => r.id === recId) || w.records.find(r => r.local);
+const pos = w.position ? JSON.parse(w.position) : null;
+if (!rec || !rec.local) { $("#text").classList.remove("hidden"); $("#text").textContent = TT.nofile; }
+else if (rec.ext === ".pdf") await openPdf(`/files/${rec.id}`);
+else if (rec.ext === ".epub") openEpub(`/files/${rec.id}`);
+else await openText();
+loadNotes();
+
+async function openPdf(url) {
+  $("#pdf").classList.remove("hidden"); $("#pdfctl").classList.remove("hidden");
+  const doc = await pdfjsLib.getDocument(url).promise;
+  $("#pgn").textContent = doc.numPages; $("#pgno").value = 1; $("#pgno").max = doc.numPages;
+  let scale = 1.35; const pages = [];
+  const holder = $("#pdf");
+  async function layout() {
+    holder.innerHTML = ""; pages.length = 0;
+    const first = await doc.getPage(1); const vp0 = first.getViewport({scale});
+    for (let i = 1; i <= doc.numPages; i++) {
+      const d = document.createElement("div"); d.className = "pg"; d.dataset.n = i;
+      d.style.width = vp0.width + "px"; d.style.height = vp0.height + "px"; holder.appendChild(d); pages.push(d);
+    }
+    io.disconnect(); pages.forEach(p => io.observe(p));
+  }
+  async function render(div) {
+    if (div.dataset.done === String(scale)) return; div.dataset.done = String(scale);
+    const page = await doc.getPage(+div.dataset.n); const vp = page.getViewport({scale});
+    const ratio = window.devicePixelRatio || 1;
+    const c = document.createElement("canvas"); c.width = vp.width * ratio; c.height = vp.height * ratio;
+    c.style.width = vp.width + "px"; c.style.height = vp.height + "px";
+    div.style.width = vp.width + "px"; div.style.height = vp.height + "px"; div.innerHTML = ""; div.appendChild(c);
+    await page.render({canvasContext: c.getContext("2d"), viewport: vp, transform: ratio !== 1 ? [ratio,0,0,ratio,0,0] : null}).promise;
+    const tl = document.createElement("div"); tl.className = "textLayer"; div.appendChild(tl);
+    div.style.setProperty("--scale-factor", scale); div.style.setProperty("--total-scale-factor", scale);
+    try { await new pdfjsLib.TextLayer({textContentSource: await page.getTextContent(), container: tl, viewport: vp}).render(); } catch {}
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && render(e.target)), {root: $("#stage"), rootMargin: "600px"});
+  await layout();
+  current = () => { const st = $("#stage").scrollTop + 80; let n = 1; for (const p of pages) if (p.offsetTop <= st) n = +p.dataset.n; return {page: n}; };
+  jump = p => { const d = pages[(p.page || 1) - 1]; if (d) $("#stage").scrollTop = d.offsetTop - 10; };
+  $("#stage").addEventListener("scroll", () => { const c = current(); $("#pgno").value = c.page; savePos(c); });
+  $("#pgno").onchange = e => jump({page: +e.target.value});
+  $("#zin").onclick = async () => { const c = current(); scale *= 1.15; await layout(); jump(c); };
+  $("#zout").onclick = async () => { const c = current(); scale /= 1.15; await layout(); jump(c); };
+  const outline = await doc.getOutline().catch(() => null);
+  if (outline) {
+    const items = [];
+    for (const o of outline.slice(0, 200)) {
+      let n = null; try { const dest = typeof o.dest === "string" ? await doc.getDestination(o.dest) : o.dest; n = dest ? (await doc.getPageIndex(dest[0])) + 1 : null; } catch {}
+      if (n) items.push(`<div><a data-p="${n}">${esc(o.title)}</a></div>`);
+    }
+    $("#toc").innerHTML = items.join("");
+    $("#toc").onclick = e => { const a = e.target.closest("[data-p]"); if (a) jump({page: +a.dataset.p}); };
+  }
+  if (pos?.page) setTimeout(() => jump(pos), 50);
+}
+
+function openEpub(url) {
+  $("#epub").classList.remove("hidden"); $("#eprev").classList.remove("hidden"); $("#enext").classList.remove("hidden");
+  const book = ePub(url, {openAs: "epub"});
+  const rendition = book.renderTo("epub", {width: "100%", height: "100%", spread: "none"});
+  rendition.themes.default({body: {"font-family": "Georgia, 'Noto Serif SC', serif", "line-height": "1.8", "padding": "0 24px"}});
+  rendition.display(pos?.cfi || undefined);
+  $("#eprev").onclick = () => rendition.prev(); $("#enext").onclick = () => rendition.next();
+  document.addEventListener("keydown", e => { if (e.key === "ArrowLeft") rendition.prev(); if (e.key === "ArrowRight") rendition.next(); });
+  let loc = null;
+  rendition.on("relocated", l => { loc = l; savePos({cfi: l.start.cfi}); });
+  current = () => loc ? {cfi: loc.start.cfi} : null;
+  jump = p => p.cfi && rendition.display(p.cfi);
+  book.loaded.navigation.then(nav => {
+    $("#toc").innerHTML = nav.toc.map(i => `<div><a data-h="${esc(i.href)}">${esc(i.label.trim())}</a></div>`).join("");
+    $("#toc").onclick = e => { const a = e.target.closest("[data-h]"); if (a) rendition.display(a.dataset.h); };
+  });
+  rendition.on("selected", (cfi, contents) => {
+    const text = contents.window.getSelection().toString();
+    pending = {loc: JSON.stringify({cfi}), quote: text};
+    const r = contents.window.getSelection().getRangeAt(0).getBoundingClientRect();
+    const fr = $("#epub").getBoundingClientRect();
+    showSel(fr.left + r.left, fr.top + r.top);
+  });
+}
+
+async function openText() {
+  $("#text").classList.remove("hidden");
+  const parts = await api(`/api/text/${workId}`);
+  let last = null, html = "";
+  for (const p of parts) {
+    if (p.loc !== last) { html += `<h3 id="s${p.seq}">${esc(p.loc)}</h3>`; last = p.loc; }
+    html += `<p data-seq="${p.seq}">${esc(p.text)}</p>`;
+  }
+  $("#text").innerHTML = html;
+  $("#toc").innerHTML = [...$("#text").querySelectorAll("h3")].map(h => `<div><a data-id="${h.id}">${esc(h.textContent)}</a></div>`).join("");
+  $("#toc").onclick = e => { const a = e.target.closest("[data-id]"); if (a) document.getElementById(a.dataset.id).scrollIntoView(); };
+  current = () => { const st = $("#stage").scrollTop; let s = 0; for (const p of $("#text").querySelectorAll("p")) { if (p.offsetTop > st) break; s = +p.dataset.seq; } return {seq: s}; };
+  jump = p => { const e = $("#text").querySelector(`p[data-seq="${p.seq}"]`); if (e) e.scrollIntoView(); };
+  $("#stage").addEventListener("scroll", () => savePos(current()));
+  if (pos?.seq) jump(pos);
+}
+
+/* selection → highlight / note (PDF and text; EPUB uses rendition 'selected') */
+let pending = null;
+function showSel(x, y) { const b = $("#selbar"); b.style.display = "flex"; b.style.left = Math.max(x, 8) + "px"; b.style.top = Math.max(y - 44, 56) + "px"; }
+document.addEventListener("mouseup", () => setTimeout(() => {
+  const s = window.getSelection(); const txt = s?.toString().trim();
+  if (!txt) { if (!pending || !$("#epub").offsetParent) $("#selbar").style.display = "none"; return; }
+  const r = s.getRangeAt(0).getBoundingClientRect();
+  pending = {loc: JSON.stringify(current()), quote: txt.slice(0, 2000)}; showSel(r.left, r.top);
+}, 10));
+async function addNote(kind, note) {
+  if (!pending && kind !== "bookmark") return;
+  const body = kind === "bookmark" ? {kind, loc: JSON.stringify(current())} : {kind, ...pending, note};
+  await api(`/api/notes/${workId}`, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  pending = null; $("#selbar").style.display = "none"; window.getSelection()?.removeAllRanges(); toast(TT.saved); loadNotes();
+}
+$("#hl").onclick = () => addNote("highlight");
+$("#nt").onclick = () => { const n = prompt(TT.note_prompt); if (n !== null) addNote("note", n); };
+$("#bm").onclick = () => addNote("bookmark");
+$("#toggle").onclick = () => $("#wrap").classList.toggle("noside");
+async function loadNotes() {
+  const ns = await api(`/api/notes/${workId}`);
+  $("#notes").innerHTML = ns.map(n => { const l = n.loc ? JSON.parse(n.loc) : {};
+    const where = l?.page ? `p.${l.page}` : l?.cfi ? "EPUB" : l?.seq != null ? `§${l.seq}` : "";
+    return `<div class="note">${n.quote ? `<q>${esc(n.quote)}</q>` : `<b>🔖</b>`}${n.note ? `<div>${esc(n.note)}</div>` : ""}
+      <div class="meta"><a data-go='${esc(n.loc || "")}'>${n.kind} ${where}</a><a data-del="${n.id}">${TT.del}</a></div></div>`; }).join("");
+  $("#notes").onclick = async e => {
+    const g = e.target.closest("[data-go]"); if (g && g.dataset.go) jump(JSON.parse(g.dataset.go));
+    const d = e.target.closest("[data-del]"); if (d) { await api(`/api/notes/${workId}/${d.dataset.del}`, {method: "DELETE"}); loadNotes(); }
+  };
+}
+</script>
+</body>
+</html>

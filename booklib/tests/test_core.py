@@ -1,0 +1,138 @@
+import pytest
+from conftest import make_files
+
+from wqbooks import db, dedupe, embed, mine, search, sources
+from wqbooks.harvest import oai, run
+
+
+def test_dedupe_keys():
+    assert dedupe.isbn13("0-306-40615-2") == "9780306406157"
+    assert dedupe.norm_doi("https://doi.org/10.1000/ABC") == "10.1000/abc"
+    k1 = dedupe.keys({"title": "The Book of Proof", "authors": ["Hammack, Richard"]})
+    k2 = dedupe.keys({"title": "Book of proof", "authors": ["Richard Hammack"]})
+    assert k1 & k2
+
+
+def test_unregistered_source_refused():
+    with pytest.raises(KeyError):
+        sources.tier("libgen")
+    assert sources.tier("openstax") == "A"
+    assert sources.tier("doab") == "B"
+
+
+def test_harvest_counts_and_tiers(harvested):
+    con = harvested
+    c = dict(con.execute("SELECT source, COUNT(*) FROM records GROUP BY source").fetchall())
+    assert c["gutenberg"] == 2          # the 'Sound' row is skipped
+    assert c["open_textbook_library"] == 3
+    assert c["arxiv"] == 4               # page 1 (3 records) + page 2 (1) via resumptionToken
+    assert 1 <= c["openstax"] <= 4       # unlisted books are skipped
+    tiers = dict(con.execute("SELECT source, MIN(tier) FROM records GROUP BY source").fetchall())
+    assert tiers == {"gutenberg": "A", "openstax": "A", "open_textbook_library": "B", "arxiv": "B"}
+    st = con.execute("SELECT * FROM harvest_state WHERE source='arxiv'").fetchone()
+    assert st["last_ok"] and st["last_error"] is None
+
+
+def test_oai_incremental_uses_from(con, fake):
+    run.run(con, "arxiv", fetcher=fake, log=lambda *_: None)
+    fake.calls.clear()
+    run.run(con, "arxiv", fetcher=fake, log=lambda *_: None)
+    assert any("from=" in c for c in fake.calls)
+    assert con.execute("SELECT COUNT(*) FROM records WHERE source='arxiv'").fetchone()[0] == 4  # no duplicates
+
+
+def test_oai_error_is_reported(con):
+    from wqbooks.harvest.http import FakeFetcher
+    bad = FakeFetcher({"https://export.arxiv.org/oai2": b'<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/">'
+                       b'<error code="badArgument">nope</error></OAI-PMH>'})
+    with pytest.raises(RuntimeError):
+        run.run(con, "arxiv", fetcher=bad, log=lambda *_: None)
+    assert "badArgument" in con.execute("SELECT last_error FROM harvest_state WHERE source='arxiv'").fetchone()[0]
+
+
+def test_same_work_two_sources_merges(con):
+    base = {"title": "Book of Proof", "authors": ["Richard Hammack"], "isbn": ["9780989472128"], "tier": "B"}
+    a = db.upsert(con, {**base, "source": "open_textbook_library", "source_id": "1"})
+    b = db.upsert(con, {**base, "title": "Book of proof", "isbn": [], "source": "doab", "source_id": "x",
+                        "abstract": "An introduction to proofs."})
+    assert a == b
+    w = db.work(con, a)
+    assert {r["source"] for r in w["records"]} == {"open_textbook_library", "doab"}
+    assert w["abstract"] == "An introduction to proofs."
+
+
+def test_keyword_search_english_and_filters(harvested):
+    r = search.search(harvested, "linear algebra")
+    assert r["results"] and "Linear Algebra" in r["results"][0]["title"]
+    r2 = search.search(harvested, "linear algebra", {"kind": "paper"})
+    assert all(x["kind"] == "paper" for x in r2["results"])
+    r3 = search.search(harvested, "Romeo", {"readable": True})
+    assert r3["results"] and r3["results"][0]["best_tier"] == "A"
+
+
+def test_short_chinese_terms_use_like(con, cfg, tmp_path):
+    files = make_files(tmp_path / "f")
+    mine.import_file(con, cfg, files["md"])
+    r = search.search(con, "柔轮")       # two characters: below the trigram length
+    assert r["results"] and r["results"][0]["kind"] == "mine"
+    assert r["results"][0]["passage"]
+
+
+def test_semantic_and_rrf(harvested):
+    e = embed.HashEmbedder()
+    embed.build(harvested, e, kinds=("textbook", "book", "paper"), log=lambda *_: None)
+    idx = search.VecIndex()
+    hits = search.semantic(harvested, idx, e, "first course linear algebra", {})
+    assert hits
+    assert search.rrf([1, 2], [2, 3])[0][0] == 2
+
+
+def test_vector_blob_roundtrip():
+    import numpy as np
+    v = embed.HashEmbedder().encode(["quaternion rotation"])[0]
+    back = embed.from_blob(embed.to_blob(v))
+    assert len(embed.to_blob(v)) == 4 + embed.DIM
+    assert float(np.dot(v, back)) > 0.99
+
+
+def test_import_all_formats_and_duplicates(con, cfg, tmp_path):
+    files = make_files(tmp_path / "f")
+    res = {k: mine.import_file(con, cfg, p) for k, p in files.items()}
+    assert all(not r["duplicate"] and r["chunks"] >= 1 for r in res.values())
+    assert res["pdf"]["title"] == "FEM primer (test)"
+    assert res["epub"]["title"] == "Quaternion notes (test)"
+    assert res["docx"]["title"] == "Fixture design handout"
+    assert res["md"]["title"] == "谐波减速器读书笔记"
+    assert mine.import_file(con, cfg, files["pdf"])["duplicate"]
+    w = db.work(con, res["pdf"]["work_id"])
+    assert w["records"][0]["tier"] == "A" and w["has_fulltext"]
+    locs = [r[0] for r in con.execute("SELECT loc FROM chunks WHERE work_id=?", (res["pdf"]["work_id"],))]
+    assert locs[:3] == ["p.1", "p.2", "p.3"]
+    hit = search.search(con, "stiffness matrix")
+    assert hit["results"][0]["id"] == res["pdf"]["work_id"] and "fulltext" in hit["results"][0]["why"]
+
+
+def test_scan_folder_skips_bad(con, cfg, tmp_path):
+    files = make_files(tmp_path / "f")
+    (tmp_path / "f" / "broken.pdf").write_bytes(b"not a pdf")
+    out = mine.scan_folder(con, cfg, tmp_path / "f")
+    assert sum(1 for r in out if "error" in r) == 1
+    assert sum(1 for r in out if r.get("work_id")) == len(files)
+
+
+def test_oai_deleted_record_ignored():
+    from lxml import etree
+    x = etree.fromstring(b'<record xmlns="http://www.openarchives.org/OAI/2.0/"><header status="deleted">'
+                         b'<identifier>oai:x:1</identifier></header></record>')
+    assert oai.parse_record(x, "arxiv", "paper", "B") is None
+
+
+def test_wikisource_skips_court_documents():
+    import json as _j
+
+    from wqbooks import live
+    from wqbooks.harvest.http import FakeFetcher
+    body = _j.dumps({"query": {"search": [{"title": "某某人民法院（2022）民事判决书", "snippet": ""},
+                                          {"title": "論語", "snippet": "學而"}]}}).encode()
+    out = live.wikisource(FakeFetcher({live.WIKISOURCE["zh"]: body}), "论语")
+    assert [x["title"] for x in out] == ["論語"]

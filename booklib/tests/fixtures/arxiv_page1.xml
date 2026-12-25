@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/ http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+    <responseDate>2026-12-25T02:07:44Z</responseDate>
+                <request verb="ListRecords" metadataPrefix="oai_dc" from="2026-12-20" set="cs">http://oaipmh.arxiv.org/oai</request>
+
+
+    <ListRecords>
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1611.01856</identifier>
+        <datestamp>2026-12-21</datestamp>
+            <setSpec>cs:cs:CG</setSpec>
+            <setSpec>cs:cs:DS</setSpec>
+    </header>
+
+            <metadata>
+                        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ https://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+        <dc:title>A Comparison of the Triangle Algorithm and SMO for Solving the Hard Margin Problem</dc:title>
+            <dc:creator>Gupta, Mayank</dc:creator>
+            <dc:creator>Kalantari, Bahman</dc:creator>
+            <dc:subject>Computational Geometry</dc:subject>
+            <dc:subject>Data Structures and Algorithms</dc:subject>
+            <dc:description>In this article we consider the problem of testing, for two finite sets of points in the Euclidean space, if their convex hulls are disjoint and computing an optimal supporting hyperplane if so. This is a fundamental problem of classification in machine learning known as the hard-margin SVM. The problem can be formulated as a quadratic programming problem. The SMO algorithm is the current state of art algorithm for solving it, but it does not answer the question of separability. An alternative to solving both problems is the Triangle Algorithm, a geometrically inspired algorithm, initially described for the convex hull membership problem, a fundamental problem in linear programming. First, we describe the experimental performance of the Triangle Algorithm for testing the intersection of two convex hulls. Next, we compare the performance of Triangle Algorithm with SMO for finding the optimal supporting hyperplane. Based on experimental results ranging up to 5000 points in each set in dimensions up to 10000, the Triangle Algorithm outperforms SMO. </dc:description>
+            <dc:description>arXiv admin note: text overlap with arXiv:1412.0356</dc:description>
+        <dc:date>2016-11-06</dc:date>
+            <dc:date>2016-11-14</dc:date>
+        <dc:type>text</dc:type>
+        <dc:identifier>https://arxiv.org/abs/1611.01856</dc:identifier>
+        <dc:identifier>http://arxiv.org/abs/1611.01856</dc:identifier>
+            <dc:identifier>Journal of Intelligent Decision Making and InformationScience,Volume 3(9s), 2026, 01-15</dc:identifier>
+    </oai_dc:dc>
+
+            </metadata>
+        </record>
+
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:1808.08877</identifier>
+        <datestamp>2026-12-21</datestamp>
+            <setSpec>cs:cs:DC</setSpec>
+    </header>
+
+            <metadata>
+                        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ https://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+        <dc:title>Piecewise Linear Approximation in Data Streaming: Algorithmic Implementations and Experimental Analysis</dc:title>
+            <dc:creator>Duvignau, Romaric</dc:creator>
+            <dc:creator>Gulisano, Vincenzo</dc:creator>
+            <dc:creator>Papatriantafilou, Marina</dc:creator>
+            <dc:creator>Savic, Vladimir</dc:creator>
+            <dc:subject>Distributed, Parallel, and Cluster Computing</dc:subject>
+            <dc:description>Piecewise Linear Approximation (PLA) is a well-established tool to reduce the size of the representation of time series by approximating the series by a sequence of line segments while keeping the error introduced by the approximation within some predetermined threshold. With the recent rise of edge computing, PLA algorithms find a complete new set of applications with the emphasis on reducing the volume of streamed data. In this study, we identify two scenarios set in a data-stream processing context: data reduction in sensor transmissions and datacenter storage. In connection to those scenarios, we identify several streaming metrics and propose streaming protocols as algorithmic implementations of several state of the art PLA techniques. In an experimental evaluation, we measure the quality of the reviewed methods and protocols and evaluate their performance against those streaming statistics. All known methods have deficiencies when it comes to handling streaming-like data, e.g. inflation of the input stream, high latency or poor average error. Our experimental results highlight the challenges raised when transferring those classical methods into the stream processing world and present alternative techniques to overcome them and balance the related trade-offs. https://github.com/dcs-chalmers/pla-compress </dc:description>
+            <dc:description>12 pages+1 for references, 16 figures, 3 tables</dc:description>
+        <dc:date>2018-08-27</dc:date>
+            <dc:date>2026-12-18</dc:date>
+        <dc:type>text</dc:type>
+        <dc:identifier>https://arxiv.org/abs/1808.08877</dc:identifier>
+        <dc:identifier>http://arxiv.org/abs/1808.08877</dc:identifier>
+            <dc:identifier>2019, SAC '19: Proc. of the 34th ACM/SIGAPP Symposium on Applied Computing</dc:identifier>
+            <dc:identifier>doi:10.1145/3297280.3297552</dc:identifier>
+    </oai_dc:dc>
+
+            </metadata>
+        </record>
+
+                    <record>
+                <header>
+        <identifier>oai:arXiv.org:2005.01422</identifier>
+        <datestamp>2026-12-21</datestamp>
+            <setSpec>math:math:MG</setSpec>
+            <setSpec>cs:cs:CG</setSpec>
+    </header>
+
+            <metadata>
+                        <oai_dc:dc xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/ https://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+        <dc:title>On rigid origami III: local rigidity analysis</dc:title>
+            <dc:creator>He, Zeyuan</dc:creator>
+            <dc:creator>Guest, Simon D.</dc:creator>
+            <dc:subject>Metric Geometry</dc:subject>
+            <dc:subject>Computational Geometry</dc:subject>
+            <dc:description>Rigid origami is examined from the perspective of rigidity theory. First and second order rigidity are defined from local differential analysis of the consistency constraint; while the static rigidity and prestress stability are defined after finding the form of internal force and load. This article will show that first-order or static rigidity implies prestress stability, which implies second-order rigidity, which implies rigidity, but none of these is reversible. Examples are given of rigid origami structures with these different kinds of rigidity. Examining the different aspects of the rigidity of origami might give a novel perspective for the development of new folding patterns, or for the design of origami structures where some rigidity is required. </dc:description>
+            <dc:description>4 figures in the main text, 23 pages; 5 figures in the supplementary material, 21 pages; submitted to the Proceedings of the Royal Society A</dc:description>
+        <dc:date>2020-05-04</dc:date>
+            <dc:date>2021-07-20</dc:date>
+        <dc:type>text</dc:type>
+        <dc:identifier>https://arxiv.org/abs/2005.01422</dc:identifier>
+        <dc:identifier>http://arxiv.org/abs/2005.01422</dc:identifier>
+            <dc:identifier>Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences 478(2258), 20210589 (2022)</dc:identifier>
+            <dc:identifier>doi:10.1098/rspa.2021.0589</dc:identifier>
+    </oai_dc:dc>
+
+            </metadata>
+        </record>
+
+                    <resumptionToken expirationDate="2026-12-26T00:00:00Z">verb%3DListRecords%26metadataPrefix%3Doai_dc%26from%3D2026-12-20%26set%3Dcs%26skip%3D1300</resumptionToken>
+
+    </ListRecords>
+</OAI-PMH>

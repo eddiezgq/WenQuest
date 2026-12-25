@@ -1,0 +1,506 @@
+{
+ "meta": {
+  "total_count": 130
+ },
+ "items": [
+  {
+   "id": 873,
+   "meta": {
+    "slug": "additive-manufacturing-essentials",
+    "type": "books.Book",
+    "detail_url": "https://openstax.org/apps/cms/api/v2/pages/873/",
+    "html_url": "https://openstax.org/details/books/additive-manufacturing-essentials",
+    "first_published_at": "2025-02-18T15:26:43.439000-06:00",
+    "locale": "en"
+   },
+   "title": "Additive Manufacturing Essentials",
+   "book_state": "live",
+   "book_subjects": [
+    {
+     "subject_name": "Science"
+    },
+    {
+     "subject_name": "Business"
+    }
+   ],
+   "description": "<p data-block-key=\"0lgy4\"><i>Additive Manufacturing Essentials</i> is an introduction to the core principles, technologies, and methods in the field of additive manufacturing. Rooted in industry practice and innovation, the material presents examples and approaches from an array of companies, equipment producers, and software developers. The book is designed to support readers from an array of fields and areas of study, including engineering, science, management, operations, entrepreneurship, and education. With a focus on understanding and selecting the best AM methods for diverse processes and organizations, <i>Additive Manufacturing Essentials</i> provides a working knowledge of the concepts and key applications of this critically important domain.</p>",
+   "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/additive_manufacturing_web_card.svg",
+   "publish_date": "2025-03-05",
+   "authors": [
+    {
+     "type": "author",
+     "value": {
+      "name": "John E. Barnes",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": true
+     },
+     "id": "2cdfbaaa-afdc-4f4f-8ba2-ed91f9b07cc5"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Timothy E. Simpson, Ph.D.",
+      "university": "Pennsylvania State University and The Barnes Global Advisors",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "f93f2118-84e9-4d13-99c2-408f0f20b7f7"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Kirk Rogers, Ph.D.",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "dd26dced-f9c0-40bd-a5cb-440ac7bab232"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Laura Ely",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "6014d279-10c6-4707-b0f0-06950980dd48"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Kevin Slattery, D.Sc.",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "543373db-27aa-4f4e-a8f0-d33840966852"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Jennifer Coyne",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "f21c0c24-3c77-4d73-95a8-d69ec7ab1ac5"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Chelsea Cummings",
+      "university": "The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "ee55e020-b121-42aa-b896-b2ad328f69de"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Michael Hickner, Ph.D.",
+      "university": "Michigan State University and The Barnes Global Advisors",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "d49fabab-86ff-47f8-9f5f-2e216d1d1bd2"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "David Dietrich",
+      "university": "PADT, inc.",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "c58de095-a11d-4873-a7af-ad6bbdaa3429"
+    }
+   ],
+   "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike License",
+   "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/Additive_Manufacturing_Essentials_-_WEB.pdf"
+  },
+  {
+   "id": 867,
+   "meta": {
+    "slug": "algebra-1",
+    "type": "books.Book",
+    "detail_url": "https://openstax.org/apps/cms/api/v2/pages/867/",
+    "html_url": "https://openstax.org/details/books/algebra-1",
+    "first_published_at": "2025-01-13T16:09:02.282000-06:00",
+    "locale": "en"
+   },
+   "title": "Algebra 1",
+   "book_state": "live",
+   "book_subjects": [
+    {
+     "subject_name": "Math"
+    }
+   ],
+   "description": "<p data-block-key=\"ndx98\"><i>Algebra 1</i> is a complete high school algebra curriculum that is 100% aligned with the Texas Essential Knowledge and Skills (TEKS) and the English Language Proficiency Standards (ELPS). OpenStax <i>Algebra 1</i> is a high-quality instructional material (HQIM) that is flexible enough for core adoption and adaptable enough to support a wide range of teaching strategies and student needs. <i>Algebra 1</i> is a research-backed curriculum designed to strengthen teaching and learning in all classrooms.</p><p data-block-key=\"68vtq\">The OpenStax <i>Algebra 1</i> curriculum is structured across nine units that guide students from linear to exponential to quadratic functions, emphasizing how these patterns differ. Students explore mathematical relationships through tables, equations, graphs, and real-world contexts, beginning with patterns of repeated addition or subtraction (linear), moving into multiplication or division (exponential), and culminating in models that both increase and decrease (quadratic). Each unit includes a readiness pre-assessment, multiple content sections, section assessments, and ends with a project, quizzes, and a wrap-up. The curriculum is designed to support coherent instruction, continuous assessment, and student engagement throughout the school year.</p><p data-block-key=\"73maf\">Through our free, digital teacher guide (available within the “instructor resources” section of the website), teachers receive clear learning targets, prerequisite skill guidance, videos, and a breakdown of the Texas Essential Knowledge and Skills (TEKS) addressed in every lesson.</p><p data-block-key=\"3r8sq\"><i>Algebra 1</i> was authored by OpenStax and is based, in part, on the OpenStax <i>Pre Algebra</i>, <i>Elementary Algebra</i>, <i>Intermediate Algebra</i>, and <i>College Algebra</i> materials, and the IM 6-12TM by Illustrative Mathematics®. Based on OpenStax’s open (CC-BY-NC-SA) license, educators may remix and reuse the elements and content in <i>Algebra 1</i> according to their approach and learning objectives. OpenStax textbooks are always available free online at openstax.org.</p><p data-block-key=\"bhq6r\">If you have encountered a white screen while accessing your OpenStax textbook, our developers suggest closing all of your <a href=\"http://openstax.org/\">OpenStax.org</a> tabs and then loading the book again.</p>",
+   "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra_1_web_card.svg",
+   "publish_date": "2025-06-04",
+   "authors": [
+    {
+     "type": "author",
+     "value": {
+      "name": "Lynn Marecek",
+      "university": "Santa Ana College",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "bf77071e-0833-4f8a-808c-24af78f70f50"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "MaryAnne Anthony-Smith",
+      "university": "Formerly of Santa Ana College",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "e587c646-2417-40b4-832f-8c1c374a8ca6"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Andrea Honeycutt Mathis",
+      "university": "Northeast Mississippi Community College",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "7f208a92-6c98-446a-bb0b-82e5ad09fb95"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Jay Abramson",
+      "university": "Arizona State University",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "32e5242b-1255-4a61-97af-7afdf4c4750d"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Sharon North",
+      "university": "St. Louis Community College",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "e8577c30-e791-45d5-bb8f-b4229201260a"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Amy Baldwin",
+      "university": "University of Central Arkansas",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "4a5bc527-d800-4cd5-bfcf-196c45922988"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Alyssa Howell",
+      "university": "OpenStax, Rice University",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": false
+     },
+     "id": "35d47d2c-d4c3-4153-bbe7-d5de58803113"
+    }
+   ],
+   "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike License",
+   "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra-1_-_WEB.pdf"
+  },
+  {
+   "id": 38,
+   "meta": {
+    "slug": "algebra-and-trigonometry",
+    "type": "books.Book",
+    "detail_url": "https://openstax.org/apps/cms/api/v2/pages/38/",
+    "html_url": "https://openstax.org/details/books/algebra-and-trigonometry",
+    "first_published_at": "2016-03-09T09:53:01.890636-06:00",
+    "locale": "en"
+   },
+   "title": "Algebra and Trigonometry",
+   "book_state": "retired",
+   "book_subjects": [
+    {
+     "subject_name": "Math"
+    }
+   ],
+   "description": "<p data-block-key=\"b0flc\"><i>Algebra and Trigonometry</i> provides a comprehensive exploration of algebraic principles and meets scope and sequence requirements for a typical introductory algebra and trigonometry course. The modular approach and the richness of content ensure that the book meets the needs of a variety of courses. <i>Algebra and Trigonometry</i> offers a wealth of examples with detailed, conceptual explanations, building a strong foundation in the material before asking students to apply what they’ve learned.</p>",
+   "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra_trigonometry.svg",
+   "publish_date": "2015-02-13",
+   "authors": [
+    {
+     "type": "author",
+     "value": {
+      "name": "Jay Abramson",
+      "university": "Arizona State University",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": true
+     },
+     "id": "fda520dc-b9da-49f8-aa28-c5371cfe5267"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Valeree Falduto",
+      "university": "Palm Beach State College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": true
+     },
+     "id": "dbcc5721-22fa-458d-99bb-a637c613c246"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Rachael Gross",
+      "university": "Towson University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": true
+     },
+     "id": "3c754820-8b8a-41c3-aa1e-44b27f9cab1a"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "David Lippman",
+      "university": "Pierce College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": true
+     },
+     "id": "42c97bd5-de88-4b55-ac7a-40bb7a4d0109"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Melonie Rasmussen",
+      "university": "Pierce College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": true
+     },
+     "id": "b258c9cb-dbbf-4da6-b81d-a8b99ac87088"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Christina Fernandez",
+      "university": "",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "0be92000-9717-4b8c-b3f2-3806612b6612"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Harold Whipple",
+      "university": "Formerly of Columbia College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "e85b3215-b35d-4a9f-8289-edbc0da0510d"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Jean-Marie Magnier",
+      "university": "Springfield Technical Community College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": true
+     },
+     "id": "52d1a0cc-e5a5-4555-bca2-ccee48aff8ba"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Rick Norwood",
+      "university": "East Tennessee State University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": true
+     },
+     "id": "aed2f1ae-d73a-4dd3-8675-3d771e5ee2aa"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Nicholas Belloit",
+      "university": "Florida State College at Jacksonville",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": true
+     },
+     "id": "af61212a-a017-4b11-9685-74c1eb99b034"
+    }
+   ],
+   "license_name": "Creative Commons Attribution License",
+   "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/AlgebraAndTrigonometry-OP_1tE6R5r.pdf"
+  },
+  {
+   "id": 553,
+   "meta": {
+    "slug": "algebra-and-trigonometry-2e",
+    "type": "books.Book",
+    "detail_url": "https://openstax.org/apps/cms/api/v2/pages/553/",
+    "html_url": "https://openstax.org/details/books/algebra-and-trigonometry-2e",
+    "first_published_at": "2021-12-02T15:49:18.084000-06:00",
+    "locale": "en"
+   },
+   "title": "Algebra and Trigonometry 2e",
+   "book_state": "live",
+   "book_subjects": [
+    {
+     "subject_name": "Math"
+    }
+   ],
+   "description": "<p data-block-key=\"mki1q\"><i>Algebra and Trigonometry 2e</i> provides a comprehensive exploration of mathematical principles and meets scope and sequence requirements for a typical introductory algebra and trigonometry course. The modular approach and the richness of content ensure that the book addresses the needs of a variety of courses. <i>Algebra and Trigonometry</i> <i>2e</i> offers a wealth of examples with detailed, conceptual explanations, building a strong foundation in the material before asking students to apply what they’ve learned.</p><p data-block-key=\"53d3c\"></p><p data-block-key=\"83om9\">The <i>Algebra and Trigonometry 2e</i> revision focused on improving relevance and representation as well as mathematical clarity and accuracy. Introductory narratives, examples, and problems were reviewed and revised using a diversity, equity, and inclusion framework. Many contexts, scenarios, and images have been changed to become even more relevant to students’ lives and interests. To maintain our commitment to accuracy and precision, examples, exercises, and solutions were reviewed by multiple faculty experts. All improvement suggestions and errata updates from the first edition were considered and unified across the different formats of the text. The first edition of <i>Algebra and Trigonometry</i> by OpenStax is available in web view <a href=\"https://openstax.org/books/algebra-and-trigonometry/pages/1-introduction-to-prerequisites\">here</a>.</p><p data-block-key=\"1ibhp\"></p><p data-block-key=\"dqqu2\">If you have encountered a white screen while accessing your OpenStax textbook, our developers suggest closing all of your <a href=\"http://openstax.org/\">OpenStax.org</a> tabs and then loading the book again.</p>",
+   "cover_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra_trigonometry_2e.svg",
+   "publish_date": "2021-12-21",
+   "authors": [
+    {
+     "type": "author",
+     "value": {
+      "name": "Jay Abramson",
+      "university": "Arizona State University",
+      "country": "",
+      "senior_author": true,
+      "display_at_top": true
+     },
+     "id": "6802b3c6-bca3-40b7-b950-4fd684396429"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Valeree Falduto",
+      "university": "Palm Beach State College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "67b91659-e01e-4f30-ba66-a2d620240e2b"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Rachael Gross",
+      "university": "Towson University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "d94007cd-2e9c-43e0-a307-1126c6f52220"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "David Lippman",
+      "university": "Pierce College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "9a93fba4-7887-4b34-bad8-a5dd99cba198"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Melonie Rasmussen",
+      "university": "Pierce College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "04145b9d-bc6c-4edc-849f-66ad38503d29"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Rick Norwood",
+      "university": "East Tennessee State University",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "ee63b221-da91-478d-8719-867d0733754d"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Nicholas Belloit",
+      "university": "Florida State College at Jacksonville",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "9a81c7f1-4a6a-4a3c-95dd-373a472496cb"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Harold Whipple",
+      "university": "Formerly of Columbia College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "7d67c120-e89d-48f5-ad46-9e2aba7bc89f"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Jean-Marie Magnier",
+      "university": "Springfield Technical Community College",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "f4176320-6c62-4539-9115-cb2d6df11eb2"
+    },
+    {
+     "type": "author",
+     "value": {
+      "name": "Christina Fernandez",
+      "university": "",
+      "country": "",
+      "senior_author": false,
+      "display_at_top": false
+     },
+     "id": "e5a6f469-d41d-4438-85f9-f96f4d8bdea3"
+    }
+   ],
+   "license_name": "Creative Commons Attribution-NonCommercial-ShareAlike License",
+   "high_resolution_pdf_url": "https://assets.openstax.org/oscms-prodcms/media/documents/algebra-and-trigonometry-2e_-_WEB.pdf"
+  }
+ ]
+}
