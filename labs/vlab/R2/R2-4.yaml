@@ -1,0 +1,309 @@
+# R2-4 指导书（第 207 轮新写；第二部分取自《机器人学》14.5）。
+原理:
+- - 数值逆解：迭代 q ← q + αΔq，误差 e = [Δp; ωθ]，几何雅可比 J。雅可比转置 Δq ∝ Jᵀe（稳但慢）；牛顿 Δq = J⁻¹e（快，奇异处会跳）；阻尼最小二乘 Δq = Jᵀ(JJᵀ + λ²I)⁻¹e（稳，λ 大则精度难到位）。
+  - 'Numeric IK: iterate q ← q + αΔq with error e = [Δp; ωθ] and geometric Jacobian J. Jacobian transpose Δq ∝ Jᵀe (stable but slow); Newton Δq = J⁻¹e (fast, jumps near singularities); damped least squares
+    Δq = Jᵀ(JJᵀ + λ²I)⁻¹e (stable, but large λ hurts accuracy).'
+- - 求解器要用测试验证：随机可达目标、接近奇异的目标、不可达目标（必须报告无解）；通过标准 0.1 mm、0.1°。
+  - 'A solver must be proven by tests: random reachable targets, near-singular ones, and an unreachable one (which must report no solution); pass criteria 0.1 mm and 0.1°.'
+- - UR5e 的逆解分三步，每步两个分支：θ₁（肩 A、B），θ₅ 与 θ₆（腕不翻、翻），θ₃ 与 θ₂、θ₄（肘上、下），至多 8 组解（定理 14.5.1）。
+  - 'The UR5e inverse kinematics has three steps with two branches each: θ₁ (shoulder A, B), θ₅ and θ₆ (wrist no flip, flip), θ₃ with θ₂, θ₄ (elbow up, down): at most eight solutions (Theorem 14.5.1).'
+- 式: x sin θ₁ − y cos θ₁ = d₄          (14.5.3)
+- - 式中 (x, y) 为手腕点 p_w = p − W₄ y_b。
+  - Here (x, y) is the wrist point p_w = p − W₄ y_b.
+- 式: cos θ₅ = (R₁ ω̂₂)ᵀ (R_d ŷ)          (14.5.7)
+- 式: ‖e^[S3]θ3 q₄ − q₂‖ = ‖g q₄ − q₂‖          (14.5.9)
+- - 选解的原则：离当前关节角最近；在连续运动中保持同一支（三个标签不变）；不超限位、不碰撞。两支解只在奇异位形处相遇。
+  - 'Choosing: nearest to the current joint angles; keep one branch (the same three labels) during a continuous motion; respect limits and avoid collisions. Branches meet only at singular configurations.'
+步骤:
+- - 默认设置运行一次（任务 1）。
+  - Run once with the defaults (task 1).
+- - 换算法、调 λ、迭代次数、重启次数、步长，记录每次的通过数和平均迭代次数（表 1），直到全部通过（任务 2），再追求平均 ≤ 50 次（任务 3）。最后一次的逐项结果见表 2。
+  - Change the method, λ, iterations, restarts and step, recording passes and average iterations each time (Table 1), until all pass (task 2), then reach ≤ 50 on average (task 3). Table 2 gives the last
+    run's results test by test.
+- - 打开实验 14.5，默认目标即算例 14.5.1。把“解的编号”从 1 调到 8，记录每组的标签、六个关节角和模型核对误差，填入表 1，与表 14.5.1 比较（任务 1）。
+  - Open Lab 14.5; the default target is Example 14.5.1. Step “solution” from 1 to 8, recording labels, joint angles and the model-check error in Table 1; compare with Table 14.5.1 (task 1).
+- - 选一组肘下的解（任务 2），说明肘点相对肩—腕连线的位置。
+  - Pick an elbow-down solution (task 2) and describe where the elbow lies relative to the shoulder–wrist line.
+- - 选第 1 组（任务 3），与第 3 组比较 θ₅、θ₆，并说明为什么 θ₂、θ₃、θ₄ 也变了。
+  - Pick solution 1 (task 3), compare θ₅ and θ₆ with solution 3, and explain why θ₂, θ₃, θ₄ changed as well.
+- - 保持姿态不变，逐步把法兰中心移向基座轴线，记录肩 A、肩 B 的 θ₁ 之差（任务 4），填入表 2。
+  - Keeping the orientation, move the flange centre towards the base axis step by step, recording the θ₁ difference between shoulders A and B (task 4) in Table 2.
+- - 切换到“按墙上的开关”，找出碰台面或穿墙的解（标红），再选一组肩 B 的可用解（任务 5）。
+  - Switch to “Pressing a wall switch”, find the solutions that hit the table or wall (red), then pick a usable shoulder-B one (task 5).
+数据表:
+- 标题:
+  - 表 1  调参记录（最后一次：{{meth}}，λ {{lam}}，最多 {{maxit}} 次，重启 {{rs}}，α {{al}}；通过 {{pass}}/23，平均 {{avg}} 次）
+  - 'Table 1  Tuning log (last: {{meth}}, λ {{lam}}, max {{maxit}}, restarts {{rs}}, α {{al}}; {{pass}}/23 pass, {{avg}} average)'
+  表头:
+  - 次
+  - 算法
+  - λ
+  - 迭代
+  - 重启
+  - α
+  - 通过
+  - 平均迭代
+  表头英文:
+  - Run
+  - Method
+  - λ
+  - Iterations
+  - Restarts
+  - α
+  - Passed
+  - Average
+  行:
+  - - '1'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '2'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '3'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '4'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '5'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '6'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+- 标题:
+  - 表 2  最后一次逐项结果
+  - Table 2  Last run, test by test
+  表头:
+  - 测试
+  - 类型
+  - 结果
+  - 迭代
+  表头英文:
+  - Test
+  - Type
+  - Result
+  - Iterations
+  行:
+  - - '1'
+    - '{{k1}}'
+    - '{{p1}}'
+    - '{{i1}}'
+  - - '2'
+    - '{{k2}}'
+    - '{{p2}}'
+    - '{{i2}}'
+  - - '3'
+    - '{{k3}}'
+    - '{{p3}}'
+    - '{{i3}}'
+  - - '4'
+    - '{{k4}}'
+    - '{{p4}}'
+    - '{{i4}}'
+  - - '5'
+    - '{{k5}}'
+    - '{{p5}}'
+    - '{{i5}}'
+  - - '6'
+    - '{{k6}}'
+    - '{{p6}}'
+    - '{{i6}}'
+  - - '7'
+    - '{{k7}}'
+    - '{{p7}}'
+    - '{{i7}}'
+  - - '8'
+    - '{{k8}}'
+    - '{{p8}}'
+    - '{{i8}}'
+  - - '9'
+    - '{{k9}}'
+    - '{{p9}}'
+    - '{{i9}}'
+  - - '10'
+    - '{{k10}}'
+    - '{{p10}}'
+    - '{{i10}}'
+  - - '11'
+    - '{{k11}}'
+    - '{{p11}}'
+    - '{{i11}}'
+  - - '12'
+    - '{{k12}}'
+    - '{{p12}}'
+    - '{{i12}}'
+  - - '13'
+    - '{{k13}}'
+    - '{{p13}}'
+    - '{{i13}}'
+  - - '14'
+    - '{{k14}}'
+    - '{{p14}}'
+    - '{{i14}}'
+  - - '15'
+    - '{{k15}}'
+    - '{{p15}}'
+    - '{{i15}}'
+  - - '16'
+    - '{{k16}}'
+    - '{{p16}}'
+    - '{{i16}}'
+  - - '17'
+    - '{{k17}}'
+    - '{{p17}}'
+    - '{{i17}}'
+  - - '18'
+    - '{{k18}}'
+    - '{{p18}}'
+    - '{{i18}}'
+  - - '19'
+    - '{{k19}}'
+    - '{{p19}}'
+    - '{{i19}}'
+  - - '20'
+    - '{{k20}}'
+    - '{{p20}}'
+    - '{{i20}}'
+  - - '21'
+    - '{{k21}}'
+    - '{{p21}}'
+    - '{{i21}}'
+  - - '22'
+    - '{{k22}}'
+    - '{{p22}}'
+    - '{{i22}}'
+  - - '23'
+    - '{{k23}}'
+    - '{{p23}}'
+    - '{{i23}}'
+- 标题:
+  - 表 1  算例 14.5.1 的 8 组解
+  - Table 1  The eight solutions of Example 14.5.1
+  表头:
+  - 编号
+  - 肩 · 肘 · 腕
+  - θ₁, θ₂, θ₃ / (°)
+  - θ₄, θ₅, θ₆ / (°)
+  - 模型核对误差 / m
+  表头英文:
+  - No.
+  - Shoulder · elbow · wrist
+  - θ₁, θ₂, θ₃ / (°)
+  - θ₄, θ₅, θ₆ / (°)
+  - Model check / m
+  行:
+  - - '1'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '2'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '3'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '4'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '5'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '6'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '7'
+    - ''
+    - ''
+    - ''
+    - ''
+  - - '8'
+    - ''
+    - ''
+    - ''
+    - ''
+- 标题:
+  - 表 2  接近肩部奇异
+  - Table 2  Approaching the shoulder singularity
+  表头:
+  - 法兰中心 (x, y) / m
+  - 手腕点离基座轴线 ρ / m
+  - 肩 A、B 的 θ₁ 之差 / (°)
+  - 2 arccos(d₄/ρ) / (°)
+  表头英文:
+  - Flange centre (x, y) / m
+  - Wrist distance from base axis ρ / m
+  - θ₁ difference A − B / (°)
+  - 2 arccos(d₄/ρ) / (°)
+  行:
+  - - (−0.4976, −0.4420)
+    - ''
+    - ''
+    - ''
+  - - ''
+    - ''
+    - ''
+    - ''
+  - - ''
+    - ''
+    - ''
+    - ''
+  - - (−0.1047, −0.0930)
+    - ''
+    - ''
+    - ''
+注意:
+- - 测试集与重启用的随机数都是固定种子，同样的设置每次结果一样。
+  - 'The test set and restarts use fixed seeds: the same settings always give the same result.'
+- - 八台 UR5e 只是为了同时观看而排开，每一台的基座坐标系 {s} 相同，红点是各自基座坐标系中的同一个目标。
+  - The eight UR5e robots are spread out only for viewing; each has the same base frame {s}, and the red dot is the same target in each.
+- - “模型核对”用零件库模型（三维引擎）计算法兰中心，与逆解所用的指数积公式互相独立。
+  - The model check computes the flange centre with the parts-library model (the 3D engine), independent of the product of exponentials used by the solver.
+- - 姿态用 ZYX 欧拉角给出；默认值 (75°, 0°, −90°) 就是算例 14.5.1 的目标姿态。
+  - The orientation uses ZYX Euler angles; the default (75°, 0°, −90°) is the target orientation of Example 14.5.1.
+思考题:
+- - 把求解器交给别人用之前，还应该加哪些测试？
+  - Before handing the solver to others, what further tests should be added?
+- - 机器人当前处在第 3 组解，要换到第 4 组（只差肘上、肘下），必须经过什么样的形态？
+  - The robot is in solution 3; to move to solution 4 (elbow up versus down) which posture must it pass through?
