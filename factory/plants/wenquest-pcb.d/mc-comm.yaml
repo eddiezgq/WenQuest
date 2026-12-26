@@ -2,15 +2,15 @@
 board:
   name: MC-COMM
   rev: A
-  design_sha256: ff4d4871e5ef6005976cd4a625f232ea429d6fabf9f95507f6ee24831747f853
+  design_sha256: 8a24916b845011229d8380024097b5ecb31d35cb4f07250450923fdb68c789e9
   engine: 1.0.0
   state: 试产
   pending:
   - {code: fct_dc_input_reverse, name: 24 V 直流输入：反接不通电}
   - {code: fct_mcu_core_xtal, name: MCU 最小系统与烧录口：晶振频率}
   - {code: fct_dio_out_low_vdrop, name: 低边数字输出：导通压降}
-  gaps: [板子上没有光学定位点，贴片机对不准, 在线测试要在底面开窗的过孔所在网络：+24V、+3V3、CAN_RXD、CAN_TXD、OSC_IN、SWCLK、SWDIO, 在线测试扎不到、没测的器件：R90、R91、R92、R95、R195、R102、R105、R108、R111、R114、R117、R120、R123、C90、C91、C92、C93、C96、C40、C41、C42、C43、C44、C45、C56、C97、C197、C47、C48、D90、D91、D92,
-    功能测试第 4 步限值要人定：24 V 直流输入 反接不通电, 功能测试第 8 步限值要人定：MCU 最小系统与烧录口 晶振频率, 功能测试第 17 步限值要人定：低边数字输出 导通压降]
+  gaps: [在线测试要在底面开窗的过孔所在网络：OSC_IN, 在线测试扎不到、没测的器件：R91、R92、C93、C47、C48、D92, 功能测试第 4 步限值要人定：24 V 直流输入 反接不通电, 功能测试第 8 步限值要人定：MCU 最小系统与烧录口 晶振频率, 功能测试第 17 步限值要人定：低边数字输出
+      导通压降]
   notice: 未经硬件验证。通用格式，不是某一家机器的程序；公差、探针规则是示例值（wqeda/mfg/rules.yaml），上线前按自己的治具和测试机改。
   limits_from: null
   back:
@@ -133,7 +133,7 @@ routings:
 - name: RT-后段-MC-COMM 后段（MC-COMM） Back end (MC-COMM)
   steps:
   - [选择焊 Selective soldering, 2.0]
-  - [在线测试 ICT, 0.99]
+  - [在线测试 ICT, 1.12]
   - [程序烧录 Programming, 1.0]
   - [功能测试 FCT, 3.03]
   - [包装 Packing, 0.5]
@@ -192,7 +192,7 @@ measurements:
 - item: MC-COMM
   operation: 功能测试 FCT
   chars:
-  - {code: ict_fail, name: 在线测试不合格条数（共 59 条）, unit: 条, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: ict_fail, name: 在线测试不合格条数（共 74 条）, unit: 条, nominal: 0, lo: 0, hi: 0, sigma: 0}
   - {code: fct_dc_input_power_on, name: 24 V 直流输入：限流上电，不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
   - {code: fct_dc_input_idle, name: 24 V 直流输入：板子自己的用电，不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
   - {code: fct_dc_input_vin, name: 24 V 直流输入：防反接后的电压, unit: V, nominal: 23.5, lo: 23.0, hi: 24.0, sigma: 0.1}
