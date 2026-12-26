@@ -64,6 +64,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .ctl label { font-size: 14px; }
 .ctl output { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
 .ctl input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.ctl textarea.code { grid-column: 1 / -1; width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); resize: vertical; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .btn { font: inherit; font-size: 14px; border-radius: 8px; padding: 6px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 500; }

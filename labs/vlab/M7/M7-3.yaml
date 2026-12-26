@@ -1,0 +1,91 @@
+# M7-3 指导书（第 207 轮新写）。
+原理:
+- - 型腔铣常用两种策略：行切（往复平行线，最后沿边光一圈）和环切（按轮廓由外向里偏移）。行距越大路程越短，但太大会留下残料。
+  - 'Pocketing uses two common strategies: zigzag (parallel back-and-forth lines plus a final wall pass) and offset (rings stepping inward from the outline). A larger stepover shortens the path but too
+    large leaves stock.'
+- - 立铣刀半径大于型腔内圆角时，角上一定清不干净：刀具半径 ≤ 内圆角半径。
+  - 'If the end-mill radius exceeds the inner corner radius the corners cannot be cleared: cutter radius ≤ corner radius.'
+- - 球头刀行距 s 与残留高度 h：h = R − √(R² − (s/2)²)，s = 2√(2Rh − h²)。
+  - 'Ball-mill stepover s and scallop h: h = R − √(R² − (s/2)²), s = 2√(2Rh − h²).'
+步骤:
+- - 型腔：行距 50%，两种策略各生成一次，记录路程、时间、残料（表 1），选更快的（任务 1）。
+  - 'Pocket: at 50% stepover generate both strategies, record length, time and leftover (Table 1) and pick the faster (task 1).'
+- - 环切：逐步加大行距，找出无残料的最大值（任务 2）。
+  - 'Offset: raise the stepover to find the largest without leftover (task 2).'
+- - 关节壳体：依次试 Φ12、Φ10、Φ8、Φ6，选能清干净的最粗的刀（任务 3）。
+  - 'Joint housing: try Φ12, Φ10, Φ8, Φ6 and choose the largest that clears (task 3).'
+- - 球头刀：算残留 0.010 mm 时的最大行距（任务 4）。割草机器人：算最坏情况不漏割的最小重叠（任务 5）。
+  - 'Ball mill: largest stepover for a 0.010 mm scallop (task 4). Mowing robot: least overlap that misses nothing in the worst case (task 5).'
+数据表:
+- 标题:
+  - 表 1  刀路比较
+  - Table 1  Toolpath comparison
+  表头:
+  - 策略
+  - 刀径 / mm
+  - 行距 / %
+  - 路程 / mm
+  - 时间 / s
+  - 残料 / mm²
+  表头英文:
+  - Strategy
+  - Cutter / mm
+  - Stepover / %
+  - Length / mm
+  - Time / s
+  - Leftover / mm²
+  行:
+  - - '{{s1}}'
+    - '{{d1}}'
+    - '{{p1}}'
+    - '{{l1}}'
+    - '{{t1}}'
+    - '{{a1}}'
+  - - '{{s2}}'
+    - '{{d2}}'
+    - '{{p2}}'
+    - '{{l2}}'
+    - '{{t2}}'
+    - '{{a2}}'
+  - - '{{s3}}'
+    - '{{d3}}'
+    - '{{p3}}'
+    - '{{l3}}'
+    - '{{t3}}'
+    - '{{a3}}'
+  - - '{{s4}}'
+    - '{{d4}}'
+    - '{{p4}}'
+    - '{{l4}}'
+    - '{{t4}}'
+    - '{{a4}}'
+  - - '{{s5}}'
+    - '{{d5}}'
+    - '{{p5}}'
+    - '{{l5}}'
+    - '{{t5}}'
+    - '{{a5}}'
+  - - '{{s6}}'
+    - '{{d6}}'
+    - '{{p6}}'
+    - '{{l6}}'
+    - '{{t6}}'
+    - '{{a6}}'
+  - - '{{s7}}'
+    - '{{d7}}'
+    - '{{p7}}'
+    - '{{l7}}'
+    - '{{t7}}'
+    - '{{a7}}'
+  - - '{{s8}}'
+    - '{{d8}}'
+    - '{{p8}}'
+    - '{{l8}}'
+    - '{{t8}}'
+    - '{{a8}}'
+注意:
+- - 残料按 0.25 mm 网格统计，面积有 ±0.1 mm² 量级的离散误差。
+  - Leftover is counted on a 0.25 mm grid, with discretisation error of order ±0.1 mm².
+思考题:
+- - 为什么真实 CAM 常在型腔角上留给小刀“清角”？
+  - Why does real CAM often leave the corners for a smaller cutter ("rest machining")?

@@ -1,0 +1,36 @@
+# M7-5 指导书（第 207 轮新写）。
+原理:
+- - CAM 先算出与机床无关的刀位轨迹，再由后处理器按每台机床的控制系统翻译成程序：Fanuc、Siemens、Heidenhain、机器人（KUKA KRL）的格式各不相同。
+  - 'CAM computes a machine-independent toolpath; a post-processor translates it for each controller: Fanuc, Siemens, Heidenhain and robots (KUKA KRL) all differ.'
+- - R 编程：同样的起点、终点和 |R| 有两段圆弧，R 为正取 ≤ 180° 的、为负取 > 180° 的；整圆不能用 R 编。
+  - 'R programming: the same start, end and |R| give two arcs; positive R takes the one ≤ 180°, negative the one > 180°; a full circle cannot use R.'
+- - GRBL 激光模式下 M4 按实际速度调功率，拐角减速时功率跟着降；M3 恒功率，拐角烧得深。
+  - In GRBL laser mode M4 scales power with actual speed so it drops at corners; M3 keeps power constant and burns corners deeper.
+步骤:
+- - 校验：运行，逐条改掉报警和提醒（任务 1）。
+  - 'Check: run and clear each alarm and warning (task 1).'
+- - 圆弧：改 R 的符号，运行到吻合（任务 2）。
+  - 'Arc: change the sign of R and run to a match (task 2).'
+- - 机器人：认出四份程序各属哪种控制系统，选出 KUKA 的那份，换算 $VEL.CP（任务 3）。
+  - 'Robot: identify each of the four programs'' controllers, pick the KUKA one and convert $VEL.CP (task 3).'
+- - 激光：改模式和功率（任务 4）。
+  - 'Laser: change the mode and power (task 4).'
+数据表:
+- 标题:
+  - 表 1  校验结果
+  - Table 1  Check result
+  表头:
+  - 报警数
+  - 提醒数
+  表头英文:
+  - Alarms
+  - Warnings
+  行:
+  - - '{{e}}'
+    - '{{w}}'
+注意:
+- - 四份程序是同一条刀路按常见格式写的示意，正式后处理要用机床厂认可的后处理器。
+  - The four programs illustrate common formats for one path; real posting uses a post approved for the machine.
+思考题:
+- - 为什么不同机床不能直接共用同一份 G 代码？
+  - Why can different machines not simply share one G-code file?

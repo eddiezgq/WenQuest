@@ -1,0 +1,40 @@
+# M7-4 指导书（第 207 轮新写）。
+原理:
+- - 加工仿真按程序一步步移动刀具，切削时去除材料，同时检查：快移是否撞进工件、刀柄是否碰工件、刀具和刀柄是否碰夹具。
+  - Machining simulation moves the tool step by step, removing material when cutting, and checks whether a rapid enters the work, the holder touches the work, or the tool or holder hits a fixture.
+- - 下刀要先快移到工件上方一个安全距离，再用进给切入；快移在夹具上方要留足安全高度。
+  - Approach by rapiding to a safe distance above the work, then feed in; rapids over fixtures need enough safe height.
+- - 刀具伸出越短越刚、越准，但要保证刀柄离工件有间隙：L ≥ 切深 + 间隙（刀柄比刀宽时）。
+  - 'A shorter stick-out is stiffer and more accurate, but the holder must clear the work: L ≥ depth + clearance (when the holder is wider than the cutter).'
+步骤:
+- - 型腔程序：运行，找出撞刀行，改为“快移到 Z2 再进给下刀”（任务 1）。
+  - 'Pocket program: run, find the crashing line and change it to "rapid to Z2, then feed down" (task 1).'
+- - 深型腔：从长往短调伸出长度，找出刀柄间隙不小于 2 mm 的最短值（任务 2），记录（表 1）。
+  - 'Deep pocket: shorten the stick-out to the least giving 2 mm holder clearance (task 2) and record (Table 1).'
+- - 夹爪手指：提高安全高度（任务 3）。3D 打印：加抬升（任务 4）。
+  - 'Gripper finger: raise the safe height (task 3). 3D printer: add a Z hop (task 4).'
+数据表:
+- 标题:
+  - 表 1  碰撞检查
+  - Table 1  Collision check
+  表头:
+  - 伸出长度 L / mm
+  - 刀柄–工件最小间隙 / mm
+  - 刀具–夹具最小间隙 / mm
+  - 碰撞数
+  表头英文:
+  - Stick-out L / mm
+  - Holder–work clearance / mm
+  - Tool–fixture clearance / mm
+  - Collisions
+  行:
+  - - '{{L}}'
+    - '{{cH}}'
+    - '{{cO}}'
+    - '{{n}}'
+注意:
+- - 仿真在侧视（XZ）平面里做，Y 方向按刀具和刀柄的直径处理；夹具尺寸和 2 mm 间隙是示例规矩。
+  - The simulation is in the side (XZ) plane, with Y handled by the tool and holder diameters; fixture sizes and the 2 mm clearance are example rules.
+思考题:
+- - 真实机床上第一次运行新程序，为什么要用单段和低倍率？
+  - Why run a new program in single block at low override the first time on a real machine?

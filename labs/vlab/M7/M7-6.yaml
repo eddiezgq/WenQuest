@@ -1,0 +1,40 @@
+# M7-6 指导书（第 207 轮新写）。
+原理:
+- - AC 双转台五轴机床：主轴竖直不动，工作台绕 X 轴摆 A、绕 Z 轴转 C。要让工件上的孔轴 (i, j, k) 对准主轴：C = atan2(i, j)，A = atan2(√(i² + j²), k)；另一组解 C + 180°、−A。
+  - 'An AC trunnion five-axis machine keeps the spindle vertical while the table tilts A about X and rotates C about Z. To align a hole axis (i, j, k) with the spindle: C = atan2(i, j), A = atan2(√(i² +
+    j²), k); the other solution is C + 180°, −A.'
+- - RTCP：转台转动后，工件上的点 p 到了 R·p，直线轴要跟着补，刀尖才保持在工件同一点。绕 X 转 A：Y′ = y cosA − z sinA，Z′ = y sinA + z cosA。
+  - 'RTCP: after the table turns, a point p on the work moves to R·p and the linear axes must follow to keep the tip on it. For A about X: Y′ = y cos A − z sin A, Z′ = y sin A + z cos A.'
+- - 刀轴接近竖直时 C 不定（奇异点），刀轴稍越过竖直，C 就要转近 180°。
+  - Near a vertical tool axis C is undefined (singularity); a slight crossing needs nearly 180° of C.
+步骤:
+- - 斜孔：调 A、C 对准主轴，与公式比较（任务 1）。
+  - 'Inclined hole: align with A and C and compare with the formula (task 1).'
+- - RTCP：算 A = 30° 后 P 的 Y、Z（任务 2）。
+  - 'RTCP: compute P''s Y and Z after A = 30° (task 2).'
+- - 关节壳体：比较两组解，选 C 不动的（任务 3）。
+  - 'Joint housing: compare the two solutions and choose the one with C unchanged (task 3).'
+- - 牙冠：算两点之间 C 的转角（任务 4）。
+  - 'Crown: compute the C rotation between the two points (task 4).'
+数据表:
+- 标题:
+  - 表 1  转台角度
+  - Table 1  Table angles
+  表头:
+  - A / °
+  - C / °
+  - 孔轴与主轴夹角 / °
+  表头英文:
+  - A / °
+  - C / °
+  - Hole–spindle angle / °
+  行:
+  - - '{{A}}'
+    - '{{C}}'
+    - '{{err}}'
+注意:
+- - 不同机床的 A、C 正方向和零位约定不同，以机床说明书为准；这里的约定写在实验页注释里。
+  - Machines differ in the positive directions and zeros of A and C; follow the machine manual. This lab's convention is stated in its notes.
+思考题:
+- - 双摆头机床（刀轴摆动）和双转台机床各适合什么零件？
+  - Which parts suit a double-swivel head and which a trunnion table?

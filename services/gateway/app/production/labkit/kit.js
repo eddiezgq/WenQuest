@@ -749,6 +749,7 @@ function paintParams(L) {
     const c = L.dom.params[p.id];
     const hidden = (L.sceneDef.hide || []).includes(p.id);
     c.wrap.hidden = hidden;
+    if (p.type === "code") { c.out.textContent = ""; return; }   // 第 207 轮：程序框（如 G 代码），值是文字
     c.out.textContent = fmt(L.api.p[p.id], p.digits == null ? 2 : p.digits) + (p.unit ? " " + p.unit : "");
   });
 }
@@ -765,6 +766,7 @@ function setScene(L, sid) {
   L.def.params.forEach((p) => {
     const o = Object.assign({}, p, (sc.params || {})[p.id] || {});
     const inp = L.dom.params[p.id].input;
+    if (p.type === "code") { inp.value = o.value; L.api.p[p.id] = inp.value; return; }
     inp.min = o.min; inp.max = o.max; inp.step = o.step || (o.max - o.min) / 100; inp.value = o.value;
     L.api.p[p.id] = +inp.value;
   });
@@ -801,7 +803,7 @@ function record(id) {
   const def = L.def, api = L.api;
   const sc = def.scenes.find((s) => s.id === api.scene) || def.scenes[0];
   const hidden = new Set(sc.hide || []);      // sliders this scene hides do not belong to the record
-  const params = def.params.filter((p) => !hidden.has(p.id))
+  const params = def.params.filter((p) => !hidden.has(p.id) && p.type !== "code")
     .map((p) => `${P(p.name)} = ${fmt(Number(api.p[p.id]), p.digits != null ? p.digits : 3)}${p.unit ? " " + p.unit : ""}`);
   const rows = safe(L, () => (def.readouts ? def.readouts(api, L.state) : [])) || [];
   // 实验可另给 results(api, s) → {名: 数}，填报告数据表里写 {{名}} 的格子
@@ -868,8 +870,10 @@ function build(id, def) {
     const wrap = el("div", "ctl");
     const lab = biText(el("label"), p.name);
     const out = el("output");
-    const input = el("input"); input.type = "range"; input.dataset.param = p.id;
-    input.min = p.min; input.max = p.max; input.step = p.step || (p.max - p.min) / 100; input.value = p.value;
+    let input;
+    if (p.type === "code") { input = el("textarea", "code"); input.spellcheck = false; input.rows = p.rows || 10; input.dataset.param = p.id; input.value = p.value; }
+    else { input = el("input"); input.type = "range"; input.dataset.param = p.id;
+      input.min = p.min; input.max = p.max; input.step = p.step || (p.max - p.min) / 100; input.value = p.value; }
     lab.htmlFor = input.id = `p-${id}-${p.id}`;
     wrap.append(lab, out, input);
     pc.appendChild(wrap);
@@ -923,7 +927,7 @@ function build(id, def) {
   // controls
   chips.forEach((b) => b.addEventListener("click", () => setScene(L, b.dataset.scene)));
   Object.entries(params).forEach(([pid, c]) => c.input.addEventListener("input", () => {
-    api.p[pid] = +c.input.value; L.acted = true; L.moved.add(pid); paintParams(L);
+    api.p[pid] = c.input.tagName === "TEXTAREA" ? c.input.value : +c.input.value; L.acted = true; L.moved.add(pid); paintParams(L);
     safe(L, () => def.change && def.change(api, L.state, pid));
     if (!api.running) reset(L); else readouts(L);
   }));
@@ -1207,7 +1211,7 @@ function check(def) {   // clear messages for the lab author (the checker report
   need(Array.isArray(def.scenes) && def.scenes.length >= 1 && def.scenes.length <= 4, "scenes: 1-4 scenes");
   def.scenes.forEach((s) => need(s.id && Array.isArray(s.name), "every scene needs id and name [zh, en]"));
   need(Array.isArray(def.params) && def.params.length <= 8, "params: at most 8");
-  def.params.forEach((p) => need(p.id && Array.isArray(p.name) && isFinite(p.min) && isFinite(p.max) && isFinite(p.value) && p.max > p.min,
+  def.params.forEach((p) => need(p.id && Array.isArray(p.name) && (p.type === "code" ? typeof p.value === "string" : isFinite(p.min) && isFinite(p.max) && isFinite(p.value) && p.max > p.min),
     `param ${p.id}: needs id, name [zh, en], min < max, value`));
   need(Array.isArray(def.tasks) && def.tasks.length >= 2 && def.tasks.length <= 6, "tasks: 2-6 tasks");
   def.tasks.forEach((t) => need(t.id && Array.isArray(t.text), "every task needs id and text [zh, en]"));

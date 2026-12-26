@@ -1,0 +1,34 @@
+# M7-7 指导书（第 207 轮新写）。
+原理:
+- - 车铣复合机床的主轴可锁成 C 轴，刀塔装动力刀，一次装夹完成车、铣、钻，避免二次装夹误差。
+  - A mill-turn machine locks its spindle as a C axis and carries live tools on the turret, turning, milling and drilling in one setup without re-clamping error.
+- - 极坐标插补：端面上的点 (x, y) 对应 X（直径）= 2√(x² + y²)、C = atan2(y, x)；靠近中心时 C 轴转速 F/(2πr) 急剧增大，要降速。
+  - 'Polar interpolation: a face point (x, y) maps to X (diameter) = 2√(x² + y²) and C = atan2(y, x); near the centre the C speed F/(2πr) soars, so feed must drop.'
+- - 圆柱插补：圆柱面展开后按平面编程，圆周方向长度 s 对应 C = s/R（弧度）。D 形扁宽度 = 2√(R² − h²)。
+  - 'Cylindrical interpolation: program the unrolled surface as a plane; circumferential length s maps to C = s/R (radians). D-flat width = 2√(R² − h²).'
+步骤:
+- - 六方：算角点的 X、C，调好提交（任务 1）；算刀心离中心 1 mm 时的 C 转速（任务 2）。
+  - 'Hexagon: compute X and C for the corner and submit (task 1); compute the C speed 1 mm from the centre (task 2).'
+- - D 形扁：算扁面宽度（任务 3）。
+  - 'D-flat: compute the width (task 3).'
+- - 凸轮槽：算 C 转角（任务 4）。
+  - 'Cam groove: compute the C rotation (task 4).'
+数据表:
+- 标题:
+  - 表 1  极坐标插补
+  - Table 1  Polar interpolation
+  表头:
+  - X（直径）/ mm
+  - C / °
+  表头英文:
+  - X (diameter) / mm
+  - C / °
+  行:
+  - - '{{X}}'
+    - '{{C}}'
+注意:
+- - 零件尺寸为示例值。
+  - Part sizes are example values.
+思考题:
+- - 如果没有车铣复合，D 形扁和横孔要几次装夹？位置误差怎样叠加？
+  - Without a mill-turn, how many setups would the D-flat and cross hole need, and how do the position errors add up?

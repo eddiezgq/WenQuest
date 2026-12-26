@@ -1,0 +1,38 @@
+# M7-1 指导书（第 207 轮新写）。
+原理:
+- - 数控车床用 ZX 平面：Z 沿主轴、X 沿径向，X 按直径编程。G00 快移、G01 直线进给、G02/G03 圆弧（本实验台按后置刀架判断顺逆），F 为每转进给 mm/r，S 为主轴转速 r/min。
+  - 'A CNC lathe works in the ZX plane: Z along the spindle, X radial and programmed as a diameter. G00 rapid, G01 linear feed, G02/G03 arcs (direction judged for a rear tool post here); F is feed per revolution
+    (mm/r) and S the spindle speed (r/min).'
+- - 精车轮廓按图纸尺寸编程，从右往左一刀走完；凹圆角与凸圆角的顺逆相反。
+  - The finishing contour follows the drawing from right to left in one sweep; concave and convex fillets turn opposite ways.
+- - 精车时间 t = L/(F·S)，L 为进给路程。
+  - Finishing time t = L/(F·S), with L the feed length.
+步骤:
+- - 台阶轴：运行程序，按报警和偏差提示逐处改正（任务 1）。
+  - 'Stepped shaft: run, correct each fault from the alarms and deviation (task 1).'
+- - 关节输出轴：按图纸写出精车轮廓（任务 2），记录进给路程，算精车时间（任务 3）。
+  - 'Joint shaft: write the finishing contour from the drawing (task 2), record the feed length and compute the time (task 3).'
+- - 象棋子：判断顶部凸圆弧的方向，改正（任务 4）。
+  - 'Chess pawn: decide the direction of the convex dome arc and fix it (task 4).'
+数据表:
+- 标题:
+  - 表 1  仿真结果
+  - Table 1  Simulation results
+  表头:
+  - 进给路程 / mm
+  - 快移路程 / mm
+  - 精车时间 / s
+  表头英文:
+  - Feed length / mm
+  - Rapid length / mm
+  - Finishing time / s
+  行:
+  - - '{{lf}}'
+    - '{{lr}}'
+    - '{{tf}}'
+注意:
+- - 本实验台不做刀尖圆弧半径补偿，按理想尖刀计算；真实精车要用 G41/G42 补偿刀尖圆弧。
+  - This simulator assumes a sharp tool without nose-radius compensation; real finishing uses G41/G42 for the nose radius.
+思考题:
+- - 换成前置刀架，G02/G03 要不要互换？为什么？
+  - With a front tool post, must G02/G03 swap? Why?
