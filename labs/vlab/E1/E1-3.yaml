@@ -1,0 +1,55 @@
+# E1-3 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - RLC 串联：ω0 = 1/√(LC)，ζ = (R/2)√(C/L)，临界电阻 2√(L/C)。ζ < 1 欠阻尼（超调 M_p = e^(−πζ/√(1−ζ²))），ζ = 1 临界，ζ > 1 过阻尼。
+  - 'Series RLC: ω0 = 1/√(LC), ζ = (R/2)√(C/L), critical resistance 2√(L/C). ζ < 1 underdamped (overshoot M_p = e^(−πζ/√(1−ζ²))), ζ = 1 critical, ζ > 1 overdamped.'
+- - 机械类比：m ↔ L、c ↔ R、k ↔ 1/C，临界阻尼 c = 2√(km)。
+  - 'Mechanical analogy: m ↔ L, c ↔ R, k ↔ 1/C; critical damping c = 2√(km).'
+步骤:
+- - 三种阻尼各记一次（表 1，任务 1）。
+  - Record the three damping cases (Table 1, task 1).
+- - 找超调 ≤ 5% 的最小电阻（任务 2）；悬架（任务 3）。
+  - Find the smallest resistance with ≤ 5% overshoot (task 2); suspension (task 3).
+数据表:
+- 标题:
+  - 表 1  三种阻尼
+  - Table 1  Damping cases
+  表头:
+  - 类型
+  - R / Ω
+  - 超调 / %
+  表头英文:
+  - Type
+  - R / Ω
+  - Overshoot / %
+  行:
+  - - 欠阻尼
+    - '{{r0}}'
+    - '{{m0}}'
+  - - 临界阻尼
+    - '{{r1}}'
+    - '{{m1}}'
+  - - 过阻尼
+    - '{{r2}}'
+    - '{{m2}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 临界电阻 / Ω
+    - '{{rc}}'
+  - - 超调 ≤ 5% 的最小电阻 / Ω（超调 %）
+    - '{{rbest}}（{{mpb}}）'
+  - - 悬架临界阻尼 / N·s/m
+    - '{{ccrit}}'
+注意:
+- - 悬架参数是示例值。
+  - Suspension values are examples.
+思考题:
+- - 欠阻尼时从曲线上怎样读出 ζ 和 ω0？
+  - How can ζ and ω0 be read off an underdamped curve?

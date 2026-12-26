@@ -1,0 +1,52 @@
+# E1-5 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - z 参数：U1 = z11 I1 + z12 I2，U2 = z21 I1 + z22 I2；端口 2 开路测 z11、z21，端口 1 开路测 z12、z22。互易网络 z12 = z21。
+  - 'z-parameters: U1 = z11 I1 + z12 I2, U2 = z21 I1 + z22 I2; port 2 open gives z11, z21; port 1 open gives z12, z22. Reciprocal networks have z12 = z21.'
+- - 带源内阻 Rs、负载 RL 时电压增益 U2/Us = z21 RL / ((Rs + z11)(z22 + RL) − z12 z21)。
+  - With source resistance Rs and load RL the voltage gain is U2/Us = z21 RL / ((Rs + z11)(z22 + RL) − z12 z21).
+步骤:
+- - 两次开路试验（表 1，任务 1）。
+  - Two open-circuit tests (Table 1, task 1).
+- - 传感器到 ADC 的增益，和仿真对照（任务 2）；音量电位器（任务 3）。
+  - Sensor-to-ADC gain, compared with the simulation (task 2); volume knob (task 3).
+数据表:
+- 标题:
+  - 表 1  开路试验（10 mA）
+  - Table 1  Open-circuit tests (10 mA)
+  表头:
+  - 试验
+  - U1 / V
+  - U2 / V
+  表头英文:
+  - Test
+  - U1 / V
+  - U2 / V
+  行:
+  - - 端口 1 加电流
+    - '{{a1}}'
+    - '{{a2}}'
+  - - 端口 2 加电流
+    - '{{b1}}'
+    - '{{b2}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - z11 / z21 / z22 / z12（Ω）
+    - '{{z11}} / {{z21}} / {{z22}} / {{z12}}'
+  - - 传感器到 ADC 增益
+    - '{{gr}}'
+  - - 音量电位器增益
+    - '{{gp}}'
+注意:
+- - 传感器、ADC、电位器参数是示例值。
+  - Sensor, ADC and potentiometer values are examples.
+思考题:
+- - 把这个 T 形网络换成 π 形网络，怎样用 y 参数描述？
+  - If the T network were replaced by a π network, how would you describe it with y-parameters?

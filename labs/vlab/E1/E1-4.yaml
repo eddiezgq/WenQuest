@@ -1,0 +1,52 @@
+# E1-4 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - RLC 串联谐振：ωL = 1/(ωC)，f0 = 1/(2π√(LC))，阻抗最小、电流最大。品质因数 Q = √(L/C)/R，通频带 BW = f0/Q。
+  - 'Series RLC resonance: ωL = 1/(ωC), f0 = 1/(2π√(LC)); impedance is minimum and current maximum. Q = √(L/C)/R, bandwidth BW = f0/Q.'
+- - 给定频率和电感选谐振电容：C = 1/((2πf)²L)。
+  - 'Choosing the resonant capacitor for a given frequency and inductance: C = 1/((2πf)²L).'
+步骤:
+- - 扫频记录，找峰值，算 f0、Q、BW（表 1，任务 1）。
+  - Sweep, find the peak, compute f0, Q, BW (Table 1, task 1).
+- - 无线充电电容（任务 2）；收音机（任务 3）。
+  - Wireless-charging capacitor (task 2); radio (task 3).
+数据表:
+- 标题:
+  - 表 1  扫频
+  - Table 1  Sweep
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 记录点
+    - '{{pts}}'
+  - - 峰值所在档 / Hz
+    - '{{fpk}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - f0 / Hz
+    - '{{f0}}'
+  - - Q
+    - '{{q}}'
+  - - 通频带 / Hz
+    - '{{bw}}'
+  - - 无线充电电容 / nF
+    - '{{cw}}'
+  - - 收音机电容 / pF
+    - '{{cr}}'
+注意:
+- - 无线充电、收音机参数是示例值；85 kHz 取自 SAE J2954 的工作频段。仿真峰值按刷新采样，比真实峰值略小，判定用解析值。
+  - Wireless-charging and radio values are examples; 85 kHz is the SAE J2954 band. Simulated peaks are sampled at the refresh rate and read slightly low; checks use analytic values.
+思考题:
+- - 谐振时电容上的电压是多少？为什么高 Q 电路的电容要耐高压？
+  - What is the capacitor voltage at resonance, and why must high-Q capacitors withstand high voltage?

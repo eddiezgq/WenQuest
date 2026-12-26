@@ -1,0 +1,38 @@
+# E1-2 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 一阶电路的响应 f(t) = f(∞) + [f(0⁺) − f(∞)]e^(−t/τ)；RC 电路 τ = RC，RL 电路 τ = L/R。到 τ 时完成 63.2%，5τ 后视为稳态。
+  - First-order response f(t) = f(∞) + [f(0⁺) − f(∞)]e^(−t/τ); τ = RC for RC, L/R for RL. 63.2% is reached at τ; after 5τ it is taken as settled.
+- - 到达比例 k 的时间 t = −τ ln(1 − k)：80% 为 τ ln 5，90% 为 τ ln 10。
+  - 'Time to reach fraction k: t = −τ ln(1 − k); 80% at τ ln 5, 90% at τ ln 10.'
+步骤:
+- - 从 RC 曲线读 τ，与 RC 对照（任务 1）。
+  - Read τ off the RC curve and compare with RC (task 1).
+- - 抱闸松闸时间（任务 2）；闪光灯（任务 3）。
+  - Brake release time (task 2); flash (task 3).
+数据表:
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - R / C
+    - '{{R}} kΩ / {{C}} µF'
+  - - τ = RC / ms
+    - '{{tau}}'
+  - - 读出的 τ / ms
+    - '{{tread}}'
+  - - 抱闸松闸时间 / ms
+    - '{{trel}}'
+  - - 闪光灯充到 90% / s
+    - '{{t90}}'
+注意:
+- - 抱闸线圈、闪光灯参数是示例值。仿真采样点受刷新速度限制，判定用解析值。
+  - Brake-coil and flash values are examples. Simulation points are limited by the refresh rate; checks use analytic values.
+思考题:
+- - 线圈加续流二极管后，断电时电流怎样衰减？时间常数是多少？
+  - With a freewheeling diode, how does the coil current decay at switch-off, and with what time constant?

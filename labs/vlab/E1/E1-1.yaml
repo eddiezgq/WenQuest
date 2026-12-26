@@ -1,0 +1,53 @@
+# E1-1 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 叠加定理：线性电路中多个独立源共同作用的响应，等于各源单独作用（其余电压源短路、电流源开路）时响应之和。只适用于电压、电流，不适用于功率。
+  - 'Superposition: in a linear circuit the response to several independent sources equals the sum of the responses to each alone (other voltage sources shorted, current sources opened). It holds for voltages
+    and currents, not power.'
+- - 戴维南定理：任何线性有源二端网络可等效为电压源 U_oc 串联电阻 R_th，R_th = U_oc / I_sc。负载端电压 U = U_oc · R_L / (R_L + R_th)。
+  - 'Thévenin: any linear active two-terminal network is equivalent to a source U_oc in series with R_th, where R_th = U_oc / I_sc. Load voltage U = U_oc · R_L / (R_L + R_th).'
+步骤:
+- - 三种电源情况各记一次 U_A（表 1，任务 1）。
+  - Record U_A in the three source cases (Table 1, task 1).
+- - 母线端子开路、短路各记一次，求 R_th（任务 2）；电池内阻（任务 3）。
+  - Record the bus terminal open and shorted, find R_th (task 2); battery resistance (task 3).
+数据表:
+- 标题:
+  - 表 1  叠加定理
+  - Table 1  Superposition
+  表头:
+  - 情况
+  - U_A / V
+  表头英文:
+  - Case
+  - U_A / V
+  行:
+  - - 两源同时作用
+    - '{{ua}}'
+  - - 只留 V1
+    - '{{ua1}}'
+  - - 只留 V2
+    - '{{ua2}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 母线 U_oc / I_sc
+    - '{{voc}} V / {{isc}} A'
+  - - R_th / Ω
+    - '{{rth}}'
+  - - 电磁阀最小电阻 / Ω
+    - '{{rlmin}}'
+  - - 电池内阻 / Ω
+    - '{{rbat}}'
+注意:
+- - 母线、电池参数是示例值。真机上不能短路 24 V 母线测 I_sc，要用接两个已知负载的方法。
+  - Bus and battery values are examples. Never short a real 24 V bus to measure I_sc; use two known loads instead.
+思考题:
+- - 用两个不同负载电阻的读数，怎样求出 U_oc 和 R_th？
+  - How can U_oc and R_th be found from readings with two different load resistors?
