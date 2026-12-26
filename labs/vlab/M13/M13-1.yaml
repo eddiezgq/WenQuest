@@ -1,0 +1,59 @@
+# M13-1 指导书（第 207 轮新写）。
+原理:
+- - 雷诺数 Re = vd/ν = 4Q/(πdν)，表示惯性力与黏性力之比。圆管中 Re 低于下临界值（约 2000～2300）是层流，色线是一条直线；高于约 4000 为湍流，色线很快散开。
+  - Re = vd/ν = 4Q/(πdν), the ratio of inertial to viscous forces. In a round pipe below the lower critical value (about 2000–2300) the flow is laminar and the dye is a straight line; above about 4000 it
+    is turbulent and the dye soon spreads out.
+- - 水的运动黏度随温度下降：ν = 1.792×10⁻⁶/(1 + 0.0337T + 0.000221T²) m²/s。
+  - 'The kinematic viscosity of water falls with temperature: ν = 1.792×10⁻⁶/(1 + 0.0337T + 0.000221T²) m²/s.'
+步骤:
+- - 开度 20%、20 °C：接水 10 s，记体积，算流量和 Re，提交（任务 1）。
+  - 'At 20% and 20 °C: collect for 10 s, record the volume, compute Q and Re and submit (task 1).'
+- - 慢慢开大阀门，色线刚开始抖时接水，算下临界 Re（任务 2）；开度不变改水温（任务 3）。
+  - Open the valve slowly; when the streak just starts to waver, collect water and compute the lower critical Re (task 2); keep the opening and change the temperature (task 3).
+- - 液冷回路求最小流量（任务 4）；水龙头算 Re（任务 5）。
+  - 'Cooling loop: least flow (task 4); tap: Re (task 5).'
+数据表:
+- 标题:
+  - 表 1  雷诺实验
+  - Table 1  Reynolds experiment
+  表头:
+  - 开度 / %
+  - 水温 / °C
+  - 10 s 体积 / mL
+  - ν ×10⁶ / (m²/s)
+  - Re
+  - 流态
+  表头英文:
+  - Opening / %
+  - Water / °C
+  - Volume in 10 s / mL
+  - ν ×10⁶ / (m²/s)
+  - Re
+  - Regime
+  行:
+  - - '{{op}}'
+    - '{{T}}'
+    - '{{V}}'
+    - '{{nu}}'
+    - '{{Re}}'
+    - '{{reg}}'
+- 标题:
+  - 表 2  计算结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 液冷回路最小流量 / (L/min)
+    - '{{qc}}'
+  - - 水龙头 Re
+    - '{{ret}}'
+注意:
+- - 本台下临界雷诺数 2300 是示例值。
+  - The rig's lower critical Re of 2300 is an example value.
+思考题:
+- - 为什么入口越平稳，上临界雷诺数可以越高？
+  - Why can the upper critical Re be higher the calmer the inlet is?

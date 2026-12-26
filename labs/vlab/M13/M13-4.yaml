@@ -1,0 +1,58 @@
+# M13-4 指导书（第 207 轮新写）。
+原理:
+- - 竖直平行板通道自然对流（Bar-Cohen 与 Rohsenow）：Nu_s = hs/k = [576/El² + 2.873/El^0.5]^(−1/2)，El = Ra_s·s/L，Ra_s = gβΔT s³/(να)，空气物性按膜温。
+  - 'Natural convection in vertical parallel-plate channels (Bar-Cohen and Rohsenow): Nu_s = hs/k = [576/El² + 2.873/El^0.5]^(−1/2), El = Ra_s·s/L, Ra_s = gβΔT s³/(να), air properties at film temperature.'
+- - 肋效率 η = tanh(mHc)/(mHc)，m = √(2h/(kt))；辐射 h_r = εσ(T_b⁴ − T_a⁴)/(T_b − T_a)。热阻 R = ΔT/Q = 1/(hA_eff + h_rA_r)。
+  - Fin efficiency η = tanh(mHc)/(mHc), m = √(2h/(kt)); radiation h_r = εσ(T_b⁴ − T_a⁴)/(T_b − T_a). Resistance R = ΔT/Q = 1/(hA_eff + h_rA_r).
+- - 片太少面积不够，片太密通道里两侧边界层相接、空气流不动，所以有最优间距。
+  - Too few fins lack area; too many choke the channels as the boundary layers meet, so there is a best spacing.
+步骤:
+- - 12 片通电加热到稳态，记底板温度，算热阻（任务 1）。
+  - With 12 fins heat to steady state, record the base temperature and compute R (task 1).
+- - 改片数找热阻最小（表 1，任务 2）；驱动器肋高（任务 3）；手机温升（任务 4）。
+  - Change the fin count for the lowest R (Table 1, task 2); drive fin height (task 3); phone rise (task 4).
+数据表:
+- 标题:
+  - 表 1  散热器（加热 10 W，环境 25 °C）
+  - Table 1  Heat sink (10 W, 25 °C ambient)
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 片数 / 间距 / mm
+    - '{{N}} / {{s}}'
+  - - 对流 h / (W/(m²·K))
+    - '{{h}}'
+  - - 肋效率
+    - '{{eta}}'
+  - - 计算热阻 / (K/W)，对流占 %
+    - '{{R}}，{{conv}}%'
+  - - 稳态底板温度 / °C
+    - '{{Tst}}'
+  - - 最优片数 / 热阻
+    - '{{Nopt}} / {{Ropt}}'
+- 标题:
+  - 表 2  设计结果
+  - Table 2  Designs
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 驱动器肋高 {{H}} mm 时底板 / °C
+    - '{{Tb}}'
+  - - 最小肋高 / mm
+    - '{{Hmin}}'
+  - - 手机温升 / K
+    - '{{ph}}'
+注意:
+- - 加热片、驱动器损耗与手机换热系数是示例值；时间加速。
+  - Heater, drive loss and phone coefficient are example values; time is accelerated.
+思考题:
+- - 散热器横放、肋片朝上，热阻会怎样？
+  - Laid flat with fins up, how would the resistance change?

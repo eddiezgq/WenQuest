@@ -1,0 +1,85 @@
+# M13-5 指导书（第 207 轮新写）。
+原理:
+- - 箱内损耗：驱动器等功率器件 P_loss = P·(1 − η)；按输出标称的电源 P_loss = P_out·(1/η − 1)。
+  - 'Cabinet loss: drives and other power devices P_loss = P·(1 − η); supplies rated by output P_loss = P_out·(1/η − 1).'
+- - 箱壁自然散热 Qs = k·A·ΔT，钢板 k ≈ 5.5 W/(m²·K)；落地独立安装 A = 1.8H(W + D) + 1.4WD。所需风量 V = 3.1(P − Qs)/ΔT（m³/h）。
+  - Natural loss Qs = k·A·ΔT, sheet steel k ≈ 5.5 W/(m²·K); free-standing A = 1.8H(W + D) + 1.4WD. Required airflow V = 3.1(P − Qs)/ΔT (m³/h).
+- - 风扇工作点在风扇曲线与系统阻力曲线 Δp = cV² 的交点。环境温度高于允许箱内温度时用空调：Qk = P + kA(Ta − Ti)。
+  - 'The fan operates where its curve meets the system curve Δp = cV². When ambient exceeds the allowed inside temperature, use a cooler: Qk = P + kA(Ta − Ti).'
+步骤:
+- - 按元件清单算损耗（表 1，任务 1）；35 °C 时算 Qs 和所需风量（任务 2）。
+  - Compute the loss from the parts list (Table 1, task 1); at 35 °C compute Qs and the airflow (task 2).
+- - 读三台风扇的工作点（表 2），选风量够的最小一台（任务 3）。
+  - Read the three fans' operating points (Table 2) and choose the smallest that is enough (task 3).
+- - 机器人控制柜制冷量（任务 4）；电视柜温升（任务 5）。
+  - Robot controller cooling capacity (task 4); TV cabinet rise (task 5).
+数据表:
+- 标题:
+  - 表 1  损耗与散热
+  - Table 1  Loss and cooling
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 驱动器损耗 / W
+    - '{{l1}}'
+  - - 电源损耗 / W
+    - '{{l2}}'
+  - - PLC 与 I/O / W
+    - '{{l3}}'
+  - - 其他 / W
+    - '{{l4}}'
+  - - 总损耗 P / W
+    - '{{P}}'
+  - - 散热面积 A / m²
+    - '{{A}}'
+  - - 车间 {{Ta}} °C 时 Qs / W
+    - '{{Qs}}'
+  - - 所需风量 / (m³/h)
+    - '{{V}}'
+  - - 选用风扇 / 箱内稳态 / °C
+    - '{{fan}} / {{Ti}}'
+- 标题:
+  - 表 2  风扇工作点
+  - Table 2  Fan operating points
+  表头:
+  - 风扇
+  - 风量 / (m³/h)
+  - 压力 / Pa
+  表头英文:
+  - Fan
+  - Flow / (m³/h)
+  - Pressure / Pa
+  行:
+  - - A
+    - '{{fv1}}'
+    - '{{fp1}}'
+  - - B
+    - '{{fv2}}'
+    - '{{fp2}}'
+  - - C
+    - '{{fv3}}'
+    - '{{fp3}}'
+- 标题:
+  - 表 3  其他
+  - Table 3  Others
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 机器人控制柜制冷量 / W
+    - '{{qk}}'
+  - - 电视柜温升 / K
+    - '{{tv}}'
+注意:
+- - 系数 k、3.1、风扇和过滤网数据是示例值；正式设计以厂家样本为准。
+  - k, 3.1 and the fan and filter data are example values; real designs use the makers' data.
+思考题:
+- - 把驱动器装到箱外散热（穿墙安装），损耗计算怎样变？
+  - If the drives' heat sinks were mounted through the wall, how would the loss calculation change?

@@ -140,7 +140,10 @@ const MAT_M124 = { s1: 275, Rm: 640, ND: 1e7, k: 9, beta: 0.85, eps: 0.85 };
 const SD_M124 = MAT_M124.s1 * MAT_M124.beta * MAT_M124.eps;
 const life_M124 = (sa) => (sa <= SD_M124 ? Infinity : MAT_M124.ND * (SD_M124 / sa) ** MAT_M124.k);
 const SP_M124 = { L: 200, h: 20, t: 10, a: 60 };
-function fourpt_M124(P) {
+const FPC_M124 = {}, LKC_M124 = {};
+const fourpt_M124 = (P) => FPC_M124[P] || (FPC_M124[P] = fourpt0_M124(P));
+const link_M124 = (kg) => LKC_M124[kg] || (LKC_M124[kg] = link0_M124(kg));
+function fourpt0_M124(P) {
   const nx = 40, ny = 4, m = FE_M124.mesh(nx, ny, SP_M124.L, SP_M124.h, { t: SP_M124.t, E: 210000, nu: 0.3, qm6: true }), F = new Float64Array(m.ndof);
   F[2 * FE_M124.node(m, 12, ny) + 1] = -P; F[2 * FE_M124.node(m, 28, ny) + 1] = -P;
   const fx = [0, 1, 2 * FE_M124.node(m, nx, 0) + 1], Ee = new Array(m.ne).fill(210000), u = FE_M124.solve(m, Ee, F, fx), st = FE_M124.stress(m, Ee, u);
@@ -151,7 +154,7 @@ const P0_M124 = 3000;
 const SA0_M124 = fourpt_M124(P0_M124).surf, N0_M124 = life_M124(SA0_M124);
 const PINF_M124 = P0_M124 * SD_M124 / SA0_M124;   // 线弹性：应力与 P 成正比
 const LK_M124 = { L: 250, h: 15, t: 8, x: 25, Kt: 1.6, dyn: 2 };
-function link_M124(kg) {
+function link0_M124(kg) {
   const nx = 25, ny = 4, m = FE_M124.mesh(nx, ny, LK_M124.L, LK_M124.h, { t: LK_M124.t, E: 210000, nu: 0.3, qm6: true }), F = new Float64Array(m.ndof), fx = [], W = kg * 9.81;
   for (let j = 0; j <= ny; j++) { F[2 * FE_M124.node(m, nx, j) + 1] = -W / ny * (j === 0 || j === ny ? 0.5 : 1); fx.push(2 * FE_M124.node(m, 0, j), 2 * FE_M124.node(m, 0, j) + 1); }
   const Ee = new Array(m.ne).fill(210000), u = FE_M124.solve(m, Ee, F, fx), st = FE_M124.stress(m, Ee, u), c = 2 * ny;   // 第 3 列单元中心 x = 25

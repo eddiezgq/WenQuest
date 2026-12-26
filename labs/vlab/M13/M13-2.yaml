@@ -1,0 +1,88 @@
+# M13-2 指导书（第 207 轮新写）。
+原理:
+- - 伯努利方程（含损失）：z₁ + p₁/(ρg) + v₁²/(2g) = z₂ + p₂/(ρg) + v₂²/(2g) + h_w。水平管：测压管读静压水头 h，皮托管读总水头 H，H − h = v²/(2g)。
+  - 'Bernoulli with losses: z₁ + p₁/(ρg) + v₁²/(2g) = z₂ + p₂/(ρg) + v₂²/(2g) + h_w. In a horizontal pipe a piezometer reads static head h and a Pitot tube total head H; H − h = v²/(2g).'
+- - 文丘里流量计：Q理 = A₃√(2gΔh/(1 − (A₃/A₁)⁴))，Cd = Q/Q理。小孔出流：v = √(2gh)，Q = Cd·A·√(2gh)。气体动压 Δp = ½ρv²。
+  - 'Venturi meter: Q_th = A₃√(2gΔh/(1 − (A₃/A₁)⁴)), Cd = Q/Q_th. Orifice: v = √(2gh), Q = Cd·A·√(2gh). Dynamic pressure Δp = ½ρv².'
+步骤:
+- - 15 L/min：记六个截面的 h 和 H（表 1），由喉部 H − h 算流速（任务 1）；由 h₁ − h₃ 求流量系数（任务 2）。
+  - At 15 L/min record h and H at the six stations (Table 1); find the throat velocity from H − h (task 1) and Cd from h₁ − h₃ (task 2).
+- - 皮托管风速（任务 3）；水桶小孔流量（任务 4）。
+  - Pitot wind speed (task 3); bucket leak (task 4).
+数据表:
+- 标题:
+  - 表 1  文丘里试验段（流量 {{Q}} L/min）
+  - Table 1  Venturi section ({{Q}} L/min)
+  表头:
+  - 截面
+  - d / mm
+  - h / mm
+  - H / mm
+  - v / (m/s)
+  - v²/2g / mm
+  表头英文:
+  - Station
+  - d / mm
+  - h / mm
+  - H / mm
+  - v / (m/s)
+  - v²/2g / mm
+  行:
+  - - '1'
+    - '{{d1}}'
+    - '{{h1}}'
+    - '{{H1}}'
+    - '{{v1}}'
+    - '{{k1}}'
+  - - '2'
+    - '{{d2}}'
+    - '{{h2}}'
+    - '{{H2}}'
+    - '{{v2}}'
+    - '{{k2}}'
+  - - '3'
+    - '{{d3}}'
+    - '{{h3}}'
+    - '{{H3}}'
+    - '{{v3}}'
+    - '{{k3}}'
+  - - '4'
+    - '{{d4}}'
+    - '{{h4}}'
+    - '{{H4}}'
+    - '{{v4}}'
+    - '{{k4}}'
+  - - '5'
+    - '{{d5}}'
+    - '{{h5}}'
+    - '{{H5}}'
+    - '{{v5}}'
+    - '{{k5}}'
+  - - '6'
+    - '{{d6}}'
+    - '{{h6}}'
+    - '{{H6}}'
+    - '{{v6}}'
+    - '{{k6}}'
+- 标题:
+  - 表 2  计算结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 流量系数 Cd
+    - '{{cd}}'
+  - - 风速 / (m/s)
+    - '{{va}}'
+  - - 漏水流量 / (L/min)
+    - '{{qb}}'
+注意:
+- - 损失系数是示例值；读数取整到 1 mm。
+  - Loss coefficients are example values; readings are rounded to 1 mm.
+思考题:
+- - 如果试验段倾斜放置，读数和公式要怎样改？
+  - If the section were inclined, how would the readings and formula change?
