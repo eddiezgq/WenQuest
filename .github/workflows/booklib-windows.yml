@@ -1,6 +1,9 @@
-# WenQuest Library personal edition: install from scratch on a Windows runner and test it (manual start only)
+# WenQuest Library personal edition: install from scratch on a Windows runner and test it
+# Manual start, plus a nightly run without read-aloud (自我维护第 1 期 12-26：真用一遍冒烟，同类问题再出现当晚变红)
 name: Library install test (Windows)
 on:
+  schedule:
+    - cron: "23 19 * * *"   # 每晚北京时间 03:23，不装朗读
   workflow_dispatch:
     inputs:
       voice:
