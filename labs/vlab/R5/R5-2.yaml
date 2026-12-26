@@ -1,0 +1,58 @@
+# R5-2 指导书（第 207 轮新写）。
+原理:
+- - 三个霍尔相隔 120° 电角度，把一圈分成 6 个扇区；每个扇区通两相，定子磁场有 6 个方向。磁场比转子超前约 90° 时转矩最大。
+  - Three Halls 120 electrical degrees apart split a turn into six sectors; energising two phases per sector gives six field directions. Torque is greatest with the field about 90° ahead of the rotor.
+- - 六步换相转矩在 cos 30° 到 1 之间脉动（13.4%）；反转选滞后 90° 的方向。换相频率 = 6 × 极对数 × 每秒转数。
+  - Six-step torque ripples between cos 30° and 1 (13.4%); reversing picks the direction 90° behind. Commutation rate = 6 × pole pairs × revolutions per second.
+步骤:
+- - 为 6 个霍尔码选通电组合，转一下看转矩曲线（表 1，任务 1）；读脉动（任务 2）。
+  - Choose a pair for each Hall code and spin to see the torque curve (Table 1, task 1); read the ripple (task 2).
+- - 改成反转表（任务 3）；电调换相频率（任务 4）。
+  - Make the reverse table (task 3); ESC commutation rate (task 4).
+数据表:
+- 标题:
+  - 表 1  换相表
+  - Table 1  Commutation table
+  表头:
+  - 霍尔码
+  - 通电
+  表头英文:
+  - Hall code
+  - Energised
+  行:
+  - - '101'
+    - '{{t0}}'
+  - - '100'
+    - '{{t1}}'
+  - - '110'
+    - '{{t2}}'
+  - - '010'
+    - '{{t3}}'
+  - - '011'
+    - '{{t4}}'
+  - - '001'
+    - '{{t5}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 转矩范围 / N·m
+    - '{{tmin}}～{{tmax}}'
+  - - 0.3 s 后转速 / (r/min)
+    - '{{w}}'
+  - - 转矩脉动 / %
+    - '{{rip}}'
+  - - 电调换相频率 / Hz
+    - '{{fc}}'
+注意:
+- - 霍尔码顺序与磁场方向的编号是本实验的约定，实际电机按厂家资料。
+  - The Hall order and field numbering are this lab's convention; real motors follow the maker's data.
+思考题:
+- - 不用霍尔（无感）时，控制器怎样知道该换相了？
+  - Without Halls (sensorless), how does the controller know when to commutate?

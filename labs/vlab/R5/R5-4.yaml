@@ -1,0 +1,52 @@
+# R5-4 指导书（第 207 轮新写）。
+原理:
+- - 伺服三环：电流环（最快）→ 速度环 PI → 位置环 P，从里往外整定，外环带宽约为内环的 1/4～1/10。速度环 K_v = Jω_v/K_t、T_i = 4/ω_v；位置环 K_pp ≈ ω_v/4。
+  - 'Servo loops: current (fastest) → speed PI → position P, tuned from the inside out with each outer loop about 1/4–1/10 of the inner bandwidth. Speed K_v = Jω_v/K_t, T_i = 4/ω_v; position K_pp ≈ ω_v/4.'
+- - 位置环 P 控制下匀速跟随误差 e = ω/K_pp；速度前馈 k_ff ω_cmd 把它几乎消掉。
+  - Under position-P control the constant-speed following error is e = ω/K_pp; velocity feedforward k_ff ω_cmd nearly removes it.
+步骤:
+- - 速度阶跃调速度环（任务 1），位置阶跃调位置环（任务 2），记表 1。
+  - Tune the speed loop with a speed step (task 1) and the position loop with a position step (task 2); fill Table 1.
+- - 匀速动作加速度前馈（任务 3）；3D 打印机跟随误差（任务 4）。最后把整定好的参数写成报告。
+  - Add velocity feedforward on the constant-speed move (task 3); 3D printer following error (task 4). Write the tuned parameters up as the report.
+数据表:
+- 标题:
+  - 表 1  整定好的三环参数
+  - Table 1  Tuned loop parameters
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 电流环带宽 / (rad/s)
+    - 7000（R5-3）
+  - - 速度环 K_v / T_i；带宽
+    - '{{kv}} A·s/rad / {{ti}} ms；{{wv}} rad/s'
+  - - 速度阶跃 超调 / 进入 ±5%
+    - '{{sos}}% / {{sts}} ms'
+  - - 位置环 K_pp / 前馈 k_ff
+    - '{{kpp}} 1/s / {{ff}}'
+  - - 位置阶跃 超调 / 进入 ±2%
+    - '{{pos}}% / {{pts}} ms'
+  - - 匀速跟随误差（关节）/ 停下过冲
+    - '{{fe}}° / {{mos}}°（无前馈约 {{fe0}}°）'
+- 标题:
+  - 表 2  3D 打印机
+  - Table 2  3D printer
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 跟随误差 / mm
+    - '{{pfe}}'
+注意:
+- - 惯量、电流限是示例值；实际整定还要看机械共振（陷波滤波）。
+  - Inertia and current limit are example values; real tuning must also handle mechanical resonance (notch filters).
+思考题:
+- - 惯量比从 3 变成 30，你会怎样改这套参数？
+  - If the inertia ratio went from 3 to 30, how would you change these parameters?

@@ -1,0 +1,51 @@
+# R5-3 指导书（第 207 轮新写）。
+原理:
+- - 克拉克 i_α = i_a、i_β = (i_a + 2i_b)/√3；帕克 i_d = i_α cos θ + i_β sin θ、i_q = −i_α sin θ + i_β cos θ。表贴式电机 T = 1.5 p ψ i_q，i_d = 0 控制。
+  - Clarke i_α = i_a, i_β = (i_a + 2i_b)/√3; Park i_d = i_α cos θ + i_β sin θ, i_q = −i_α sin θ + i_β cos θ. Surface-magnet motor T = 1.5 p ψ i_q with i_d = 0.
+- - dq 电流环：零极点对消 K_p = Lω_c、K_i = Rω_c，加交叉耦合前馈；带宽受 PWM 延时限制。高速电压不够时负 i_d 弱磁：v_d = R i_d − ωL i_q，v_q = R i_q + ω(L i_d + ψ)，|v| ≤ V_dc/√3。
+  - 'dq current loop: pole–zero cancellation K_p = Lω_c, K_i = Rω_c with cross-coupling feedforward; bandwidth limited by PWM delay. When voltage runs out at speed, negative i_d weakens the field: v_d =
+    R i_d − ωL i_q, v_q = R i_q + ω(L i_d + ψ), |v| ≤ V_dc/√3.'
+步骤:
+- - 算 i_q（任务 1）；整定电流环（表 1，任务 2）。
+  - Compute i_q (task 1); tune the current loop (Table 1, task 2).
+- - 弱磁（任务 3）；电动自行车最高车速（任务 4）。
+  - Field weakening (task 3); e-bike top speed (task 4).
+数据表:
+- 标题:
+  - 表 1  电流环（K_p {{kp}}、K_i {{ki}}）
+  - Table 1  Current loop (K_p {{kp}}, K_i {{ki}})
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - i_d / i_q（采样换算）/ A
+    - '{{id0}} / {{iq}}'
+  - - 90% 上升 / ms
+    - '{{t90}}'
+  - - 超调 / %；稳态误差 / A
+    - '{{os}}；{{ess}}'
+- 标题:
+  - 表 2  弱磁与车速
+  - Table 2  Field weakening and speed
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 最少 i_d / A；你的 i_d
+    - '{{idmin}}；{{idfw}}'
+  - - 所需电压 / V
+    - '{{v}}'
+  - - 电动自行车最高车速 / (km/h)
+    - '{{veb}}'
+注意:
+- - 电机参数是示例值；内嵌式电机 L_d ≠ L_q，还有磁阻转矩。
+  - Motor data are example values; interior-magnet motors have L_d ≠ L_q and reluctance torque.
+思考题:
+- - FOC 为什么能把转矩脉动做得比六步换相小？
+  - Why does FOC give less torque ripple than six-step?

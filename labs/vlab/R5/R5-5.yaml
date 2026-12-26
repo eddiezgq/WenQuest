@@ -1,0 +1,39 @@
+# R5-5 指导书（第 207 轮新写）。
+原理:
+- - 停止类别（IEC 60204-1）：0 类立即切断能量；1 类受控减速后切断能量；2 类受控停止后保持供电。竖直轴抱闸常闭，断电即合，但机械闭合有延时。
+  - 'Stop categories (IEC 60204-1): category 0 removes power at once; category 1 decelerates under control, then removes power; category 2 stops under control and keeps power. Vertical-axis brakes are normally
+    closed, applying on power loss, but close with a mechanical delay.'
+- - 0 类静止下落：½(τ_g/J)t_b² + v²/(2(T_b − τ_g)/J)。1 类停稳后电机要保持到抱闸合上。
+  - 'Category 0 drop from standstill: ½(τ_g/J)t_b² + v²/(2(T_b − τ_g)/J). In category 1 the motor must hold until the brake has closed.'
+步骤:
+- - 静止 0 类停止，算并验证下落（任务 1）；−60°/s 下 0 类、1 类各停一次（表 1，任务 2）。
+  - 'Category 0 stop from standstill: compute and check the drop (task 1); from −60°/s stop in category 0 and 1 (Table 1, task 2).'
+- - 协作机器人急停定 a、t_h（任务 3）；汽车停车距离（任务 4）。
+  - Set a, t_h for the cobot e-stop (task 3); car stopping distance (task 4).
+数据表:
+- 标题:
+  - 表 1  停车结果
+  - Table 1  Stopping results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 静止 0 类下落 / °
+    - '{{hold}}'
+  - - −60°/s 停止角：0 类 / 1 类（°）
+    - '{{c0}} / {{c1}}'
+  - - 急停 a / t_h
+    - '{{a}} °/s² / {{th}} s'
+  - - 最后一次 停止角 / 下沉 / 用时
+    - '{{ang}}° / {{droop}}° / {{t}} s'
+  - - 汽车停车距离 / m
+    - '{{car}}'
+注意:
+- - 关节参数、抱闸延时是示例值；安全相关参数以制造商资料和风险评估为准。
+  - Joint data and brake delay are example values; safety-related parameters come from the maker's data and the risk assessment.
+思考题:
+- - 抱闸老化、闭合时间变长，下落会怎样变？怎样定期检查？
+  - As the brake ages and closes more slowly, how does the drop change, and how should it be checked periodically?
