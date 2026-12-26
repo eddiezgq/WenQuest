@@ -1,0 +1,75 @@
+# R1-3 指导书（第 207 轮新写）。
+原理:
+- - 机器人关节模组从输出到尾端一般是：输出法兰、交叉滚子轴承（承受负载的力和力矩）、谐波减速器（柔轮、刚轮、波发生器，减速增扭）、无框力矩电机（转子、定子）、制动器（断电抱闸）、编码器（测角度）、后盖。中空轴穿线缆。
+  - 'From output to rear a robot joint module typically has: output flange, cross-roller bearing (carries load forces and moments), harmonic drive (flexspline, circular spline, wave generator: reduces speed,
+    raises torque), frameless torque motor (rotor, stator), brake (holds when power is off), encoder (measures angle), rear cover. The hollow shaft carries cables.'
+- - 拆卸顺序由“谁挡住谁”决定；装配顺序与拆卸相反。
+  - Disassembly order follows what blocks what; assembly is the reverse.
+- - 减速比核算：峰值 T峰·i·η ≥ 峰值需求；持续 T额·i·η ≥ 重力矩；转速 n_max/i ≥ 关节转速。
+  - 'Ratio check: peak T_peak·i·η ≥ peak demand; continuous T_rated·i·η ≥ gravity torque; speed n_max/i ≥ joint speed.'
+步骤:
+- - 关节模组：逐个拆下全部零件，记下顺序和碰壁次数（表 1，任务 1）；再装回（任务 2）。
+  - 'Joint module: remove every part, recording the order and blocked attempts (Table 1, task 1); then reassemble (task 2).'
+- - J2：逐个核算五种减速比（表 2），选出合格的（任务 3）。螺丝刀全部拆开（任务 4）。
+  - 'J2: check the five ratios (Table 2) and choose the one that passes (task 3). Take the screwdriver apart (task 4).'
+数据表:
+- 标题:
+  - 表 1  拆装记录
+  - Table 1  Disassembly record
+  表头:
+  - 项目
+  - 记录
+  表头英文:
+  - Item
+  - Record
+  行:
+  - - 关节模组顺序（− 拆、+ 装）
+    - '{{seq}}'
+  - - 碰壁次数
+    - '{{err}}'
+  - - 螺丝刀拆卸顺序
+    - '{{dseq}}'
+- 标题:
+  - 表 2  J2 减速比核算（重力矩 {{Tg}} N·m，峰值需求 {{Tp}} N·m）
+  - Table 2  J2 ratio check (gravity {{Tg}} N·m, peak demand {{Tp}} N·m)
+  表头:
+  - i
+  - 输出峰值 / N·m
+  - 输出持续 / N·m
+  - 关节最高转速 / (r/min)
+  表头英文:
+  - i
+  - Output peak / N·m
+  - Output continuous / N·m
+  - Joint top speed / (r/min)
+  行:
+  - - '{{r1}}'
+    - '{{p1}}'
+    - '{{c1}}'
+    - '{{s1}}'
+  - - '{{r2}}'
+    - '{{p2}}'
+    - '{{c2}}'
+    - '{{s2}}'
+  - - '{{r3}}'
+    - '{{p3}}'
+    - '{{c3}}'
+    - '{{s3}}'
+  - - '{{r4}}'
+    - '{{p4}}'
+    - '{{c4}}'
+    - '{{s4}}'
+  - - '{{r5}}'
+    - '{{p5}}'
+    - '{{c5}}'
+    - '{{s5}}'
+  - - 选定：{{ib}}
+    - ''
+    - ''
+    - ''
+注意:
+- - 关节结构和电机参数是示意和示例值；真机拆装要先断电、放电，按厂家手册和力矩要求操作。
+  - The joint structure and motor data are illustrative examples; on a real robot isolate and discharge first and follow the maker's manual and torque values.
+思考题:
+- - 如果把电机换成峰值力矩更大的型号，减速比可以选小一些吗？要注意什么？
+  - With a motor of higher peak torque, could a smaller ratio be chosen? What should be watched?

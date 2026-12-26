@@ -3,9 +3,11 @@ as the textbook labs; the page loads nothing from outside). Pages go to <data>/p
 when the code or the kit changes."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import yaml
@@ -13,6 +15,26 @@ import yaml
 from .registry import Catalog
 
 KIT_MODULE = Path("services/gateway/app/production/labs.py")
+# 3D labs (view: "3d") show the robotics textbook's library models; the page embeds only the ones a lab names (第 207 轮 R1)
+MODELS_DIR = Path("textbook/robotics/models")
+LIBRARY = Path("services/gateway/app/library.py")
+VIEW3D = re.compile(r"""view\s*:\s*["']3d["']""")
+_MODELS: dict = {}
+
+
+def _models(root: Path) -> dict:
+    """{id: {entry, glb (base64), motion}} like the textbook build passes to the kit."""
+    key = str(root)
+    if key not in _MODELS:
+        spec = importlib.util.spec_from_file_location("wq_library", root / LIBRARY)
+        lib = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(lib)
+        out = {}
+        for d in sorted((root / MODELS_DIR).glob("*/entry.json")):
+            entry = lib.normalize_entry(json.loads(d.read_text(encoding="utf-8")))
+            out[d.parent.name] = {"entry": entry, "glb": base64.b64encode((d.parent / "default.glb").read_bytes()).decode(), "motion": []}
+        _MODELS[key] = out
+    return _MODELS[key]
 
 
 def _kit(root: Path):
@@ -30,6 +52,10 @@ def _stamp(root: Path, codes: list[Path]) -> str:
     for f in sorted((root / KIT_MODULE.parent / "labkit").glob("kit.*")):
         h.update(f.read_bytes())
     h.update((root / KIT_MODULE).read_bytes())
+    if any(VIEW3D.search(c.read_text(encoding="utf-8")) for c in codes):
+        for f in sorted((root / MODELS_DIR).glob("*/*")):
+            if f.is_file():
+                h.update(f.read_bytes())
     return h.hexdigest()[:16]
 
 
@@ -59,8 +85,9 @@ def build(cat: Catalog, out: Path, only: list[str] | None = None) -> dict[str, s
         if problems:
             result[iid] = "; ".join(problems)
             continue
+        models = _models(cat.root) if any(VIEW3D.search(code) for _, code in labs) else None
         html = kit.page(labs, course=["问渠虚拟实验室", "WenQuest Virtual Lab"],
-                        chapter=[lab["name"], lab.get("name_en") or lab["name"]], key="wq-vlab", lang="both")
+                        chapter=[lab["name"], lab.get("name_en") or lab["name"]], key="wq-vlab", lang="both", models=models)
         page.write_text(html, encoding="utf-8")
         stamp_p.write_text(stamp)
         result[iid] = "built"

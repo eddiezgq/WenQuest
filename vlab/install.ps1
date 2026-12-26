@@ -72,8 +72,11 @@ Get-Dir "labs/vlab"
 foreach ($f in @("plan.yaml", "status.yaml", "names_en.yaml")) { Get-File "labs/registry/$f" }
 Get-File "services/gateway/app/production/labs.py"
 Get-Dir "services/gateway/app/production/labkit"
+Get-Dir "services/gateway/app/production/three"
+Get-File "services/gateway/app/library.py"
+Get-Dir "textbook/robotics/models"
 if (-not (Test-Path "$Stage\vlab\wqlab\__main__.py") -or -not (Test-Path "$Stage\services\gateway\app\production\labkit\kit.js")) { throw "程序没有下载全 / download incomplete" }
-foreach ($part in @("vlab", "labs", "services")) {
+foreach ($part in @("vlab", "labs", "services", "textbook")) {
   robocopy (Join-Path $Stage $part) (Join-Path $App $part) /MIR /R:3 /W:2 /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "替换程序文件失败（robocopy $LASTEXITCODE）/ could not replace program files" }
 }
