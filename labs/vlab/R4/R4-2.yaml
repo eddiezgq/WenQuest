@@ -1,0 +1,55 @@
+# R4-2 指导书（第 207 轮新写；《机器人学》控制篇的实验还没写）。
+原理:
+- - 计算力矩：τ = M̂(q)(q̈_r + K_v ė + K_p e) + ĉ + ĝ（+ 摩擦补偿）。模型准时误差满足 ë + K_v ė + K_p e = 0，K_p = ωn²、K_v = 2ζωn，各关节解耦、与姿态无关。
+  - 'Computed torque: τ = M̂(q)(q̈_r + K_v ė + K_p e) + ĉ + ĝ (+ friction compensation). With an exact model the error obeys ë + K_v ė + K_p e = 0, K_p = ωn², K_v = 2ζωn, decoupled and pose-independent.'
+- - 独立 PD 把重力、惯性耦合当扰动，动作越快误差越大；模型不准（负载、未补的库仑摩擦）留下误差。
+  - Independent PD treats gravity and inertial coupling as disturbances, so error grows with speed; model errors (payload, uncompensated Coulomb friction) leave residual error.
+步骤:
+- - 三种控制器各跑一遍（表 1，任务 1）。
+  - Run each controller once (Table 1, task 1).
+- - 计算力矩 ζ = 1，找 0.2° 精度的最小 ωn（任务 2）；拿工件后改模型负载（任务 3）；电梯前馈（任务 4）。
+  - 'Computed torque with ζ = 1: least ωn for 0.2° (task 2); update the model payload with a part (task 3); elevator feedforward (task 4).'
+数据表:
+- 标题:
+  - 表 1  三种控制器的最大跟踪误差 / °
+  - Table 1  Largest tracking error of each controller / °
+  表头:
+  - 控制器
+  - 关节 1
+  - 关节 2
+  表头英文:
+  - Controller
+  - Joint 1
+  - Joint 2
+  行:
+  - - 独立 PD
+    - '{{e0a}}'
+    - '{{e0b}}'
+  - - PD + 重力补偿
+    - '{{e1a}}'
+    - '{{e1b}}'
+  - - 计算力矩
+    - '{{e2a}}'
+    - '{{e2b}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 最小 ωn / (rad/s)
+    - '{{wnmin}}'
+  - - 拿工件时模型负载 / kg；最后一次误差 / °
+    - '{{mpm}}；{{ea}}, {{eb}}'
+  - - 电梯预加力矩 / N·m
+    - '{{ff}}'
+注意:
+- - 臂参数、摩擦是示例值；仿真里编码器无噪声（噪声见 R4-5）。
+  - Arm data and friction are example values; encoders are noise-free here (noise in R4-5).
+思考题:
+- - 计算力矩每个控制周期要算什么？对控制器算力有什么要求？
+  - What must computed torque evaluate every cycle, and what does that demand of the controller?

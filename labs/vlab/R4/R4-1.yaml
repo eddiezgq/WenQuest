@@ -1,0 +1,52 @@
+# R4-1 指导书（第 207 轮新写；《机器人学》控制篇的实验还没写）。
+原理:
+- - PID：τ = K_p e + K_i ∫e dt − K_d θ̇（微分作用在测量值上）。只用 P 时，稳态要靠误差撑住重力：e ≈ mgl cos θ / K_p；积分把它消掉。
+  - 'PID: τ = K_p e + K_i ∫e dt − K_d θ̇ (derivative on the measurement). With P alone the steady error must hold up gravity: e ≈ mgl cos θ / K_p; the integral removes it.'
+- - 力矩饱和时积分仍在累加（积分饱和），退出饱和后大超调；抗饱和在饱和且误差与输出同号时停止积分。
+  - During torque saturation the integral keeps accumulating (windup), causing large overshoot afterwards; anti-windup stops integrating while saturated with error and output of the same sign.
+步骤:
+- - K_i = 0、K_p = 200，预测并实测稳态误差（表 1，任务 1）。
+  - With K_i = 0, K_p = 200, predict and measure the steady error (Table 1, task 1).
+- - 加 K_i、K_d，试抗饱和开关，调到合格（任务 2）；轻、重两种负载都合格（任务 3）；定速巡航（任务 4）。
+  - Add K_i, K_d, try anti-windup and tune until it passes (task 2); pass with both loads (task 3); cruise control (task 4).
+数据表:
+- 标题:
+  - 表 1  阶跃响应（K_p {{kp}}、K_i {{ki}}、K_d {{kd}}，抗饱和 {{aw}}）
+  - Table 1  Step response (K_p {{kp}}, K_i {{ki}}, K_d {{kd}}, anti-windup {{aw}})
+  表头:
+  - 负载
+  - 超调 / %
+  - 调节时间 / s
+  - 稳态误差 / °
+  表头英文:
+  - Load
+  - Overshoot / %
+  - Settling / s
+  - Steady error / °
+  行:
+  - - 轻（或实验台）
+    - '{{os}}'
+    - '{{ts}}'
+    - '{{ess}}'
+  - - 重
+    - '{{os2}}'
+    - '{{ts2}}'
+    - '{{ess2}}'
+- 标题:
+  - 表 2  定速巡航
+  - Table 2  Cruise control
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 上 3% 坡车速差 / (km/h)
+    - '{{dv}}'
+注意:
+- - 关节参数、力矩限是示例值。
+  - Joint data and torque limit are example values.
+思考题:
+- - 如果编码器有噪声，K_d 加大会怎样？
+  - With encoder noise, what happens as K_d grows?

@@ -1,0 +1,77 @@
+# R4-5 指导书（第 207 轮新写；《机器人学》控制篇的实验还没写）。
+原理:
+- - 真实测量：编码器量化 + 差分测速，增益越高噪声放大成力矩抖动越大；测速滤波降抖动但带来滞后。
+  - 'Real measurement: encoder quantisation plus differencing; higher gains amplify the noise into torque chatter; a speed filter reduces chatter but adds lag.'
+- - 设计是权衡：误差、抖动、对负载变化的稳健性、调试工作量、对模型的依赖。
+  - 'Design is a trade-off: error, chatter, robustness to payload change, tuning effort, reliance on the model.'
+步骤:
+- - 三种控制器各评测，取最好结果记表 1（任务 1）。
+  - Evaluate each controller and log its best in Table 1 (task 1).
+- - 选方案让 0、3 kg 都合格（任务 2），扩到 5 kg（任务 3），写对比结论；暖气周期（任务 4）。
+  - Choose a design passing at 0 and 3 kg (task 2), extend to 5 kg (task 3) and write the comparison; heater period (task 4).
+数据表:
+- 标题:
+  - 表 1  三种控制器最好结果
+  - Table 1  Best result of each controller
+  表头:
+  - 控制器
+  - 参数
+  - 最大误差 / °
+  - 抖动 / N·m
+  - 关节 1 峰值 / N·m
+  表头英文:
+  - Controller
+  - Settings
+  - Largest error / °
+  - Chatter / N·m
+  - Joint 1 peak / N·m
+  行:
+  - - 独立 PD
+    - '{{g0}}'
+    - '{{e0}}'
+    - '{{c0}}'
+    - '{{t0}}'
+  - - PD + 重力补偿
+    - '{{g1}}'
+    - '{{e1}}'
+    - '{{c1}}'
+    - '{{t1}}'
+  - - 计算力矩
+    - '{{g2}}'
+    - '{{e2}}'
+    - '{{c2}}'
+    - '{{t2}}'
+- 标题:
+  - 表 2  选定方案（{{mode}}：{{set}}，m̂ {{mpm}} kg，τ_f {{tf}} ms）
+  - 'Table 2  Chosen design ({{mode}}: {{set}}, m̂ {{mpm}} kg, τ_f {{tf}} ms)'
+  表头:
+  - 负载
+  - 误差 / 抖动
+  表头英文:
+  - Payload
+  - Error / chatter
+  行:
+  - - 0 kg
+    - '{{r0}}'
+  - - 3 kg
+    - '{{r3}}'
+  - - 5 kg
+    - '{{r5}}'
+- 标题:
+  - 表 3  暖气
+  - Table 3  Heater
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 开关周期 / min
+    - '{{per}}'
+注意:
+- - 编码器分辨率、负载范围是示例值；“抖动”指标是相邻控制周期力矩差的均方根。
+  - Encoder resolution and payload range are example values; chatter is the RMS of torque change between control cycles.
+思考题:
+- - 如果换成 20 位编码器，你的选择会变吗？
+  - With a 20-bit encoder, would your choice change?

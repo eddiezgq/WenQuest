@@ -1,0 +1,38 @@
+# R4-3 指导书（第 207 轮新写；《机器人学》控制篇的实验还没写）。
+原理:
+- - 阻抗控制：机器人表现为 F = K(x_d − x) + D(ẋ_d − ẋ)。顶刚性墙时虚拟弹簧与墙串联：F = K k_w/(K + k_w)·Δx。
+  - 'Impedance control: the robot behaves as F = K(x_d − x) + D(ẋ_d − ẋ). Against a wall the virtual spring and the wall are in series: F = K k_w/(K + k_w)·Δx.'
+- - 导纳控制：测外力，按 M ẍ + D ẋ = F 生成运动给位置环；稳态速度 F/D，时间常数 M/D。
+  - 'Admittance control: measure the external force and generate motion from M ẍ + D ẋ = F for the position loop; steady speed F/D, time constant M/D.'
+步骤:
+- - 定 K 使稳态 20 N（任务 1）；找冲击不超 25 N 的最快接近速度（任务 2）。
+  - Choose K for 20 N steady (task 1); find the fastest approach within 25 N impact (task 2).
+- - 导纳拖动示教定 M、D（任务 3）；接鸡蛋（任务 4）。
+  - Set M, D for admittance hand-guiding (task 3); catching an egg (task 4).
+数据表:
+- 标题:
+  - 表 1  结果
+  - Table 1  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - K / D / v（最后一次）
+    - '{{K}} N/m / {{D}} N·s/m / {{vap}} m/s'
+  - - 稳态力 / 冲击峰值（N）
+    - '{{fs}} / {{pk}}'
+  - - 20 N 所需 K / 最快接近速度
+    - '{{kok}} N/m / {{vmax}} m/s'
+  - - 导纳 M / D；稳态速度、时间常数
+    - '{{M}} kg / {{Da}} N·s/m；{{vs}} m/s、{{tau}} s'
+  - - 手的最大刚度 / 下带距离
+    - '{{egg}} N/m / {{give}} cm'
+注意:
+- - 墙面刚度、阻尼、等效质量是示例值。
+  - Wall stiffness, damping and apparent mass are example values.
+思考题:
+- - 给人体做按摩的机器人，K 应该取大还是小？为什么？
+  - For a massage robot, should K be large or small, and why?

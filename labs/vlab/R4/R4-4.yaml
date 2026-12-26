@@ -1,0 +1,39 @@
+# R4-4 指导书（第 207 轮新写；《机器人学》控制篇的实验还没写）。
+原理:
+- - 力位混合：选择矩阵把任务空间分成力控方向（法向）和位置控制方向（切向）。只有位置环的机器人，法向用速度型力控 ż = −K_f(F_d − F)。
+  - 'Hybrid force/position: a selection matrix splits task space into force-controlled (normal) and position-controlled (tangential) directions. For a position-only robot the normal uses velocity-type force
+    control ż = −K_f(F_d − F).'
+- - K_f k_e 是力环的带宽，受位置环滞后限制；方向角偏 Δ 时稳态力误差 ≈ v sin Δ / K_f。
+  - K_f k_e sets the force-loop bandwidth, limited by the position-loop lag; a direction error Δ gives a steady force error ≈ v sin Δ / K_f.
+步骤:
+- - 平面上调 K_f（任务 1）；波纹表面找最快速度（任务 2）。
+  - Tune K_f on the flat (task 1); find the fastest speed on the wavy surface (task 2).
+- - 斜面设力控方向（任务 3）；白板擦（任务 4）。
+  - Set the force direction on the slope (task 3); the eraser (task 4).
+数据表:
+- 标题:
+  - 表 1  结果
+  - Table 1  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - K_f / 速度（最后一次）
+    - '{{kf}} m/(N·s) / {{v}} mm/s'
+  - - 超调 / 进入 ±5% / 最大偏离 / 稳态误差
+    - '{{os}}% / {{ts}} s / {{sw}} N / {{ess}} N'
+  - - K_f 上限 / 波纹最快速度
+    - '{{kfmax}} / {{vmax}} mm/s'
+  - - 斜面角 / 设定 φ
+    - '{{slope}}° / {{phi}}°'
+  - - 白板擦最小压力 / N
+    - '{{n}}'
+注意:
+- - 接触刚度、位置环滞后、波纹尺寸是示例值。
+  - Contact stiffness, position-loop lag and waviness are example values.
+思考题:
+- - 曲面抛光时力控方向要怎样随位置变？
+  - On a curved surface, how must the force direction change along the path?
