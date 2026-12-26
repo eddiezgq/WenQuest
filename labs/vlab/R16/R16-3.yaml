@@ -1,0 +1,67 @@
+# R16-3 指导书（第 207 轮新写；后面部分取自《机器人学》25.5）。
+原理:
+- - ISO 9283：在测试立方体的 5 个位姿上各循环 30 次。位姿准确度 AP = 重心到指令点的距离；位姿重复性 RP = l̄ + 3S_l（l 为到达点到重心的距离）。以 5 个位姿中最差的为准。
+  - 'ISO 9283: cycle 30 times at each of five poses in the test cube. Pose accuracy AP = distance from barycentre to command; pose repeatability RP = l̄ + 3S_l (l being each hit''s distance from the barycentre).
+    The worst of the five poses counts.'
+- - 出厂测试是逐项对规格，任何一项不合格就不能出厂；绝缘、抱闸等安全项尤其不能放过。
+  - End-of-line testing checks every item against its spec; any failure stops shipment, and safety items such as insulation and brakes above all.
+步骤:
+- - 5 个位姿各循环 30 次（表 1，任务 1）。
+  - Cycle 30 times at each of five poses (Table 1, task 1).
+- - 三台逐台判定（表 2，任务 2）；电子秤重复性（任务 3）。第二部分做满载测试，看哪个关节先超限。
+  - 'Judge the three robots (Table 2, task 2); scale repeatability (task 3). Part 2 is the payload test: which joint hits its limit first.'
+数据表:
+- 标题:
+  - 表 1  ISO 9283 准确度与重复性
+  - Table 1  ISO 9283 accuracy and repeatability
+  表头:
+  - 位姿
+  - AP / mm
+  - RP / mm
+  表头英文:
+  - Pose
+  - AP / mm
+  - RP / mm
+  行:
+  - - P1
+    - '{{ap1}}'
+    - '{{rp1}}'
+  - - P2
+    - '{{ap2}}'
+    - '{{rp2}}'
+  - - P3
+    - '{{ap3}}'
+    - '{{rp3}}'
+  - - P4
+    - '{{ap4}}'
+    - '{{rp4}}'
+  - - P5
+    - '{{ap5}}'
+    - '{{rp5}}'
+  - - 最差
+    - '{{apw}}'
+    - '{{rpw}}'
+- 标题:
+  - 表 2  出厂判定
+  - Table 2  Verdicts
+  表头:
+  - 机器人
+  - 判定
+  表头英文:
+  - Robot
+  - Verdict
+  行:
+  - - 1 号
+    - '{{u1}}'
+  - - 2 号
+    - '{{u2}}'
+  - - 3 号
+    - '{{u3}}'
+  - - 电子秤样本标准差 / g
+    - '{{std}}'
+注意:
+- - 测量数据和规格都是示例值；AP、RP 的定义按 ISO 9283，真测要用激光跟踪仪或三坐标，并规定负载、速度和预热。
+  - Measurements and specs are example values; AP and RP follow ISO 9283 definitions, while a real test uses a laser tracker or CMM with a stated payload, speed and warm-up.
+思考题:
+- - 为什么出厂测试前要先让机器人预热运行一段时间？
+  - Why is a robot run for a while to warm up before the end-of-line test?

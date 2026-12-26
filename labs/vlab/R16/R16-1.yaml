@@ -1,0 +1,58 @@
+# R16-1 指导书（第 207 轮新写；后面部分取自《机器人学》2.5）。
+原理:
+- - 装配误差主要是关节零位偏差和杆长偏差。零位偏 δ 让末端偏约 臂展 × δ（弧度），臂展 0.7 m、0.15° 就是 1.8 mm 量级；杆长偏差直接加到末端。
+  - Assembly errors are mainly joint zero offsets and link-length deviations. A zero offset δ moves the tool by about reach × δ (radians) — 0.15° at 0.7 m reach is of order 1.8 mm; a length error adds straight
+    to the tool position.
+- - 整机标定：量 n 个位姿的末端实际位置，以运动学参数为未知量做非线性最小二乘（高斯-牛顿），把辨识值写回控制器。位姿要多于未知量，而且要分散，否则正规方程病态。
+  - 'Whole-arm calibration: measure the actual tool position at n poses and solve a nonlinear least-squares problem (Gauss–Newton) for the kinematic parameters, then write them into the controller. Use
+    more poses than unknowns, spread out, or the normal equations are ill-conditioned.'
+步骤:
+- - 三种误差来源各量一次（表 1，任务 1）。
+  - Measure the three error sources (Table 1, task 1).
+- - 改 n 和分散度做标定，找最少位姿（表 2，任务 2）；厨房秤两点标定（任务 3）。第二部分做 TCP 标定。
+  - Calibrate with different n and spreads and find the fewest poses (Table 2, task 2); two-point scale calibration (task 3). Part 2 is TCP calibration.
+数据表:
+- 标题:
+  - 表 1  装配误差（36 个检验位姿上的最大值）
+  - Table 1  Assembly errors (worst over 36 check poses)
+  表头:
+  - 误差来源
+  - 最大误差 / mm
+  表头英文:
+  - Source
+  - Worst / mm
+  行:
+  - - 只有零位误差
+    - '{{e0}}'
+  - - 只有杆长误差
+    - '{{e1}}'
+  - - 两种都有
+    - '{{e2}}'
+- 标题:
+  - 表 2  标定结果
+  - Table 2  Calibration
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 测量位姿数 / 分散度
+    - '{{n}} / ±{{sp}}°'
+  - - 辨识零位 / °
+    - '{{d1}}, {{d2}}'
+  - - 辨识杆长 / mm
+    - '{{l1}}, {{l2}}'
+  - - 复核最大误差 / mm
+    - '{{after}}'
+  - - 最少测量位姿数
+    - '{{minn}}'
+  - - 厨房秤物品质量 / g
+    - '{{mass}}'
+注意:
+- - 装配误差、测量噪声是示例值；真机标定还要辨识关节柔度、减速器传动误差等，参数多得多。
+  - Assembly errors and measurement noise are example values; real calibrations also identify joint compliance, gear transmission error and more, with many more parameters.
+思考题:
+- - 如果只辨识零位、不辨识杆长，标定后误差会剩多少？
+  - If only the zero offsets were identified and not the link lengths, how much error would remain?

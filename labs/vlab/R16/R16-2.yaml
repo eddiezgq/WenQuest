@@ -1,0 +1,58 @@
+# R16-2 指导书（第 207 轮新写；后面部分取自《机器人学》22.6）。
+原理:
+- - 节拍要求 = 净工作时间 ÷ 需求件数。工作站每件节拍由最慢的资源决定：机器人每件忙时，或（加工时间 + 机床等上下料时间）÷ 机床台数。
+  - 'Required takt = net working time ÷ parts demanded. The station''s cycle per part is set by its slowest resource: the robot''s busy time per part, or (machining time + machine load/unload wait) ÷ number
+    of machines.'
+- - 双夹爪让机器人带着毛坯到机床直接换，机床空等从 13 s 降到 4 s；瓶颈在机床时这比加机床便宜得多。
+  - A double gripper lets the robot arrive with the blank and swap at once, cutting machine idle from 13 s to 4 s; while the machine is the bottleneck this is far cheaper than adding a machine.
+步骤:
+- - 算节拍要求并仿真一台机床（任务 1）。
+  - Compute the takt and simulate one machine (task 1).
+- - 试各种配置填表 1，选最便宜的满足节拍的（任务 2）；奶茶店（任务 3）。第二部分优化上下料轨迹的时间。
+  - Try configurations to fill Table 1 and pick the cheapest that meets the takt (task 2); tea shop (task 3). Part 2 optimises the loading trajectory's time.
+数据表:
+- 标题:
+  - 表 1  各配置的每件节拍（100% 速度）/ s
+  - Table 1  Cycle per part for each configuration (100% speed) / s
+  表头:
+  - 机床台数
+  - 单夹爪
+  - 双夹爪
+  表头英文:
+  - Machines
+  - Single
+  - Double
+  行:
+  - - '1'
+    - '{{c10}}'
+    - '{{c11}}'
+  - - '2'
+    - '{{c20}}'
+    - '{{c21}}'
+  - - '3'
+    - '{{c30}}'
+    - '{{c31}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 节拍要求 / s
+    - '{{takt}}'
+  - - 当前配置（台数 / 夹爪 / 速度）/ 每件节拍
+    - '{{cfg}} / {{ct}} s'
+  - - 最便宜的可行配置 / 费用（千美元）
+    - '{{best}} / {{cost}}'
+  - - 奶茶店最少店员
+    - '{{staff}}'
+注意:
+- - 动作时间、加工时间、价格都是示例值；真实工作站还要算换刀、检测、故障停机，通常按节拍要求留 10%～15% 余量。
+  - Motion times, machining time and prices are example values; a real station must also cover tool changes, inspection and downtime, usually keeping 10–15% margin on the takt.
+思考题:
+- - 如果需求涨到每班 1500 件，最便宜的配置是什么？
+  - If demand rose to 1500 parts per shift, what would the cheapest configuration be?
