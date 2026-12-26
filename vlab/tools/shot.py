@@ -9,6 +9,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).parent))
+import mjroute  # noqa: E402
+
 HOME = Path(os.environ.get("WQLAB_HOME", Path.home() / "wenquest-vlab" / "data"))
 
 
@@ -17,8 +20,9 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome")
         pg = b.new_page(viewport={"width": 1280, "height": 1050})
+        mjroute.attach(pg)
         pg.goto((HOME / "pages" / f"{item}.html").as_uri())
-        pg.wait_for_timeout(1200)
+        pg.wait_for_timeout(4000)
         lab = list(pg.evaluate("WQ.status()")["labs"])[int(part)]
         pg.evaluate(f"WQ.show({lab!r})")
         pg.evaluate("WQ.speed = 20")

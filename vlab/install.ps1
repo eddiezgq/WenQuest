@@ -82,6 +82,22 @@ foreach ($part in @("vlab", "labs", "services", "textbook")) {
 }
 $global:LASTEXITCODE = 0
 Remove-Item -Recurse -Force $Stage -ErrorAction SilentlyContinue
+# 物理仿真实验用的 MuJoCo 浏览器版（官方 npm 包，约 5 MB，核对 SHA-256；装过同一版本就跳过）
+# MuJoCo's official browser build for the physics labs (npm package, ~5 MB, SHA-256 checked; skipped when present)
+$MjVer = "3.14.0"; $MjSha = "F845A07AB81303CC6579FEC07136818BED21D44A31C1911340F61E06F4D11EEE"
+$MjDir = Join-Path $App "vendor\mujoco\$MjVer"
+if (-not (Test-Path "$MjDir\mujoco.wasm")) {
+  $tgz = Join-Path $env:TEMP "wqlab-mujoco-$MjVer.tgz"
+  Retry { Invoke-WebRequest -Headers $headers -UseBasicParsing "https://registry.npmjs.org/@mujoco/mujoco/-/mujoco-$MjVer.tgz" -OutFile $tgz } | Out-Null
+  if ((Get-FileHash $tgz -Algorithm SHA256).Hash -ne $MjSha) { throw "MuJoCo 下载校验不符 / MuJoCo download checksum mismatch" }
+  $mjx = Join-Path $env:TEMP "wqlab-mujoco-x"
+  if (Test-Path $mjx) { Remove-Item -Recurse -Force $mjx }
+  New-Item -ItemType Directory -Force -Path $mjx, $MjDir | Out-Null
+  tar -xzf $tgz -C $mjx
+  if ($LASTEXITCODE -ne 0) { throw "MuJoCo 解压失败 / could not unpack MuJoCo" }
+  Copy-Item "$mjx\package\mujoco.js", "$mjx\package\mujoco.wasm" $MjDir -Force
+  Remove-Item -Recurse -Force $mjx, $tgz -ErrorAction SilentlyContinue
+}
 
 Step "4/6 Python 环境与依赖 / virtual environment and packages"
 $Venv = Join-Path $App "venv"

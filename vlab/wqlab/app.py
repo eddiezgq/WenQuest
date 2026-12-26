@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__, pages, records, registry
@@ -14,6 +14,15 @@ from . import __version__, pages, records, registry
 STATIC = Path(__file__).parent / "static"
 ROOT = Path(__file__).resolve().parents[2]
 ITEM = re.compile(r"^[A-Z]\d{1,2}-\d{1,2}$")
+# MuJoCo's WebAssembly build for physics labs (第 207 轮 R3): the lab kit loads it from this path on the page's own
+# origin; install.ps1 puts the two files in <app>/vendor/mujoco/<version>/ (WQLAB_MUJOCO overrides the folder)
+MJ_VERSION = "3.14.0"
+MJ_TYPES = {"mujoco.js": "text/javascript", "mujoco.wasm": "application/wasm"}
+
+
+def mujoco_dir(root: Path = ROOT) -> Path:
+    d = os.environ.get("WQLAB_MUJOCO")
+    return Path(d) if d else root / "vendor" / "mujoco" / MJ_VERSION
 
 
 def data_dir() -> Path:
@@ -70,6 +79,13 @@ def create(root: Path = ROOT, data: Path | None = None) -> FastAPI:
             raise HTTPException(404, "this item has no interactive lab yet")
         html = p.read_text(encoding="utf-8")
         return HTMLResponse(html, headers={"Content-Security-Policy": pages.page_csp(cat, html), "Cache-Control": "no-store"})
+
+    @app.get(f"/vendor/npm/@mujoco/mujoco@{MJ_VERSION}/{{name}}")
+    def mujoco(name: str):
+        f = mujoco_dir(root) / name
+        if name not in MJ_TYPES or not f.is_file():
+            raise HTTPException(404, "MuJoCo is not installed (run the installer again)")
+        return FileResponse(f, media_type=MJ_TYPES[name], headers={"Cache-Control": "max-age=86400"})
 
     # ---------- 实验记录（第 207 轮 E 段）----------
     # 写操作要求自定义请求头 X-WQLab：别的网站的页面发不出带这个头的请求（浏览器先预检，本服务不放行）

@@ -18,7 +18,11 @@ KIT_MODULE = Path("services/gateway/app/production/labs.py")
 # 3D labs (view: "3d") show the robotics textbook's library models; the page embeds only the ones a lab names (第 207 轮 R1)
 MODELS_DIR = Path("textbook/robotics/models")
 LIBRARY = Path("services/gateway/app/library.py")
-VIEW3D = re.compile(r"""view\s*:\s*["']3d["']""")
+VIEW3D = re.compile(r"""view\s*:\s*["'](?:3d|physics)["']""")
+# Physics labs (view: "physics") run MuJoCo's WebAssembly build, served by the local app from <app>/vendor/mujoco
+# (install.ps1 downloads it); they use the book's MJCF robots (textbook/robotics/models/mjcf) (第 207 轮 R3)
+MJCF_DIR = MODELS_DIR / "mjcf"
+PHYSICS = re.compile(r"""view\s*:\s*["']physics["']""")
 _MODELS: dict = {}
 
 
@@ -35,6 +39,11 @@ def _models(root: Path) -> dict:
             out[d.parent.name] = {"entry": entry, "glb": base64.b64encode((d.parent / "default.glb").read_bytes()).decode(), "motion": []}
         _MODELS[key] = out
     return _MODELS[key]
+
+
+def _mjcf(root: Path) -> dict:
+    d = root / MJCF_DIR
+    return {p.stem: p.read_text(encoding="utf-8") for p in sorted(d.glob("*.xml"))} if d.is_dir() else {}
 
 
 def _kit(root: Path):
@@ -86,8 +95,10 @@ def build(cat: Catalog, out: Path, only: list[str] | None = None) -> dict[str, s
             result[iid] = "; ".join(problems)
             continue
         models = _models(cat.root) if any(VIEW3D.search(code) for _, code in labs) else None
+        mjcf = _mjcf(cat.root) if any(PHYSICS.search(code) for _, code in labs) else None
         html = kit.page(labs, course=["问渠虚拟实验室", "WenQuest Virtual Lab"],
-                        chapter=[lab["name"], lab.get("name_en") or lab["name"]], key="wq-vlab", lang="both", models=models)
+                        chapter=[lab["name"], lab.get("name_en") or lab["name"]], key="wq-vlab", lang="both",
+                        models=models, mjcf=mjcf)
         page.write_text(html, encoding="utf-8")
         stamp_p.write_text(stamp)
         result[iid] = "built"

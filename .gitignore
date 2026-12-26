@@ -34,3 +34,5 @@ video3d/**/*.webm
 video3d/**/_*
 site/cn-preview/
 samples/白板讲课/三维故事/*/out/
+# 虚拟实验室本机装的 MuJoCo（vlab/install.ps1 下载，第 207 轮 R3）
+/vendor/

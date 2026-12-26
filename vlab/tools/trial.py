@@ -9,6 +9,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).parent))
+import mjroute  # noqa: E402
+
 HOME = Path(os.environ.get("WQLAB_HOME", Path.home() / "wenquest-vlab" / "data"))
 
 
@@ -18,7 +21,7 @@ def trial(page, path: Path) -> list[str]:
     page.on("pageerror", lambda e: errs.append(str(e)))
     page.goto(path.as_uri())
     page.wait_for_function("window.WQ && WQ.status", timeout=15000)
-    page.wait_for_timeout(2500)
+    page.wait_for_timeout(4000 if 'data-physics="1"' in path.read_text(encoding="utf-8")[:3000] else 2500)
     st = page.evaluate("WQ.status()")
     if st["errors"] or errs:
         bad.append(f"errors on load: {st['errors'] or errs}")
@@ -51,6 +54,7 @@ def main(items: list[str]) -> int:
         b = p.chromium.launch(executable_path="/usr/bin/google-chrome" if Path("/usr/bin/google-chrome").exists() else None)
         for f in files:
             pg = b.new_page(viewport={"width": 1280, "height": 900})
+            mjroute.attach(pg)
             bad = trial(pg, f)
             pg.close()
             print(("OK   " if not bad else "FAIL ") + f.stem + ("" if not bad else "\n  " + "\n  ".join(bad)))

@@ -21,7 +21,8 @@ jobs:
         run: |
           $R = "$env:USERPROFILE\wenquest-vlab"
           foreach ($p in @("$R\app\venv\Scripts\pythonw.exe", "$R\app\vlab\wqlab\__main__.py", "$R\app\labs\registry\plan.yaml",
-                           "$R\app\services\gateway\app\production\labkit\kit.js", "$R\data\pages\J1-6.html", "$R\data\pages\M2-3.html")) {
+                           "$R\app\services\gateway\app\production\labkit\kit.js", "$R\data\pages\J1-6.html", "$R\data\pages\M2-3.html",
+                           "$R\data\pages\R3-2.html", "$R\app\vendor\mujoco\3.14.0\mujoco.wasm", "$R\app\vendor\mujoco\3.14.0\mujoco.js")) {
             if (-not (Test-Path $p)) { throw "missing: $p" } else { Write-Host "ok $p" }
           }
           $lnk = Get-ChildItem ([Environment]::GetFolderPath("Desktop")) -Filter *.lnk | Where-Object { $_.Length -gt 0 }
@@ -50,6 +51,12 @@ jobs:
           $i = Invoke-RestMethod "http://127.0.0.1:8766/api/item/M2-6"
           if (@($i.guide.PSObject.Properties).Count -lt 4) { throw "guide missing" }   # 原理、步骤、数据表、注意、思考题 (no Chinese in this script: PowerShell 5.1 reads it as ANSI)
           Write-Host "lab page and guide ok"
+          # physics labs (MuJoCo in the browser): the page allows WebAssembly, and the app serves MuJoCo with the wasm type
+          $q = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/R3-2"
+          if ($q.Headers["Content-Security-Policy"] -notlike "*wasm-unsafe-eval*") { throw "physics page CSP wrong" }
+          $w = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/vendor/npm/@mujoco/mujoco@3.14.0/mujoco.wasm"
+          if ($w.Headers["Content-Type"] -ne "application/wasm" -or $w.RawContentLength -lt 1000000) { throw "MuJoCo not served" }
+          Write-Host "physics page and MuJoCo ok ($($w.RawContentLength) bytes)"
       - name: Run the installer again while the app is open (this is how Eddie updates)
         shell: powershell
         run: |
