@@ -1,0 +1,117 @@
+# M12-2 指导书（第 207 轮新写）。
+原理:
+- - 问渠虚拟实验室在网页里直接算有限元：矩形网格四边形单元（Q4，或加非协调位移模式的 QM6），带宽 Cholesky 求解；结果和这里的公式逐项对照。
+  - 'The virtual lab runs finite elements in the page: quadrilateral elements on a rectangular mesh (Q4, or QM6 with incompatible modes), banded Cholesky solver; results are checked item by item against
+    the formulas here.'
+- - Q4 单元的位移在单元内是双线性的，受弯时会产生多余的剪应变（剪切锁死），粗网格偏硬；QM6 加入两个非协调位移模式，能表示纯弯曲。
+  - Q4 displacements are bilinear inside the element, so in bending they produce spurious shear strain (shear locking) and a coarse mesh is too stiff; QM6 adds two incompatible modes and can represent pure
+    bending.
+- - 理查森外推：网格加密一倍、误差按 hᵖ 下降时，p = log₂[(d₈ − d₄)/(d₁₆ − d₈)]，d∞ = d₁₆ + (d₁₆ − d₈)/(2ᵖ − 1)。
+  - 'Richardson extrapolation: if the error falls as hᵖ when the mesh is halved, p = log₂[(d₈ − d₄)/(d₁₆ − d₈)] and d∞ = d₁₆ + (d₁₆ − d₈)/(2ᵖ − 1).'
+- - 尖内角附近弹性应力 σ ∝ r^(λ−1)，直角内角 λ ≈ 0.5445：网格每加密一倍，角点峰值约增大 2^0.4555 ≈ 1.37 倍，永远不收敛（应力奇异）。
+  - 'Near a sharp re-entrant corner the elastic stress goes as r^(λ−1), λ ≈ 0.5445 for a right angle: each halving of the mesh raises the corner peak by about 2^0.4555 ≈ 1.37 and it never converges (a stress
+    singularity).'
+步骤:
+- - 实验台：Q4、QM6 各五级（或至少三级）记录端部挠度（表 1），找出误差 ≤ 2% 的最少层数（任务 1、2）。
+  - 'Rig: record the tip deflection at five levels (or at least three) for Q4 and QM6 (Table 1) and find the fewest layers within 2% (tasks 1, 2).'
+- - 用 Q4 的 4、8、16 层做理查森外推（任务 3）。
+  - Richardson extrapolation from Q4 at 4, 8, 16 layers (task 3).
+- - L 形支架：四级记录峰值与中段应力（表 2），判断收敛性，求峰值放大倍数（任务 4、5）。
+  - 'L-bracket: record the peak and mid-arm stress at four levels (Table 2), judge convergence and find the growth factor (tasks 4, 5).'
+数据表:
+- 标题:
+  - 表 1  悬臂板网格收敛（理论 {{dth}} mm；外推 p = {{p}}，d∞ = {{dinf}} mm）
+  - Table 1  Cantilever convergence (theory {{dth}} mm; p = {{p}}, d∞ = {{dinf}} mm)
+  表头:
+  - 单元
+  - 层数
+  - 自由度
+  - 挠度 / mm
+  - 误差 / %
+  表头英文:
+  - Element
+  - Layers
+  - DOF
+  - Deflection / mm
+  - Error / %
+  行:
+  - - '{{e1}}'
+    - '{{n1}}'
+    - '{{f1}}'
+    - '{{d1}}'
+    - '{{r1}}'
+  - - '{{e2}}'
+    - '{{n2}}'
+    - '{{f2}}'
+    - '{{d2}}'
+    - '{{r2}}'
+  - - '{{e3}}'
+    - '{{n3}}'
+    - '{{f3}}'
+    - '{{d3}}'
+    - '{{r3}}'
+  - - '{{e4}}'
+    - '{{n4}}'
+    - '{{f4}}'
+    - '{{d4}}'
+    - '{{r4}}'
+  - - '{{e5}}'
+    - '{{n5}}'
+    - '{{f5}}'
+    - '{{d5}}'
+    - '{{r5}}'
+  - - '{{e6}}'
+    - '{{n6}}'
+    - '{{f6}}'
+    - '{{d6}}'
+    - '{{r6}}'
+  - - '{{e7}}'
+    - '{{n7}}'
+    - '{{f7}}'
+    - '{{d7}}'
+    - '{{r7}}'
+  - - '{{e8}}'
+    - '{{n8}}'
+    - '{{f8}}'
+    - '{{d8}}'
+    - '{{r8}}'
+  - - '{{e9}}'
+    - '{{n9}}'
+    - '{{f9}}'
+    - '{{d9}}'
+    - '{{r9}}'
+  - - '{{e10}}'
+    - '{{n10}}'
+    - '{{f10}}'
+    - '{{d10}}'
+    - '{{r10}}'
+- 标题:
+  - 表 2  L 形支架
+  - Table 2  L-bracket
+  表头:
+  - 单元边长 / mm
+  - 峰值 / MPa
+  - (40, 10) 处 / MPa
+  表头英文:
+  - Size / mm
+  - Peak / MPa
+  - At (40, 10) / MPa
+  行:
+  - - '{{h1}}'
+    - '{{k1}}'
+    - '{{q1}}'
+  - - '{{h2}}'
+    - '{{k2}}'
+    - '{{q2}}'
+  - - '{{h3}}'
+    - '{{k3}}'
+    - '{{q3}}'
+  - - '{{h4}}'
+    - '{{k4}}'
+    - '{{q4}}'
+注意:
+- - 支架尺寸与载荷是示例值。
+  - Bracket size and load are example values.
+思考题:
+- - 峰值不收敛，强度校核时该看哪里的应力？
+  - If the peak never converges, which stress should a strength check use?

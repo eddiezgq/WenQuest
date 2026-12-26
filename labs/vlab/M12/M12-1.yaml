@@ -1,0 +1,47 @@
+# M12-1 指导书（第 207 轮新写）。
+原理:
+- - 问渠虚拟实验室在网页里直接算有限元：矩形网格四边形单元（Q4，或加非协调位移模式的 QM6），带宽 Cholesky 求解；结果和这里的公式逐项对照。
+  - 'The virtual lab runs finite elements in the page: quadrilateral elements on a rectangular mesh (Q4, or QM6 with incompatible modes), banded Cholesky solver; results are checked item by item against
+    the formulas here.'
+- - 悬臂梁端部挠度 δ = PL³/(3EI) + PL/(κGA)，κ = 5/6，G = E/(2(1 + ν))；弯曲应力 σx = M·y/I，M = P(L − x)。
+  - Cantilever tip deflection δ = PL³/(3EI) + PL/(κGA), κ = 5/6, G = E/(2(1 + ν)); bending stress σx = M·y/I with M = P(L − x).
+- - 简支梁受均布载荷 q：中点挠度 δ = 5qL⁴/(384EI)。
+  - 'Simply supported beam under uniform load q: midspan deflection δ = 5qL⁴/(384EI).'
+步骤:
+- - 实验台：手算端部挠度，提交（任务 1）；网格 40×4、QM6，读有限元挠度并比较（表 1）。
+  - 'Rig: compute the tip deflection by hand and submit (task 1); with a 40×4 QM6 mesh read the FE deflection and compare (Table 1).'
+- - 移动应力探针，读单元中心坐标，按 M·y/I 算理论应力，提交（任务 2）。
+  - Move the stress probe, read the element centre, compute M·y/I and submit (task 2).
+- - 夹爪手指：逐档改高度，找最小合格值（任务 3）。书架：改书的质量，找挠度 2 mm 时的质量（任务 4）。
+  - 'Gripper finger: step the height to the least passing value (task 3). Shelf: change the book mass to reach 2 mm sag (task 4).'
+数据表:
+- 标题:
+  - 表 1  悬臂板对标
+  - Table 1  Cantilever benchmark
+  表头:
+  - 项目
+  - 理论
+  - 有限元
+  表头英文:
+  - Item
+  - Theory
+  - FE
+  行:
+  - - 端部挠度 / mm（P = {{P}} N，网格 {{mesh}} {{el}}）
+    - '{{dth}}'
+    - '{{dfe}}（{{err}}%）'
+  - - 探针 ({{xc}}, {{yc}}) mm 处 σx / MPa
+    - '{{sth}}'
+    - '{{sfe}}'
+  - - 夹爪手指 h = {{h}} mm：挠度 / mm、应力 / MPa
+    - —
+    - '{{ftip}} / {{fvm}}'
+  - - 书架 {{kg}} kg：中点挠度 / mm
+    - —
+    - '{{mid}}'
+注意:
+- - 手指、书架的材料与要求是示例值。
+  - Finger and shelf data and limits are example values.
+思考题:
+- - 如果固定端改成只约束一个节点，结果会怎样？
+  - What if the clamp held only one node?

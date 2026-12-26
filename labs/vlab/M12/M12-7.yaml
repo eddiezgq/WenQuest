@@ -1,0 +1,78 @@
+# M12-7 指导书（第 207 轮新写）。
+原理:
+- - 问渠虚拟实验室在网页里直接算有限元：矩形网格四边形单元（Q4，或加非协调位移模式的 QM6），带宽 Cholesky 求解；结果和这里的公式逐项对照。
+  - 'The virtual lab runs finite elements in the page: quadrilateral elements on a rectangular mesh (Q4, or QM6 with incompatible modes), banded Cholesky solver; results are checked item by item against
+    the formulas here.'
+- - 参数优化：设计变量 x（杆宽、外径、壁厚等），目标 f(x)（质量），约束 g(x) ≤ 0（刚度、尺寸、局部稳定）。变量少时可以直接扫描设计空间，看可行域和等值线。
+  - 'Parameter optimisation: design variables x (widths, diameter, wall), objective f(x) (mass), constraints g(x) ≤ 0 (stiffness, size, local stability). With few variables, scan the design space and look
+    at the feasible region and contours.'
+- - 最优点通常落在“起作用”的约束边界上；两杆桁架在刚度约束下最省料时，截面积大致与杆力成正比。
+  - The optimum usually lies on active constraint boundaries; for a two-bar truss under a stiffness limit, the lightest design has areas roughly proportional to the bar forces.
+- - 薄壁圆管 I = π/64·(D⁴ − (D − 2t)⁴)，简支均布 δ = 5qL⁴/(384EI)。
+  - Thin tube I = π/64·(D⁴ − (D − 2t)⁴); simply supported under uniform load δ = 5qL⁴/(384EI).
+步骤:
+- - 支架：扫描设计空间，挑最轻的合格方案提交（任务 1），算减重比例（任务 2）。
+  - 'Bracket: scan the design space, pick and submit the lightest passing design (task 1), compute the weight saving (task 2).'
+- - 晾衣杆：在 D–t 图上移动，找最轻的合格截面（任务 3）。
+  - 'Clothes rail: move about the D–t map and find the lightest acceptable section (task 3).'
+数据表:
+- 标题:
+  - 表 1  支架方案
+  - Table 1  Bracket designs
+  表头:
+  - 项目
+  - 当前
+  - 最优
+  表头英文:
+  - Item
+  - Current
+  - Optimum
+  行:
+  - - t1 / mm
+    - '{{t1}}'
+    - '{{bt1}}'
+  - - t2 / mm
+    - '{{t2}}'
+    - '{{bt2}}'
+  - - 质量 / g（实心 {{solid}} g）
+    - '{{mass}}'
+    - '{{bm}}'
+  - - 挂耳下沉 / mm
+    - '{{d}}'
+    - —
+  - - 最大应力 / MPa
+    - '{{vm}}'
+    - —
+  - - 减重 / %
+    - —
+    - '{{save}}'
+- 标题:
+  - 表 2  晾衣杆
+  - Table 2  Clothes rail
+  表头:
+  - 项目
+  - 当前
+  - 最优
+  表头英文:
+  - Item
+  - Current
+  - Optimum
+  行:
+  - - D / mm
+    - '{{D}}'
+    - '{{cbD}}'
+  - - t / mm
+    - '{{tw}}'
+    - '{{cbt}}'
+  - - 质量 / g
+    - '{{cm}}'
+    - '{{cbm}}'
+  - - 挠度 / mm
+    - '{{cd}}'
+    - —
+注意:
+- - 支架载荷、刚度限值与晾衣杆的载荷是示例值。
+  - Bracket load, stiffness limit and rail load are example values.
+思考题:
+- - 如果再加一个“最大应力 ≤ 60 MPa”的约束，最优方案会变吗？
+  - If a limit of 60 MPa peak stress were added, would the optimum change?

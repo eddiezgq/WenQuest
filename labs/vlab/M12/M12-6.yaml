@@ -1,0 +1,75 @@
+# M12-6 指导书（第 207 轮新写）。
+原理:
+- - 问渠虚拟实验室在网页里直接算有限元：矩形网格四边形单元（Q4，或加非协调位移模式的 QM6），带宽 Cholesky 求解；结果和这里的公式逐项对照。
+  - 'The virtual lab runs finite elements in the page: quadrilateral elements on a rectangular mesh (Q4, or QM6 with incompatible modes), banded Cholesky solver; results are checked item by item against
+    the formulas here.'
+- - SIMP：单元密度 x ∈ [0, 1]，E(x) = Emin + x^p(E0 − Emin)；min C = Fᵀu，s.t. Σx·v = V*·V；敏度 ∂C/∂x = −p·x^(p−1)·uₑᵀk₀uₑ。
+  - 'SIMP: element density x ∈ [0, 1], E(x) = Emin + x^p(E0 − Emin); minimise C = Fᵀu subject to Σx·v = V*·V; sensitivity ∂C/∂x = −p·x^(p−1)·uₑᵀk₀uₑ.'
+- - 敏度过滤（半径 rmin）防止棋盘格和网格依赖；最优准则法按 x·√(−∂C/∂x / λ) 更新，λ 用二分法满足体积约束。
+  - Sensitivity filtering (radius rmin) prevents checkerboards and mesh dependence; the optimality criteria method updates x·√(−∂C/∂x / λ), with λ found by bisection to meet the volume.
+- - 惩罚因子 p > 1 让中间密度“不划算”，结果趋向 0/1 分明。
+  - A penalty p > 1 makes intermediate densities uneconomical, pushing the result towards clear 0/1.
+步骤:
+- - 悬臂梁：默认参数开始优化，到收敛看刚度比（任务 1）；p = 1 再跑，比较灰度（任务 2）。
+  - 'Cantilever: start with the defaults, see the stiffness ratio at convergence (task 1); run again with p = 1 and compare greyness (task 2).'
+- - 夹爪支架：逐档试体积分数，每次跑到收敛，记柔度（表 1），找满足 C* 的最小值（任务 3）。
+  - 'Bracket: try volume fractions one by one to convergence, record compliance (Table 1) and find the least meeting C* (task 3).'
+- - 桥：跑到收敛（任务 4）。
+  - 'Bridge: run to convergence (task 4).'
+数据表:
+- 标题:
+  - 表 1  夹爪支架（C* = {{cstar}}）
+  - Table 1  Bracket (C* = {{cstar}})
+  表头:
+  - 体积分数
+  - 柔度 C
+  表头英文:
+  - Volume fraction
+  - Compliance C
+  行:
+  - - '{{v1}}'
+    - '{{k1}}'
+  - - '{{v2}}'
+    - '{{k2}}'
+  - - '{{v3}}'
+    - '{{k3}}'
+  - - '{{v4}}'
+    - '{{k4}}'
+  - - '{{v5}}'
+    - '{{k5}}'
+  - - '{{v6}}'
+    - '{{k6}}'
+  - - '{{v7}}'
+    - '{{k7}}'
+  - - '{{v8}}'
+    - '{{k8}}'
+- 标题:
+  - 表 2  最后一次优化
+  - Table 2  Last run
+  表头:
+  - V*
+  - p
+  - rmin
+  - 迭代
+  - C
+  - 灰色 / %
+  表头英文:
+  - V*
+  - p
+  - rmin
+  - Iterations
+  - C
+  - Grey / %
+  行:
+  - - '{{vf}}'
+    - '{{pen}}'
+    - '{{rmin}}'
+    - '{{it}}'
+    - '{{c}}'
+    - '{{grey}}'
+注意:
+- - 无量纲模型（E0 = 1、单元边长 1、F = 1），只比较相对大小。
+  - 'Dimensionless model (E0 = 1, unit elements, F = 1): compare relative values only.'
+思考题:
+- - 优化过程中的柔度（带惩罚）和取整后的柔度为什么不一样？
+  - Why does the penalised compliance during the run differ from the rounded one?

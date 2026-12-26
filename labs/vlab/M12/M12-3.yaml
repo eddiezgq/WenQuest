@@ -1,0 +1,63 @@
+# M12-3 指导书（第 207 轮新写）。
+原理:
+- - 问渠虚拟实验室在网页里直接算有限元：矩形网格四边形单元（Q4，或加非协调位移模式的 QM6），带宽 Cholesky 求解；结果和这里的公式逐项对照。
+  - 'The virtual lab runs finite elements in the page: quadrilateral elements on a rectangular mesh (Q4, or QM6 with incompatible modes), banded Cholesky solver; results are checked item by item against
+    the formulas here.'
+- - 集中质量矩阵 M（每个单元质量平分到四个节点）与刚度矩阵 K 组成广义特征值问题 Kφ = ω²Mφ，用子空间迭代求前几阶。
+  - A lumped mass matrix M (each element's mass split over its four nodes) and the stiffness K form Kφ = ω²Mφ, solved for the lowest modes by subspace iteration.
+- - 悬臂梁弯曲 fn = (βnL)²/(2π)·√(EI/(ρAL⁴))，β1L = 1.875、β2L = 4.694；固定—自由杆的轴向一阶 f = √(E/ρ)/(4L)。
+  - Cantilever bending fn = (βnL)²/(2π)·√(EI/(ρAL⁴)), β1L = 1.875, β2L = 4.694; the first axial mode of a fixed-free bar f = √(E/ρ)/(4L).
+步骤:
+- - 实验台：手算一阶弯曲频率并提交（任务 1）；逐阶看振型，记下频率和轴向成分（表 1），找出轴向模态（任务 2）。
+  - 'Rig: compute the first bending frequency and submit (task 1); step through the modes recording frequency and axial share (Table 1), and find the axial mode (task 2).'
+- - 机器人小臂：改臂高，找一阶 ≥ 75 Hz 的最小值（任务 3）。音叉：改叉股长度到 440 Hz（任务 4）。
+  - 'Forearm: change the height to the least value with a first mode ≥ 75 Hz (task 3). Fork: change the prong length to 440 Hz (task 4).'
+数据表:
+- 标题:
+  - 表 1  悬臂板模态（一阶弯曲理论 {{fth}} Hz，轴向理论 {{fax}} Hz）
+  - Table 1  Cantilever modes (bending theory {{fth}} Hz, axial theory {{fax}} Hz)
+  表头:
+  - 阶次
+  - 频率 / Hz
+  - 轴向成分 / %
+  表头英文:
+  - Mode
+  - Frequency / Hz
+  - Axial share / %
+  行:
+  - - '1'
+    - '{{f1}}'
+    - '{{a1}}'
+  - - '2'
+    - '{{f2}}'
+    - '{{a2}}'
+  - - '3'
+    - '{{f3}}'
+    - '{{a3}}'
+  - - '4'
+    - '{{f4}}'
+    - '{{a4}}'
+- 标题:
+  - 表 2  设计结果
+  - Table 2  Designs
+  表头:
+  - 项目
+  - 取值
+  - 一阶频率 / Hz
+  表头英文:
+  - Item
+  - Value
+  - First mode / Hz
+  行:
+  - - 小臂高度 / mm
+    - '{{h}}'
+    - '{{fa}}'
+  - - 叉股长度 / mm
+    - '{{L}}'
+    - '{{ff}}'
+注意:
+- - 小臂、负载与带宽要求是示例值。
+  - Forearm, payload and bandwidth figures are example values.
+思考题:
+- - 怎样在不加高臂的情况下提高一阶频率？
+  - How could the first mode be raised without a taller arm?

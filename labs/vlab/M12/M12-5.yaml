@@ -1,0 +1,56 @@
+# M12-5 指导书（第 207 轮新写）。
+原理:
+- - 问渠虚拟实验室在网页里直接算有限元：矩形网格四边形单元（Q4，或加非协调位移模式的 QM6），带宽 Cholesky 求解；结果和这里的公式逐项对照。
+  - 'The virtual lab runs finite elements in the page: quadrilateral elements on a rectangular mesh (Q4, or QM6 with incompatible modes), banded Cholesky solver; results are checked item by item against
+    the formulas here.'
+- - 稳态导热 ∇·(k∇T) = 0；一维 Q = kA·ΔT/L。
+  - Steady conduction ∇·(k∇T) = 0; in 1-D Q = kA·ΔT/L.
+- - 热应变 ε₀ = α(T − T₀)，应力 σ = D(ε − ε₀)。平面应力全约束：σx = σy = −EαΔT/(1 − ν)；单向约束的杆：σ = −EαΔT；自由伸长 ΔL = αLΔT。
+  - 'Thermal strain ε₀ = α(T − T₀), stress σ = D(ε − ε₀). Plane stress fully restrained: σx = σy = −EαΔT/(1 − ν); a bar restrained along its axis: σ = −EαΔT; free growth ΔL = αLΔT.'
+- - 平面内线性温度场产生的热应变是协调的，自由板只伸长、弯曲，不产生应力。
+  - 'An in-plane linear temperature field gives compatible thermal strain: a free plate just stretches and bends without stress.'
+步骤:
+- - 实验台工况 0：手算热流并提交（任务 1）。工况 1：手算热应力并提交（任务 2）。工况 2：看应力，按判断（任务 3）。
+  - 'Rig case 0: heat flow by hand, submit (task 1). Case 1: thermal stress by hand, submit (task 2). Case 2: look at the stress and give the verdict (task 3).'
+- - 导轨梁：比较两端固定与一端滑动，算腰形孔行程（任务 4）。钢轨：算接头缝（任务 5）。
+  - 'Rail beam: compare both ends fixed with one sliding and compute the slot travel (task 4). Rail: compute the joint gap (task 5).'
+数据表:
+- 标题:
+  - 表 1  导热与热应力
+  - Table 1  Heat and thermal stress
+  表头:
+  - 项目
+  - 理论
+  - 有限元
+  表头英文:
+  - Item
+  - Theory
+  - FE
+  行:
+  - - 热流 / W
+    - '{{Qth}}'
+    - '{{Qfe}}'
+  - - 全约束 ΔT = {{dT}} °C：σx / MPa
+    - '{{sth}}'
+    - '{{sfe}}'
+  - - 自由板线性温度场：最大应力 / MPa
+    - '0'
+    - '{{s2}}'
+  - - 导轨两端固定 ΔT = 20 °C：σx / MPa
+    - '{{rth}}'
+    - '{{rsx}}'
+  - - 导轨一端滑动 ΔT = 20 °C：伸长 / mm
+    - —
+    - '{{rtip}}'
+  - - 腰形孔总行程 / mm
+    - '{{trv}}'
+    - —
+  - - 钢轨接头缝 / mm
+    - '{{gap}}'
+    - —
+注意:
+- - 导轨和钢轨的温度范围是示例值。
+  - Rail and track temperature ranges are example values.
+思考题:
+- - 把钢板换成铝板，全约束热应力怎么变？
+  - With an aluminium plate, how does the restrained thermal stress change?
