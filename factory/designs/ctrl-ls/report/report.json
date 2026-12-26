@@ -2,14 +2,14 @@
  "board_file": "kicad/ctrl-ls.kicad_pcb",
  "count": {
   "fail": 0,
-  "pass": 72,
-  "pending": 30,
+  "pass": 75,
+  "pending": 37,
   "unknown": 1
  },
  "electrical": {
   "count": {
    "fail": 0,
-   "pass": 42,
+   "pass": 51,
    "pending": 30,
    "unknown": 1
   },
@@ -104,6 +104,14 @@
       "rule": "夹子额定 ≥ I_输入",
       "status": "pass",
       "unit": "A"
+     },
+     {
+      "have": 155.562,
+      "name": "仿真：浪涌电流峰值",
+      "need": 155.5634918610405,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
+      "status": "pass",
+      "unit": "A"
      }
     ],
     "name": "交流输入、电磁兼容与浪涌",
@@ -133,6 +141,14 @@
       "name": "浪涌电流",
       "need": 155.5634918610405,
       "rule": "I_FSM ≥ 上电浪涌（热敏电阻冷态）",
+      "status": "pass",
+      "unit": "A"
+     },
+     {
+      "have": 7.014334,
+      "name": "仿真：整流后平均电流",
+      "need": 7.126495891392703,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
       "status": "pass",
       "unit": "A"
      }
@@ -365,6 +381,14 @@
       "rule": "占用 ≤ K_u",
       "status": "pending",
       "unit": ""
+     },
+     {
+      "have": 1.074609,
+      "name": "仿真：初级峰值电流",
+      "need": 1.0746173033404713,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
+      "status": "pass",
+      "unit": "A"
      }
     ],
     "name": "反激辅助电源",
@@ -475,6 +499,14 @@
       "rule": "I_C ≥ I_跳",
       "status": "pass",
       "unit": "A"
+     },
+     {
+      "have": 2.353163,
+      "name": "仿真：半个保护电流时的输出",
+      "need": 2.353125,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
+      "status": "pass",
+      "unit": "V"
      }
     ],
     "name": "下桥电流采样与片内运放",
@@ -577,6 +609,22 @@
       "rule": "|I_设 − I_线圈| ≤ 10 %",
       "status": "pending",
       "unit": "A"
+     },
+     {
+      "have": 1.562534,
+      "name": "仿真：电流基准电压",
+      "need": 1.5625,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
+      "status": "pass",
+      "unit": "V"
+     },
+     {
+      "have": 0.1199958,
+      "name": "仿真：每相采样电阻损耗",
+      "need": 0.12,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
+      "status": "pass",
+      "unit": "W"
      }
     ],
     "name": "针距步进驱动",
@@ -608,6 +656,14 @@
       "rule": "|C_L' − C_L| ≤ 1 pF（C_L 12 pF，实际 12.5 pF）",
       "status": "pass",
       "unit": "pF"
+     },
+     {
+      "have": 1.25e-11,
+      "name": "仿真：晶振看到的负载电容",
+      "need": 1.2499999999999999e-11,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
+      "status": "pass",
+      "unit": "F"
      }
     ],
     "name": "MCU 最小系统与烧录口",
@@ -631,6 +687,14 @@
       "rule": "V ≤ 3.3 V",
       "status": "pass",
       "unit": "V"
+     },
+     {
+      "have": 1.52503e-07,
+      "name": "仿真：升到一半的时间",
+      "need": 1.5249237972318795e-07,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
+      "status": "pass",
+      "unit": "s"
      }
     ],
     "name": "编码器、霍尔与脚踏输入",
@@ -661,6 +725,14 @@
       "need": 3.3,
       "rule": "范围包含 3.3 V",
       "status": "pending",
+      "unit": "V"
+     },
+     {
+      "have": 0.139437,
+      "name": "仿真：空闲时 A−B 电压",
+      "need": 0.13943661971830987,
+      "rule": "要求列是公式值、实有列是仿真值，相差 ≤ 3%",
+      "status": "pass",
       "unit": "V"
      }
     ],
@@ -863,6 +935,18 @@
    "at": [],
    "count": 0,
    "detail": "",
+   "key": "C2",
+   "limit": 21,
+   "name": "大电流铺铜最窄处",
+   "status": "pass",
+   "unit": "条网络",
+   "value": 21,
+   "why": "铺铜看着一大片，中间被孔、走线、开窗切细的地方才决定能过多少电流；那里会先过热、发黑、烧断"
+  },
+  {
+   "at": [],
+   "count": 0,
+   "detail": "",
    "key": "F9",
    "limit": 8,
    "name": "层数",
@@ -931,6 +1015,27 @@
    "value": "错误 0、未连接 0、警告 58",
    "why": "KiCad 按工程里的线宽、间距、连通规则查一遍；有错误或没连上的焊盘，板子就不能做"
   }
+ ],
+ "production": [
+  "### 贴片",
+  "",
+  "- 贴片件 188 个：高速机 172、多功能机 16；后焊 30 个：BR101、C101、C102、C103、C104、C221、C222、C223、C304、C306、C307、D201、D202、F101、J101、J401、J501、J502、J601、J701、J702、K101、L101、L201、Q201、RV101、T301、TH101、U401、U602",
+  "- 光学定位点：**没有**，贴片机要靠它对准，要在板子上加两到三个",
+  "- 外形未知：U303、U301",
+  "",
+  "### 在线测试",
+  "",
+  "- 154 个网络，现在扎得到 62 %",
+  "- **只有过孔、过孔又被阻焊盖着，要板厂在底面开窗（48 个）**：+3V3、BOFO、BOOT0、BOP、BRO_A、ENC_A_F、ENC_B_F、ENC_B_RC、ENC_Z_RC、FB_K、HALL_U_RC、HALL_W_RC、ISNS_U、ISNS_V、ISNS_W、NRST、OSC_IN、OSC_OUT、OVP、PEDAL、PFC_OFF、PNL_RX、PNL_TX、PWM_UH、PWM_UL、PWM_VH、PWM_VL、PWM_WH、PWM_WL、SOL_FOOT、SOL_REV、SOL_TRIM、SOL_WIPE、STP_5V、STP_BRA、STP_BRB、STP_DIAG、STP_DIR、STP_EN、STP_VCP、STP_VREF、TOP_C、TOP_V1、VBTHL_EN、VBUS_SNS、VB_OK、VREF、VSENSE",
+  "- 怎么都扎不到：ENC_A_RC、FB_LED、HALL_U_F、HALL_V_RC、ISENSE、SOL3_G、STP_CPI、STP_CPO、STP_STEP、VB_OK_SNS、XDIS",
+  "- 测试：电阻 33 条、电容 24 条、二极管 15 条，外加短路测试",
+  "- 因为扎不到而没测的：82 条（R101、R102、R103、R204、R206、R207、R208、R209、R210、R211、R212、R213、R216、R217、R220、R221、R301、R302、R307、R308、R309、R401、R402、R403、R404、R405、R406、R407、R408、R414、R417、R415、R418、R416、R419、R422、R423、R505、R506、R503、R507、R508、R509、R510、R511、R512、R513、R30、R701、R702、R709、R710、R711、R712、R713、R714、R801、R802、C205、C207、C208、C301 C302、C310 C506 C40 C41 C42 C43 C44 C45 C701 C601、C415、C416、C417、C418、C501、C502、C503、C46、C47、C48、C702、C703、C704、C705、C706、C707、C708、D203、D204）",
+  "",
+  "### 功能测试",
+  "",
+  "- 2 步，其中 1 步的限值要人定（第 2 步）",
+  "- **没有测试办法、要人写的功能块**：交流输入、电磁兼容与浪涌、整流桥、功率因数校正（连续导通升压）、反激辅助电源、智能功率模块逆变、下桥电流采样与片内运放、电磁铁驱动、针距步进驱动、编码器、霍尔与脚踏输入、面板口隔离、散热器",
+  "- **接市电的板子**：耐压、绝缘、接地测试按安规另做，这里没有。没有资质的人不要碰带电的板子"
  ],
  "rev": "A",
  "spec": {
@@ -1003,7 +1108,9 @@
    },
    {
     "model": "calc",
-    "notes": [],
+    "notes": [
+     "损耗用到没核对的数据：WSLT2512R0250FEA r"
+    ],
     "p_w": 0.4569261296800627,
     "parts": [
      [
@@ -1012,13 +1119,15 @@
      ]
     ],
     "ref": "R411",
-    "status": "pass",
+    "status": "pending",
     "t_board_c": 72.6,
     "t_limit_c": 105.0
    },
    {
     "model": "calc",
-    "notes": [],
+    "notes": [
+     "损耗用到没核对的数据：WSLT2512R0250FEA r"
+    ],
     "p_w": 0.4569261296800627,
     "parts": [
      [
@@ -1027,13 +1136,15 @@
      ]
     ],
     "ref": "R412",
-    "status": "pass",
+    "status": "pending",
     "t_board_c": 73.0,
     "t_limit_c": 105.0
    },
    {
     "model": "calc",
-    "notes": [],
+    "notes": [
+     "损耗用到没核对的数据：WSLT2512R0250FEA r"
+    ],
     "p_w": 0.4569261296800627,
     "parts": [
      [
@@ -1042,7 +1153,7 @@
      ]
     ],
     "ref": "R413",
-    "status": "pass",
+    "status": "pending",
     "t_board_c": 71.3,
     "t_limit_c": 105.0
    },
@@ -1078,7 +1189,9 @@
    },
    {
     "model": "calc",
-    "notes": [],
+    "notes": [
+     "损耗用到没核对的数据：BSC040N08NS5 rds_on_max"
+    ],
     "p_w": 0.036000000000000004,
     "parts": [
      [
@@ -1087,13 +1200,15 @@
      ]
     ],
     "ref": "Q501",
-    "status": "pass",
+    "status": "pending",
     "t_board_c": 53.0,
     "t_limit_c": 105.0
    },
    {
     "model": "calc",
-    "notes": [],
+    "notes": [
+     "损耗用到没核对的数据：BSC040N08NS5 rds_on_max"
+    ],
     "p_w": 0.036000000000000004,
     "parts": [
      [
@@ -1102,13 +1217,15 @@
      ]
     ],
     "ref": "Q502",
-    "status": "pass",
+    "status": "pending",
     "t_board_c": 53.9,
     "t_limit_c": 105.0
    },
    {
     "model": "calc",
-    "notes": [],
+    "notes": [
+     "损耗用到没核对的数据：BSC040N08NS5 rds_on_max"
+    ],
     "p_w": 0.036000000000000004,
     "parts": [
      [
@@ -1117,13 +1234,15 @@
      ]
     ],
     "ref": "Q503",
-    "status": "pass",
+    "status": "pending",
     "t_board_c": 54.5,
     "t_limit_c": 105.0
    },
    {
     "model": "calc",
-    "notes": [],
+    "notes": [
+     "损耗用到没核对的数据：BSC040N08NS5 rds_on_max"
+    ],
     "p_w": 0.036000000000000004,
     "parts": [
      [
@@ -1132,13 +1251,13 @@
      ]
     ],
     "ref": "Q504",
-    "status": "pass",
+    "status": "pending",
     "t_board_c": 53.4,
     "t_limit_c": 105.0
    }
   ],
   "source": "环境 50 ℃ 与计算书散热器一节相同（电控箱内，示例）；两面自然对流 10 W/(m²·K)（示例假设）；板子允许 105 ℃（示例：FR-4 玻璃化温度约 130 ℃，留 25 ℃）",
-  "status": "pass",
+  "status": "pending",
   "t_max_at": [
    112.5,
    -224.5

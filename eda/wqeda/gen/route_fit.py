@@ -490,9 +490,25 @@ def maze(board, net, class_of, clearance, width, layers, outline, keepouts=(), s
         for o in on[1:]:
             if not o.is_empty:
                 dst |= contains_xy(o, gx, gy)
+        # 自己的铜可能是一段细线，贴着别人的焊盘：新线比它宽，叠上去就太近（E7：两块板各出一处）。
+        # 有放得下新线的地方，就只从那里出发、在那里落脚；没有才照旧
+        src, dst = (g & ~blocked if (g & ~blocked).any() else g for g in (src, dst))
         if not src.any() or not dst.any():
             continue
         free = ~blocked | src | dst
+        on_thin = bool((blocked & (src | dst)).any())  # 只好从贴着别人的细线出发
+        # 两格都空，连过去也可能蹭到外扩的圆角（E7：Windows 上布的温室控制差 0.001 mm）：
+        # 挨着障碍的格，每一步按真实形状核
+        near = blocked.copy()
+        for di, dj in itertools.product((-1, 0, 1), repeat=2):
+            near |= np.roll(blocked, (di, dj), (0, 1))
+        shapely.prepare(obst)
+
+        def clips(p, q, near=near, blocked=blocked, obst=obst):
+            if not (near[p] or near[q]) or blocked[p] or blocked[q]:
+                return False
+            return obst.intersects(LineString([(xs[p[1]], ys[p[0]]), (xs[q[1]], ys[q[0]])]))
+
         ny, nx = free.shape
         tgt = np.argwhere(dst)
         ty, tx = tgt[:, 0].mean(), tgt[:, 1].mean()
@@ -515,7 +531,7 @@ def maze(board, net, class_of, clearance, width, layers, outline, keepouts=(), s
                 a, b = i + di, j + dj
                 if 0 <= a < ny and 0 <= b < nx and free[a, b]:
                     nd = d + c
-                    if nd < dist.get((a, b), 1e18):
+                    if nd < dist.get((a, b), 1e18) and not clips((i, j), (a, b)):
                         dist[(a, b)] = nd
                         prev[(a, b)] = (i, j)
                         heapq.heappush(heap, (nd + 0.5 * np.hypot(a - ty, b - tx), nd, (a, b)))
@@ -535,7 +551,9 @@ def maze(board, net, class_of, clearance, width, layers, outline, keepouts=(), s
         pts.append(path[-1])
         xy = [(float(xs[j]), float(ys[i])) for i, j in pts]
         # 拉直：从当前点往后找最远、直线过去不碰障碍的点（网格路径是锯齿，段数多）
-        ok_area = inner.difference(obst).union(unary_union([o for o in on if not o.is_empty]))
+        ok_area = inner.difference(obst)
+        if on_thin:
+            ok_area = ok_area.union(unary_union([o for o in on if not o.is_empty]))
         shapely.prepare(ok_area)
         out = [xy[0]]
         k = 0
@@ -596,9 +614,9 @@ def shrink_close(board, clearance, min_w=0.15, most=0.06):
     mm = pcbnew.ToMM
     pads = []
     for fp in board.GetFootprints():
-        fc = mm(fp.GetLocalClearance()) if hasattr(fp, "GetLocalClearance") else 0.0
+        fc = mm((fp.GetLocalClearance() if hasattr(fp, "GetLocalClearance") else 0) or 0)  # KiCad 9 没设时给 None
         for p in fp.Pads():
-            pc = mm(p.GetLocalClearance()) if hasattr(p, "GetLocalClearance") else 0.0
+            pc = mm((p.GetLocalClearance() if hasattr(p, "GetLocalClearance") else 0) or 0)
             pads.append((p.GetNetname(), _pad_poly(p), max(fc, pc), p))
     tree = STRtree([g for _, g, _, _ in pads])
     n = 0
@@ -747,6 +765,14 @@ def add_test_points(board, tps, load_fp, clearance, outline, keepouts=(), pitch=
                     return False
             return True
 
+        own = {L: [g for g, n, z in cu[L] if n == net and not z] for L in lays}
+        holes = [(mm(t.GetPosition().x), mm(t.GetPosition().y)) for t in board.GetTracks()
+                 if t.GetClass() == "PCB_VIA" and t.GetNetname() == net]
+
+        def sliver(geom, L, _own=own):
+            """和自己网络的铜差一点没碰上：只剩一条细缝，板厂做不出（工艺检查 F2）"""
+            return any(0 < g.distance(geom) < SAME_NET_GAP for g in _own[L])
+
         mine = [g for g, n, _z in cu[pcbnew.F_Cu] if n == net]
         if not mine:
             failed.append(ref)
@@ -789,6 +815,9 @@ def add_test_points(board, tps, load_fp, clearance, outline, keepouts=(), pitch=
                         continue
                     if not all(free(v.buffer(via[0] / 2), L, 0.0) for L in lays):
                         continue
+                    if any(math.hypot(vx - a, vy - b) < via[0] + SAME_NET_GAP for a, b in holes) or any(
+                            sliver(v.buffer(via[0] / 2), L) for L in lays) or sliver(t.buffer(0.5), pcbnew.B_Cu):
+                        continue
                     leg = LineString([(tx, ty), (vx, vy)]).buffer(width / 2)
                     if not free(leg, pcbnew.B_Cu, 0.0):
                         continue
@@ -814,6 +843,40 @@ def add_test_points(board, tps, load_fp, clearance, outline, keepouts=(), pitch=
         if not ok:
             failed.append(ref)
     return placed, failed
+
+
+def fiducial_spots(board, outline, n=3, edge_mm=5.0, reach=30.0, grid=0.5, keep=1.3):
+    """给贴片机找光学定位点（板子已经布好线）：三个角附近各一个，顶层半径 keep 内没有铜、没有器件、没有孔。
+    地的铺铜不算（重填时自己让开），别的网络的铺铜算。返回板上坐标 [(x, y)]，找不到的角跳过。纯几何计算。"""
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import unary_union
+
+    mm, busy = pcbnew.ToMM, []
+    for g, net, zone in _copper(board, pcbnew.F_Cu):
+        if not (zone and net == "GND"):
+            busy.append(g)
+    for fp in board.GetFootprints():
+        if fp.GetLayer() == pcbnew.F_Cu:
+            fp.BuildCourtyardCaches()
+            c = fp.GetCourtyard(pcbnew.F_CrtYd)
+            for k in range(c.OutlineCount()):
+                o = c.Outline(k)
+                pts = [(mm(o.CPoint(i).x), mm(o.CPoint(i).y)) for i in range(o.PointCount())]
+                busy.append(Polygon(pts) if len(pts) >= 3 else Point(pts[0]))
+    busy = unary_union([g.buffer(0) for g in busy])
+    x0, y0, x1, y1 = outline.bounds
+    out = []
+    for cx, cy in ((x0, y1), (x1, y0), (x0, y0), (x1, y1)):  # 对角两个先放，第三个让贴片机分得清正反
+        if len(out) == n:
+            break
+        sx, sy, m = (1 if cx == x0 else -1), (1 if cy == y0 else -1), int(reach / grid)
+        cands = sorted((i * i + j * j, i, j) for i in range(m) for j in range(m))
+        for _, i, j in cands:
+            p = Point(round(cx + sx * (edge_mm + i * grid), 3), round(cy + sy * (edge_mm + j * grid), 3))
+            if outline.contains(p) and busy.distance(p) >= keep and all(p.distance(Point(q)) > 10 for q in out):
+                out.append((p.x, p.y))
+                break
+    return out
 
 
 def _via(board, net, v, via):

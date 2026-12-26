@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 
 import pcbnew
 
@@ -21,6 +22,7 @@ FPDIR = os.environ.get("WQEDA_FOOTPRINT_DIR", "/usr/share/kicad/footprints")
 MM = pcbnew.FromMM
 ORIGIN = (100.0, 100.0)  # 板子左上角在 KiCad 坐标里的位置 mm
 HOLE_FP = "MountingHole:MountingHole_3.2mm_M3_Pad"
+FID_FP = "Fiducial:Fiducial_1mm_Mask2mm"  # 光学定位点（ADR-0012）
 
 
 def P(x, y):
@@ -136,7 +138,20 @@ def build(x, path, title=None, hole_net="GND"):
             if hole_net in nets:
                 pad.SetNet(nets[hole_net])
         fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+    add_fiducials(board, x["fiducials"])
     return board, nets
+
+
+def add_fiducials(board, spots):
+    """顶层光学定位点 FID1、FID2……：不接网络，不进物料清单和坐标文件"""
+    for i, (fx, fy) in enumerate(spots):
+        fp = load_fp(FID_FP)
+        fp.SetReference("FID{}".format(i + 1))
+        fp.SetValue("定位点")
+        fp.Reference().SetLayer(pcbnew.F_Fab)
+        board.Add(fp)
+        fp.SetPosition(P(fx, fy))
+        fp.SetAttributes(fp.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
 
 
 def add_zone(board, net, layer, w, h, inset=0.5, prio=0, clearance=0.3, min_w=0.25):
@@ -290,15 +305,32 @@ def dsn_keepouts(txt, keepouts, inset=0.45):
     return txt[:i] + add + txt[i:]
 
 
+def plain_dir(workdir):
+    """布线器是 Java 程序，在 Windows 上读不了带中文的路径（E5 实测；用户名是中文也一样）：
+    文件夹名全是英文就用它，不是就另找一处纯英文的临时文件夹"""
+    if os.name != "nt" or workdir.isascii():
+        return workdir
+    for base in (tempfile.gettempdir(), os.environ.get("ProgramData"), os.environ.get("PUBLIC")):
+        if base and base.isascii() and os.path.isdir(base):
+            try:
+                return tempfile.mkdtemp(prefix="wqeda-", dir=base)
+            except OSError:
+                continue
+    raise RuntimeError("找不到纯英文的临时文件夹给布线器用；把 TEMP 改到一个英文路径再试")
+
+
 def autoroute(board, workdir, jar, classes, passes=40, timeout=1800, plane_layers=("In1.Cu",), keepouts=(), pairs=(),
               replace=False):
     """导出 DSN（去掉电源平面网络）→ Freerouting → 读回 SES；返回 (走线段数, 过孔数)。
     replace=True：第二遍（板上已有上一遍的线，布线器接着补没连上的），读回前把没锁定的线删掉"""
-    dsn = os.path.join(workdir, "route.dsn")
-    ses = os.path.join(workdir, "route.ses")
+    java_dir = plain_dir(workdir)
+    dsn = os.path.join(java_dir, "route.dsn")
+    ses = os.path.join(java_dir, "route.ses")
     pcbnew.ExportSpecctraDSN(board, dsn)
     with open(dsn, encoding="utf-8") as f:
         txt = f.read()
+    # 文件头是完整路径，带中文又没加引号时布线器读不懂，弹个对话框干等（E7：板名 greenhouse 放在“草稿”里）
+    txt = re.sub(r"\A\(pcb [^\n]*", "(pcb route.dsn", txt)
     txt = dsn_rules(txt, classes, pairs)
     if keepouts:
         txt = dsn_keepouts(txt, keepouts)
@@ -315,7 +347,7 @@ def autoroute(board, workdir, jar, classes, passes=40, timeout=1800, plane_layer
     cmd = ["java", "-jar", jar, "-de", dsn, "-do", ses, "-mp", str(passes), "-mt", "0", "-dct", "0"]
     if os.environ.get("DISPLAY") is None and shutil.which("xvfb-run"):
         cmd = ["xvfb-run", "-a"] + cmd
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=workdir)
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=java_dir)
     if not os.path.exists(ses):
         raise RuntimeError("Freerouting 没有产出：" + (r.stdout[-2000:] + r.stderr[-2000:]))
     if replace:  # 板上已有的线（上一遍的结果）导出时一起给了布线器，它可能改过：没锁定的先删掉，按它的结果整个换

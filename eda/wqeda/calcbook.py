@@ -55,7 +55,7 @@ def build(path, sim=True, devices=None):
 
         sims = simmod.run(doc)
     for u in units:
-        s = sims.get(u["type"])
+        s = sims.get(u["id"])
         u["sim"] = s
         if s:
             u["checks"] = u["checks"] + s["rows"]
@@ -96,11 +96,11 @@ def diff(base, new, devices):
             for k in ("value", "note", "pins"):
                 if pa[ref][k] != pb[ref][k]:
                     rows.append({"ref": ref, "field": FIELDS[k], "base": pa[ref][k], "new": pb[ref][k]})
-    ca = {(u["type"], i["key"]): i for u in blocks.calculate(base, devices, list(pa.values())) for i in u["items"]}
+    ca = {(u["id"], i["key"]): i for u in blocks.calculate(base, devices, list(pa.values())) for i in u["items"]}
     calc = []
     for u in blocks.calculate(new, devices, list(pb.values())):
         for i in u["items"]:
-            old = ca.get((u["type"], i["key"]))
+            old = ca.get((u["id"], i["key"]))
             if old and old["value"] != i["value"]:
                 calc.append(
                     {
@@ -122,7 +122,13 @@ def _md_cell(s):
 
 def spec_rows(s):
     """计算书“规格”表的行：电机驱动板写相电流；交流输入的控制器（第 159 轮 CTRL-LS）写输入电压、功率与假设的效率"""
-    rows = [("母线电压", q(s["bus_voltage_v"], "V"))]
+    rows = [("母线电压", q(s["bus_voltage_v"], "V"))] if "bus_voltage_v" in s else []
+    if "vin_v" in s:  # 低压直流供电的控制板（E3 MC-COMM）
+        rows += [
+            ("输入电压（最高）", "{}（{}）直流".format(q(s["vin_v"], "V"), q(s["vin_max_v"], "V"))),
+            ("板子自己用电", q(s["i_in_a"], "A")),
+            ("环境温度", "{:g} ℃".format(s["ambient_c"])),
+        ]
     if "phase_current_a" in s:
         rows += [
             (
@@ -164,6 +170,16 @@ def spec_rows(s):
         ),
     ]
     return rows
+
+
+def sim_line(sim):
+    """仿真核对用的是哪道题：例题带参数的写参数，标准题的网表由功能块参数直接给"""
+    if sim["example"] is None:
+        return "仿真核对：" + sim["note"]
+    prm = "，".join("{}={:g}".format(k, v) for k, v in sim["params"].items())
+    if prm:
+        return "仿真核对：数字工厂电路分析例题“{}”，参数 {}。{}".format(sim["example"], prm, sim["note"])
+    return "仿真核对：标准题“{}”，数值取自本块参数。{}".format(sim["example"], sim["note"])
 
 
 def to_markdown(b):
@@ -228,11 +244,7 @@ def to_markdown(b):
         if u.get("sim"):
             L += [
                 "",
-                "仿真核对：数字工厂电路分析例题“{}”，参数 {}。{}".format(
-                    u["sim"]["example"],
-                    "，".join("{}={:g}".format(k, v) for k, v in u["sim"]["params"].items()),
-                    u["sim"]["note"],
-                ),
+                sim_line(u["sim"]),
             ]
         L.append("")
     if b["devices"]:
@@ -373,13 +385,7 @@ def to_html(b):
             + "</table></div>"
         )
         if u.get("sim"):
-            h.append(
-                "<p class='sub'>仿真核对：数字工厂电路分析例题“{}”，参数 {}。{}</p>".format(
-                    _e(u["sim"]["example"]),
-                    _e("，".join("{}={:g}".format(k, v) for k, v in u["sim"]["params"].items())),
-                    _e(u["sim"]["note"]),
-                )
-            )
+            h.append("<p class='sub'>{}</p>".format(_e(sim_line(u["sim"]))))
     if b["devices"]:
         h.append(
             "<h2>用到的器件数据</h2><div class='wrap'><table><tr><th>器件</th><th>厂家</th><th>规格书</th></tr>"
@@ -399,8 +405,8 @@ def to_html(b):
     return "\n".join(h)
 
 
-def write(path, out, sim=True):
-    b = build(path, sim=sim)
+def write(path, out, sim=True, devices=None):
+    b = build(path, sim=sim, devices=devices)
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "calc.md"), "w", encoding="utf-8") as f:
         f.write(to_markdown(b) + "\n")

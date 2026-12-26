@@ -19,7 +19,7 @@
 
 ## 结论
 
-通过 42 项，不通过 0 项，待核对 30 项，未知 1 项。
+通过 51 项，不通过 0 项，待核对 30 项，未知 1 项。
 
 ## 交流输入、电磁兼容与浪涌（AC input, EMI and inrush）
 
@@ -47,6 +47,9 @@
 | 继电器线圈电压（85 ℃ 时最高允许） | 101.8 % | 130 % | 最高允许电压（额定的 %，85 ℃）≥ V_线圈 / 12 V | **通过** | G5LE-E/-G Power Relay (G5LE-E Catalogue) (no revision printed)，p.2 Coil Ratings, 400-mW Type (G5LE-E); p.4 Ambient Temp. vs Max. Voltage |
 | 继电器能吸合（线圈电压 ≥ 吸合电压） | 9 V | 12.22 V | V_线圈 ≥ 吸合电压（额定的 75 %） | **通过** | G5LE-E/-G Power Relay (G5LE-E Catalogue) (no revision printed)，p.2 Coil Ratings, 400-mW Type (G5LE-E) |
 | 保险丝夹额定电流 | 7.916 A | 9 A | 夹子额定 ≥ I_输入 | **通过** | 产品承认书 保险丝夹 5*20 镀锡黄铜夹（9A.520SWG1） XCRD-C Ver.1.1（2023-10-26），p.2 1. 适用范围、2. 型号定义 |
+| 仿真：浪涌电流峰值 | 155.6 A | 155.6 A | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 0.00% |
+
+仿真核对：标准题“上电浪涌”，数值取自本块参数。
 
 ## 整流桥（Bridge rectifier）
 
@@ -62,6 +65,9 @@
 | 反向耐压 | 486.1 V | 800 V | V_RRM ≥ 1.25 × 输入峰值 | **通过** | GBU1001 - GBU1007 Single Phase 10.0 AMP. Glass Passivated Bridge Rectifiers Version: A06，p.1 Maximum Ratings |
 | 平均整流电流（壳温 100 ℃ 额定） | 7.126 A | 10 A | I_F(AV) ≥ I_平均 | **通过** | GBU1001 - GBU1007 Single Phase 10.0 AMP. Glass Passivated Bridge Rectifiers Version: A06，p.1 Maximum Ratings |
 | 浪涌电流 | 155.6 A | 220 A | I_FSM ≥ 上电浪涌（热敏电阻冷态） | **通过** | GBU1001 - GBU1007 Single Phase 10.0 AMP. Glass Passivated Bridge Rectifiers Version: A06，p.1 Maximum Ratings；NTC thermistors for inrush current limiting, Series/Type S364/**/M**, B57364S0***M0** Date: 2021-04-22, Version a，p.4 Table 1 |
+| 仿真：整流后平均电流 | 7.126 A | 7.014 A | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 1.57% |
+
+仿真核对：标准题“全波整流平均电流”，数值取自本块参数。
 
 ## 功率因数校正（连续导通升压）（PFC boost (CCM)）
 
@@ -153,6 +159,9 @@
 | 24 V 整流管电流 | 800 mA | 3 A | I_F(AV) ≥ 24 V 平均电流 | **待核对** | 待核对；ES3A - ES3J Fast Rectifiers Rev. 2.11, June 2016，p.2 Absolute Maximum Ratings |
 | 反激变压器：磁芯面积积够 | 0.1142 cm⁴ | 0.7372 cm⁴ | A_e · A_N ≥ 要的 | **待核对** |  |
 | 反激变压器：窗口放得下 | 0.1655 | 0.25 | 占用 ≤ K_u | **待核对** |  |
+| 仿真：初级峰值电流 | 1.075 A | 1.075 A | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 0.00% |
+
+仿真核对：标准题“初级电流斜坡”，数值取自本块参数。
 
 ## 智能功率模块逆变（IPM inverter）
 
@@ -180,6 +189,8 @@
 | 峰值力矩时结温 | 116.3 ℃ | 125 ℃ | T_j ≤ T_j,max − 25 | **通过** | STGIPS14K60T SLLIMM small low-loss intelligent molded module IPM, 3-phase inverter, 14 A, 600 V, Datasheet - production data DocID018534 Rev 5, April 2015，p.6 Table 6；STGIPS14K60T SLLIMM small low-loss intelligent molded module IPM, 3-phase inverter, 14 A, 600 V, Datasheet - production data DocID018534 Rev 5, April 2015，p.5 Table 5 |
 | 死区不小于推荐 | 1 µs | 1 µs | t_死区 ≥ 推荐值 | **通过** | STGIPS14K60T SLLIMM small low-loss intelligent molded module IPM, 3-phase inverter, 14 A, 600 V, Datasheet - production data DocID018534 Rev 5, April 2015，p.14 Table 14 |
 
+仿真核对：不适用：整个就是一只功率模块，没有厂家模型；损耗和结温在计算书里算
+
 ## 下桥电流采样与片内运放（Low-side current sensing）
 
 原理图页：servo
@@ -198,6 +209,9 @@
 | 采样电阻额定功率 | 456.9 mW | 1 W | P_额定(70 ℃) ≥ 峰值时功耗 | **待核对** | 待核对；WSLT2512 Power Metal Strip Resistors, High Temperature (275 °C), Low Value, Surface-Mount Document Number: 30121, Revision: 04-Apr-2022，p.1 Standard Electrical Specifications |
 | MCU 片内运放能设成这个增益 | 8 | 有 | 片内 PGA 可选增益含 G | **待核对** | 可选：2、4、8、16、32、64；STM32G431x6/x8/xB (DS12589) Rev 6, 2021-10，AN5306 Rev 2, section 4.4.1 p.24 |
 | 过流门限不超过模块电流 | 7.5 A | 14 A | I_C ≥ I_跳 | **通过** | STGIPS14K60T SLLIMM small low-loss intelligent molded module IPM, 3-phase inverter, 14 A, 600 V, Datasheet - production data DocID018534 Rev 5, April 2015，p.5 Table 3 |
+| 仿真：半个保护电流时的输出 | 2.353 V | 2.353 V | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 0.00% |
+
+仿真核对：标准题“偏置和放大”，数值取自本块参数。公式没算采样电阻对偏置网络的影响（毫欧对千欧）
 
 ## 电磁铁驱动（Solenoid drivers）
 
@@ -240,6 +254,10 @@
 | 24 V（含波动）在驱动器工作范围 | 26.4 V | 5.5–29 V | 范围包含 26.4 V | **通过** | TMC2226 Datasheet, Power driver for stepper motors Rev. 1.06 / 2020-MAY-18，p.72 Operational Range |
 | 驱动器连续电流 | 1 A | 1.6 A | I_RMS,连续 ≥ 线圈电流 | **通过** | TMC2226 Datasheet, Power driver for stepper motors Rev. 1.06 / 2020-MAY-18，p.72 Operational Range |
 | 设定电流与线圈电流相差 ≤ 10 % | 1 A | 1.026 A | \|I_设 − I_线圈\| ≤ 10 % | **待核对** | 式子待核对规格书，所以只判到“待核对” |
+| 仿真：电流基准电压 | 1.562 V | 1.563 V | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 0.00% |
+| 仿真：每相采样电阻损耗 | 120 mW | 120 mW | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 0.00% |
+
+仿真核对：标准题“电流基准和采样电阻”，数值取自本块参数。只仿芯片外面的电路；驱动芯片没有厂家模型，内部未仿真
 
 ## MCU 最小系统与烧录口（MCU core and programming port）
 
@@ -256,6 +274,9 @@
 | 电流、母线、烧录信号都接到 MCU | 15 个 | 15 个 | 全部接上 | **通过** |  |
 | MCU 供电 3.3 V 在工作范围内 | 3.3 V | 1.71–3.6 V | 范围包含 3.3 V | **待核对** | 待核对；STM32G431x6/x8/xB (DS12589) Rev 6, 2021-10，p.71 Table 17 |
 | 晶振负载电容（偏差 ≤ 1 pF） | 1 pF | 0.5 pF | \|C_L' − C_L\| ≤ 1 pF（C_L 12 pF，实际 12.5 pF） | **通过** | 3225-4P 8.000MHz 12PF ±10PPM CF4008M00012001 石英晶体规格书 首次制定 2020.04.22，p.4 item 3 |
+| 仿真：晶振看到的负载电容 | 12.5 pF | 12.5 pF | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 0.00% |
+
+仿真核对：标准题“晶振负载电容”，数值取自本块参数。只仿芯片外面的电路；主控没有厂家模型，内部未仿真
 
 ## 编码器、霍尔与脚踏输入（Encoder, Hall and pedal inputs）
 
@@ -271,6 +292,9 @@
 |---|---|---|---|---|---|
 | 截止频率 ≥ 余量 × 最高脉冲频率 | 416.7 kHz | 723.4 kHz | f_c ≥ 2 × f_max | **通过** | 线数是示例值（电机未选型） |
 | 脚踏信号不超过 ADC 满量程 | 3 V | 3.3 V | V ≤ 3.3 V | **通过** | 脚踏输出 4.5 V 是示例值 |
+| 仿真：升到一半的时间 | 152.5 ns | 152.5 ns | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 0.01% |
+
+仿真核对：标准题“输入滤波”，数值取自本块参数。
 
 ## 面板口隔离（Isolated panel port）
 
@@ -286,6 +310,9 @@
 | 数字隔离器隔离耐压 | 1.5 kV | 3.536 kV | √2 × V_iso,rms ≥ 要求（直流 1 分钟，示例值） | **待核对** | ADuM1200/ADuM1201 Dual-Channel Digital Isolators Rev. L, 3/2025，p.21 Table 9, Table 10 |
 | 隔离电源隔离耐压 | 1.5 kV | 1.5 kV | V_iso（直流 1 分钟）≥ 要求 | **通过** | YLPTEC DC/DC 电源模块 B_S-1WR2 系列（定电压输入、隔离非稳压输出，1 W） (no revision printed)，p.1 特点（隔离电压 1500VDC） |
 | 数字隔离器两侧供电 3.3 V 在范围内 | 3.3 V | 2.7–5.5 V | 范围包含 3.3 V | **待核对** | 待核对；ADuM1200/ADuM1201 Dual-Channel Digital Isolators Rev. L, 3/2025，p.23 Table 12 |
+| 仿真：空闲时 A−B 电压 | 139.4 mV | 139.4 mV | 要求列是公式值、实有列是仿真值，相差 ≤ 3% | **通过** | 相差 0.00% |
+
+仿真核对：标准题“总线空闲偏置”，数值取自本块参数。只仿芯片外面的电路；隔离器、隔离电源没有厂家模型，内部未仿真
 
 ## 散热器（Heatsink）
 
@@ -304,6 +331,8 @@
 | 判定 | 要求 | 实有 | 规则 | 结论 | 说明 |
 |---|---|---|---|---|---|
 | 选的散热器热阻够小 | 0.53 K/W | 1.055 K/W | R_sa,要求 ≥ R_sa,选用 | **待核对** | SK47-150-SA：0.53 K/W（SK 47 150 SA standard extruded heatsink（Conrad 商品页 188824 转引厂家数据） (product page, checked 2026-11-16)，Technical data） |
+
+仿真核对：不适用：只有热阻，没有电路；归热分析
 
 ## 用到的器件数据
 

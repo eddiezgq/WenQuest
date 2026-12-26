@@ -214,3 +214,34 @@ def test_two_boards_share_new_materials():
     out = P.merge(raw, [b, c])
     assert P.validate(out) == [] and out["stock"]["opening"]["DIO-SMA"] == 2 * b["stock"]["opening"]["DIO-SMA"]
     assert len([i for i in out["items"] if i["code"] == "DIO-SMA"]) == 1
+
+
+@pytest.mark.skipif(not __import__("shutil").which("node"), reason="没有 Node")
+def test_english_page_has_no_chinese_test_names():
+    """“新板投产”的英文页：板子的测试名、单位、待定项、还缺什么，都要译得出来（录演示视频时发现漏了）"""
+    boards = _load(PACK[:-5] + ".yaml")
+    words = set()
+
+    def walk(o, key=""):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, k)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, key)
+        elif isinstance(o, str) and key in ("name", "unit", "gaps"):
+            words.add(o)
+
+    walk({"tests": boards["measurements"], "gaps": boards["board"]["gaps"], "pending": boards["board"]["pending"]})
+    js = """
+import fs from 'node:fs';
+import { compileTemplates, hasCjk, sortPhrases, translate } from './src/lib/i18n-core.js';
+const L = (n) => JSON.parse(fs.readFileSync('src/locales/' + n + '.json', 'utf8'));
+const P = sortPhrases([...L('en_phrases'), ...L('en_names')]), T = compileTemplates(L('en_templates')), E = L('en');
+const w = JSON.parse(fs.readFileSync(0, 'utf8'));
+console.log(JSON.stringify(w.filter((s) => hasCjk(translate(s, E, P, T)))));
+"""
+    r = subprocess.run(["node", "--input-type=module", "-e", js], input=json.dumps(sorted(words)), capture_output=True, text=True,
+                       cwd=os.path.join(DIG, "web"), timeout=60)
+    assert r.returncode == 0, r.stderr[-2000:]
+    assert len(words) > 15 and json.loads(r.stdout) == []

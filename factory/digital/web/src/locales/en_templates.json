@@ -4042,5 +4042,33 @@
 [
 "{a} {b} {c}（{d} 个）",
 "{a} {b} {c} ({d})"
+],
+[
+"在线测试不合格条数（共 {a} 条）",
+"In-circuit tests failed (of {a})"
+],
+[
+"在线测试要在底面开窗的过孔所在网络：{a}",
+"Vias to open in the bottom mask for in-circuit test, on nets: {a}"
+],
+[
+"在线测试扎不到、没测的器件：{a}",
+"Parts the in-circuit test cannot reach: {a}"
+],
+[
+"功能测试第 {a} 步限值要人定：{b}",
+"Functional test step {a} needs a limit from a person: {b}"
+],
+[
+"{a} 反接不通电",
+"{a}: No power when reversed"
+],
+[
+"{a} 晶振频率",
+"{a}: Crystal frequency"
+],
+[
+"{a} 导通压降",
+"{a}: On-state voltage drop"
 ]
 ]

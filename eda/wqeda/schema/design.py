@@ -21,7 +21,8 @@ from ..blocks import docs as block_docs
 from . import board as _board
 from . import structure
 
-DESIGN_FORMAT = "wqeda.design/1.0"
+DESIGN_FORMAT = "wqeda.design/1.1"  # 新写的用它；1.0 照旧能读（ADR-0009）
+DESIGN_FORMATS = ("wqeda.design/1.0", DESIGN_FORMAT)
 VARIANT_FORMAT = "wqeda.variant/1.0"
 OLD = {"wqeda.design/1", "wqeda.variant/1", "wqeda.part/1", "wqeda.capability/1"}
 SIDES = ("F", "B")
@@ -30,6 +31,10 @@ SPEC_NAMES = {
     "phase_current_a": "额定相电流（A）",
     "phase_current_peak_a": "峰值相电流（A）",
     "motor_power_w": "电机功率（W）",
+    "vin_v": "输入电压（V）",
+    "vin_max_v": "最高输入电压（V）",
+    "i_in_a": "板子自己用电（A）",
+    "ambient_c": "环境温度（℃）",
     "target_factory": "目标工厂",
     "acceptance_class": "验收等级",
 }
@@ -76,7 +81,7 @@ def validate_design(doc):
     p = []
     if not isinstance(doc, dict):
         return ["设计描述应是一个映射（mapping）"]
-    if doc.get("format") != DESIGN_FORMAT:
+    if doc.get("format") not in DESIGN_FORMATS:
         p.append(format_problem(doc, DESIGN_FORMAT))
     for key in ("name", "spec", "blocks", "circuit", "board"):
         if key not in doc:
@@ -84,6 +89,15 @@ def validate_design(doc):
     if p:
         return p
     return _with_structure("design", doc, lambda: _cross_design(doc))
+
+
+def _inner_clashes(doc):
+    if not (doc.get("circuit") or {}).get("generate"):
+        return []
+    try:
+        return blocks.inner_clashes(doc)
+    except (ValueError, KeyError, TypeError):
+        return []  # 展开本身有错，后面会报
 
 
 def _with_structure(name, doc, cross):
@@ -116,6 +130,8 @@ def _cross_design(doc):
         p.append("单元编号重复：{}".format("、".join(sorted({str(i) for i in ids if ids.count(i) > 1}))))
     for u in units:
         p += block_docs.check_unit(u, units)
+    if not p:
+        p += _inner_clashes(doc)
     c = doc["circuit"]
     parts = c.get("parts") or []
     gen = []
@@ -173,6 +189,9 @@ def _cross_design(doc):
     for h in bd.get("holes") or []:
         if not _check_xy(h):
             p.append("安装孔应是 [x, y]")
+    for h in bd.get("fiducials") or []:
+        if not _check_xy(h):
+            p.append("定位点应是 [x, y]")
     for pour in bd.get("pours") or []:
         if not (
             isinstance(pour.get("net"), str)
@@ -430,6 +449,7 @@ def expand(doc, var=None):
         "layers": bd["layers"],
         "placement": placement,
         "holes": [tuple(h) for h in bd.get("holes") or []],
+        "fiducials": [tuple(h) for h in bd.get("fiducials") or []],
         "power_pads": {net: [tuple(x) for x in pads] for net, pads in (bd.get("power_pads") or {}).items()},
         "pours": [(q["net"], q["layer"], [tuple(xy) for xy in q["points"]]) for q in bd.get("pours") or []],
         "net_classes": _net_classes(bd, parts),
