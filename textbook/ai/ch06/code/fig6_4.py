@@ -62,9 +62,10 @@ for name, f, c in ((T("朴素", "naive"), lambda x: 2 * (P - 1) * (alpha + x / b
                    (T("环形", "ring"), lambda x: 2 * (P - 1) * alpha + 2 * (P - 1) / P * x / beta, C["z"]),
                    (T("树形", "tree"), lambda x: 2 * math.log2(P) * alpha + 2 * x / beta, C["x"])):
     ax.plot(n, f(n) * 1e3, color=c, lw=2, label=name)
-for x, lab in ((46.1e6, T("小型 Transformer 的梯度", "tiny Transformer grads")), (14e9, T("70 亿参数（半精度）", "7B params (FP16)"))):
+# 竖排标注放在线左侧、避开曲线：小模型那条从顶上往下写，70 亿那条从底边往上写（中英对照时两行也不压刻度和曲线）
+for x, lab, y, va in ((46.1e6, T("小型 Transformer 的梯度", "tiny Transformer grads"), 900, "top"), (14e9, T("70 亿参数（半精度）", "7B params (FP16)"), 1.5e-2, "bottom")):
     ax.axvline(x, color=C["muted"], ls=":", lw=1)
-    ax.text(x * 1.15, 2e-3, lab, rotation=90, fontsize=8, color=C["muted"], va="bottom")
+    ax.text(x / 1.12, y, lab, rotation=90, fontsize=8, color=C["muted"], va=va, ha="right")
 ax.set_xscale("log")
 ax.set_yscale("log")
 ax.set_xlabel(T("消息大小（字节）", "message size (bytes)"))
