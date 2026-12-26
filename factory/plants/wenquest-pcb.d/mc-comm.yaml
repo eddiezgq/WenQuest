@@ -1,0 +1,211 @@
+# 由 python -m factory.board_pack 从产品包生成，不手改：要改就改设计、重出产品包再投一次。单价、工时、散布是示例值。
+board:
+  name: MC-COMM
+  rev: A
+  design_sha256: ff4d4871e5ef6005976cd4a625f232ea429d6fabf9f95507f6ee24831747f853
+  engine: 1.0.0
+  state: 试产
+  pending:
+  - {code: fct_dc_input_reverse, name: 24 V 直流输入：反接不通电}
+  - {code: fct_mcu_core_xtal, name: MCU 最小系统与烧录口：晶振频率}
+  - {code: fct_dio_out_low_vdrop, name: 低边数字输出：导通压降}
+  gaps: [板子上没有光学定位点，贴片机对不准, 在线测试要在底面开窗的过孔所在网络：+24V、+3V3、CAN_RXD、CAN_TXD、OSC_IN、SWCLK、SWDIO, 在线测试扎不到、没测的器件：R90、R91、R92、R95、R195、R102、R105、R108、R111、R114、R117、R120、R123、C90、C91、C92、C93、C96、C40、C41、C42、C43、C44、C45、C56、C97、C197、C47、C48、D90、D91、D92,
+    功能测试第 4 步限值要人定：24 V 直流输入 反接不通电, 功能测试第 8 步限值要人定：MCU 最小系统与烧录口 晶振频率, 功能测试第 17 步限值要人定：低边数字输出 导通压降]
+  notice: 未经硬件验证。通用格式，不是某一家机器的程序；公差、探针规则是示例值（wqeda/mfg/rules.yaml），上线前按自己的治具和测试机改。
+  limits_from: null
+  back:
+    fct_dc_input_power_on:
+      refs: [J90, F90, D90, D91, C90, C91]
+      unit_id: dc_input
+      source: 保险丝额定电流
+      how: 电源调到 24 V、限流 1 A，慢慢升；一上电就到限流，立刻关掉查短路；量 输入端子
+    fct_dc_input_idle:
+      refs: [J90, F90, D90, D91, C90, C91]
+      unit_id: dc_input
+      source: 规格 i_in_a
+      how: 不接负载，输出全关；量 输入端子
+    fct_dc_input_vin:
+      refs: [J90, F90, D90, D91, C90, C91]
+      unit_id: dc_input
+      source: V_in − V_F，压降按设计取值的 0–2 倍放行
+      how: 同上；量 +24V
+    fct_buck_5v_vbuck:
+      refs: [U90, C92, R90, C93, D92, L90, R91, R92, C94]
+      unit_id: buck_5v
+      source: V_ref·(1 + R_上/R_下)，基准和电阻取示例公差
+      how: 空载；量 +5V
+    fct_ldo_3v3_vldo:
+      refs: [U91, C95, C96]
+      unit_id: ldo_3v3
+      source: 示例公差 ±5 %（规格书的精度没录）
+      how: 空载；量 +3V3
+    fct_mcu_core_program:
+      refs: [U10, C40, C41, C42, C43, C44, C45, C46, R30, Y1, C47, C48]
+      unit_id: mcu_core
+      source: 型号 STM32G431CBT6，读不到就停
+      how: 从烧录口连上，读芯片编号，写入、校验；量 SWDIO、SWCLK
+    fct_can_link:
+      refs: [U13, C55, C56, R35, J5, D93]
+      unit_id: can
+      source: 一帧都不许错
+      how: 测试台接在总线上，互发 1000 帧；量 CANH、CANL
+    fct_rs485_1_idle_v:
+      refs: [U92, C97, R93, R94, R95, R96, D94, J91]
+      unit_id: rs485_1
+      source: 偏置分压公式；下限不低于设计要求 0.2 V
+      how: 测试台那头也接 120 Ω，没人发；量 A_1 对 B_1
+    fct_rs485_1_link:
+      refs: [U92, C97, R93, R94, R95, R96, D94, J91]
+      unit_id: rs485_1
+      source: 一个都不许错
+      how: 测试台对发 1000 字节；量 A_1、B_1
+    fct_rs485_2_idle_v:
+      refs: [U192, C197, R193, R194, R195, R196, D194, J191]
+      unit_id: rs485_2
+      source: 偏置分压公式；下限不低于设计要求 0.2 V
+      how: 测试台那头也接 120 Ω，没人发；量 A_2 对 B_2
+    fct_rs485_2_link:
+      refs: [U192, C197, R193, R194, R195, R196, D194, J191]
+      unit_id: rs485_2
+      source: 一个都不许错
+      how: 测试台对发 1000 字节；量 A_2、B_2
+    fct_dio_in24_on:
+      refs: [J92, R100, R101, R102, C100, Q100, R103, R104, R105, C101, Q101, R106, R107, R108, C102, Q102, R109, R110, R111, C103, Q103, R112, R113, R114,
+        C104, Q104, R115, R116, R117, C105, Q105, R118, R119, R120, C106, Q106, R121, R122, R123, C107, Q107]
+      unit_id: dio_in24
+      source: 参数 v_on_min、t_on_max_s
+      how: 每路加 15 V，等 3 ms；量 IN_1–IN_8
+    fct_dio_in24_off:
+      refs: [J92, R100, R101, R102, C100, Q100, R103, R104, R105, C101, Q101, R106, R107, R108, C102, Q102, R109, R110, R111, C103, Q103, R112, R113, R114,
+        C104, Q104, R115, R116, R117, C105, Q105, R118, R119, R120, C106, Q106, R121, R122, R123, C107, Q107]
+      unit_id: dio_in24
+      source: 参数 v_off_max
+      how: 每路加 5 V；量 IN_1–IN_8
+    fct_dio_in24_cross:
+      refs: [J92, R100, R101, R102, C100, Q100, R103, R104, R105, C101, Q101, R106, R107, R108, C102, Q102, R109, R110, R111, C103, Q103, R112, R113, R114,
+        C104, Q104, R115, R116, R117, C105, Q105, R118, R119, R120, C106, Q106, R121, R122, R123, C107, Q107]
+      unit_id: dio_in24
+      source: 只许那一路亮
+      how: 一次只给一路 24 V；量 IN_1–IN_8
+    fct_dio_out_low_safe:
+      refs: [J93, R130, R131, Q120, D100, R132, R133, Q121, D101, R134, R135, Q122, D102, R136, R137, Q123, D103, R138, R139, Q124, D104, R140, R141, Q125,
+        D105, R142, R143, Q126, D106, R144, R145, Q127, D107]
+      unit_id: dio_out_low
+      source: 栅极有下拉，一路都不许开
+      how: 主控没烧程序，加负载电源；量 OUT_1–OUT_8
+    fct_dio_out_low_full:
+      refs: [J93, R130, R131, Q120, D100, R132, R133, Q121, D101, R134, R135, Q122, D102, R136, R137, Q123, D103, R138, R139, Q124, D104, R140, R141, Q125,
+        D105, R142, R143, Q126, D106, R144, R145, Q127, D107]
+      unit_id: dio_out_low
+      source: 参数 channels、i_out_a
+      how: 全部输出同时开 1 分钟，共 4 A；量 OUT_1–OUT_8
+    ict_fail:
+      refs: []
+      unit_id: null
+      tests: []
+      source: 在线测试.csv
+      how: 针床逐条测
+items:
+- {code: PCB-MC-COMM, name: MC-COMM 光板 4 层 100 × 80 mm（外协） MC-COMM bare PCB, kind: buy, uom: Nos, supplier: pcbfab, price: 3.2}
+- {code: CAP-ELEC-8X10, name: 贴片电解电容 8X10 100u/50V SMD electrolytic capacitor, kind: buy, uom: Nos, price: 0.05, supplier: passive}
+- {code: CONN-PT35-10, name: 螺钉端子 10 位 3.5 mm Screw terminal 10-pin 3.5 mm, kind: buy, uom: Nos, price: 0.4, supplier: passive}
+- {code: CONN-PT35-2, name: 螺钉端子 2 位 3.5 mm Screw terminal 2-pin 3.5 mm, kind: buy, uom: Nos, price: 0.4, supplier: passive}
+- {code: CONN-PT35-4, name: 螺钉端子 4 位 3.5 mm Screw terminal 4-pin 3.5 mm, kind: buy, uom: Nos, price: 0.4, supplier: passive}
+- {code: DIO-SMA, name: 二极管 SMA 60V 1A Diode SMA, kind: buy, uom: Nos, price: 0.04, supplier: ic}
+- {code: DIO-SMB, name: 二极管 SMB 60V 2A Diode SMB, kind: buy, uom: Nos, price: 0.04, supplier: ic}
+- {code: ESD-485, name: 静电保护器件（SM712，示例选型，未经硬件验证） ESD protection 485, kind: buy, uom: Nos, price: 0.08, supplier: ic}
+- {code: ESD-CAN, name: 静电保护器件（NUP2105L，示例选型，未经硬件验证） ESD protection CAN, kind: buy, uom: Nos, price: 0.08, supplier: ic}
+- {code: FUSE-1206, name: 保险丝 1206 1A Fuse 1206, kind: buy, uom: Nos, price: 0.05, supplier: passive}
+- {code: MOS-LOGIC-60V, name: MOSFET（DMN6075S，示例选型，未经硬件验证） MOSFET LOGIC-60V, kind: buy, uom: Nos, price: 0.06, supplier: ic}
+- {code: MOS-SMALL, name: MOSFET（2N7002，示例选型，未经硬件验证） MOSFET SMALL, kind: buy, uom: Nos, price: 0.06, supplier: ic}
+- {code: TVS-SMB, name: 瞬态抑制二极管 SMBJ30A TVS diode SMB, kind: buy, uom: Nos, price: 0.05, supplier: ic}
+- {code: SMT-MC-COMM, name: MC-COMM 贴片板 MC-COMM SMT assembly, kind: sub, uom: Nos}
+- {code: MC-COMM, name: MC-COMM 电路板 MC-COMM board, kind: fg, uom: Nos, note: 来自问渠电子产品包 A 版（设计示例，未经硬件验证）；单价、工时是示例值}
+routings:
+- name: RT-SMT-MC-COMM 贴片线（MC-COMM） SMT line (MC-COMM)
+  steps:
+  - [锡膏印刷 Stencil printing, 1.0]
+  - [锡膏检测 SPI, 0.5]
+  - [高速贴片 Chip placement, 2.07]
+  - [多功能贴片 IC placement, 1.0]
+  - [回流焊 Reflow soldering, 6.0]
+  - [自动光学检测 AOI, 0.8]
+- name: RT-后段-MC-COMM 后段（MC-COMM） Back end (MC-COMM)
+  steps:
+  - [选择焊 Selective soldering, 2.0]
+  - [在线测试 ICT, 0.99]
+  - [程序烧录 Programming, 1.0]
+  - [功能测试 FCT, 3.03]
+  - [包装 Packing, 0.5]
+boms:
+- item: SMT-MC-COMM
+  routing: RT-SMT-MC-COMM 贴片线（MC-COMM） SMT line (MC-COMM)
+  components:
+  - [PCB-MC-COMM, 1]
+  - [CAP-0402, 11]
+  - [CAP-0603, 11]
+  - [CAP-1206, 5]
+  - [CAP-ELEC-8X10, 1]
+  - [DIO-SMA, 9]
+  - [DIO-SMB, 1]
+  - [ESD-485, 2]
+  - [ESD-CAN, 1]
+  - [FUSE-1206, 1]
+  - [IC-BUCK, 1]
+  - [IC-CAN, 1]
+  - [IC-LDO, 1]
+  - [IC-MCU-MC, 1]
+  - [IC-RS485, 2]
+  - [IND-PWR, 1]
+  - [MOS-LOGIC-60V, 8]
+  - [MOS-SMALL, 8]
+  - [RES-0402, 2]
+  - [RES-0603, 51]
+  - [TVS-SMB, 1]
+  - [XTAL, 1]
+  - [PASTE-SAC305, 0.0024]
+- item: MC-COMM
+  routing: RT-后段-MC-COMM 后段（MC-COMM） Back end (MC-COMM)
+  components:
+  - [SMT-MC-COMM, 1]
+  - [CONN-PT35-10, 2]
+  - [CONN-PT35-2, 1]
+  - [CONN-PT35-4, 2]
+  - [CONN-SIG, 1]
+  - [BAG-ESD, 1]
+products:
+- {item: MC-COMM, price: 41.96}
+stock:
+  opening: {PCB-MC-COMM: 200, CAP-ELEC-8X10: 200, CONN-PT35-10: 400, CONN-PT35-2: 200, CONN-PT35-4: 400, DIO-SMA: 1800, DIO-SMB: 200, ESD-485: 400, ESD-CAN: 200,
+    FUSE-1206: 200, MOS-LOGIC-60V: 1600, MOS-SMALL: 1600, TVS-SMB: 200}
+measurements:
+- item: SMT-MC-COMM
+  operation: 自动光学检测 AOI
+  chars:
+  - {code: spi_volume, name: 锡膏体积（SPI，相对钢网开孔）, unit: '%', nominal: 100, lo: 70, hi: 130, sigma: 5}
+  - {code: spi_height, name: 锡膏高度（SPI）, unit: μm, nominal: 120, lo: 95, hi: 145, sigma: 5}
+  - {code: reflow_peak, name: 回流峰值温度（炉温记录）, unit: ℃, nominal: 245, lo: 235, hi: 255, sigma: 1.2}
+  - {code: reflow_tal, name: 液相线以上时间（炉温记录）, unit: s, nominal: 65, lo: 45, hi: 90, sigma: 3}
+  - {code: offset_chip, name: 片式元件偏移（AOI，高速贴片）, unit: μm, nominal: 0, lo: -75, hi: 75, sigma: 12}
+  - {code: offset_ic, name: IC 与 MOSFET 偏移（AOI，多功能贴片）, unit: μm, nominal: 0, lo: -50, hi: 50, sigma: 8}
+  - {code: aoi_defects, name: AOI 缺陷数（立碑、桥连、少锡、偏移、错件、反向）, unit: 个, nominal: 0, lo: 0, hi: 0, sigma: 0}
+- item: MC-COMM
+  operation: 功能测试 FCT
+  chars:
+  - {code: ict_fail, name: 在线测试不合格条数（共 59 条）, unit: 条, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_dc_input_power_on, name: 24 V 直流输入：限流上电，不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_dc_input_idle, name: 24 V 直流输入：板子自己的用电，不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_dc_input_vin, name: 24 V 直流输入：防反接后的电压, unit: V, nominal: 23.5, lo: 23.0, hi: 24.0, sigma: 0.1}
+  - {code: fct_buck_5v_vbuck, name: 单级降压：降压输出, unit: V, nominal: 4.96485, lo: 4.78405096, hi: 5.15068936, sigma: 0.0367}
+  - {code: fct_ldo_3v3_vldo, name: 线性稳压：稳压输出, unit: V, nominal: 3.3, lo: 3.135, hi: 3.465, sigma: 0.033}
+  - {code: fct_mcu_core_program, name: MCU 最小系统与烧录口：烧测试固件，不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_can_link, name: CAN 总线：CAN 收发，不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_rs485_1_idle_v, name: 双向 RS-485：总线空闲电压（rs485_1）, unit: V, nominal: 0.235714286, lo: 0.231373938, hi: 0.240129683, sigma: 0.000876}
+  - {code: fct_rs485_1_link, name: 双向 RS-485：RS-485 收发（rs485_1），不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_rs485_2_idle_v, name: 双向 RS-485：总线空闲电压（rs485_2）, unit: V, nominal: 0.235714286, lo: 0.231373938, hi: 0.240129683, sigma: 0.000876}
+  - {code: fct_rs485_2_link, name: 双向 RS-485：RS-485 收发（rs485_2），不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_dio_in24_on, name: 24 V 数字输入：该认“有”, unit: 路, nominal: 8.0, lo: 8.0, hi: 8.0, sigma: 0.0}
+  - {code: fct_dio_in24_off, name: 24 V 数字输入：该认“无”，不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_dio_in24_cross, name: 24 V 数字输入：串路, unit: 路, nominal: 1.0, lo: 1.0, hi: 1.0, sigma: 0.0}
+  - {code: fct_dio_out_low_safe, name: 低边数字输出：上电不误动，不合格次数, unit: 次, nominal: 0, lo: 0, hi: 0, sigma: 0}
+  - {code: fct_dio_out_low_full, name: 低边数字输出：全开, unit: 路, nominal: 8.0, lo: 8.0, hi: 8.0, sigma: 0.0}

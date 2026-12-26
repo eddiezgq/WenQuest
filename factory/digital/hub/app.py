@@ -2889,6 +2889,50 @@ def fct_retest(serial: str, body: dict = Body(...), u=Depends(user_of)):
         raise HTTPException(404, "没有这块板的功能测试记录：{}".format(serial))
 
 
+# ---------------------------------------------------------------- 从产品包投产的板子、送回设计的问题单（第 209 轮）
+def _boards():
+    from hub import board_issue
+    if _labs_api.plant_id() != "wenquest-pcb":
+        raise HTTPException(404, "新板投产只在电路板厂")
+    return board_issue
+
+
+@app.get("/api/boards")
+def boards_list(u=Depends(user_of)):
+    return {"boards": _boards().overview(H.db, u["mode"]), "run": _boards().RUN}
+
+
+@app.post("/api/boards/{name}/issues")
+def boards_issue(name: str, body: dict = Body(...), u=Depends(user_of)):
+    m = _boards()
+    try:
+        return m.confirm(H.db, u["mode"], u["name"], name, str(body.get("code") or ""))
+    except KeyError:
+        raise HTTPException(404, "没有这块板：{}".format(name))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+
+
+@app.post("/api/boards/issues/{iid}/close")
+def boards_issue_close(iid: int, u=Depends(user_of)):
+    m = _boards()
+    try:
+        m.close(H.db, u["mode"], u["name"], iid)
+    except KeyError:
+        raise HTTPException(404, "没有这张问题单")
+    return {"ok": True}
+
+
+@app.get("/api/boards/issues/{iid}")
+def boards_issue_get(iid: int, u=Depends(user_of)):
+    m = _boards()
+    try:
+        i = m.export(H.db, u["mode"], iid)
+    except KeyError:
+        raise HTTPException(404, "没有这张问题单")
+    return {"issue": i, "page": m.page(i)}
+
+
 # ---------------------------------------------------------------- 晶圆图（第 103 轮，芯片封测厂）
 @app.get("/api/chip/wafers")
 def chip_wafers(u=Depends(user_of)):

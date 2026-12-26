@@ -99,6 +99,7 @@ const NAV = [
     { to: '/work/quality', label: tk('质量'), role: 'quality' },
     { to: '/calib', label: tk('整机标定'), role: 'quality', only: () => cfg.value.plant?.id === 'wenquest-robot' },   // 第 55 轮：机器人厂
     { to: '/lab28', label: tk('负载跑合'), role: 'quality', only: () => cfg.value.plant?.id === 'wenquest-robot' },   // 第 58 轮：机器人厂
+    { to: '/boards', label: tk('新板投产'), role: 'quality', only: () => cfg.value.plant?.id === 'wenquest-pcb' },   // 第 209 轮：从产品包投产
     { to: '/fct', label: tk('功能测试台'), role: 'quality', only: () => cfg.value.plant?.id === 'wenquest-pcb' },   // 第 88 轮：电路板厂
     { to: '/wafer-map', label: tk('晶圆图'), role: 'quality', only: () => cfg.value.plant?.id === 'wenquest-chip' },   // 第 103 轮：芯片封测厂
     { to: '/enc-curve', label: tk('编码器误差曲线'), role: 'quality', only: () => cfg.value.plant?.id === 'wenquest-sensor' },   // 第 125 轮：传感器厂

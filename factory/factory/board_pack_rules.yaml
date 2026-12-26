@@ -1,0 +1,36 @@
+# 读产品包时工厂自己补的数（第 209 轮决定 2）。全部是示例值，不是哪家真实工厂的；企业按自己的改。
+# 设计知道的（物料、用量、限值、测试项目）一律照产品包，不在这里写。
+notice: 示例值
+steps:            # 产品包的工序 → 本厂工序；minutes 每块固定，seconds_each 按数量加（per 说按什么数）
+  print: {operation: 锡膏印刷 Stencil printing, minutes: 1.0}
+  spi: {operation: 锡膏检测 SPI, minutes: 0.5}
+  place_fast: {operation: 高速贴片 Chip placement, minutes: 0.2, seconds_each: 1.0, per: place_fast}
+  place_multi: {operation: 多功能贴片 IC placement, minutes: 0.2, seconds_each: 6.0, per: place_multi}
+  reflow: {operation: 回流焊 Reflow soldering, minutes: 6.0}
+  aoi: {operation: 自动光学检测 AOI, minutes: 0.8}
+  solder: {operation: 选择焊 Selective soldering, minutes: 0.5, seconds_each: 15.0, per: back_parts}
+  ict: {operation: 在线测试 ICT, minutes: 0.5, seconds_each: 0.5, per: ict}
+  program: {operation: 程序烧录 Programming, minutes: 1.0}
+  fct: {operation: 功能测试 FCT, minutes: 0.5, seconds_each: 8.0, per: fct}
+  pack: {operation: 包装 Packing, minutes: 0.5}
+smt_steps: [print, spi, place_fast, place_multi, reflow, aoi]
+smt_like: SMT-DRV                 # 贴片板的七项测量照主清单里这块板的
+sigma_ratio: 10                   # 仿真散布 σ = (上限 − 下限) ÷ 它
+pcb: {supplier: pcbfab, usd_per_cm2_layer: 0.01, min_usd: 1.0}
+paste: {item: PASTE-SAC305, kg_per_cm2: 0.00003}
+extra: [[BAG-ESD, 1]]             # 包装：每块一只防静电袋
+markup: 2.5                       # 售价 = 物料成本 × 它
+open_boards: 200                  # 主清单里没有的物料，期初备够这么多块
+items:            # 主清单里没有的物料：编号从头往后找第一条匹配的；{0} 是编号里括号那一段，{v} 是产品包里的型号或规格
+- {match: 'CAP-ELEC-(.+)', name: '贴片电解电容 {0} {v}', en: 'SMD electrolytic capacitor', supplier: passive, usd: 0.05}
+- {match: 'CAP-(\d{4})', name: '贴片电容 {0}', en: 'Chip capacitor {0}', supplier: passive, usd: 0.005}
+- {match: 'RES-(\d{4})', name: '贴片电阻 {0}', en: 'Chip resistor {0}', supplier: passive, usd: 0.003}
+- {match: 'CONN-PT35-(\d+)', name: '螺钉端子 {0} 位 3.5 mm', en: 'Screw terminal {0}-pin 3.5 mm', supplier: passive, usd: 0.4}
+- {match: 'CONN-(.+)', name: '连接器 {0}', en: 'Connector {0}', supplier: passive, usd: 0.3}
+- {match: 'FUSE-(.+)', name: '保险丝 {0} {v}', en: 'Fuse {0}', supplier: passive, usd: 0.05}
+- {match: 'IND-(.+)', name: '电感 {0} {v}', en: 'Inductor {0}', supplier: passive, usd: 0.4}
+- {match: 'ESD-(.+)', name: '静电保护器件（{v}，示例选型，未经硬件验证）', en: 'ESD protection {0}', supplier: ic, usd: 0.08}
+- {match: 'TVS-(.+)', name: '瞬态抑制二极管 {v}', en: 'TVS diode {0}', supplier: ic, usd: 0.05}
+- {match: 'DIO-(.+)', name: '二极管 {0} {v}', en: 'Diode {0}', supplier: ic, usd: 0.04}
+- {match: 'MOS-(.+)', name: 'MOSFET（{v}，示例选型，未经硬件验证）', en: 'MOSFET {0}', supplier: ic, usd: 0.06}
+- {match: 'IC-(.+)', name: '芯片（{v}，示例选型，未经硬件验证）', en: 'IC {0}', supplier: ic, usd: 1.0}

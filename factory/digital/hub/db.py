@@ -99,6 +99,19 @@ create table if not exists fct_retest (
     check_rows jsonb
 );
 create index if not exists fct_retest_serial on fct_retest (serial);
+-- 第 209 轮：送回设计的问题单（wqeda.issue/1.0），人确认后才有
+create table if not exists board_issue (
+    id         bigserial primary key,
+    ts         timestamptz not null default now(),
+    mode       text not null,
+    user_name  text not null,
+    board      text not null,
+    code       text not null,
+    state      text not null default 'open',
+    issue      jsonb not null,
+    closed_by  text,
+    closed_at  timestamptz
+);
 
 create table if not exists stored_file (
     sha256     text primary key,

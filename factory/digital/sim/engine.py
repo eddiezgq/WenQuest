@@ -1004,7 +1004,8 @@ class Engine:
             rng = self._rng_late if c["code"] in LATE_CHARS else self.rng
             d = drift.get(key, 0.0) * 0.95 + rng.gauss(0, c["sigma"] * 0.1)    # 均值慢慢游走、有回复（稳态约 0.3σ，第 47 轮从 0.75σ 调小）
             drift[key] = d
-            v = round(c["nominal"] + d + rng.gauss(0, c["sigma"]) + self.errors.plant_offset(p, c["code"]), 4)
+            # 第 209 轮：actual = 装出来的板子的真值（演示设计错误用，来自“实物产品包”）；没写就是名义值
+            v = round(c.get("actual", c["nominal"]) + d + rng.gauss(0, c["sigma"]) + self.errors.plant_offset(p, c["code"]), 4)
             extra = {}
             ov = self.errors.override(p, c["code"])           # 第 103 轮：芯片厂 CP 良率、接触电阻由晶圆图算出（晶圆图参数随测量记录带走）
             if ov is not None:

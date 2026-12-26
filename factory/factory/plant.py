@@ -471,6 +471,7 @@ def derive(p):
         "FINANCE": p.get("finance") or {},
         "SUPPLIERS": p.get("suppliers"),
         "CUSTOMERS": p.get("customers"),
+        "BOARDS": {b["name"]: b for b in p.get("boards") or []},      # 第 209 轮：从产品包投产的板子
         **derive_products(p),
     }
 
@@ -548,11 +549,56 @@ def derive_products(p):
     }
 
 
+def board_dir(path):
+    """板子清单放哪（第 209 轮）：wenquest-pcb.yaml 旁边的 wenquest-pcb.d/，由 factory.board_pack 从产品包生成"""
+    return os.path.splitext(path)[0] + ".d"
+
+
+def board_files(path):
+    d = board_dir(path)
+    return [os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".yaml")] if os.path.isdir(d) else []
+
+
+def merge(raw, boards):
+    """主清单 + 各块板子的清单 → 一份清单。主清单里的一个字不动，新的都接在后面；两块板子共用的新物料合成一条、期初库存相加"""
+    if not boards:
+        return raw
+    out = dict(raw)
+    for k in ("items", "routings", "boms", "products", "measurements"):
+        out[k] = list(raw.get(k) or [])
+    opening = dict((raw.get("stock") or {}).get("opening") or {})
+    known = {i["code"]: i for i in out["items"]}
+    mine = set(known)
+    for b in boards:
+        for it in b["items"]:
+            if it["code"] not in known:
+                known[it["code"]] = it
+                out["items"].append(it)
+            elif it["code"] in mine or it["kind"] != "buy":
+                raise PlantError(["板子清单 {}：物料编号已经有了：{}".format(b["board"]["name"], it["code"])])
+        for k in ("routings", "boms", "products", "measurements"):
+            out[k] += b[k]
+        for code, q in (b["stock"].get("opening") or {}).items():
+            opening[code] = opening.get(code, 0) + q
+    out["stock"] = dict(raw.get("stock") or {}, opening=opening)
+    out["boards"] = [b["board"] for b in boards]
+    return out
+
+
 def load(path):
-    """读清单并校验，返回 derive() 的结果；有错抛 PlantError。"""
+    """读清单并校验，返回 derive() 的结果；有错抛 PlantError。旁边有板子清单（第 209 轮）就合进来。"""
     import yaml
     with open(path, encoding="utf-8") as fh:
         raw = yaml.safe_load(fh)
+    boards = []
+    for f in board_files(path):
+        with open(f, encoding="utf-8") as fh:
+            boards.append(yaml.safe_load(fh))
+    if boards:
+        errs = validate(raw)
+        if errs:
+            raise PlantError(errs)
+        raw = merge(raw, boards)
     errs = validate(raw)
     if errs:
         raise PlantError(errs)
@@ -803,7 +849,9 @@ def main(argv=None):
         return 1
     print("清单无误：{}，{} 个工作站、{} 台设备、{} 道工序{}".format(
         p["COMPANY"]["name"], len(p["WORKSTATIONS"]), len(p["UNITS"]), len(p["OPERATIONS"]),
-        "，{} 种物料、{} 张物料清单、{} 种可接单的成品".format(len(p["ITEMS"]), len(p["BOMS"]), len(p["PRODUCTS"])) if p.get("ITEMS") else ""))
+        "，{} 种物料、{} 张物料清单、{} 种可接单的成品".format(len(p["ITEMS"]), len(p["BOMS"]), len(p["PRODUCTS"]) - len(p["BOARDS"])) if p.get("ITEMS") else ""))
+    if p["BOARDS"]:
+        print("另从产品包投了 {} 种：{}".format(len(p["BOARDS"]), "、".join("{}（{}）".format(k, b["state"]) for k, b in p["BOARDS"].items())))
     return 0
 
 

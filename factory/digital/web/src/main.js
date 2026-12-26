@@ -37,6 +37,7 @@ const routes = [
   { path: '/instruments', component: () => import('./pages/Instruments.vue') },   // 第 82 轮：虚拟仪器（电子 E2）
   { path: '/pcb-design', component: () => import('./pages/PcbDesign.vue') },   // 第 88 轮：电路板设计（电子 E4）
   { path: '/chip-design', component: () => import('./pages/ChipDesign.vue') },   // 第 92 轮：芯片设计（电子 E5）
+  { path: '/boards', component: () => import('./pages/Boards.vue') },   // 第 209 轮：从产品包投产的板子、问题单
   { path: '/fct', component: () => import('./pages/Fct.vue') },   // 第 88 轮：电路板厂功能测试台
   { path: '/wafer-map', component: () => import('./pages/WaferMap.vue') },   // 第 103 轮：芯片封测厂晶圆图
   { path: '/enc-curve', component: () => import('./pages/EncCurve.vue') },   // 第 125 轮：传感器厂编码器误差曲线

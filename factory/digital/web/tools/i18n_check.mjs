@@ -58,6 +58,7 @@ export const BATCH2 = [
   'pages/People.vue',
   'pages/Supply.vue',
   'pages/Calib.vue',
+  'pages/Boards.vue',              // 第 209 轮
   'pages/RobotService.vue',
   'pages/Energy.vue',
   'pages/Finance.vue',
