@@ -32,9 +32,9 @@ ax.text(2000, P * 1.25, T("受算力限制", "compute-bound"), fontsize=9, color
 names = {"QKV": "QKV", "proj": T("输出投影", "out proj"), "FF1": "FF1", "FF2": "FF2", "logits": T("输出层", "logits"),
          "QKT": "QKᵀ", "softmax": "softmax", "LN": T("层归一化", "LayerNorm"), "GELU": "GELU", "add": T("残差加法", "residual"),
          "conv3x3": T("3×3 卷积", "3×3 conv"), "decode": T("逐词生成\n（B = 1）", "decoding\n(B = 1)")}
-pos = {"QKV": (40, 2000), "proj": (25, 330), "FF1": (900, 420), "FF2": (900, 260), "logits": (900, 160),
+pos = {"QKV": (40, 2000), "proj": (25, 330), "FF1": (900, 560), "FF2": (900, 260), "logits": (900, 115),
        "QKT": (60, 60), "softmax": (0.35, 15), "LN": (6, 3), "GELU": (6, 12), "add": (0.3, 0.25),
-       "conv3x3": (60, 1100), "decode": (0.25, 3.5)}
+       "conv3x3": (60, 1100), "decode": (1.6, 0.8)}
 for k, name in names.items():
     x, y = v[f"I_{k}"], v[f"T_{k}"]
     col = C["z"] if k in ("QKV", "proj", "FF1", "FF2", "logits", "QKT") else (C["y"] if k == "conv3x3" else (C["x"] if k == "decode" else C["accent"]))
