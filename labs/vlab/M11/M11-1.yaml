@@ -1,0 +1,68 @@
+# M11-1 指导书（第 207 轮新写）。
+原理:
+- - 单自由度系统 fn = √(k/m)/(2π)。弹簧自身质量按瑞利法折算三分之一：fn = √(k/(m + ms/3))/(2π)，所以 1/(2πfn)² 与附加质量 m 成直线，斜率 1/k。
+  - 'A one-DOF system has fn = √(k/m)/(2π). By Rayleigh''s method a third of the spring mass counts: fn = √(k/(m + ms/3))/(2π), so 1/(2πfn)² is linear in the added mass m with slope 1/k.'
+- - 黏性阻尼：振幅指数衰减，δ = ln(x1/x2)，ζ = δ/√(4π² + δ²)。库仑摩擦：振幅每周期线性减少 4F/k。
+  - 'Viscous damping: exponential decay, δ = ln(x1/x2), ζ = δ/√(4π² + δ²). Coulomb friction: amplitude falls linearly by 4F/k per cycle.'
+- - 阻尼比 ζ = c/(2√(km))。
+  - Damping ratio ζ = c/(2√(km)).
+步骤:
+- - 空气阻尼下依次挂 0.2、0.4、0.6、0.8 kg，记录频率（表 1），作 1/ω²–m 直线，求 k 与弹簧等效质量（任务 1）。
+  - With air damping hang 0.2, 0.4, 0.6, 0.8 kg, record frequencies (Table 1), plot 1/ω² against m and find k and the effective spring mass (task 1).
+- - 换油阻尼器，由相邻峰值求 ζ（任务 2）。
+  - Switch to the oil damper and find ζ from successive peaks (task 2).
+- - 关节：由线性递减量求摩擦力矩（任务 3）。悬架：算阻尼比（任务 4）。
+  - 'Joint: friction torque from the linear decrement (task 3). Suspension: damping ratio (task 4).'
+数据表:
+- 标题:
+  - 表 1  附加质量与频率
+  - Table 1  Added mass and frequency
+  表头:
+  - m / kg
+  - 阻尼
+  - f / Hz
+  - 1/ω² ×10³ / s²
+  表头英文:
+  - m / kg
+  - Damping
+  - f / Hz
+  - 1/ω² ×10³ / s²
+  行:
+  - - '{{m1}}'
+    - '{{d1}}'
+    - '{{f1}}'
+    - '{{y1}}'
+  - - '{{m2}}'
+    - '{{d2}}'
+    - '{{f2}}'
+    - '{{y2}}'
+  - - '{{m3}}'
+    - '{{d3}}'
+    - '{{f3}}'
+    - '{{y3}}'
+  - - '{{m4}}'
+    - '{{d4}}'
+    - '{{f4}}'
+    - '{{y4}}'
+  - - '{{m5}}'
+    - '{{d5}}'
+    - '{{f5}}'
+    - '{{y5}}'
+  - - '{{m6}}'
+    - '{{d6}}'
+    - '{{f6}}'
+    - '{{y6}}'
+  - - '{{m7}}'
+    - '{{d7}}'
+    - '{{f7}}'
+    - '{{y7}}'
+  - - '{{m8}}'
+    - '{{d8}}'
+    - '{{f8}}'
+    - '{{y8}}'
+注意:
+- - 实验台参数是示例值，频率读数带 ±0.3% 噪声。
+  - Rig parameters are example values; frequency readings carry ±0.3% noise.
+思考题:
+- - 从截距能求出弹簧质量吗？和称出来的比一比。
+  - Can the intercept give the spring mass? Compare with weighing it.

@@ -1,0 +1,49 @@
+# M11-5 指导书（第 207 轮新写）。
+原理:
+- - 传递率 T = √[1 + (2ζr)²]/√[(1 − r²)² + (2ζr)²]。r > √2 才隔振；r 越大隔振越好。
+  - Transmissibility T = √[1 + (2ζr)²]/√[(1 − r²)² + (2ζr)²]. Isolation needs r > √2; larger r isolates better.
+- - 阻尼在共振区降低放大，在隔振区却使 T 变大，要兼顾启动过共振和工作隔振。
+  - Damping lowers the resonance peak but raises T in the isolation range, so start-up and running must be balanced.
+- - 静变形 δ = mg/k，fn = √(g/δ)/(2π)：要求的 fn 越低，静变形越大。
+  - 'Static deflection δ = mg/k, fn = √(g/δ)/(2π): the lower the required fn, the larger the deflection.'
+步骤:
+- - 空压机：依次试四种刚度，记 fn、r、T（表 1），选最硬的合格者（任务 1）。
+  - 'Compressor: try the four stiffnesses, recording fn, r and T (Table 1), and pick the stiffest that passes (task 1).'
+- - 再试四种阻尼，兼顾工作 T 与共振 T（任务 2）。
+  - Then try the four damping values, balancing running and resonance T (task 2).
+- - 视觉工位：求最小静变形（任务 3）。空调外机：求脚垫最大刚度（任务 4）。
+  - 'Vision station: least static deflection (task 3). Outdoor unit: largest foot stiffness (task 4).'
+数据表:
+- 标题:
+  - 表 1  隔振设计
+  - Table 1  Isolation design
+  表头:
+  - k / (kN/m)
+  - ζ
+  - fn / Hz
+  - r
+  - T（工作）
+  - T（共振）
+  - δ / mm
+  表头英文:
+  - k / (kN/m)
+  - ζ
+  - fn / Hz
+  - r
+  - T (running)
+  - T (resonance)
+  - δ / mm
+  行:
+  - - '{{k}}'
+    - '{{z}}'
+    - '{{fn}}'
+    - '{{r}}'
+    - '{{T}}'
+    - '{{Tr}}'
+    - '{{d}}'
+注意:
+- - 隔振器刚度、阻尼和各项要求是示例值。
+  - Isolator data and requirements are example values.
+思考题:
+- - 设备重心偏离隔振器中心会带来什么问题？
+  - What problem arises if the machine's centre of mass is off the isolators' centre?
