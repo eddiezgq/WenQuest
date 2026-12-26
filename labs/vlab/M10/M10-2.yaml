@@ -1,0 +1,77 @@
+# M10-2 指导书（第 207 轮新写）。
+原理:
+- - '应变片电阻随应变变化：ΔR/R = Kε。惠斯通电桥输出 U = (K/4)·Ub·(ε1 − ε2 + ε3 − ε4)；1/4 桥、半桥（相邻臂一拉一压）、全桥的灵敏度之比为 1 : 2 : 4。'
+  - 'A gauge changes resistance with strain: ΔR/R = Kε. The Wheatstone bridge gives U = (K/4)·Ub·(ε1 − ε2 + ε3 − ε4); quarter, half (adjacent arms in tension and compression) and full bridges have sensitivities
+    1 : 2 : 4.'
+- - 温度引起的视应变在相邻臂上相同，半桥、全桥中相减抵消；1/4 桥需要补偿片。
+  - Temperature-induced apparent strain is equal on adjacent arms and cancels in half and full bridges; a quarter bridge needs a dummy gauge.
+- - 悬臂梁贴片处 ε = 6FL/(Ebh²)。
+  - Cantilever strain at the gauges ε = 6FL/(Ebh²).
+步骤:
+- - 1/4 桥：用标准砝码 0–100 N 记录输出（表 1），画标定线；挂未知砝码，算出力（任务 1）。
+  - 'Quarter bridge: record outputs for standard loads 0–100 N (Table 1) and draw the line; hang the unknown and compute the force (task 1).'
+- - 不挂砝码，温度 0 和 20 °C 各记一次，比较三种接法的零点漂移（任务 2）。
+  - With no load, record at 0 and 20 °C and compare zero drift for the three bridges (task 2).
+- - 关节力矩传感器（任务 3）；自行车功率计（任务 4）。
+  - Joint torque sensor (task 3); bicycle power meter (task 4).
+数据表:
+- 标题:
+  - 表 1  电桥输出
+  - Table 1  Bridge output
+  表头:
+  - 接法
+  - F / N
+  - ΔT / °C
+  - U / mV
+  表头英文:
+  - Bridge
+  - F / N
+  - ΔT / °C
+  - U / mV
+  行:
+  - - '{{b1}}'
+    - '{{F1}}'
+    - '{{t1}}'
+    - '{{U1}}'
+  - - '{{b2}}'
+    - '{{F2}}'
+    - '{{t2}}'
+    - '{{U2}}'
+  - - '{{b3}}'
+    - '{{F3}}'
+    - '{{t3}}'
+    - '{{U3}}'
+  - - '{{b4}}'
+    - '{{F4}}'
+    - '{{t4}}'
+    - '{{U4}}'
+  - - '{{b5}}'
+    - '{{F5}}'
+    - '{{t5}}'
+    - '{{U5}}'
+  - - '{{b6}}'
+    - '{{F6}}'
+    - '{{t6}}'
+    - '{{U6}}'
+  - - '{{b7}}'
+    - '{{F7}}'
+    - '{{t7}}'
+    - '{{U7}}'
+  - - '{{b8}}'
+    - '{{F8}}'
+    - '{{t8}}'
+    - '{{U8}}'
+  - - '{{b9}}'
+    - '{{F9}}'
+    - '{{t9}}'
+    - '{{U9}}'
+  - - '{{b10}}'
+    - '{{F10}}'
+    - '{{t10}}'
+    - '{{U10}}'
+注意:
+- - 视应变 10 με/°C 和梁的尺寸是示例值。
+  - The 10 με/°C apparent strain and beam dimensions are example values.
+思考题:
+- - 全桥接法时，如果梁同时受轴向拉力，读数会变吗？
+  - With a full bridge, does an added axial pull change the reading?

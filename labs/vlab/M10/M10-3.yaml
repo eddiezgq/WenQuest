@@ -1,0 +1,68 @@
+# M10-3 指导书（第 207 轮新写）。
+原理:
+- - 简谐振动 x = X sin ωt：速度幅值 ωX，加速度幅值 ω²X，ω = 2πf。
+  - 'Harmonic motion x = X sin ωt: velocity amplitude ωX, acceleration amplitude ω²X, ω = 2πf.'
+- - 加速度计的安装方式决定安装谐振频率 fn，幅值比 1/√[(1 − r²)² + (2ζr)²]；被测频率一般要低于 fn 的 1/5～1/3。
+  - Mounting sets the accelerometer's mounted resonance fn; amplitude ratio 1/√[(1 − r²)² + (2ζr)²]; the measured frequency should usually stay below 1/5–1/3 of fn.
+- - 自由衰减：δ = ln(x1/x2)，ζ = δ/√(4π² + δ²)，fn = fd/√(1 − ζ²)。
+  - 'Free decay: δ = ln(x1/x2), ζ = δ/√(4π² + δ²), fn = fd/√(1 − ζ²).'
+步骤:
+- - 50 Hz、钢螺栓安装：读峰值加速度，算位移幅值（任务 1）。
+  - '50 Hz, stud mount: read the peak acceleration and compute the displacement amplitude (task 1).'
+- - 1 kHz：三种安装方式各记录一次（表 1），与参考值比较（任务 2）。
+  - '1 kHz: record with the three mounts (Table 1) and compare with the reference (task 2).'
+- - 机械臂：由周期和峰值求 fn、ζ（任务 3）。洗衣机：算速度有效值（任务 4）。
+  - 'Robot arm: fn and ζ from period and peaks (task 3). Washer: RMS velocity (task 4).'
+数据表:
+- 标题:
+  - 表 1  安装方式比较
+  - Table 1  Mounting comparison
+  表头:
+  - f / Hz
+  - 安装
+  - 真实 / (m/s²)
+  - 读数 / (m/s²)
+  表头英文:
+  - f / Hz
+  - Mount
+  - True / (m/s²)
+  - Reading / (m/s²)
+  行:
+  - - '{{f1}}'
+    - '{{m1}}'
+    - '{{a1}}'
+    - '{{r1}}'
+  - - '{{f2}}'
+    - '{{m2}}'
+    - '{{a2}}'
+    - '{{r2}}'
+  - - '{{f3}}'
+    - '{{m3}}'
+    - '{{a3}}'
+    - '{{r3}}'
+  - - '{{f4}}'
+    - '{{m4}}'
+    - '{{a4}}'
+    - '{{r4}}'
+  - - '{{f5}}'
+    - '{{m5}}'
+    - '{{a5}}'
+    - '{{r5}}'
+  - - '{{f6}}'
+    - '{{m6}}'
+    - '{{a6}}'
+    - '{{r6}}'
+  - - '{{f7}}'
+    - '{{m7}}'
+    - '{{a7}}'
+    - '{{r7}}'
+  - - '{{f8}}'
+    - '{{m8}}'
+    - '{{a8}}'
+    - '{{r8}}'
+注意:
+- - 安装谐振频率是示例量级，具体以传感器手册为准。
+  - Mounted resonances are example magnitudes; use the sensor manual.
+思考题:
+- - 为什么手持探针只适合低频巡检？
+  - Why is a hand probe suitable only for low-frequency checks?

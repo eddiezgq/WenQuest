@@ -1,0 +1,120 @@
+# M10-1 指导书（第 207 轮新写）。
+原理:
+- - 静态标定：用比被标传感器高一个精度等级的标准量（砝码）逐级加载、卸载，测输出，确定静态特性。
+  - Static calibration applies a standard (weights) at least one accuracy class better than the sensor in loading and unloading steps and records the output to establish its static characteristics.
+- - 灵敏度 = 最小二乘直线斜率；线性度 = 平均标定曲线与拟合直线最大偏差/满量程输出；迟滞 = 加载、卸载平均输出最大差/满量程输出；重复性 = 同向多次循环最大极差/满量程输出。
+  - Sensitivity = least-squares slope; linearity = largest deviation of the mean curve from the line / full-scale output; hysteresis = largest load–unload difference / FS output; repeatability = largest
+    same-direction spread over cycles / FS output.
+- - 两点标定按直线：m = (U − U₀)/(U₁ − U₀)·m₁。
+  - 'Two-point calibration is linear: m = (U − U₀)/(U₁ − U₀)·m₁.'
+步骤:
+- - 做 3 个加载–卸载循环，把读数填入表 1（任务 1 前）。
+  - Run three load–unload cycles and fill Table 1.
+- - 用全部数据拟合直线求灵敏度（任务 1）；求线性度和迟滞（任务 2），也算出重复性。
+  - Fit a line to all data for sensitivity (task 1); compute linearity and hysteresis (task 2) and also repeatability.
+- - 夹爪：算综合精度并判断（任务 3）。厨房秤：两点标定（任务 4）。
+  - 'Gripper: compute and judge the combined accuracy (task 3). Kitchen scale: two-point calibration (task 4).'
+数据表:
+- 标题:
+  - 表 1  标定数据 / (mV/V)
+  - Table 1  Calibration data / (mV/V)
+  表头:
+  - m / kg
+  - 1 加
+  - 1 卸
+  - 2 加
+  - 2 卸
+  - 3 加
+  - 3 卸
+  表头英文:
+  - m / kg
+  - 1 up
+  - 1 down
+  - 2 up
+  - 2 down
+  - 3 up
+  - 3 down
+  行:
+  - - '0.0'
+    - '{{u1_0}}'
+    - '{{d1_0}}'
+    - '{{u2_0}}'
+    - '{{d2_0}}'
+    - '{{u3_0}}'
+    - '{{d3_0}}'
+  - - '0.5'
+    - '{{u1_1}}'
+    - '{{d1_1}}'
+    - '{{u2_1}}'
+    - '{{d2_1}}'
+    - '{{u3_1}}'
+    - '{{d3_1}}'
+  - - '1.0'
+    - '{{u1_2}}'
+    - '{{d1_2}}'
+    - '{{u2_2}}'
+    - '{{d2_2}}'
+    - '{{u3_2}}'
+    - '{{d3_2}}'
+  - - '1.5'
+    - '{{u1_3}}'
+    - '{{d1_3}}'
+    - '{{u2_3}}'
+    - '{{d2_3}}'
+    - '{{u3_3}}'
+    - '{{d3_3}}'
+  - - '2.0'
+    - '{{u1_4}}'
+    - '{{d1_4}}'
+    - '{{u2_4}}'
+    - '{{d2_4}}'
+    - '{{u3_4}}'
+    - '{{d3_4}}'
+  - - '2.5'
+    - '{{u1_5}}'
+    - '{{d1_5}}'
+    - '{{u2_5}}'
+    - '{{d2_5}}'
+    - '{{u3_5}}'
+    - '{{d3_5}}'
+  - - '3.0'
+    - '{{u1_6}}'
+    - '{{d1_6}}'
+    - '{{u2_6}}'
+    - '{{d2_6}}'
+    - '{{u3_6}}'
+    - '{{d3_6}}'
+  - - '3.5'
+    - '{{u1_7}}'
+    - '{{d1_7}}'
+    - '{{u2_7}}'
+    - '{{d2_7}}'
+    - '{{u3_7}}'
+    - '{{d3_7}}'
+  - - '4.0'
+    - '{{u1_8}}'
+    - '{{d1_8}}'
+    - '{{u2_8}}'
+    - '{{d2_8}}'
+    - '{{u3_8}}'
+    - '{{d3_8}}'
+  - - '4.5'
+    - '{{u1_9}}'
+    - '{{d1_9}}'
+    - '{{u2_9}}'
+    - '{{d2_9}}'
+    - '{{u3_9}}'
+    - '{{d3_9}}'
+  - - '5.0'
+    - '{{u1_10}}'
+    - '{{d1_10}}'
+    - '{{u2_10}}'
+    - '{{d2_10}}'
+    - '{{u3_10}}'
+    - '{{d3_10}}'
+注意:
+- - 仿真传感器的误差量级是示例值。满量程点只在加载时读一次，卸载从 4.5 kg 开始。
+  - The simulated sensor's error levels are example values. The full-scale point is read once, on loading; unloading starts at 4.5 kg.
+思考题:
+- - 为什么标定时不能“过冲”（加过了再退回来）？
+  - Why must one never overshoot a step and back off during calibration?

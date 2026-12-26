@@ -1,0 +1,44 @@
+# M10-5 指导书（第 207 轮新写）。
+原理:
+- - 热电偶输出取决于热端与冷端的温差：T热 = E/S + T冷（线性近似；精确计算按分度表把冷端热电势加上再反查）。
+  - 'A thermocouple''s output depends on the hot–cold difference: T_hot = E/S + T_cold (linear approximation; exactly, add the cold-junction EMF and look up the table).'
+- - Pt100：R = 100(1 + At + Bt²)。二线制测到的电阻含两根导线 2r，三线制在电桥里抵消，四线制用恒流源和独立的电压线完全消除。
+  - 'Pt100: R = 100(1 + At + Bt²). Two-wire includes both leads (2r); three-wire cancels them in a bridge; four-wire removes them completely with a current source and separate sense leads.'
+- - 一阶传感器阶跃响应 T(t) = T∞ − (T∞ − T0)e^{−t/τ}，经过 τ 到 63.2%，经过 5τ 到 99.3%。
+  - 'A first-order sensor''s step response T(t) = T∞ − (T∞ − T0)e^{−t/τ}: 63.2% after τ, 99.3% after 5τ.'
+步骤:
+- - 热电偶：算炉温（任务 1）。
+  - 'Thermocouple: compute the furnace temperature (task 1).'
+- - 电机绕组：算二线制误差（任务 2）；三种接法各记录一次（表 1，任务 3）。
+  - 'Motor winding: compute the two-wire error (task 2); record each connection (Table 1, task 3).'
+- - 体温计：从曲线读 τ，算等待时间（任务 4）。
+  - 'Thermometer: read τ from the curve and compute the waiting time (task 4).'
+数据表:
+- 标题:
+  - 表 1  接法比较
+  - Table 1  Connection comparison
+  表头:
+  - 接法
+  - 读数 / °C
+  表头英文:
+  - Connection
+  - Reading / °C
+  行:
+  - - '{{w1}}'
+    - '{{t1}}'
+  - - '{{w2}}'
+    - '{{t2}}'
+  - - '{{w3}}'
+    - '{{t3}}'
+  - - '{{w4}}'
+    - '{{t4}}'
+  - - '{{w5}}'
+    - '{{t5}}'
+  - - '{{w6}}'
+    - '{{t6}}'
+注意:
+- - K 型热电偶用 0.041 mV/°C 线性近似；导线电阻、时间常数是示例值。
+  - Type K uses a 0.041 mV/°C linear approximation; lead resistance and time constant are example values.
+思考题:
+- - 为什么体温计“滴”一声时读数往往是预测值？
+  - Why is a thermometer's reading at the beep often a prediction?

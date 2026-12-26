@@ -1,0 +1,42 @@
+# M10-4 指导书（第 207 轮新写）。
+原理:
+- - 离散傅里叶变换把 N 个采样变成 N/2 条谱线，频率分辨率 Δf = fs/N，分析上限 fs/2（奈奎斯特频率）。
+  - The DFT turns N samples into N/2 spectral lines with resolution Δf = fs/N up to fs/2 (Nyquist).
+- - fs < 2f 时发生混叠，信号出现在 |f − k·fs| 处；采样前必须用模拟抗混叠滤波器。
+  - If fs < 2f the signal aliases to |f − k·fs|; an analogue anti-aliasing filter must precede sampling.
+- - 信号不是整周期截取时能量泄漏到邻近谱线；加窗（如汉宁窗）减小泄漏，但主瓣变宽，分辨相近频率需要更多点。
+  - A non-integer number of cycles leaks energy into neighbouring lines; a window (e.g. Hann) reduces leakage but widens the main lobe, so close frequencies need more points.
+步骤:
+- - 信号 0：用光标读两个分量的频率（任务 1）。
+  - 'Signal 0: read both frequencies with the cursor (task 1).'
+- - 信号 1：fs = 1000 Hz 读表观频率（任务 2），再提高 fs 看真频率。
+  - 'Signal 1: read the apparent frequency at fs = 1000 Hz (task 2), then raise fs to see the true one.'
+- - 相近频率：逐步加大 N，找最少点数（任务 3）。
+  - 'Close frequencies: raise N to the fewest that resolves them (task 3).'
+- - 减速器：读啮合频率和边频，算转速（任务 4）。吉他：找基频（任务 5）。
+  - 'Reducer: read mesh frequency and sidebands and compute speed (task 4). Guitar: find the fundamental (task 5).'
+数据表:
+- 标题:
+  - 表 1  分析设置
+  - Table 1  Analysis settings
+  表头:
+  - fs / Hz
+  - N
+  - Δf / Hz
+  - 光标 / Hz
+  表头英文:
+  - fs / Hz
+  - N
+  - Δf / Hz
+  - Cursor / Hz
+  行:
+  - - '{{fs}}'
+    - '{{N}}'
+    - '{{df}}'
+    - '{{cur}}'
+注意:
+- - 信号里加了小噪声（固定种子）。
+  - A little noise (fixed seed) is added to the signals.
+思考题:
+- - 为什么振动分析仪常用 400、800、1600 条谱线？
+  - Why do vibration analysers commonly offer 400, 800 and 1600 lines?

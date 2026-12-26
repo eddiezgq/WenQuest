@@ -1,0 +1,50 @@
+# M10-6 指导书（第 207 轮新写）。
+原理:
+- - 测试系统设计的基本链：传感器 → 调理（放大、滤波）→ 采样（ADC）。各环节的量程要匹配：放大后最大信号（含过载）不超过 ADC 量程，又要尽量用满以提高分辨率。
+  - 'A basic chain: sensor → conditioning (gain, filter) → sampling (ADC). Ranges must match: the largest amplified signal (including overload) must stay within the ADC range while using as much of it as
+    possible for resolution.'
+- - 分辨率：1 LSB = ADC 量程/2ⁿ，折算回被测量要除以放大倍数和传感器灵敏度。
+  - 'Resolution: 1 LSB = ADC range/2ⁿ, divided by gain and sensor sensitivity to refer it to the measurand.'
+- - n 阶巴特沃斯：|H| = 1/√(1 + (f/fc)^{2n})。抗混叠要求在 fs − fmax 处衰减足够。
+  - 'n-th order Butterworth: |H| = 1/√(1 + (f/fc)^{2n}). Anti-aliasing needs enough attenuation at fs − fmax.'
+步骤:
+- - 选放大倍数，算分辨率（任务 1、2）。
+  - Choose the gain and compute the resolution (tasks 1, 2).
+- - 依次试截止频率和采样频率，看两条要求（表 1），选采样频率最低的组合（任务 3）。
+  - Try cut-offs and sample rates against both requirements (Table 1) and pick the lowest sample rate (task 3).
+- - 手环：选采样频率（任务 4）。画出完整测量链框图，标出各点信号量级。
+  - 'Wristband: choose the rate (task 4). Draw the chain with signal levels at each point.'
+数据表:
+- 标题:
+  - 表 1  设计结果
+  - Table 1  Design
+  表头:
+  - 放大倍数
+  - 120% 时 / V
+  - 1 LSB / N·m
+  - fc / Hz
+  - fs / Hz
+  - 200 Hz 衰减 / dB
+  - fs − 200 衰减 / dB
+  表头英文:
+  - Gain
+  - At 120% / V
+  - 1 LSB / N·m
+  - fc / Hz
+  - fs / Hz
+  - Loss at 200 Hz / dB
+  - Rejection / dB
+  行:
+  - - '{{G}}'
+    - '{{Vmax}}'
+    - '{{lsb}}'
+    - '{{fc}}'
+    - '{{fs}}'
+    - '{{a1}}'
+    - '{{a2}}'
+注意:
+- - 1 dB、40 dB 和 2.56 倍都是常用的设计取值，具体项目按要求定。
+  - The 1 dB, 40 dB and 2.56× figures are common design choices; real projects set their own.
+思考题:
+- - 如果改用 24 位 ADC，放大倍数还要这么大吗？
+  - With a 24-bit ADC, would so much gain still be needed?
