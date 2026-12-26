@@ -1,0 +1,38 @@
+# R12-1 指导书（第 207 轮新写；《机器人学》控制器硬件一章还没写）。
+原理:
+- - CAN 标准帧：44 位开销 + 3 位帧间隔 + 8n 位数据，最坏再加 ⌊(34 + 8n − 1)/4⌋ 个填充位；8 字节最坏 135 位。
+  - 'CAN standard frame: 44 overhead bits + 3 interframe bits + 8n data bits, plus up to ⌊(34 + 8n − 1)/4⌋ stuff bits; an 8-byte frame is at worst 135 bits.'
+- - 非破坏性逐位仲裁：显性 0 压过隐性 1，ID 小的优先。总线负载 = 每周期帧数 × 帧时间 × 频率。
+  - 'Non-destructive bitwise arbitration: dominant 0 beats recessive 1, the lowest ID wins. Bus load = frames per cycle × frame time × rate.'
+步骤:
+- - 算最坏帧时间（任务 1）；看仲裁（任务 2）。
+  - Compute the worst-case frame time (task 1); watch arbitration (task 2).
+- - 6 关节定控制频率（任务 3）；车身网报文数（任务 4）。
+  - Set the six-joint control rate (task 3); body-network message rate (task 4).
+数据表:
+- 标题:
+  - 表 1  结果
+  - Table 1  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 8 字节帧最坏位数 / µs（1 Mbit/s）
+    - '{{f8}}'
+  - - 当前 n 字节帧：无填充 / 最坏位数
+    - '{{bits}} / {{bitsw}}'
+  - - 选的控制频率 / 负载
+    - '{{rate}} Hz / {{load}}%'
+  - - 最高可用频率
+    - '{{best}} Hz'
+  - - 车身网每秒报文数
+    - '{{car}}'
+注意:
+- - 帧位数按 ISO 11898 标准帧结构计算；负载上限 70% 是工程上的留量习惯，不是标准条款。
+  - Frame bit counts follow the ISO 11898 standard frame structure; the 70% load ceiling is an engineering margin, not a clause of the standard.
+思考题:
+- - 扩展帧（29 位 ID）多多少位？对负载有什么影响？
+  - How many more bits does an extended frame (29-bit ID) take, and how does that affect load?

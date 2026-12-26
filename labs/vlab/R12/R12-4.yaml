@@ -1,0 +1,58 @@
+# R12-4 指导书（第 207 轮新写；《机器人学》控制器硬件一章还没写）。
+原理:
+- - PC 控制器设计要同时满足：总线负载、实时余量（周期 ≥ 2 × 最坏延迟 + 计算）、多轴同步、看门狗（≥ 3 周期，停止距离够短）。
+  - 'A PC controller must meet at once: bus load, real-time margin (period ≥ 2 × worst latency + computation), axis synchronisation, and a watchdog (≥ 3 periods, short enough stopping distance).'
+- - 频率升高时，总线和实时余量最先不够：经典 CAN → CAN FD → EtherCAT，普通内核 → 实时内核 → 隔离核。
+  - 'As the rate rises, bus capacity and real-time margin run out first: classic CAN → CAN FD → EtherCAT, standard kernel → RT kernel → isolated core.'
+步骤:
+- - 1 kHz 方案（表 1，任务 1）；4 kHz 力控方案（任务 2）；ABS（任务 3）。把两套方案写成控制器设计说明。
+  - 1 kHz design (Table 1, task 1); 4 kHz force-control design (task 2); ABS (task 3). Write both up as the controller design note.
+数据表:
+- 标题:
+  - 表 1  两套方案
+  - Table 1  Two designs
+  表头:
+  - 项目
+  - 1 kHz
+  - 4 kHz
+  表头英文:
+  - Item
+  - 1 kHz
+  - 4 kHz
+  行:
+  - - 总线
+    - '{{k1bus}}'
+    - '{{k4bus}}'
+  - - 实时配置
+    - '{{k1rt}}'
+    - '{{k4rt}}'
+  - - 看门狗 / ms
+    - '{{k1tw}}'
+    - '{{k4tw}}'
+  - - 总线负载 / %
+    - '{{k1load}}'
+    - '{{k4load}}'
+  - - 需要的最短周期 / µs
+    - '{{k1need}}'
+    - '{{k4need}}'
+  - - 停止距离 / mm
+    - '{{k1stop}}'
+    - '{{k4stop}}'
+- 标题:
+  - 表 2  ABS
+  - Table 2  ABS
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 两次计算间距离 / m
+    - '{{abs}}'
+注意:
+- - CAN FD、EtherCAT 每周期占用是估计值；最坏延迟沿用 R12-3 的示例值。
+  - CAN FD and EtherCAT per-cycle times are estimates; worst latencies reuse R12-3's example values.
+思考题:
+- - 如果驱动器自己做位置环，看门狗和总线还需要这么快吗？
+  - If the drives ran the position loop themselves, would the watchdog and bus still need to be this fast?

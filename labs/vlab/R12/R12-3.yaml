@@ -1,0 +1,60 @@
+# R12-3 指导书（第 207 轮新写；《机器人学》控制器硬件一章还没写）。
+原理:
+- - 实时性看最坏延迟：延迟 + 计算时间超过周期就错过截止期。普通内核在高负载下有毫秒级尖峰；PREEMPT_RT + SCHED_FIFO 压到百微秒级，隔离 CPU 核再降到几十微秒。
+  - 'Real-time behaviour is judged by worst-case latency: latency plus computation beyond the period misses the deadline. A standard kernel shows millisecond spikes under load; PREEMPT_RT with SCHED_FIFO
+    cuts them to around a hundred microseconds, and an isolated core to tens.'
+- - 定频率的规则：周期 ≥ 2 × 最坏延迟 + 计算时间。
+  - 'Rule for the rate: period ≥ 2 × worst-case latency + computation.'
+步骤:
+- - 高负载下比较普通与实时内核（表 1，任务 1）；找零错过配置（任务 2）。
+  - Compare standard and RT kernels under load (Table 1, task 1); find a zero-miss setup (task 2).
+- - 按最坏延迟定频率（任务 3）；游戏卡顿（任务 4）。
+  - Set the rate from the worst case (task 3); game stutter (task 4).
+数据表:
+- 标题:
+  - 表 1  高负载下的最坏延迟 / 错过次数
+  - Table 1  Worst latency / misses under heavy load
+  表头:
+  - 配置
+  - 最坏 / µs
+  - 错过
+  表头英文:
+  - Setup
+  - Worst / µs
+  - Misses
+  行:
+  - - 普通内核
+    - '{{m0001}}'
+    - '{{x0001}}'
+  - - 普通内核 + FIFO
+    - '{{m0101}}'
+    - '{{x0101}}'
+  - - 实时内核
+    - '{{m1001}}'
+    - '{{x1001}}'
+  - - 实时内核 + FIFO
+    - '{{m1101}}'
+    - '{{x1101}}'
+  - - 实时内核 + FIFO + 隔离核
+    - '{{m1111}}'
+    - '{{x1111}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 可用最高控制频率 / kHz
+    - '{{rate}}'
+  - - 游戏每分钟卡顿
+    - '{{game}}'
+注意:
+- - 延迟分布是按公开 cyclictest 测量量级设定的示例值，真机要自己测。
+  - The latency distributions are example values set to the scale of published cyclictest measurements; measure your own machine.
+思考题:
+- - 测量时为什么要同时加 CPU、网络、硬盘负载？
+  - Why load CPU, network and disk at the same time while measuring?

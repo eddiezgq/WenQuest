@@ -1,0 +1,35 @@
+# R12-2 指导书（第 207 轮新写；《机器人学》控制器硬件一章还没写）。
+原理:
+- - 关节在不同时刻执行设定值，末端就离开期望路径，误差约等于末端速度 × 时间差的垂直分量。SYNC 让各关节在同一时刻执行，只多一点统一延时。
+  - If joints apply their setpoints at different instants, the tool leaves the intended path by roughly the tool speed times the time offset (normal component). SYNC makes all joints act at the same instant,
+    adding only a common delay.
+- - 各关节晶振相对漂移 δ，对时间隔 T_r 内偏差最多 δ·T_r，按路径误差要求选 T_r。
+  - With relative crystal drift δ, the offset grows to δ·T_r between alignments; choose T_r from the path-error limit.
+步骤:
+- - 不用 / 用 SYNC 各画一次（表 1，任务 1）；选最长对时间隔（任务 2）；手机漂移（任务 3）。
+  - Draw without and with SYNC (Table 1, task 1); choose the longest re-sync interval (task 2); phone drift (task 3).
+数据表:
+- 标题:
+  - 表 1  结果
+  - Table 1  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 不用 / 用 SYNC 路径误差 / mm
+    - '{{e0}} / {{e1}}'
+  - - 对时间隔 / 误差
+    - '{{tr}} s / {{etr}} mm'
+  - - 最长可用对时间隔
+    - '{{best}} s'
+  - - 手机一天漂移 / s
+    - '{{phone}}'
+注意:
+- - 晶振误差、动作参数是示例值。
+  - Crystal error and motion data are example values.
+思考题:
+- - 6 个关节都在一条 CAN 上、不用 SYNC，第 6 个关节晚多少？
+  - With six joints on one CAN bus and no SYNC, how late is the sixth joint?
