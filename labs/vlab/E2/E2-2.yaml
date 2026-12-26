@@ -1,0 +1,53 @@
+# E2-2 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 长尾对：差模信号让两管电流一增一减，单端输出 A_d = R_C I_C/(2V_T)；共模信号让两管同增同减，只有尾电阻限制它，A_c ≈ R_C/(2R_T)。CMRR = A_d/A_c。
+  - 'Long-tailed pair: a differential input moves the two currents oppositely, single-ended A_d = R_C I_C/(2V_T); a common-mode input moves them together and only the tail resists it, A_c ≈ R_C/(2R_T).
+    CMRR = A_d/A_c.'
+- - 尾部用恒流源（内阻很大）可以把 CMRR 提高几十分贝。
+  - A current-source tail (very high resistance) raises CMRR by tens of dB.
+步骤:
+- - 差模、共模各记一次（表 1，任务 1）。
+  - Record differential and common mode (Table 1, task 1).
+- - 电流采样选尾部（任务 2）；平衡话筒线（任务 3）。
+  - Choose the tail for current sensing (task 2); balanced mic line (task 3).
+数据表:
+- 标题:
+  - 表 1  差模与共模（电阻尾）
+  - Table 1  Differential and common mode (resistor tail)
+  表头:
+  - 输入
+  - ΔV_C2 / V
+  表头英文:
+  - Input
+  - ΔV_C2 / V
+  行:
+  - - 差模 ±1 mV
+    - '{{dd}}'
+  - - 共模 1 V
+    - '{{dc}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - A_d
+    - '{{ad}}'
+  - - 电阻尾 A_c / CMRR（dB）
+    - '{{ac0}} / {{cmrr0}}'
+  - - 恒流源尾 A_c / CMRR（dB）
+    - '{{ac1}} / {{cmrr1}}'
+  - - 电流采样共模误差：电阻尾 / 恒流源（%）
+    - '{{err0}} / {{err1}}'
+  - - 话筒线剩余哼声 / mV
+    - '{{hum}}'
+注意:
+- - 采样信号、干扰幅度是示例值；仿真里两管完全对称，真实电路的 CMRR 还受管子、电阻失配限制。
+  - Signal and noise levels are examples; the simulated pair is perfectly matched, while real CMRR is also limited by device and resistor mismatch.
+思考题:
+- - 双端输出时差模增益和共模增益各变成多少？
+  - With a differential output, what do the differential and common-mode gains become?

@@ -1,0 +1,48 @@
+# E2-5 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 二阶 Sallen-Key 低通（等值 R、C）：f_c = 1/(2πRC)，Q = 1/(3 − K)，K = 1.586 时为巴特沃斯（通带最平），截止处增益为 0.707K。
+  - 'Second-order Sallen-Key low-pass (equal R, C): f_c = 1/(2πRC), Q = 1/(3 − K); K = 1.586 gives Butterworth (flattest passband), with gain 0.707K at cut-off.'
+- - 二阶巴特沃斯衰减 10 lg(1 + (f/f_c)⁴) dB，远离截止后每十倍频 40 dB。抗混叠要在奈奎斯特频率处衰减够。
+  - Second-order Butterworth attenuation is 10 lg(1 + (f/f_c)⁴) dB, 40 dB per decade well past cut-off. Anti-alias filters must attenuate enough at the Nyquist frequency.
+步骤:
+- - 逐点记录，找截止频率（表 1，任务 1）。
+  - Record point by point and find the cut-off (Table 1, task 1).
+- - 抗混叠选 R（任务 2）；低音炮（任务 3）。
+  - Choose R for anti-aliasing (task 2); subwoofer (task 3).
+数据表:
+- 标题:
+  - 表 1  幅频特性
+  - Table 1  Frequency response
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 记录点
+    - '{{pts}}'
+  - - 截止频率 / Hz
+    - '{{fc}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 抗混叠 R / kΩ（f_c / Hz）
+    - '{{r}}（{{fcr}}）'
+  - - 500 Hz 处衰减 / dB
+    - '{{att}}'
+  - - 低音炮 R / kΩ
+    - '{{sub}}'
+注意:
+- - 仿真峰值按刷新采样读取，和计算增益基本一致；判定用计算值。
+  - Simulated peaks are sampled at the refresh rate and agree closely with the computed gain; checks use computed values.
+思考题:
+- - 把 R 和 C 位置互换，电路变成什么滤波器？
+  - 'Swap the R and C positions: what filter results?'

@@ -1,0 +1,76 @@
+# E2-1 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 分压偏置：V_B ≈ V_CC·R_B2/(R_B1 + R_B2)，I_E = (V_B − V_BE)/(R_E + R_B/(β+1))，R_E 的负反馈让工作点基本不随 β 变。
+  - 'Divider bias: V_B ≈ V_CC·R_B2/(R_B1 + R_B2), I_E = (V_B − V_BE)/(R_E + R_B/(β+1)); feedback through R_E keeps the bias point nearly independent of β.'
+- - 小信号：r_be ≈ βV_T/I_C，R_E 旁路时 A_u = −βR_C/r_be = −R_C I_C/V_T；R_C 越大增益越大，但 V_CE 变小、输出摆幅变小。
+  - 'Small signal: r_be ≈ βV_T/I_C; with R_E bypassed A_u = −βR_C/r_be = −R_C I_C/V_T. Larger R_C raises gain but lowers V_CE and output swing.'
+步骤:
+- - 读仿真 V_B、V_E、V_C，算 I_C 和 A_u（表 1，任务 1）。
+  - Read simulated V_B, V_E, V_C; compute I_C and A_u (Table 1, task 1).
+- - 逐个记录 R_C，选满足增益和摆幅的（表 2，任务 2）；分贝（任务 3）。
+  - Record each R_C and choose one meeting gain and swing (Table 2, task 2); decibels (task 3).
+数据表:
+- 标题:
+  - 表 1  静态工作点（R_C = 3.3 kΩ，计算）
+  - Table 1  Bias point (R_C = 3.3 kΩ, computed)
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - V_B（开路分压）/ V_E / V_C
+    - '{{vb}} / {{ve}} / {{vc}} V'
+  - - I_C / mA
+    - '{{ic}}'
+  - - A_u
+    - '{{av}}'
+- 标题:
+  - 表 2  R_C 的选择
+  - Table 2  Choosing R_C
+  表头:
+  - R_C / kΩ
+  - V_CE / V
+  - '|A_u|'
+  表头英文:
+  - R_C / kΩ
+  - V_CE / V
+  - '|A_u|'
+  行:
+  - - '1'
+    - '{{v0}}'
+    - '{{a0}}'
+  - - '2.2'
+    - '{{v1}}'
+    - '{{a1}}'
+  - - '3.3'
+    - '{{v2}}'
+    - '{{a2}}'
+  - - '4.7'
+    - '{{v3}}'
+    - '{{a3}}'
+  - - '6.8'
+    - '{{v4}}'
+    - '{{a4}}'
+- 标题:
+  - 表 3  结果
+  - Table 3  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 选定 R_C / kΩ
+    - '{{rc}}'
+  - - 3.3 kΩ 时增益 / dB
+    - '{{db}}'
+注意:
+- - V_BE 取 0.6 V、V_T 取 25.9 mV，与仿真器晶体管模型一致；真实管子 V_BE 约 0.65～0.7 V，r_be 还要加基区电阻。仿真的 V_B 略低于开路分压值，是基极电流造成的。
+  - V_BE = 0.6 V and V_T = 25.9 mV match the simulator model; real transistors have V_BE ≈ 0.65–0.7 V and r_be includes base resistance. The simulated V_B is slightly below the open-circuit divider value
+    because of base current.
+思考题:
+- - 把 R_E 的旁路电容去掉，放大倍数和输入电阻各变成多少？
+  - Without R_E's bypass capacitor, what do the gain and input resistance become?

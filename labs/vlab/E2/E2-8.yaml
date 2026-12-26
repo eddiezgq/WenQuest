@@ -1,0 +1,55 @@
+# E2-8 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 桥式整流后峰值 U_p − 1.4 V，电容滤波纹波 ΔU ≈ I/(2fC)（偏保守估计）。线性稳压器输入最低点要高于输出 + 压差。
+  - After a bridge the peak is U_p − 1.4 V; capacitor ripple ΔU ≈ I/(2fC) (a conservative estimate). The regulator input minimum must exceed output plus dropout.
+- - 设计要按电网最低（−10%）校核；在可行方案里选稳压器发热 (U_avg − U_o)I 最小的。
+  - Check at minimum mains (−10%); among feasible designs pick the least regulator heat (U_avg − U_o)I.
+步骤:
+- - 记录至少 3 种电容的纹波（表 1，任务 1）。
+  - Record ripple for at least three capacitors (Table 1, task 1).
+- - 逐个校核变压器 × 电容组合，定方案（任务 2）；算效率（任务 3）。把方案写成电源设计说明。
+  - Check transformer × capacitor combinations and adopt one (task 2); compute efficiency (task 3). Write it up as the supply design note.
+数据表:
+- 标题:
+  - 表 1  纹波（9 V，1 A，估算）
+  - Table 1  Ripple (9 V, 1 A, estimate)
+  表头:
+  - 电容 / µF
+  - 纹波峰峰值 / V
+  表头英文:
+  - Capacitor / µF
+  - Ripple p-p / V
+  行:
+  - - '1000'
+    - '{{r0}}'
+  - - '2200'
+    - '{{r1}}'
+  - - '4700'
+    - '{{r2}}'
+  - - '10000'
+    - '{{r3}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 方案
+    - '{{best}}'
+  - - 电网低 10% 时最低点 / V
+    - '{{lo}}'
+  - - 稳压器发热 / W
+    - '{{pd}}'
+  - - 效率 / %
+    - '{{eff}}'
+注意:
+- - ΔU = I/(2fC) 假设电容整个半周都在放电，比仿真的纹波略大，设计偏安全。压差 2 V 按常见三端稳压器取；真实设计还要核电容耐压、变压器容量和散热器。
+  - ΔU = I/(2fC) assumes discharge over the whole half-cycle, slightly above the simulated ripple, so the design errs safe. The 2 V dropout is typical of three-terminal regulators; real designs also check
+    capacitor rating, transformer VA and heatsinking.
+思考题:
+- - 换成低压差稳压器（压差 0.5 V），最优方案会变吗？
+  - With a low-dropout regulator (0.5 V), would the best design change?

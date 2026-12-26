@@ -1,0 +1,54 @@
+# E2-3 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 负反馈：A_f = A/(1 + Aβ)，Aβ ≫ 1 时 A_f ≈ 1/β。开环增益变化 ΔA/A 时，闭环只变 (ΔA/A)/(1 + Aβ)。
+  - 'Negative feedback: A_f = A/(1 + Aβ), ≈ 1/β when Aβ ≫ 1. An open-loop change ΔA/A moves the closed loop by only (ΔA/A)/(1 + Aβ).'
+- - 增益带宽积近似为常数：闭环带宽 ≈ GBW/A_f。增益、带宽、稳定性三者要权衡。
+  - 'The gain-bandwidth product is roughly constant: closed-loop bandwidth ≈ GBW/A_f. Gain, bandwidth and stability must be traded.'
+步骤:
+- - 增益 10、100 各记一次（表 1，任务 1）。
+  - Record gains 10 and 100 (Table 1, task 1).
+- - 力传感器选增益（任务 2）；定速巡航（任务 3）。
+  - Choose the force-sensor gain (task 2); cruise control (task 3).
+数据表:
+- 标题:
+  - 表 1  闭环特性
+  - Table 1  Closed-loop behaviour
+  表头:
+  - 理想增益
+  - A_f
+  - 带宽 / kHz
+  - 开环减半时变化 / %
+  表头英文:
+  - Ideal gain
+  - A_f
+  - Bandwidth / kHz
+  - Change if A halves / %
+  行:
+  - - '10'
+    - '{{f10}}'
+    - '{{b10}}'
+    - '{{s10}}'
+  - - '100'
+    - '{{f100}}'
+    - '{{b100}}'
+    - '{{s100}}'
+- 标题:
+  - 表 2  结果
+  - Table 2  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - 力传感器选定增益
+    - '{{best}}'
+  - - 定速巡航掉速 / %
+    - '{{cruise}}'
+注意:
+- - 开环增益 10⁵、GBW 1 MHz 是通用运放的典型量级；仿真器运放的开环增益不同，所以闭环读数和计算有微小差别。
+  - Open-loop gain 10⁵ and 1 MHz GBW are typical of general-purpose op-amps; the simulator's op-amp differs slightly, so readings and calculations differ a little.
+思考题:
+- - 反相放大器的反馈系数 β 和同相放大器有什么不同？带宽怎么算？
+  - How does the inverting amplifier's feedback factor differ from the non-inverting one, and how is its bandwidth found?

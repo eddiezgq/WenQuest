@@ -1,0 +1,36 @@
+# E2-4 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 反相加法器：虚地使各路输入互不影响，U_o = −Σ(R_f/R_i)U_i。
+  - 'Inverting summer: the virtual ground keeps inputs independent; U_o = −Σ(R_f/R_i)U_i.'
+- - 差分放大器（四电阻）：U_o = (R2/R1)(U₊ − U₋)，可同时做增益和电平平移。
+  - 'Difference amplifier (four resistors): U_o = (R2/R1)(U₊ − U₋), giving gain and level shift together.'
+步骤:
+- - 加法器算 U_o，对照仿真（任务 1）。
+  - 'Summer: compute U_o and compare with the simulation (task 1).'
+- - 定增益和基准，把 0.5～4.5 V 映射到 0～3.3 V（任务 2）；调音台（任务 3）。
+  - Set gain and reference to map 0.5–4.5 V onto 0–3.3 V (task 2); mixing desk (task 3).
+数据表:
+- 标题:
+  - 表 1  结果
+  - Table 1  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - U1 / U2 / U_o（V）
+    - '{{v1}} / {{v2}} / {{vo}}'
+  - - 增益 R2/R1 / 基准 U_ref（V）
+    - '{{a}} / {{ref}}'
+  - - 0.5 V / 4.5 V 对应输出（V）
+    - '{{lo}} / {{hi}}'
+  - - 混音输出 / V
+    - '{{mix}}'
+注意:
+- - 传感器量程、话筒电平是示例值。
+  - Sensor range and microphone levels are examples.
+思考题:
+- - 用一个运放怎样做积分器？它在机器人里能做什么（PI 控制器的 I）？
+  - How do you build an integrator with one op-amp, and what can it do in a robot (the I of a PI controller)?

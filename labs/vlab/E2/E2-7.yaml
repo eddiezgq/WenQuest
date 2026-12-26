@@ -1,0 +1,38 @@
+# E2-7 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+原理:
+- - 互补推挽（OCL）：两管各管半周。乙类无偏置，过零处有交越失真；甲乙类给两管各约 0.6 V 偏置消除。
+  - 'Complementary push-pull (OCL): each transistor handles half a cycle. Class B has no bias and shows crossover distortion at zero; class AB biases each by about 0.6 V to remove it.'
+- - 理想乙类：P_o = U_om²/(2R_L)，P_V = 2V_CC U_om/(πR_L)，η = πU_om/(4V_CC)，最大 78.5%；每管最大损耗 V_CC²/(π²R_L)。
+  - 'Ideal class B: P_o = U_om²/(2R_L), P_V = 2V_CC U_om/(πR_L), η = πU_om/(4V_CC), at most 78.5%; worst per-transistor dissipation V_CC²/(π²R_L).'
+步骤:
+- - 看乙类、甲乙类波形，算 U_om = 10 V 的效率（任务 1）。
+  - Compare class B and AB waveforms; compute efficiency at U_om = 10 V (task 1).
+- - AGV 选电源电压（任务 2）；蓝牙音箱（任务 3）。
+  - Choose the AGV supply (task 2); Bluetooth speaker (task 3).
+数据表:
+- 标题:
+  - 表 1  结果
+  - Table 1  Results
+  表头:
+  - 项目
+  - 数值
+  表头英文:
+  - Item
+  - Value
+  行:
+  - - P_o / P_V（W）
+    - '{{po}} / {{pv}}'
+  - - 效率 / %
+    - '{{eta}}'
+  - - 每管损耗 / W
+    - '{{pt}}'
+  - - AGV 所需电压 / 选定（V）
+    - '{{vneed}} / {{vbest}}'
+  - - 蓝牙音箱功率 / W
+    - '{{btl}}'
+注意:
+- - 饱和压降、扬声器参数是示例值；仿真里的输出比输入低约 0.6 V（发射极跟随），功率按理想公式算。
+  - Saturation drop and speaker values are examples; the simulated output sits about 0.6 V below the input (emitter follower), and power uses the ideal formulas.
+思考题:
+- - 甲乙类的偏置太大会怎样（静态电流、热失控）？
+  - What happens if class-AB bias is too large (quiescent current, thermal runaway)?

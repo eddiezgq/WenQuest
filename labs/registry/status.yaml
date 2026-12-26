@@ -129,3 +129,11 @@ E1-2: {status: done, note: "新写（CircuitJS 实时仿真，曲线叠加仿真
 E1-3: {status: done, note: "新写（CircuitJS 实时仿真）：RLC 阶跃欠/临界/过阻尼，临界 200 Ω；关节位置环模拟超调 ≤ 5% 最小 140 Ω；汽车悬架临界阻尼 5657 N·s/m"}
 E1-4: {status: done, note: "新写（CircuitJS 实时仿真）：扫频找谐振 f0 5033 Hz、Q 6.32、通频带 796 Hz；AGV 无线充电 85 kHz 谐振电容 146.1 nF；收音机 1000 kHz 126.7 pF"}
 E1-5: {status: done, note: "新写（CircuitJS 实时仿真）：T 形网络两次开路试验 z11 400、z21 = z12 300、z22 500 Ω；传感器经网络到 ADC 增益 0.4545（仿真对照）；音量电位器带载增益 0.248"}
+E2-1: {status: done, note: "新写（CircuitJS 仿真静态工作点）：分压偏置共射 I_C 1.378 mA、A_u −176；超声波回波放大选 R_C 4.7 kΩ（|A_u| 250、V_CE 4.13 V）；44.9 dB"}
+E2-2: {status: done, note: "新写（CircuitJS 仿真）：长尾对 A_d 109、A_c 0.495、CMRR 46.9 dB，恒流源尾 86.9 dB；电机电流采样 2 V 共模干扰须用恒流源尾；平衡话筒线剩 1 mV"}
+E2-3: {status: done, note: "新写（CircuitJS 仿真）：同相放大增益/带宽/开环增益减半时的变化；力传感器前置带宽 ≥ 20 kHz 且变化 ≤ 0.03% 取增益 20；定速巡航掉速 0.39%"}
+E2-4: {status: done, note: "新写（CircuitJS 仿真）：反相加法器；关节温度传感器 0.5–4.5 V 经差分放大映射到 ADC 0–3.3 V（R2/R1 0.825、U_ref 0.5 V）；调音台 1.2 V"}
+E2-5: {status: done, note: "新写（CircuitJS 仿真，仿真峰值与计算一致）：二阶巴特沃斯 Sallen-Key 逐点测幅频、f_c 1592 Hz；力传感器 1 kHz 抗混叠 500 Hz ≥ 40 dB 选 33 kΩ；低音炮 13.26 kΩ"}
+E2-6: {status: done, note: "新写（CircuitJS 仿真起振与限幅）：文氏桥最小起振 R_f 21 kΩ、159 Hz；超声波 40 kHz R 3979 Ω；555 门铃 6.86 kHz"}
+E2-7: {status: done, note: "新写（CircuitJS 仿真交越失真）：OCL 乙类/甲乙类，U_om 10 V 效率 65.4%；AGV 5 W 提示扬声器选 12 V；蓝牙音箱 BTL 1.71 W"}
+E2-8: {status: done, note: "新写（规划作品：直流稳压电源设计；CircuitJS 仿真桥式整流滤波纹波）：5 V 1 A 线性电源，电网 −10% 校核，可行方案中发热最小 9 V + 4700 µF（5.26 W）；线性效率 48.7%"}
