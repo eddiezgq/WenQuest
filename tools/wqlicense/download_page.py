@@ -97,6 +97,35 @@ OPS_FAQ = (f'<p><b>{T("质量和 ERP 为什么不在线用？", "Why are Quality
            f'{T("这些软件每天都产生企业的生产和质量数据，装在企业自己的服务器或电脑上，数据只留在企业自己那里。", "They hold a company’s production and quality data every day, so they run on the company’s own server or PC and the data stays there.")}</p>\n')
 
 
+# 第 211 轮：问渠电子只在美国站登记；面板和录屏里有 Claude 字样，国内站等出一版国内用的再加
+EDA_CARD = f"""<div class="card" data-key="wqeda"><h3>{T("问渠电子", "WenQuest Electronics")} <span class="tag">{T("Windows 10/11 64 位", "Windows 10/11, 64-bit")}</span></h3>
+<p>{T("电路板设计软件，由开源的 KiCad 9 改来，右边多一栏问渠面板：写一段话出板子，检查板子能不能用，导出光绘、物料清单、贴片和测试程序。例子、检查、导出不用联网。设计由 AI 起草，未经硬件验证，投产前要工程师核对。",
+      "Circuit board design software based on open-source KiCad 9, with a WenQuest panel: describe a board and get it drafted, check whether it will work, and export Gerbers, bill of materials, placement and test programs. Examples, checks and export work offline. Designs are drafted by AI and not verified on hardware; have an engineer review them before production.")}</p>
+<div class="meta" data-meta>{T("安装包准备中", "Installer being built")}</div><div class="sha" data-sha></div>
+<div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-eda">{T("安装教程", "Install guide")}</a><a class="btn" data-zh href="/help/wqeda/zh/">视频和帮助</a><a class="btn" data-en href="/help/wqeda/en/">Videos and help</a></div></div>
+"""
+
+EDA_TUT = f"""<h2 id="tut-eda">{T("安装教程 · 问渠电子（Windows）", "Install guide · WenQuest Electronics (Windows)")}</h2>
+<div class="tut">
+<h3>{T("电脑要求", "Requirements")}</h3>
+<p>{T("Windows 10（1809 以后）或 11，64 位；内存 8 GB 以上；硬盘留 3 GB。不用另装 KiCad、Python、Java；电脑上已有官方 KiCad 也互不影响。",
+      "Windows 10 (1809 or later) or 11, 64-bit; 8 GB RAM or more; 3 GB free disk. You do not need KiCad, Python or Java. An official KiCad on the same computer is left alone.")}</p>
+<h3>{T("安装", "Install")}</h3>
+<ol>
+<li>{T("下载 <b>WenQuestEDA-…-Setup.exe</b>（约 230 MB），双击。Windows 会拦一下，照上面“<a href=\"#unblock\">Windows 不让装怎么办</a>”做。", "Download <b>WenQuestEDA-…-Setup.exe</b> (about 230 MB) and double-click it. Windows will stop it once; follow “<a href=\"#unblock\">Windows won't let me install</a>” above.")}</li>
+<li>{T("选语言，同意许可，一路“下一步”，一两分钟装完。", "Pick a language, accept the terms and keep pressing Next. It takes a minute or two.")}</li>
+<li>{T("打开<b>问渠电子</b>，再打开电路板编辑器。会问元件符号库、封装库用哪个，选推荐的那项。", "Open <b>WenQuest Electronics</b>, then the board editor. When asked which symbol and footprint libraries to use, choose the recommended option.")}</li>
+<li>{T("在本页“领取一年测试授权”里复制授权码，粘贴到右边的问渠面板。不填码也能画图，只是面板用不了。", "Copy your code from “Get a one-year beta licence” on this page and paste it into the WenQuest panel on the right. Without a code you can still draw; only the panel is locked.")}</li>
+<li>{T("在“设计”页选一个例子，点“放一遍”，再点“出板子”。不用密钥，也不用联网。", "On the Design tab choose an example, press Play, then “Make the board”. It needs no key and no internet.")}</li>
+</ol>
+<p class="note">{T("让 AI 按你写的需求设计，要自己的 AI 密钥，在面板“设计”页填，费用算在你自己的账户上。更新：到本页下载新的安装包，直接装在原来的位置。卸载：Windows 设置 → 应用 → 问渠电子；你的工程、草稿和器件库会留着。",
+   "To have AI design from your own description you need your own AI key, entered on the Design tab; usage is billed to your account. To update, download the new installer here and install over the old one. To uninstall, use Windows Settings → Apps → WenQuest Electronics; your projects, drafts and part library are kept.")}</p>
+<p class="note">{T("原理图、电路板编辑器由 KiCad 改来，按 GPL 3.0 发布，和 KiCad 官方无关；源代码在哪，见安装文件夹里的 license-zh.txt。", "The schematic and board editors are modified from KiCad, released under GPL 3.0 and not affiliated with the KiCad project. See license-en.txt in the install folder for the source code.")}</p>
+</div>
+
+"""
+
+
 def tutorials(region: str) -> str:
     cn = region == "cn"
     ai_key = (T("AI 功能在国内用 DeepSeek：在 Windows 设置环境变量 <kbd>DEEPSEEK_API_KEY</kbd>（自己的密钥，不要发给别人）。",
@@ -149,7 +178,7 @@ def tutorials(region: str) -> str:
       "When online the software notes a new version in the report view; download the new installer here and install over the old one (no need to re-enter the code). Uninstall in Windows Settings → Apps → WenQuest CAD; the code stays in %APPDATA%\\WenQuest\\license.txt.")}</p>
 </div>
 
-<h2 id="tut-wb">{T("安装教程 · FreeCAD 工作台（缝纫机、轴承、凸轮）", "Install guide · FreeCAD workbenches (Sewing, Bearing, Cam)")}</h2>
+{"" if cn else EDA_TUT}<h2 id="tut-wb">{T("安装教程 · FreeCAD 工作台（缝纫机、轴承、凸轮）", "Install guide · FreeCAD workbenches (Sewing, Bearing, Cam)")}</h2>
 <div class="tut">
 <ol>
 <li>{T("装好问渠 CAD（自带这些工作台的运行环境），或装官方 FreeCAD 1.1（Windows、macOS、Linux 都行）。",
@@ -196,8 +225,8 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
 <main>
 <div class="top"><a href="{home}">← {T("问渠科技" if cn else "问渠", "WenQuest")}</a><span><span data-wq-auth></span> <button id="lang" type="button">EN</button></span></div>
 <h1>{T("问渠软件下载（测试版）", "WenQuest software downloads (beta)")}</h1>
-<p class="lead">{T("问渠的桌面软件和 FreeCAD 工作台都可以下载安装。现在是测试版：注册用户免费领一年授权，期间随时更新到新版本。网页版软件（问渠电子、数字工厂、缝纫机网页版等）不用下载，登录学习平台就能用。",
- "WenQuest desktop software and FreeCAD workbenches can be downloaded and installed. This is a beta: registered users get a free one-year licence and can update to new versions at any time. The web apps (WenQuest Electronics, the digital factory, the web sewing-machine designer…) need no download; sign in to the learning platform.")}</p>
+<p class="lead">{T("问渠的桌面软件和 FreeCAD 工作台都可以下载安装。现在是测试版：注册用户免费领一年授权，期间随时更新到新版本。网页版软件（数字工厂、缝纫机网页版等）不用下载，登录学习平台就能用。",
+ "WenQuest desktop software and FreeCAD workbenches can be downloaded and installed. This is a beta: registered users get a free one-year licence and can update to new versions at any time. The web apps (the digital factory, the web sewing-machine designer…) need no download; sign in to the learning platform.")}</p>
 
 <div class="steps">
 <div><b>1</b>{T("注册或登录问渠账号", "Sign up or sign in")}</div>
@@ -215,12 +244,12 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
 
 <h2>{T("下载", "Downloads")}</h2>
 <div class="cards">
-<div class="card" data-key="wqcad"><h3>{T("问渠 CAD", "WenQuest CAD")} <span class="tag">Windows 10/11 64 位</span></h3>
+<div class="card" data-key="wqcad"><h3>{T("问渠 CAD", "WenQuest CAD")} <span class="tag">{T("Windows 10/11 64 位", "Windows 10/11, 64-bit")}</span></h3>
 <p>{T("基于 FreeCAD 1.1.4 + 41 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。",
       "FreeCAD 1.1.4 + 41 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.")}</p>
 <div class="meta" data-meta>{T("安装包准备中", "Installer being built")} {cad_note}</div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-cad">{T("安装教程", "Install guide")}</a>{course_btn}</div></div>
-{"" if cn else OPS_CARDS}<div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
+{"" if cn else EDA_CARD}{"" if cn else OPS_CARDS}<div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
 <p>{T("平缝、包缝、绷缝、花样、刺绣、横机的机构设计与校核，出三维零件、计算书；和网页版同一份计算核心。", "Mechanism design and checks for lockstitch, overlock, coverstitch, pattern, embroidery and flat-knitting machines; 3-D parts and reports; same core as the web app.")}</p>
 <div class="meta" data-meta></div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-wb">{T("安装教程", "Install guide")}</a></div></div>
@@ -232,12 +261,12 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
 <p>{T("盘形、圆柱凸轮设计校核，加工程序，测量与补偿，凸轮系统。", "Disc and cylindrical cam design and checks, machining programs, measurement and compensation, cam systems.")}</p>
 <div class="meta" data-meta></div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-wb">{T("安装教程", "Install guide")}</a></div></div>
-<div class="card" data-key="wqfea"><h3>{T("问渠有限元", "WenQuest FEA")} <span class="tag">Windows 10/11 64 位</span></h3>
+<div class="card" data-key="wqfea"><h3>{T("问渠有限元", "WenQuest FEA")} <span class="tag">{T("Windows 10/11 64 位", "Windows 10/11, 64-bit")}</span></h3>
 <p>{T("零件静力分析：建算例、Gmsh 划网格、CalculiX 求解，自动做网格收敛、反力平衡、奇异点三项核查，通过了才给安全系数；带验证手册和入门例子。免费版不用授权码；出报告、AI 一句话起草等专业版功能暂不开放。",
       "Static analysis of parts: set up the case, Gmsh mesh, CalculiX solve, then automatic checks (mesh convergence, reaction balance, singularities) before a safety factor is given; verification manual and examples included. The free edition needs no licence code; Pro features (reports, AI drafting) are not open yet.")}</p>
 <div class="meta" data-meta>{T("安装包准备中", "Installer being built")}</div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-cad">{T("安装教程", "Install guide")}</a></div></div>
-<div class="card" data-key="wqmbd"><h3>{T("问渠多体动力学", "WenQuest MBD")} <span class="tag">Windows 10/11 64 位</span></h3>
+<div class="card" data-key="wqmbd"><h3>{T("问渠多体动力学", "WenQuest MBD")} <span class="tag">{T("Windows 10/11 64 位", "Windows 10/11, 64-bit")}</span></h3>
 <p>{T("机构运动学与动力学：直接读装配体的零件和关节，给驱动，算驱动力矩、运动副受力、速度加速度，先核查约束残差、自由度、能量再给结果。免费版不用授权码；专业版功能暂不开放。",
       "Kinematics and dynamics of mechanisms: reads the assembly's parts and joints, add drives, get drive torques, joint forces, velocities and accelerations, with checks (constraint residual, degrees of freedom, energy) before results. The free edition needs no licence code; Pro features are not open yet.")}</p>
 <div class="meta" data-meta>{T("安装包准备中", "Installer being built")}</div><div class="sha" data-sha></div>
