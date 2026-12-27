@@ -21,13 +21,24 @@ import yaml
 
 KIT = Path("services/gateway/app/production/labkit")
 THREE = Path("services/gateway/app/production/three/wq3d.js")
-MODEL = Path("vlab/models/cnc5ax.glb")
-DATA = Path("labs/vlab/M7/machine_labs.yaml")
-FILES = ["cnc.js", "cncui.js", "cnc.css", "cnclab.js", "cnclab.css"]
 REF_Z = 150.0          # Z reference point in the CAM frame (EX-5AX-AC: Z max)
-
-_raw = yaml.safe_load((Path(__file__).resolve().parents[2] / DATA).read_text(encoding="utf-8"))
-SCENARIOS = _raw["scenarios"]
+# kinds of machine lab: what each page carries (第 210 轮 CNC; 第 212 轮 robot)
+KINDS = {
+    "cnc": {"model": Path("vlab/models/cnc5ax.glb"), "css": ["cnc.css", "cnclab.css"], "js": ["cnc.js", "cncui.js", "cnclab.js"],
+            "boot": "WQCNCLAB.boot"},
+    "robot": {"model": Path("vlab/models/wqcr5.glb"), "css": ["tp.css", "cnclab.css", "robotlab.css"],
+              "js": ["robot.js", "tpui.js", "cnclab.js", "robotlab.js"], "boot": "WQROBOTLAB.boot"},
+}
+DATAS = [Path("labs/vlab/M7/machine_labs.yaml"), Path("labs/vlab/R16/machine_labs.yaml")]
+_REPO = Path(__file__).resolve().parents[2]
+_RAW = {d: yaml.safe_load((_REPO / d).read_text(encoding="utf-8")) for d in DATAS}
+SCENARIOS, _SRC = {}, {}
+for _d, _r in _RAW.items():
+    for _k, _v in _r["scenarios"].items():
+        SCENARIOS[_k] = _v
+        _SRC[_k] = _d
+DATA = DATAS[0]
+_raw = _RAW[DATA]
 TRUTH = _raw["truth"]
 SETTER_BASE = TRUTH["toolSetter"]["top"] - TRUTH["gauge"] - REF_Z      # −520: tool setter in machine Z for a zero-length tool
 
@@ -39,30 +50,39 @@ def _fill(text: str) -> str:
 
 def scenario(iid: str) -> dict:
     s = json.loads(json.dumps(SCENARIOS[iid]))
+    raw = _RAW[_SRC[iid]]
+    s.setdefault("kind", "cnc")
     for t in s["tasks"]:
         t["hint"] = _fill(t.get("hint", ""))
-    s.update(truth=TRUTH, programs=_raw["programs"], docs=_fill(_raw["docs"]), setterBase=SETTER_BASE)
+    if s["kind"] == "cnc":
+        s.update(truth=TRUTH, programs=raw["programs"], docs=_fill(raw["docs"]), setterBase=SETTER_BASE)
+    else:
+        s.update(docs=raw.get("docs", ""))
     return s
 
 
 def stamp(root: Path) -> str:
     h = hashlib.sha256()
-    for p in [*(root / KIT / f for f in FILES), root / THREE, root / MODEL, root / DATA, Path(__file__)]:
+    files = {f for k in KINDS.values() for f in k["css"] + k["js"]}
+    for p in [*(root / KIT / f for f in sorted(files)), root / THREE, *(root / k["model"] for k in KINDS.values()),
+              *(root / d for d in DATAS), Path(__file__)]:
         h.update(p.read_bytes())
     return h.hexdigest()[:16]
 
 
 def page(iid: str, root: Path) -> str:
     sc = scenario(iid)
+    K = KINDS[sc["kind"]]
+
     def read(p):
         return (root / p).read_text(encoding="utf-8")
-    css = read(KIT / "cnc.css") + "\n" + read(KIT / "cnclab.css")
-    js = "\n".join(read(KIT / f) for f in ("cnc.js", "cncui.js", "cnclab.js"))
-    glb = base64.b64encode((root / MODEL).read_bytes()).decode()
+    css = "\n".join(read(KIT / f) for f in K["css"])
+    js = "\n".join(read(KIT / f) for f in K["js"])
+    glb = base64.b64encode((root / K["model"]).read_bytes()).decode()
     data = json.dumps({"scenario": sc, "glb": glb}, ensure_ascii=False).replace("</", "<\\/")
     return (f'<!doctype html><html lang="zh-CN" data-machine="1"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{sc["title"]} · 问渠虚拟实验室</title>\n'
-            f'<style>{css}</style></head><body><div id="app"><div class="lab-loading">正在装载机床……</div></div>\n'
+            f'<style>{css}</style></head><body><div id="app"><div class="lab-loading">正在装载设备……</div></div>\n'
             f'<script>{read(THREE)}</script>\n<script>{js}</script>\n'
             f'<script id="lab-data" type="application/json">{data}</script>\n'
-            '<script>WQCNCLAB.boot(JSON.parse(document.getElementById("lab-data").textContent));</script></body></html>')
+            f'<script>{K["boot"]}(JSON.parse(document.getElementById("lab-data").textContent));</script></body></html>')

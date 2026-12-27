@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, cam_api, pages, records, registry
+from . import __version__, cam_api, pages, records, registry, robot_api
 
 STATIC = Path(__file__).parent / "static"
 ROOT = Path(__file__).resolve().parents[2]
@@ -135,6 +135,55 @@ def create(root: Path = ROOT, data: Path | None = None) -> FastAPI:
         return {"ok": True}
 
     # 数控与 CAM 实验室（第 210 轮）：按学生输入的刀长、工件零点调用问渠 CAM 整机仿真；计算在本机、不联网
+    # ---- robot labs (第 212 轮): laser tracker readings and identification with the factory's calibration model
+    def _robot(fn, *a):
+        from starlette.concurrency import run_in_threadpool
+        return run_in_threadpool(fn, *a)
+
+    @app.get("/api/robot/nominal")
+    async def robot_nominal():
+        return await _robot(robot_api.nominal)
+
+    async def _body(req: Request) -> dict:
+        local_only(req)
+        b = await req.json()
+        if not isinstance(b, dict):
+            raise HTTPException(400, "bad input")
+        return b
+
+    @app.post("/api/robot/measure")
+    async def robot_measure(req: Request):
+        body = await _body(req)
+        return await _robot(robot_api.measure, str(body["serial"]), [float(v) for v in body["q"]], int(body.get("k", 0)), body.get("zero"))
+
+    @app.post("/api/robot/nest")
+    async def robot_nest(req: Request):
+        body = await _body(req)
+        if body.get("nest") not in robot_api.NESTS:
+            raise HTTPException(404, "no such nest")
+        return await _robot(robot_api.nest, body["nest"], int(body.get("k", 0)))
+
+    @app.post("/api/robot/poses")
+    async def robot_poses(req: Request):
+        body = await _body(req)
+        n = max(6, min(60, int(body.get("n", 30))))
+        return {"poses": await _robot(robot_api.poses, str(body["serial"]), n, "cluster" if body.get("spread") == "cluster" else "full")}
+
+    @app.post("/api/robot/identify")
+    async def robot_identify(req: Request):
+        body = await _body(req)
+        return await _robot(robot_api.identify, body["Q"], body["M"], body.get("tool"))
+
+    @app.post("/api/robot/verify_poses")
+    async def robot_verify_poses(req: Request):
+        body = await _body(req)
+        return {"poses": await _robot(robot_api.verify_poses, str(body["serial"]))}
+
+    @app.post("/api/robot/verify")
+    async def robot_verify(req: Request):
+        body = await _body(req)
+        return await _robot(robot_api.verify, str(body["serial"]), body["M"], body.get("p"), body.get("tool"))
+
     @app.get("/api/cam/program/{job}")
     async def cam_program(job: str):
         if job not in cam_api.JOBS:

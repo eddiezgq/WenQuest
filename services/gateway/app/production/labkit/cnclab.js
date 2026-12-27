@@ -367,7 +367,7 @@ function roomEnv(R) {
   return pm.fromScene(s, 0.04).texture;
 }
 
-function factoryFloor() {
+function factoryFloor(fy = -0.9, area = [-2.05, 1.75, 2.85, -2.4]) {
   const g = new THREE.Group();
   const fc = document.createElement("canvas"); fc.width = fc.height = 1024; const fx = fc.getContext("2d");
   fx.fillStyle = "#7d8a86"; fx.fillRect(0, 0, 1024, 1024);
@@ -375,10 +375,11 @@ function factoryFloor() {
   fx.strokeStyle = "rgba(40,46,44,0.35)"; fx.lineWidth = 2; for (let k = 0; k <= 1024; k += 1024 / 5) { fx.beginPath(); fx.moveTo(k, 0); fx.lineTo(k, 1024); fx.moveTo(0, k); fx.lineTo(1024, k); fx.stroke(); }
   const tex = new THREE.CanvasTexture(fc); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
   const f = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.55, clearcoat: 0.5, clearcoatRoughness: 0.35 }));
-  f.rotation.x = -Math.PI / 2; f.position.y = -0.9; f.receiveShadow = true; g.add(f);
+  f.rotation.x = -Math.PI / 2; f.position.y = fy; f.receiveShadow = true; g.add(f);
   const lm = new THREE.MeshStandardMaterial({ color: 0xe2b70f, roughness: 0.6 });
-  const seg = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.08), lm); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(z1 - z0, x1 - x0); m.position.set((x0 + x1) / 2, -0.898, (z0 + z1) / 2); g.add(m); };
-  seg(-2.05, 1.75, 2.85, 1.75); seg(2.85, 1.75, 2.85, -2.4); seg(2.85, -2.4, -2.05, -2.4); seg(-2.05, -2.4, -2.05, 1.75);
+  const seg = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.PlaneGeometry(L, 0.08), lm); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(z1 - z0, x1 - x0); m.position.set((x0 + x1) / 2, fy + 0.002, (z0 + z1) / 2); g.add(m); };
+  const [ax0, az0, ax1, az1] = area;
+  seg(ax0, az0, ax1, az0); seg(ax1, az0, ax1, az1); seg(ax1, az1, ax0, az1); seg(ax0, az1, ax0, az0);
   return g;
 }
 
@@ -409,4 +410,5 @@ async function boot(D) {
 }
 
 root.WQCNCLAB = { start, boot, CHECKS };
+root.WQLAB3D = { parseGLB, roomEnv, factoryFloor, upgrade };     // shared with the robot labs (robotlab.js)
 })(typeof window !== "undefined" ? window : globalThis);

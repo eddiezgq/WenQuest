@@ -70,6 +70,12 @@ jobs:
           if ($e1.Count -ne 0) { throw "right offsets reported a crash" }
           if ($e2.Count -lt 1) { throw "wrong tool length not caught" }
           Write-Host "CAM ok: $($ok.frames.Count) frames, crash with H 80 at line $($e2[0].line)"
+          # robot labs (第 212 轮): the factory's calibration model answers through the lab server
+          $nom = Invoke-RestMethod "http://127.0.0.1:8766/api/robot/nominal"
+          if ($nom.limit_mm -ne 0.5) { throw "robot calibration model missing" }
+          $rd = Invoke-RestMethod -Method Post -Headers $h -ContentType "application/json" -Body '{"serial":"CR5-2612-0007","q":[0,-90,90,-90,-90,0],"k":1}' "http://127.0.0.1:8766/api/robot/measure"
+          if ($rd.tracker_mm.Count -ne 3) { throw "tracker reading missing" }
+          Write-Host "robot ok: tracker reading $($rd.tracker_mm -join ', ')"
           $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($chrome) {
             New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null

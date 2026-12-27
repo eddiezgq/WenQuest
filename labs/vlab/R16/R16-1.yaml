@@ -1,58 +1,56 @@
-# R16-1 指导书（第 207 轮新写；后面部分取自《机器人学》2.5）。
+# R16-1 指导书（第 212 轮重做：在数字工厂机器人厂整机标定工位，用激光跟踪仪标定 WQ-CR5）。
 原理:
-- - 装配误差主要是关节零位偏差和杆长偏差。零位偏 δ 让末端偏约 臂展 × δ（弧度），臂展 0.7 m、0.15° 就是 1.8 mm 量级；杆长偏差直接加到末端。
-  - Assembly errors are mainly joint zero offsets and link-length deviations. A zero offset δ moves the tool by about reach × δ (radians) — 0.15° at 0.7 m reach is of order 1.8 mm; a length error adds straight
-    to the tool position.
-- - 整机标定：量 n 个位姿的末端实际位置，以运动学参数为未知量做非线性最小二乘（高斯-牛顿），把辨识值写回控制器。位姿要多于未知量，而且要分散，否则正规方程病态。
-  - 'Whole-arm calibration: measure the actual tool position at n poses and solve a nonlinear least-squares problem (Gauss–Newton) for the kinematic parameters, then write them into the controller. Use
-    more poses than unknowns, spread out, or the normal equations are ill-conditioned.'
+- - 机器人控制器用名义运动学参数（DH）算工具点位置。一台装好的机器人，关节零位、连杆长度、偏距、扭角都和名义值差一点，绝对定位误差约 1 mm 量级；重复定位好不等于绝对定位准。
+  - The controller computes the tool position from nominal kinematic (DH) parameters. An assembled robot differs slightly in joint zeros, link lengths, offsets and twists, so its absolute positioning error
+    is of order 1 mm; good repeatability does not mean accurate absolute positioning.
+- - 整机标定：激光跟踪仪测 n 个位姿的工具点实际位置，以 24 个参数偏差为未知量做最小二乘（高斯-牛顿，奇异值分解求解），把辨识结果写进控制器补偿。相邻平行轴（J2、J3、J4）沿轴向的偏距只分得出它们的和，所以分得开的参数组合少于 24 个（秩）。
+  - 'Whole-arm calibration: a laser tracker measures the actual tool position at n poses; the 24 parameter deviations are solved by least squares (Gauss–Newton with SVD) and written into the controller.
+    Offsets along the adjacent parallel axes (J2, J3, J4) are only separable as a sum, so fewer than 24 combinations can be identified (the rank).'
+- - 条件数 = 最大奇异值 / 最小有效奇异值。位姿少、挤在一个姿态附近，条件数变大，测量噪声被放大到参数里，标定后的误差反而降不下来。
+  - Condition number = largest / smallest effective singular value. Few or clustered poses raise it; measurement noise is amplified into the parameters and the error after calibration stays high.
+- - 跟踪仪读数在它自己的坐标系里。先用底座上三个已知位置的基准座建立“跟踪仪 → 机器人基座”的变换，读数才能和机器人模型比较。
+  - Tracker readings are in the tracker's own frame. Three reference nests of known position on the stand give the tracker-to-base transform before readings can be compared with the robot model.
 步骤:
-- - 三种误差来源各量一次（表 1，任务 1）。
-  - Measure the three error sources (Table 1, task 1).
-- - 改 n 和分散度做标定，找最少位姿（表 2，任务 2）；厨房秤两点标定（任务 3）。第二部分做 TCP 标定。
-  - Calibrate with different n and spreads and find the fewest poses (Table 2, task 2); two-point scale calibration (task 3). Part 2 is TCP calibration.
+- - 示教器松急停、复位、伺服上电；跟踪仪开机预热、鸟巢初始化。
+  - 'Pendant: release the e-stop, reset, servo on; tracker: power on, warm up, initialise at the bird bath.'
+- - 三个基准座各测一点，拟合基座坐标系；靶球装到工具座；示教器工具坐标填 X50 Y0 Z100。
+  - Measure the three nests and fit the base frame; mount the ball on the tool; set the pendant's tool to X50 Y0 Z100.
+- - 选位姿（个数、分布），AUTO 方式自动测量；辨识 24 个参数，看条件数和秩；写入控制器。
+  - Choose poses (number, spread), measure automatically in AUTO; identify the 24 parameters, check condition number and rank; write them to the controller.
+- - 另取 20 个位姿验证，平均误差 ≤ 0.5 mm 为合格；保存标定记录。换一组位姿（少而集中）再做一次，比较条件数和结果。
+  - Verify on 20 other poses (mean ≤ 0.5 mm passes); save the calibration record. Repeat with few clustered poses and compare.
 数据表:
 - 标题:
-  - 表 1  装配误差（36 个检验位姿上的最大值）
-  - Table 1  Assembly errors (worst over 36 check poses)
+  - 表 1  标定结果
+  - Table 1  Calibration results
   表头:
-  - 误差来源
-  - 最大误差 / mm
+  - 位姿数 / 分布
+  - 条件数
+  - 标定前平均 / mm
+  - 标定后平均 / mm
+  - 判定
   表头英文:
-  - Source
-  - Worst / mm
+  - Poses / spread
+  - Condition number
+  - Before, mean / mm
+  - After, mean / mm
+  - Result
   行:
-  - - 只有零位误差
-    - '{{e0}}'
-  - - 只有杆长误差
-    - '{{e1}}'
-  - - 两种都有
-    - '{{e2}}'
-- 标题:
-  - 表 2  标定结果
-  - Table 2  Calibration
-  表头:
-  - 项目
-  - 数值
-  表头英文:
-  - Item
-  - Value
-  行:
-  - - 测量位姿数 / 分散度
-    - '{{n}} / ±{{sp}}°'
-  - - 辨识零位 / °
-    - '{{d1}}, {{d2}}'
-  - - 辨识杆长 / mm
-    - '{{l1}}, {{l2}}'
-  - - 复核最大误差 / mm
-    - '{{after}}'
-  - - 最少测量位姿数
-    - '{{minn}}'
-  - - 厨房秤物品质量 / g
-    - '{{mass}}'
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - 装配误差、测量噪声是示例值；真机标定还要辨识关节柔度、减速器传动误差等，参数多得多。
-  - Assembly errors and measurement noise are example values; real calibrations also identify joint compliance, gear transmission error and more, with many more parameters.
+- - 机器人的“真实”偏差、跟踪仪噪声是这台虚拟机器人的示例值，由本机实验服务按出厂编号用数字工厂的标定模型算出。
+  - The robot's true deviations and the tracker noise are example values computed by the lab server from the serial number with the digital factory's calibration model.
+- - 老师可以注入“跟踪仪断光”“编码器零位丢失”两种故障：按报警和读数查原因、排除后重做。
+  - 'The teacher can inject a tracker beam break or a lost encoder zero: find the cause from the alarms and readings, fix it, and redo.'
 思考题:
-- - 如果只辨识零位、不辨识杆长，标定后误差会剩多少？
-  - If only the zero offsets were identified and not the link lengths, how much error would remain?
+- - 为什么标定后的误差降不到零？哪些误差是几何模型补不了的？
+  - Why does the error not fall to zero after calibration? Which errors can a geometric model not compensate?
