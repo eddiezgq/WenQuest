@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>问渠示例数控系统 WQ-0iM · 操作面板练习</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="cnc.css">
+<style>
+  html, body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #e9edf0, #c8ced3 70%); min-height: 100vh; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #1c2329; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 14px 24px 0; }
+  header h1 { font-size: 18px; margin: 0; }
+  header p { margin: 0; font-size: 13px; color: #56636e; }
+  #stage { transform-origin: 0 0; padding: 18px 24px; display: flex; gap: 22px; align-items: flex-start; width: max-content; }
+  #tasks { width: 300px; background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(0,0,0,.12); font-size: 13px; line-height: 1.5; }
+  #tasks h2 { font-size: 15px; margin: 0 0 8px; }
+  #tasks ol { margin: 0; padding-left: 0; list-style: none; counter-reset: t; }
+  #tasks li { counter-increment: t; padding: 8px 0 8px 30px; position: relative; border-top: 1px solid #eef1f3; }
+  #tasks li::before { content: counter(t); position: absolute; left: 0; top: 9px; width: 20px; height: 20px; border-radius: 50%; background: #e7ebee; color: #56636e; font-size: 12px; text-align: center; line-height: 20px; font-weight: 700; }
+  #tasks li.done::before { content: "✓"; background: #2f9e55; color: #fff; }
+  #tasks li.done b { color: #2f9e55; }
+  #tasks li small { color: #6b7782; display: block; }
+  #tasks .foot { margin-top: 10px; font-size: 12px; color: #6b7782; border-top: 1px solid #eef1f3; padding-top: 8px; }
+  kbd { background: #eef1f3; border-radius: 3px; padding: 0 4px; font-size: 12px; }
+</style></head>
+<body>
+<header><h1>问渠示例数控系统 WQ-0iM · 操作面板练习</h1><p>示例机床：WQ-5AX 摇篮式五轴加工中心（虚构）。按键、旋钮、手轮都能操作，电脑键盘也能输入字母和数字。</p></header>
+<div id="stage"><div id="panel"></div>
+<aside id="tasks"><h2>练习：开机到自动运行</h2><ol id="tl"></ol>
+<div class="foot">键盘：字母数字直接输入，<kbd>Enter</kbd>=INPUT，<kbd>Insert</kbd>=INSERT，<kbd>Delete</kbd>=DELETE，<kbd>Backspace</kbd>=CAN，<kbd>;</kbd>=EOB，<kbd>Esc</kbd>=RESET，<kbd>F1</kbd>–<kbd>F5</kbd>=软键。<br>
+旋钮：点左半边减、右半边加，或用滚轮。手轮：拖动转盘或滚轮。</div></aside></div>
+<script src="cnc.js"></script>
+<script src="cncui.js"></script>
+<script>
+const c = new WQCNC.Controller();
+c.addProgram(`O1000 (TOP FACE AND 4 HOLES)
+N10 G90 G17 G21 G40 G49 G80;
+N20 G54 G00 X0 Y0;
+N30 T1 M06 (D10 END MILL);
+N40 S3000 M03;
+N50 G43 H1 Z50.;
+N60 Z5. M08;
+N70 G01 Z0 F300;
+N80 X-40. Y-40. F800;
+N90 X40.;
+N100 Y40.;
+N110 X-40.;
+N120 Y-40.;
+N130 G00 Z50.;
+N140 G99 G81 X-25. Y-25. Z-8. R3. F150;
+N150 X25.;
+N160 Y25.;
+N170 G98 X-25.;
+N180 G80 M09;
+N190 G91 G28 Z0;
+N200 M05;
+N210 M30;`, { locked: true });
+c.addProgram(`O0001 (SPINDLE WARM UP)
+N10 M03 S1000;
+N20 G04 P10000;
+N30 S3000;
+N40 G04 P10000;
+N50 M05;
+N60 M30;`);
+c.mcp("ESTOP", true);           // the machine was switched off with the emergency stop pressed
+const ui = WQCNCUI.mount(document.getElementById("panel"), c);
+
+const tasks = [
+  ["开机，松开急停，复位", "按 NC ON；点急停按钮松开；按 RESET 清除 SV0401 报警。", () => c.power && !c.estop && !c.alarm],
+  ["三根直线轴回零", "方式选“回零”，先按 +Z，再按 +X、+Y（指示灯变蓝表示回零完成）。", () => c.power && ["X", "Y", "Z"].every(a => c.refed[a])],
+  ["手轮把 Z 移到机械坐标 −100.000", "方式选“手轮”，轴选 Z、倍率 ×100 粗走，×10、×1 精走；按 POS 看“综合”页的机械坐标。", () => c.power && Math.abs(c.m.Z + 100) < 0.0005],
+  ["MDI 让主轴以 1000 r/min 正转，再停", "方式选 MDI，按 PROG，键入 M03S1000 按 INSERT，按循环启动；再 MDI 执行 M05。", () => s.mdiSpin && c.power && !c.spindle.dir],
+  ["输入工件坐标系和刀长", "按 OFS/SET，[坐标系]页把 G54 设为 X −300.000、Y −250.000、Z −450.000；[刀偏]页 1 号刀长度形状 H 输入 120.000。", () => c.power && Math.abs(c.wo.G54.X + 300) < 1e-6 && Math.abs(c.wo.G54.Y + 250) < 1e-6 && Math.abs(c.wo.G54.Z + 450) < 1e-6 && Math.abs(c.to[1].H - 120) < 1e-6],
+  ["新建程序 O2000 并输入两段", "方式选“编辑”，按 PROG，键入 O2000 按 INSERT；键入 G00X0Y0 按 EOB，再键入 M30 按 INSERT。", () => !!c.programs[2000] && c.programs[2000].blocks.length >= 2],
+  ["单段试运行 O1000 到结束", "方式选“自动”，键入 O1000 按[O检索]；打开“单段”，按循环启动一段一段走（关上防护门）；零件数加 1 即完成。", () => s.partsDone],
+];
+const s = { mdiSpin: false, partsDone: false };
+c.on(() => {
+  if (c.power && c.spindle.dir === 1 && c.spindle.s === 1000 && c.mode === "MDI") s.mdiSpin = true;
+  if (c.parts > 0 && c.cur.prog === 1000 && s.sbkSeen) s.partsDone = true;
+  if (c.sw && c.sw.SBK && c.exec && c.cur.prog === 1000) s.sbkSeen = true;
+  draw();
+});
+const tl = document.getElementById("tl");
+function draw() {
+  tl.innerHTML = tasks.map(([t, d, f]) => `<li class="${f() ? "done" : ""}"><b>${t}</b><small>${d}</small></li>`).join("");
+}
+draw();
+function fit() {
+  const st = document.getElementById("stage");
+  st.style.transform = "none";
+  const w = st.scrollWidth, h = st.scrollHeight, k = Math.min(1, (innerWidth - 10) / w, (innerHeight - 60) / h);
+  st.style.transform = `scale(${k})`;
+}
+addEventListener("resize", fit); fit();
+</script>
+</body></html>

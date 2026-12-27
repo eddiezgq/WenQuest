@@ -1,0 +1,117 @@
+/* 问渠示例数控系统 WQ-0iM operator panel (第 210 轮). Our own industrial design. */
+.wqcnc { --body1: #2c3238; --body2: #1f2429; --edge: #0f1215; --cap1: #e9ecee; --cap2: #c6cbcf; --capd1: #4a5259; --capd2: #343a40;
+  --ink: #1b2126; --lbl: #aeb8c0; --led: #2a3a2a; --ledon: #6dff7a; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  display: flex; gap: 18px; align-items: flex-start; user-select: none; -webkit-user-select: none; }
+.wqcnc button { font-family: inherit; cursor: pointer; border: 0; padding: 0; color: inherit; }
+.cnc-body { width: 1160px; border-radius: 14px; padding: 16px 18px 18px; position: relative;
+  background: linear-gradient(180deg, #3a4148 0, var(--body1) 6px, var(--body2) 100%);
+  box-shadow: 0 0 0 1px var(--edge), 0 0 0 7px #c9ced2, 0 0 0 8px #9aa1a7, 0 24px 50px rgba(0,0,0,.45); }
+.cnc-body::before { content: ""; position: absolute; inset: 0; border-radius: 14px; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.012) 0 2px, rgba(0,0,0,.02) 2px 4px); }
+.cnc-top { display: flex; gap: 18px; }
+
+/* screen unit */
+.cnc-scrunit { flex: 0 0 auto; }
+.cnc-brand { display: flex; align-items: baseline; gap: 10px; color: var(--lbl); margin: 0 0 8px 4px; font-size: 12px; letter-spacing: .04em; }
+.cnc-brand b { color: #f2b134; font-size: 15px; letter-spacing: .08em; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+.cnc-bezel { padding: 14px; border-radius: 8px; background: linear-gradient(145deg, #15191c, #0b0d0f);
+  box-shadow: inset 0 2px 3px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,255,255,.06), 0 1px 0 rgba(255,255,255,.08); }
+.cnc-lcd { width: 640px; height: 480px; display: block; border-radius: 2px; box-shadow: 0 0 0 1px #000, 0 0 18px rgba(80,170,230,.08); image-rendering: auto; }
+.cnc-soft { display: grid; grid-template-columns: 40px repeat(5, 1fr) 40px; gap: 6px; padding: 8px 14px 0; }
+.k { background: linear-gradient(180deg, var(--cap1), var(--cap2)); color: var(--ink); border-radius: 5px; height: 32px; font-weight: 700; font-size: 14px;
+  box-shadow: 0 2px 0 #7b8288, 0 3px 4px rgba(0,0,0,.45), inset 0 1px 0 #fff; transition: transform .04s, box-shadow .04s; }
+.k:active, .mk:active { transform: translateY(2px); box-shadow: 0 0 0 #7b8288, 0 1px 2px rgba(0,0,0,.5), inset 0 1px 0 #fff; }
+.k.soft { height: 26px; background: linear-gradient(180deg, #5b646c, #434a51); box-shadow: 0 2px 0 #23282c, 0 3px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.18); color: #cfd6db; }
+.k.soft.blank { opacity: .7; }
+
+/* MDI keyboard */
+.cnc-mdi { flex: 1; display: flex; flex-direction: column; gap: 10px; padding-top: 24px; }
+.kgrid { display: grid; gap: 6px; }
+.kgrid.fn { grid-template-columns: repeat(3, 1fr); }
+.kgrid.addr { grid-template-columns: repeat(6, 1fr); }
+.kgrid.edit { grid-template-columns: repeat(6, 1fr); }
+.k.fnk { height: 40px; background: linear-gradient(180deg, #4c565f, #353c43); color: #e5ebef; box-shadow: 0 2px 0 #1b1f23, 0 3px 4px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.15);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.k.fnk i, .k.ed i { font-style: normal; font-size: 11px; letter-spacing: .03em; font-family: "DejaVu Sans Mono", Consolas, monospace; }
+.k.fnk span, .k.ed span { font-size: 10px; font-weight: 500; opacity: .75; }
+.k.fnk.on { box-shadow: 0 2px 0 #1b1f23, 0 0 0 2px #f2b134 inset; }
+.k.num { background: linear-gradient(180deg, #fafbfb, #dadfe2); }
+.k.adr { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 16px; }
+.k.eob { font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.k.eob small { font-size: 14px; }
+.k.ed { height: 38px; background: linear-gradient(180deg, #c9d3db, #a8b3bc); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+.k.ed.reset { background: linear-gradient(180deg, #f4a3a0, #d9706b); grid-column: span 2; }
+.k.ed.input { background: linear-gradient(180deg, #f6d48a, #e0b04f); }
+.k.ed.up, .k.ed.down, .k.ed.left, .k.ed.right { background: linear-gradient(180deg, #5b646c, #434a51); color: #e4e9ec; }
+
+/* machine operator panel */
+.cnc-mcp { margin-top: 16px; padding: 12px 12px 14px; border-radius: 10px; display: flex; gap: 12px; align-items: stretch;
+  background: linear-gradient(180deg, #252a2f, #1b1f23); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), inset 0 0 0 1px #111; }
+.mcp-rest { flex: 1; display: flex; flex-wrap: wrap; gap: 12px; }
+.mcp-rest > .mcp-sec { flex-grow: 1; justify-content: center; }
+.mcp-sec { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; padding: 22px 10px 10px; border-radius: 8px; position: relative;
+  background: rgba(255,255,255,.025); box-shadow: inset 0 0 0 1px rgba(255,255,255,.05); }
+.mcp-title { position: absolute; top: 5px; left: 10px; font-size: 11px; color: var(--lbl); letter-spacing: .08em; }
+.mgrid { display: grid; grid-template-columns: repeat(4, 52px); gap: 8px; }
+.mcp-sec.sws .mgrid, .mcp-sec.spin .mgrid { grid-template-columns: repeat(3, 52px); }
+.mk { width: 52px; height: 52px; border-radius: 6px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5px;
+  background: linear-gradient(180deg, #eef0f1, #c4c9cd); color: var(--ink); box-shadow: 0 3px 0 #6f767c, 0 4px 6px rgba(0,0,0,.5), inset 0 1px 0 #fff; }
+.mk b { font-size: 15px; line-height: 1; margin-bottom: 4px; font-weight: 700; }
+.mk span { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.mk .led { position: absolute; top: 5px; left: 6px; width: 9px; height: 5px; border-radius: 2px; background: #4a5a4a; box-shadow: inset 0 1px 1px rgba(0,0,0,.5); }
+.mk.on .led { background: var(--ledon); box-shadow: 0 0 6px var(--ledon), 0 0 2px #fff inset; }
+.mk.on { background: linear-gradient(180deg, #fffbe9, #e4dcbb); }
+.mk.refd .led { background: #66c2ff; box-shadow: 0 0 6px #66c2ff; }
+.jgrid { display: grid; grid-template-columns: repeat(6, 46px); gap: 7px; }
+.mk.jk { width: 46px; height: 46px; justify-content: center; padding: 0; }
+.mk.jk span { font-size: 15px; font-family: "DejaVu Sans Mono", Consolas, monospace; font-weight: 700; }
+.mk.jk b { display: none; }
+.mk.jk.rapid { background: linear-gradient(180deg, #ffd9a0, #e5a64e); grid-row: span 2; height: 99px; }
+.mk.jk.rapid b { display: block; font-size: 18px; }
+.mk.jk.rapid span { font-size: 12px; font-family: inherit; }
+.mcp-sec.pwr { flex-direction: column; align-items: center; gap: 10px; width: 92px; }
+.pb { width: 54px; height: 36px; border-radius: 6px; font-size: 11px; font-weight: 800; line-height: 1.05; color: #fff;
+  box-shadow: 0 3px 0 rgba(0,0,0,.6), 0 4px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+.pb.green { background: linear-gradient(180deg, #4fbf66, #2c8f43); }
+.pb.green.lit { background: linear-gradient(180deg, #8dffa2, #3fcf62); box-shadow: 0 3px 0 rgba(0,0,0,.6), 0 0 14px #59ff7a, inset 0 1px 0 rgba(255,255,255,.5); color: #0a3a14; }
+.pb.red { background: linear-gradient(180deg, #e2574e, #a8312a); }
+.estop { width: 78px; height: 78px; border-radius: 50%; position: relative; margin-top: 4px;
+  background: radial-gradient(circle at 50% 50%, #ffd21f 0 56%, #c99a00 57% 62%, #ffd21f 63%); box-shadow: 0 3px 6px rgba(0,0,0,.6); }
+.estop span { position: absolute; inset: 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 13px;
+  background: radial-gradient(circle at 40% 32%, #ff6f61, #d1170c 55%, #8f0b04); box-shadow: 0 6px 0 #6e0903, 0 9px 10px rgba(0,0,0,.6), inset 0 2px 2px rgba(255,255,255,.4); transition: all .08s; }
+.estop.down span { box-shadow: 0 1px 0 #6e0903, 0 2px 4px rgba(0,0,0,.6), inset 0 2px 6px rgba(0,0,0,.5); transform: translateY(5px); }
+.kn-row { display: flex; gap: 8px; }
+.knob { width: 124px; height: 132px; position: relative; }
+.knob.small { width: 100px; height: 108px; }
+.knob-face { position: absolute; left: 50%; top: 46%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; transition: transform .12s;
+  background: radial-gradient(circle at 38% 30%, #5e6870, #2a3035 62%, #15191c); box-shadow: 0 4px 8px rgba(0,0,0,.6), inset 0 1px 1px rgba(255,255,255,.25), 0 0 0 4px #3a4147, 0 0 0 5px #111; cursor: pointer; }
+.knob.small .knob-face { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+.knob-ptr { position: absolute; left: 50%; top: 4px; width: 4px; height: 18px; margin-left: -2px; border-radius: 2px; background: #f2b134; box-shadow: 0 0 4px rgba(242,177,52,.6); }
+.knob-scale span { position: absolute; transform: translate(-50%, -50%); font-size: 10px; color: #d7dde1; font-family: "DejaVu Sans Mono", Consolas, monospace; top: 46%; }
+.knob.small .knob-scale span { top: 46%; }
+.knob-title { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--lbl); }
+.mcp-sec.cyc { gap: 12px; align-items: center; }
+.cyc-start, .cyc-hold { width: 92px; height: 62px; border-radius: 10px; font-weight: 800; font-size: 13px; color: #fff; position: relative;
+  box-shadow: 0 4px 0 rgba(0,0,0,.6), 0 6px 8px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35); }
+.cyc-start { background: linear-gradient(180deg, #4cc566, #23863b); }
+.cyc-hold { background: linear-gradient(180deg, #f08a3c, #b8571a); }
+.cyc-start .led, .cyc-hold .led { position: absolute; top: 6px; left: 50%; margin-left: -10px; width: 20px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.35); }
+.cyc-start.on { background: linear-gradient(180deg, #8dffa2, #39c95a); color: #053d14; box-shadow: 0 4px 0 rgba(0,0,0,.6), 0 0 16px #59ff7a; }
+.cyc-start.on .led, .cyc-hold.on .led { background: #fff; box-shadow: 0 0 6px #fff; }
+.cyc-hold.on { background: linear-gradient(180deg, #ffc18a, #f0802b); }
+.cyc-start:active, .cyc-hold:active, .pb:active { transform: translateY(3px); }
+
+/* handwheel pendant */
+.cnc-mpg { width: 236px; border-radius: 22px; padding: 16px 14px 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px;
+  background: linear-gradient(180deg, #ffd34d, #e8b21b); box-shadow: 0 0 0 1px #8f6c00, 0 18px 34px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.5); margin-top: 120px; }
+.cnc-mpg .knob-title, .cnc-mpg .knob-scale span { color: #2a2205; font-weight: 700; }
+.mpg-title { width: 100%; text-align: center; font-weight: 800; color: #2a2205; letter-spacing: .3em; margin-bottom: 4px; }
+.mpg-wheel { width: 196px; height: 196px; position: relative; margin-top: 6px; touch-action: none; cursor: grab; }
+.mpg-dial { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #3b434a 0 42%, #20262b 43% 60%, #c9ced2 61% 63%, #2b3237 64%);
+  box-shadow: 0 6px 12px rgba(0,0,0,.5), inset 0 2px 3px rgba(255,255,255,.2); }
+.mpg-dial i { position: absolute; left: 50%; top: 4px; width: 1px; height: 9px; background: #d9dee2; transform-origin: 0 94px; }
+.mpg-dial i.big { height: 14px; width: 2px; background: #fff; }
+.mpg-grip { position: absolute; left: 50%; top: 22%; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #8f9aa3, #4a535a 60%, #2b3136); box-shadow: 0 3px 5px rgba(0,0,0,.6); }
+.mpg-hint { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 10px; color: #2a2205; }
+.estop.down::after { content: "已按下 · 点一下松开"; position: absolute; top: 84px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10px; color: #ff8a80; }
