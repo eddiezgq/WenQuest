@@ -9,7 +9,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, pages, records, registry
+from . import __version__, cam_api, pages, records, registry
 
 STATIC = Path(__file__).parent / "static"
 ROOT = Path(__file__).resolve().parents[2]
@@ -133,5 +133,17 @@ def create(root: Path = ROOT, data: Path | None = None) -> FastAPI:
         if not recs.set_ticket(iid, str(body.get("t", "")), str(body.get("p", ""))):
             raise HTTPException(400, "ticket refused")
         return {"ok": True}
+
+    # 数控与 CAM 实验室（第 210 轮）：按学生输入的刀长、工件零点调用问渠 CAM 整机仿真；计算在本机、不联网
+    @app.post("/api/cam/run/{job}")
+    async def cam_run(job: str, req: Request):
+        local_only(req)
+        if job not in cam_api.JOBS:
+            raise HTTPException(404, "no such job")
+        body = await req.json()
+        if not isinstance(body, dict):
+            raise HTTPException(400, "bad input")
+        from starlette.concurrency import run_in_threadpool
+        return await run_in_threadpool(cam_api.run, job, body)
 
     return app
