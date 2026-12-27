@@ -138,7 +138,8 @@
    "url": "https://github.com/eddiezgq/wenquest-eda/releases/download/v1.2.0/WenQuestEDA-1.2.0-cn-Setup.exe",
    "size": 243254350,
    "sha256": "8ba5587ac13f9623cc2f12473bb67c44997122815eaed700f4b93c87e1fbf237",
-   "date": "2026-12-27"
+   "date": "2026-12-27",
+   "url_cn": "https://wenquest-download.oss-cn-hangzhou.aliyuncs.com/wqeda/WenQuestEDA-1.2.0-cn-Setup.exe"
   }
  }
 }
