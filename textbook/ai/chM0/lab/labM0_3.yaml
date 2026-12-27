@@ -1,0 +1,26 @@
+# 实验 M0.3 的指导书与报告模板（构建时生成 Word 文件）。目的、场景、参数、任务取自 labM0_3.js。
+原理:
+  - ["一个向量空间，就是手上几样原料按各种分量混出的全部结果；那几样原料叫基，最少要几样叫维数（M0.3.3 节）。", "A vector space is everything you can mix from a few ingredients; those ingredients are the basis and the fewest you need is the dimension (Section M0.3.3)."]
+  - ["有一样能由别的组合出来，就是线性相关——它不增加维数，是白带的。", "If one ingredient is a combination of the others it is linearly dependent: it adds nothing to the dimension."]
+  - ["少一样原料，能调出的就从整个空间塌成一个子空间；想要的东西不在里面时，取子空间上离它最近的那个点，这就是投影（M0.3.5 节）。", "Remove an ingredient and the reachable set collapses to a subspace; when the target lies outside it, take the nearest point in the subspace — the projection (Section M0.3.5)."]
+  - 式: "最短的连线一定垂直于子空间；垂足即最小二乘解"
+步骤:
+  - ["「能调出哪些」场景：三支颜料全在时记下维数（任务 1）；加一支黄＝红+绿，再记一次（任务 2）；把蓝收走，第三次（任务 3）。填表 1。", "In the mixing scene record the dimension with all three paints (task 1), after adding the redundant orange (task 2), and with the blue removed (task 3). Fill Table 1."]
+  - ["切到「调不出就调最接近的」，蓝保持收走：记下垂足的配方和差的那一段（任务 4）。", "Switch to the nearest-colour scene with the blue removed and record the recipe at the foot and the size of the gap (task 4)."]
+  - ["把想要颜色的蓝分量依次调成 0.75、0.5、0.25、0，各记一次差的那一段，填表 2（任务 5）。", "Set the target's blue component to 0.75, 0.5, 0.25 and 0 in turn, recording the gap each time in Table 2 (task 5)."]
+数据表:
+  - 标题: ["表 1  手上几支，维数是几", "Table 1  Paints in hand and the dimension"]
+    表头: ["手上的颜料", "几支", "维数", "能调出的那一片是什么"]
+    表头英文: ["paints", "how many", "dimension", "what is reachable"]
+    行: [["红绿蓝", "", "", ""], ["红绿蓝 + 黄", "", "", ""], ["红绿", "", "", ""]]
+  - 标题: ["表 2  差的那一段", "Table 2  The gap"]
+    表头: ["想要颜色的蓝分量", "垂足的配方", "差的那一段", "为什么是这个值"]
+    表头英文: ["target blue", "recipe at the foot", "gap", "why"]
+    行: [["0.75", "", "", ""], ["0.50", "", "", ""], ["0.25", "", "", ""], ["0", "", "", ""]]
+注意:
+  - ["实验里的子空间取成 z = 0 这个平面，所以投影看起来就是「把蓝的分量砍掉」，一眼能验。真实问题里子空间是斜的、维数可能上千，算法不变，只是算起来要解一个方程组（M1.4 节）。", "The subspace here is the plane z = 0, so the projection is simply dropping the blue component and is easy to check. Real subspaces are tilted and may have thousands of dimensions; the idea is identical but the computation solves a linear system (Section M1.4)."]
+  - ["颜色只是个说法：把三支颜料换成三项测量、三个特征，整套道理一字不改。", "Colour is only a device: replace the three paints with three measurements or features and nothing in the reasoning changes."]
+思考题:
+  - ["为什么「最短的那条连线一定垂直于平面」？用「砍掉沿平面的那一段」说一遍。", "Why must the shortest connection be perpendicular? Argue by removing the component that lies along the plane."]
+  - ["把垂足再投影一次，结果变不变？这对应投影矩阵的哪条性质？", "Project the foot a second time: does it move? Which property of a projection matrix is that?"]
+  - ["如果手上的两支颜料不是红和绿，而是红和「红加一点绿」，能调出的那一片变了吗？维数呢？", "If the two paints were red and 'red with a little green', does the reachable set change? Does the dimension?"]

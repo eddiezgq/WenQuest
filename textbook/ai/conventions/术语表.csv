@@ -715,3 +715,36 @@ M4,梯度裁剪,gradient clipping,
 1,单精度,single precision (FP32),一个数用 32 位存；深度学习里常用的基准精度
 1,半精度,half precision (FP16),一个数用 16 位存；省一半显存和带宽，张量核心的常用精度，详见第 7 章
 1,函数,function,输入输出都是标量的对应关系；与「映射」相对，见 1.2 节
+M0,加法,addition,
+M0,补码,two's complement,减法在机器里的做法：加上它的补码
+M0,恢复余数法,restoring division,计算机做整数除法的办法：一位一位试减
+M0,融合乘加,fused multiply-add (FMA),乘一次加一次合成一条指令，显卡上跑得最多的运算
+M0,加权求和,weighted sum,每项乘一个权重再全部加起来；人工智能里最基本的动作
+M0,权重,weight,
+M0,偏置,bias,
+M0,点积,dot product,两列数对应相乘再求和
+M0,注意力,attention,按相关程度加权求和；权重每次临时算
+M0,向量空间,vector space,几样原料按各种分量混出的全部结果
+M0,基,basis,张成一个空间的那几样原料
+M0,维数,dimension,最少要几样线性无关的原料
+M0,换基,change of basis,换一套原料，配方的数变了，东西没变
+M0,线性相关,linearly dependent,有一样能由别的组合出来
+M0,线性无关,linearly independent,
+M0,子空间,subspace,一个空间里由部分方向张成的那一片
+M0,投影,projection,在一个子空间上找离给定点最近的那个点，即作垂线找垂足
+M0,维度灾难,curse of dimensionality,维数一高，点与点的距离都差不多，近邻失去意义
+M0,有效维数,effective dimension,数据实际铺开的方向数，常远小于列数
+M0,剪切,shear,把竖线扭歪、水平线不动的那种变换
+M0,行列式,determinant,变换把单位正方形的面积变成几倍；为零即压扁
+M0,黎曼和,Riemann sum,把曲线下的面积切成有限多条相加；条数趋于无穷即积分
+M0,等高线,level curve,地图上海拔相同的点连成的线
+M0,等值线,level curve,取值相同的点连成的线；损失地形上用它看坡的陡缓
+M0,等值面,level surface,三维及以上，取值相同的那一片
+M0,损失,loss,衡量模型错得多厉害的那个数
+M0,收敛,convergence,每步改善越来越小，最后基本不动
+M0,发散,diverge,步子超过上限，越走越远直至溢出
+M0,震荡,oscillation,在谷的两壁之间来回，沿谷底前进极慢
+M0,浮点数,floating-point number,计算机里存小数的办法；可表示的值有限，数越大间隔越粗
+M0,近似,approximation,
+M0,蒙特卡洛方法,Monte Carlo method,用有限次随机抽样顶替算不出来的积分
+M0,边缘,edge,图像里明暗交界处

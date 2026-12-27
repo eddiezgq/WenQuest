@@ -65,8 +65,9 @@ def parse(text: str) -> dict:
     plain = [n for n in want if str(n).isdigit()]
     if nos != want:
         raise ValueError(f"chapters are out of order: {nos}")
-    if [chkey(n) for n in math_nos] != list(range(-999, -999 + len(math_nos))):
-        raise ValueError(f"数学篇的章号要从 M1 起连续：{math_nos}")
+    mk = [chkey(n) for n in math_nos]
+    if mk and mk != list(range(mk[0], mk[0] + len(mk))):
+        raise ValueError(f"数学篇的章号要连续：{math_nos}")
     if plain != list(range(1, len(plain) + 1)):
         raise ValueError(f"chapter numbers are not consecutive: {plain}")
     return {"parts": parts, "chapters": chapters}

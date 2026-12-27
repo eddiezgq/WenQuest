@@ -1,0 +1,26 @@
+# 实验 M0.8 的指导书与报告模板（构建时生成 Word 文件）。目的、场景、参数、任务取自 labM0_8.js。
+原理:
+  - ["梯度下降每一步是 w ← w − η∇L：方向由梯度给出，一步迈多大由学习率 η 决定（式 M0.8.1）。", "Each step is w ← w − η∇L: the gradient gives the direction and the learning rate η gives the step size (Equation M0.8.1)."]
+  - ["本实验的地形是 L = (x² + κy²)/2。它的等值线是椭圆，长短半轴之比就是条件数 κ——κ 越大，谷越细长（图 M0.8.2）。", "The landscape here is L = (x² + κy²)/2; its contours are ellipses whose axis ratio is the condition number κ. The larger κ, the narrower the valley (Figure M0.8.2)."]
+  - ["这片地形上发散的临界学习率恰好是 2/κ：超过它，每一步都把你推得更远，于是指数级飞出去（M2.3 节会把这条线一般地算出来）。", "On this landscape the critical rate is exactly 2/κ; beyond it every step pushes you further out and the iteration blows up exponentially (Section M2.3 derives this in general)."]
+  - 式: "w ← w − η∇L；临界学习率 η* = 2/κ；κ = 长半轴 / 短半轴"
+步骤:
+  - ["「四种结局」场景，条件数保持 12，步数 40：把学习率依次调到 0.01、0.08、0.16，记下走完后的损失与穿过谷底的次数，填表 1（任务 1—3）。", "In the four-outcomes scene keep κ = 12 and 40 steps; set the rate to 0.01, 0.08 and 0.16 in turn, recording the final loss and the number of crossings in Table 1 (tasks 1–3)."]
+  - ["一格一格往上调学习率，找出第一个会发散的值，与 2/κ 比对（任务 4）。", "Step the rate up to find the first value that diverges and compare it with 2/κ (task 4)."]
+  - ["切到「把谷压圆」，学习率固定 0.16，把条件数从 12 依次降到 8、4、2、1，填表 2（任务 5）。", "Switch to the round-valley scene, fix the rate at 0.16 and lower κ to 8, 4, 2 and 1, filling Table 2 (task 5)."]
+数据表:
+  - 标题: ["表 1  四种学习率", "Table 1  Four learning rates"]
+    表头: ["学习率 η", "走完后的损失", "穿过谷底几次", "属于哪一种结局"]
+    表头英文: ["eta", "final loss", "crossings", "which outcome"]
+    行: [["0.01", "", "", ""], ["0.08", "", "", ""], ["0.16", "", "", ""], ["第一个发散的值", "", "", ""]]
+  - 标题: ["表 2  把谷压圆", "Table 2  Rounding the valley"]
+    表头: ["条件数 κ", "临界学习率 2/κ", "η = 0.16 时的损失", "还震荡吗"]
+    表头英文: ["kappa", "2/kappa", "loss at eta = 0.16", "still oscillating"]
+    行: [["12", "", "", ""], ["8", "", "", ""], ["4", "", "", ""], ["2", "", "", ""], ["1", "", "", ""]]
+注意:
+  - ["这片地形是人为挑的二次曲面，所以临界值算得出来、也验得准。真实的损失地形不是二次的，临界学习率只能试出来——但「谷越扁，步子越要小」这条规律是一样的。", "This quadratic landscape is chosen so the threshold can be computed and checked. Real loss landscapes are not quadratic and the threshold must be found by trial, but the rule 'narrower valley, smaller step' still holds."]
+  - ["发散时数值会溢出，读数里显示「发散」。这正是训练日志里跳出 nan 的那一刻（M0.8.3 节）。", "On divergence the numbers overflow and the readout says so; this is the moment a training log prints nan (Section M0.8.3)."]
+思考题:
+  - ["把条件数调成 25，临界学习率应当是多少？先预测，再验证。", "Predict the critical rate at κ = 25, then check it."]
+  - ["实验里把谷压圆靠的是直接改地形。真实训练里不能改损失函数，那归一化是怎么做到同样效果的？", "Here the valley is rounded by changing the landscape. Training cannot change the loss function, so how does normalisation achieve the same thing?"]
+  - ["动量为什么能在不减小学习率的前提下压住震荡？用「相邻两步的梯度方向」解释。", "Why can momentum damp the oscillation without shrinking the learning rate? Explain in terms of the directions of consecutive gradients."]

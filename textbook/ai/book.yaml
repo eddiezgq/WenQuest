@@ -15,6 +15,31 @@ parts:
 - title: 下篇 第五部分 社会与服务
 - title: 下篇 第六部分 展望与治理
 chapters:
+- 'no': M0
+  title: 数学其实只有加法
+  level: 基础
+  part: 数学篇 人工智能的数学基础
+  sections:
+  - id: M0.1
+    title: 加法的家谱：减乘除乘方都是加法的缩写
+  - id: M0.2
+    title: 加权求和：人工智能的基本动作
+  - id: M0.3
+    title: 向量空间到底是个啥
+  - id: M0.4
+    title: 多维不用想象，只要会数
+  - id: M0.5
+    title: 矩阵：对空间动手
+  - id: M0.6
+    title: 黎曼积分就是加法
+  - id: M0.7
+    title: 等值线、等值面与梯度
+  - id: M0.8
+    title: 下山：最优、收敛与发散
+  - id: M0.9
+    title: 计算机里没有连续的东西
+  - id: M0.10
+    title: 近似与拟合
 - 'no': M1
   title: 线性代数
   level: 基础
