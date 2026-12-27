@@ -73,7 +73,10 @@ jobs:
           $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($chrome) {
             New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null
-            & $chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1680,945 --virtual-time-budget=25000 --screenshot="$env:RUNNER_TEMP\shots\M7-2.png" "http://127.0.0.1:8766/lab/M7-2" | Out-Null
+            # software WebGL is slow: a short virtual-time budget, and never let the screenshot hold the job up
+            $pr = Start-Process -FilePath $chrome -PassThru -ArgumentList @("--headless=new", "--disable-gpu", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+              "--window-size=1280,720", "--virtual-time-budget=6000", "--screenshot=$env:RUNNER_TEMP\shots\M7-2.png", "http://127.0.0.1:8766/lab/M7-2")
+            if (-not $pr.WaitForExit(120000)) { Stop-Process -Id $pr.Id -Force -ErrorAction SilentlyContinue; Write-Host "screenshot timed out (software WebGL)" }
             Write-Host "screenshot: $((Get-Item "$env:RUNNER_TEMP\shots\M7-2.png" -ErrorAction SilentlyContinue).Length) bytes"
           }
       - name: Keep the machine lab screenshot
