@@ -1,58 +1,53 @@
-# R16-2 指导书（第 207 轮新写；后面部分取自《机器人学》22.6）。
+# R16-2 指导书（第 212 轮重做：在数字工厂机器人厂的上下料站，把集成商离线编好的工作站调到能生产、节拍达标）。
 原理:
-- - 节拍要求 = 净工作时间 ÷ 需求件数。工作站每件节拍由最慢的资源决定：机器人每件忙时，或（加工时间 + 机床等上下料时间）÷ 机床台数。
-  - 'Required takt = net working time ÷ parts demanded. The station''s cycle per part is set by its slowest resource: the robot''s busy time per part, or (machining time + machine load/unload wait) ÷ number
-    of machines.'
-- - 双夹爪让机器人带着毛坯到机床直接换，机床空等从 13 s 降到 4 s；瓶颈在机床时这比加机床便宜得多。
-  - A double gripper lets the robot arrive with the blank and swap at once, cutting machine idle from 13 s to 4 s; while the machine is the bottleneck this is far cheaper than adding a machine.
+- - 机器人上下料站由机器人、机床、输送线、安全装置和 PLC 组成。PLC 管设备的步序和联锁，机器人程序管动作，两者用 I/O 信号握手：PLC 说“车床可换料”，机器人换完说“换料完成”，PLC 才夹紧、关门、启动。
+  - 'A machine-tending cell is a robot, machines, conveyors, safety devices and a PLC. The PLC runs the equipment''s sequence and interlocks, the robot program runs the motion, and they hand over by I/O signals:
+    the PLC says "lathe ready", the robot answers "loaded", and only then does the PLC clamp, close the door and start.'
+- - 离线编程的点位按图纸算，设备就位总有几毫米偏差。工件放进卡盘偏 1.5 mm 以上就夹不正，所以每个站点都要到现场慢速点动、修正点位。
+  - Offline points come from the drawing, but installed equipment is always a few millimetres off. A part more than 1.5 mm off-centre in the chuck cannot be clamped, so every station point is touched up on site
+    at low speed.
+- - 两台车床共用一台机器人：每件节拍 ≈ 车床一个循环（加工 + 开关门 + 夹紧 + 机器人在里面换料）÷ 2，机器人一次换料的时间不能超过它。速度倍率、接近点高度、动作顺序都影响节拍。
+  - 'Two lathes share one robot: the cycle per part ≈ one lathe cycle (cutting + door + clamping + the robot swapping inside) ÷ 2, and one robot swap must not take longer. Speed override, approach height and
+    the order of moves all count.'
+- - 安全回路独立于 PLC：开门、光幕被挡、急停 → 安全继电器断开，机器人保护停止。恢复要按规矩：排除原因、关门 → 安全复位 → 示教器复位 → 重新启动。
+  - 'The safety circuit is independent of the PLC: an open door, a blocked light curtain or an e-stop opens the safety relay and the robot makes a protective stop. Recovery follows the rule: clear the
+    cause and close the door → reset the safety relay → reset the pendant → start again.'
 步骤:
-- - 算节拍要求并仿真一台机床（任务 1）。
-  - Compute the takt and simulate one machine (task 1).
-- - 试各种配置填表 1，选最便宜的满足节拍的（任务 2）；奶茶店（任务 3）。第二部分优化上下料轨迹的时间。
-  - Try configurations to fill Table 1 and pick the cheapest that meets the takt (task 2); tea shop (task 3). Part 2 optimises the loading trajectory's time.
+- - 示教器上电；关好安全门，操作面板安全复位。
+  - Power up the pendant; close the guard door and reset the safety relay on the operator panel.
+- - PLC 编程器里照车床 1 补全车床 2 的步序，编译下载，通过检查；PLC 运行，面板启动。
+  - In the PLC programmer, write lathe 2's sequence after lathe 1's, compile and download until the check passes; run the PLC and press start.
+- - 示教器 T1：到各站点看对位，修正点位（特别是车床 2）；T1 低速试一个循环。
+  - 'Pendant in T1: visit each station, read the alignment and touch up the points (lathe 2 above all); try one cycle at low speed.'
+- - AUTO 连续生产，测节拍（表 1）；不达标就分析、优化，再测。
+  - Run in AUTO and measure the takt (Table 1); if it misses, analyse, improve and measure again.
+- - 老师注入故障，按报警、I/O 监视、现场情况查原因，排除、恢复生产，写进交接记录（表 2）。
+  - The teacher injects faults; find the cause from the alarms, the I/O monitor and the cell, clear it, resume production, and log it in the shift record (Table 2).
 数据表:
 - 标题:
-  - 表 1  各配置的每件节拍（100% 速度）/ s
-  - Table 1  Cycle per part for each configuration (100% speed) / s
-  表头:
-  - 机床台数
-  - 单夹爪
-  - 双夹爪
-  表头英文:
-  - Machines
-  - Single
-  - Double
+  - 表 1  节拍
+  - Table 1  Takt
+  表头: ["速度倍率 / %", 改了什么, 实测节拍 / s, 是否 ≤ 22.5 s]
+  表头英文: ["Speed override / %", What changed, Measured takt / s, "≤ 22.5 s?"]
   行:
-  - - '1'
-    - '{{c10}}'
-    - '{{c11}}'
-  - - '2'
-    - '{{c20}}'
-    - '{{c21}}'
-  - - '3'
-    - '{{c30}}'
-    - '{{c31}}'
+  - [（填）, 原程序, （填）, （填）]
+  - [（填）, （填）, （填）, （填）]
 - 标题:
-  - 表 2  结果
-  - Table 2  Results
-  表头:
-  - 项目
-  - 数值
-  表头英文:
-  - Item
-  - Value
+  - 表 2  故障与处理
+  - Table 2  Faults and fixes
+  表头: [现象 / 报警, 怎么查的, 原因, 怎么排除的]
+  表头英文: [Symptom / alarm, How it was traced, Cause, Fix]
   行:
-  - - 节拍要求 / s
-    - '{{takt}}'
-  - - 当前配置（台数 / 夹爪 / 速度）/ 每件节拍
-    - '{{cfg}} / {{ct}} s'
-  - - 最便宜的可行配置 / 费用（千美元）
-    - '{{best}} / {{cost}}'
-  - - 奶茶店最少店员
-    - '{{staff}}'
+  - [（填）, （填）, （填）, （填）]
+  - [（填）, （填）, （填）, （填）]
+  - [（填）, （填）, （填）, （填）]
 注意:
-- - 动作时间、加工时间、价格都是示例值；真实工作站还要算换刀、检测、故障停机，通常按节拍要求留 10%～15% 余量。
-  - Motion times, machining time and prices are example values; a real station must also cover tool changes, inspection and downtime, usually keeping 10–15% margin on the takt.
+- - 安装偏差、加工时间、输送线速度都是示例值；工件、车床、夹爪的动作都由本页仿真算出。
+  - Installation offsets, machining time and belt speed are example values; the parts, lathes and gripper are simulated on this page.
+- - 维修动作（取走工件、换传感器）要先停机、开安全门进去：自动运行中不能进围栏。
+  - Repairs (removing a part, changing a sensor) need the cell stopped and the guard door open; nobody enters the fence in automatic.
 思考题:
-- - 如果需求涨到每班 1500 件，最便宜的配置是什么？
-  - If demand rose to 1500 parts per shift, what would the cheapest configuration be?
+- - 为什么“换料完成”信号要等机器人退出机床再给？如果早给了会怎样？
+  - Why must the "loaded" signal wait until the robot has left the machine? What happens if it comes early?
+- - 节拍不达标时，怎么判断是机器人忙不过来，还是车床在等机器人？
+  - When the takt is missed, how do you tell whether the robot is overloaded or the lathes are waiting for it?

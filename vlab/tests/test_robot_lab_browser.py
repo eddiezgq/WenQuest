@@ -147,3 +147,64 @@ def test_r16_3_factory_test_flow(tmp_path):
         until("Object.keys(WQLAB.RN.brakes).length === 6 && !WQLAB.RN.testing", 120)
         assert ev("WQLAB.st.done.brake") is True
         assert L.errors == []
+
+
+R16_2_L2 = """CASE s2 OF
+  0: L2_DOOR := TRUE; L2_CLAMP := FALSE; L2_START := FALSE;
+     IF run AND R_L2_OK AND L2_PART THEN s2 := 1; END_IF;
+  1: L2_CLAMP := TRUE;
+     IF L2_CLAMPED THEN L2_DOOR := FALSE; s2 := 2; END_IF;
+  2: IF L2_CLOSED THEN L2_START := TRUE; s2 := 3; END_IF;
+  3: L2_START := FALSE;
+     IF L2_DONE THEN L2_DOOR := TRUE; L2_CLAMP := FALSE; s2 := 0; END_IF;
+END_CASE;
+R_L2_READY := run AND (s2 = 0) AND L2_OPEN AND NOT R_L2_OK;
+R_L2_HAS := L2_PART;
+"""
+
+
+def test_r16_2_machine_tending_cell(tmp_path):
+    """R16-2 上下料站: the PLC check rejects the integrator's program until lathe 2 is written; the offline point (from the
+    drawing) puts the part 4 mm off in lathe 2's chuck and the lathe alarms; after the touch-up the cell meets the 22.5 s
+    takt at 100 %; a drifted point at lathe 1 crashes the held part into the chuck, and after re-teaching the part is
+    seated (found in 第 212 轮: the release used the part's position from the step before, so a part put down right after
+    a move landed off; and a protective stop skipped the cut-off move on resume)."""
+    E = "WQLAB.ext"
+    fix = """(n => { const R = WQROBOT, a = WQLAB.ext.AT[n], r = WQLAB.robot;
+      const s = R.ik({x: a[0], y: a[1], z: a[2] + 30, rx: 180, ry: 0, rz: 0}, r.points[n].q, r.tool, r.model, {iters: 100});
+      r.points[n] = {q: s.q, note: "现场修正"}; })"""
+    with _Lab(tmp_path, "R16-2") as L:
+        pg, ev, until = L.pg, L.pg.evaluate, L.until
+        ev("WQLAB.setSpeed(20); const r = WQLAB.robot; r.setEstop(false); r.reset(); r.servoOn()")
+        pg.click(".rl-sw[data-k=pan]"); pg.click("#cReset"); ev("WQLAB.robot.reset()")             # noqa: E702
+        assert ev("WQLAB.st.done.safety") is not False
+        pg.click(".rl-sw[data-k=plc]"); pg.click("#pDl")                                          # noqa: E702
+        assert ev(f"{E}.PL.test.ok") is False
+        src = ev(f"{E}.PL.src").replace("(* ---------- 车床 2：照车床 1 写（步序 s2，信号 L2_…、R_L2_…） ---------- *)\n", R16_2_L2)
+        pg.fill("#pSrc", src); pg.click("#pDl")                                                   # noqa: E702
+        assert ev(f"{E}.PL.test.ok") is True
+        pg.click(".rl-sw[data-k=pan]"); pg.click("#cStart")                                       # noqa: E702
+        ev("const r = WQLAB.robot; r.setEnable(true); r.speed = 100; r.prog = 'MAIN'; r.pc = 0; r.start()")   # T1 trial
+        until(f"{E}.C.lathe.L2.alarm !== ''", 400)
+        assert "没放正" in ev(f"{E}.C.lathe.L2.alarm") and ev("WQLAB.st.done.t1") is True
+        pg.click("#cStop"); ev("WQLAB.robot.abort()")                                             # noqa: E702
+        pg.click("#cDoor"); until(f"{E}.C.fence >= 0.99", 60); pg.click("#cTake2")              # noqa: E702
+        ev(f"{fix}('L2')")
+        pg.click("#cDoor"); until(f"{E}.C.fence <= 0.001", 60); pg.click("#cReset"); pg.click("#cLR")   # noqa: E702
+        ev("const r = WQLAB.robot; r.reset(); r.servoOn(); r.setMode('AUTO'); r.speed = 100; r.pc = 0; r.start()")
+        pg.click("#cStart")
+        assert ev("WQLAB.st.done.touchup") is True
+        # inject at the moment the robot carries a blank to lathe 1 (polled in the page: the test's own polling is too coarse at 20×)
+        ev("""window._w = setInterval(() => { const r = WQLAB.robot;
+              if (r.run && r.run.name === 'SERVE1' && r.pc + 1 === 21 && WQLAB.ext.C.grip.holding) {
+                WQLAB.ext.inject('drift'); clearInterval(window._w); } }, 2)""")
+        until(f"{E}.C.events.length === 1", 400)
+        until("WQLAB.robot.alarms.some(a => a.code === 'E040')", 120)
+        assert "工件压进车床 1" in ev("WQLAB.robot.alarms[0].text")
+        ev(f"{fix}('L1')")
+        ev("const r = WQLAB.robot; r.reset(); r.servoOn(); r.start()")
+        until(f"{E}.C.lathe.L1.part && {E}.C.lathe.L1.part.kind === 'blank' && {E}.C.lathe.L1.mach > 0", 200)
+        assert ev(f"{E}.C.lathe.L1.alarm") == ""
+        until(f"{E}.C.placed.length >= 9", 600)
+        assert ev(f"{E}.takt()") <= 22.5 and ev("WQLAB.st.done.takt") is True and ev("WQLAB.st.done.fault") is True
+        assert L.errors == []

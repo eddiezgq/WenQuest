@@ -20,11 +20,12 @@ const f3 = v => (v == null ? "—" : (+v).toFixed(3));
 async function boot(D) {
   const S = D.scenario;
   const nominal = await fetch("/api/robot/nominal").then(r => r.json()).catch(() => null);
-  const RUN = S.station === "run";
+  const RUN = S.station === "run", CELL = S.station === "cell";
   const info = RUN ? await post("/api/robot/test_info", { serial: S.serial }) : null;
   const robot = new root.WQROBOT.Robot({ tool: [0, 0, 0], serial: S.serial });
   if (RUN) robot.model = info.calibrated.p.map((v, i) => (i % 4 === 1 || i % 4 === 2 ? v * 1000 : v));   // calibrated at CAL; controller keeps mm
   robot.setEstop(true);
+  if (CELL) root.WQROBOTCELL.prepare(robot);
   if (RUN) robot.points.HOME = { q: root.WQROBOT.HOME.slice(), note: "原点（抱闸测试在这里做）" };
   let SPD = 1;                                         // simulation speed (the lab clock, not the wall clock)
   // ---------------- page
@@ -37,8 +38,10 @@ async function boot(D) {
   const sw = el("div", "rl-switch"); right.appendChild(sw);
   const tpWrap = el("div", "rl-dev rl-tp"), trkWrap = el("div", "rl-dev rl-trk"), runWrap = el("div", "rl-dev rl-trk"); right.append(tpWrap, trkWrap, runWrap);
   const tpHost = el("div", ""); tpWrap.appendChild(tpHost);
-  [["tp", "示教器 WQ-TP"], ["trk", "跟踪仪电脑"], ...(RUN ? [["run", "跑合台电脑"]] : [])].forEach(([k, l]) => { const b = el("button", "rl-sw", l); b.dataset.k = k; b.onclick = () => show(k); sw.appendChild(b); });
-  function show(k) { tpWrap.style.display = k === "tp" ? "" : "none"; trkWrap.style.display = k === "trk" ? "" : "none"; runWrap.style.display = k === "run" ? "" : "none"; [...sw.children].forEach(b => b.classList.toggle("on", b.dataset.k === k)); fit(); }
+  const devs = [["tp", "示教器 WQ-TP"], ...(CELL ? [] : [["trk", "跟踪仪电脑"]]), ...(RUN ? [["run", "跑合台电脑"]] : [])];
+  devs.forEach(([k, l]) => { const b = el("button", "rl-sw", l); b.dataset.k = k; b.onclick = () => show(k); sw.appendChild(b); });
+  const extWraps = {};
+  function show(k) { for (const [kk, w] of Object.entries(extWraps)) w.style.display = k === kk ? "" : "none"; tpWrap.style.display = k === "tp" ? "" : "none"; trkWrap.style.display = k === "trk" ? "" : "none"; runWrap.style.display = k === "run" ? "" : "none"; [...sw.children].forEach(b => b.classList.toggle("on", b.dataset.k === k)); fit(); }
   root.WQTPUI.mount(tpHost, robot, { onEvent: () => {}, tick: false });   // this page drives the clock (with the speed setting)
 
   // ---------------- tracker state and software
@@ -357,14 +360,17 @@ async function boot(D) {
   scene.environment = L3.roomEnv(R3);
   const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-3, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: 0.5, far: 14 }); sun.shadow.bias = -0.0004;
-  scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x8a8f96, 0.35), L3.factoryFloor(-0.73, [-1.4, 1.4, 2.6, -1.4]));
+  scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x8a8f96, 0.35), L3.factoryFloor(-0.73, CELL ? [-2.6, 2.0, 1.8, -2.0] : [-1.4, 1.4, 2.6, -1.4]));
   const cam = new THREE.PerspectiveCamera(32, 1, 0.02, 60);
   const ctl = new OrbitControls(cam, R3.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.49;
-  const VIEWS = { 全景: [[-3.0, 1.6, 3.9], [0.6, 0.15, 0.0]], 机器人: [[-0.95, 0.55, 1.05], [-0.1, 0.3, 0.05]], 跟踪仪: [[0.55, 1.0, 0.75], [1.8, 0.75, 0.9]], 示教: [[-1.6, 0.6, 0.9], [-0.4, 0.1, 0.1]] };
-  const setView = k => { const [e, t] = VIEWS[k]; cam.position.set(...e); ctl.target.set(...t); ctl.update(); };
+  const VIEWS0 = { 全景: [[-3.0, 1.6, 3.9], [0.6, 0.15, 0.0]], 机器人: [[-0.95, 0.55, 1.05], [-0.1, 0.3, 0.05]], 跟踪仪: [[0.55, 1.0, 0.75], [1.8, 0.75, 0.9]], 示教: [[-1.6, 0.6, 0.9], [-0.4, 0.1, 0.1]] };
+  const VIEWS = CELL ? null : VIEWS0;
+  let VW = VIEWS0;
+  const setView = k => { const VIEWS = VW; const [e, t] = VIEWS[k]; cam.position.set(...e); ctl.target.set(...t); ctl.update(); };
   const world = new THREE.Group(); world.rotation.x = -Math.PI / 2; scene.add(world);
   const G = {}; ["base", "link1", "link2", "link3", "link4", "link5", "link6", "smr", "stand", "ctrl", "trk_base", "trk_yoke", "trk_head"].forEach(k => G[k] = new THREE.Group());
   const mats = {};
+  const CELLG = ["grip", "fing_a", "fing_b"];
   for (const o of L3.parseGLB(D.glb)) {
     const [g] = o.name.split("__");
     let m = o.material;
@@ -373,8 +379,10 @@ async function boot(D) {
     else m = mats[m.name] || (mats[m.name] = m);
     const mesh = new THREE.Mesh(o.geometry, m); mesh.castShadow = mesh.receiveShadow = true;
     mesh.userData.part = o.name.split("__")[1];
-    (G[g] || G.stand).add(mesh);
+    if (!G[g]) { G[g] = new THREE.Group(); if (!CELLG.includes(g)) world.add(G[g]); }
+    G[g].add(mesh);
   }
+  for (const g of CELLG) if (G[g]) { G[g].matrixAutoUpdate = false; world.add(G[g]); }
   for (const k of ["base", "stand", "ctrl", "trk_base"]) world.add(G[k]);
   for (let i = 1; i <= 6; i++) { G["link" + i].matrixAutoUpdate = false; world.add(G["link" + i]); }
   G.smr.matrixAutoUpdate = false; world.add(G.smr);
@@ -392,12 +400,20 @@ async function boot(D) {
   // nests on the stand top
   const nestMat = new THREE.MeshStandardMaterial({ color: 0x2b3035, metalness: 0.5, roughness: 0.4 });
   const nestPos = {};
-  for (const [n, p] of Object.entries(nominal ? nominal.nests : {})) {
+  for (const [n, p] of Object.entries(nominal && !CELL ? nominal.nests : {})) {
     const c = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 24), nestMat); c.rotation.x = Math.PI / 2; c.position.set(p[0] / 1000, p[1] / 1000, 0.006); world.add(c);
     nestPos[n] = [p[0] / 1000, p[1] / 1000, 0.012 + 0.01905];
   }
   const bath = nominal ? nominal.bird_bath.map(v => v / 1000) : [1.68, -0.84, 0.61];
-  const bathMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.03, 24), nestMat); bathMesh.rotation.x = Math.PI / 2; bathMesh.position.set(bath[0], bath[1], bath[2] - 0.034); world.add(bathMesh);
+  const bathMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.03, 24), nestMat); bathMesh.rotation.x = Math.PI / 2; bathMesh.position.set(bath[0], bath[1], bath[2] - 0.034); if (!CELL) world.add(bathMesh);
+  // the machine-tending cell (R16-2) lives in robotcell.js
+  const ext = CELL ? root.WQROBOTCELL.create({ robot, THREE, world, G, el, sc: S, post }) : null;
+  if (ext) {
+    for (const [k, label, node] of ext.devices) {
+      const w = el("div", "rl-dev rl-trk"); w.appendChild(node); right.appendChild(w); extWraps[k] = w;
+      const b = el("button", "rl-sw", label); b.dataset.k = k; b.onclick = () => show(k); sw.appendChild(b);
+    }
+  }
 
   // the 5 kg standard load (steel block) on the flange, with the ball seat on its side (run-in stand)
   const loadG = new THREE.Group(); loadG.matrixAutoUpdate = false; world.add(loadG);
@@ -410,12 +426,13 @@ async function boot(D) {
     for (let i = 0; i < 6; i++) {
       const F = M.clone().multiply(new THREE.Matrix4().makeRotationZ(robot.q[i] * D2R));
       G["link" + (i + 1)].matrix.copy(F);
-      if (i === 5) { G.smr.matrix.copy(F); loadG.matrix.copy(F); }
+      if (i === 5) { G.smr.matrix.copy(F); loadG.matrix.copy(F); if (ext) ext.pose(F); }
       const [a, al, d] = DH[i];
       M = F.multiply(new THREE.Matrix4().makeTranslation(0, 0, d / 1000)).multiply(new THREE.Matrix4().makeTranslation(a / 1000, 0, 0)).multiply(new THREE.Matrix4().makeRotationX(al));
     }
     G.smr.visible = T.ball === "tool"; loadG.visible = RUN && RN.load;
     let bp;
+    if (CELL) { looseBall.visible = false; beam.visible = false; ext.drawParts(); return; }
     if (T.ball === "tool") { bp = new THREE.Vector3(0.05, 0, 0.19).applyMatrix4(G.link6.matrix); looseBall.visible = false; }
     else { const p = T.ball === "bath" ? bath : nestPos[T.ball]; bp = new THREE.Vector3(...p); looseBall.visible = true; looseBall.position.copy(bp); }
     const dx = bp.x - TX, dy = bp.y - TY, dz = bp.z - TZ;
@@ -426,20 +443,22 @@ async function boot(D) {
     if (on) { const Lb = Math.hypot(dx, dy, dz); beam.scale.set(1, Lb, 1); beam.position.set((TX + bp.x) / 2, (TY + bp.y) / 2, (TZ + bp.z) / 2); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz).normalize()); }
   }
 
-  for (const k of Object.keys(VIEWS)) { const b = el("button", "vb", k); b.onclick = () => setView(k); bar.appendChild(b); }
+  if (ext) { VW = ext.views; scene.fog = new THREE.Fog(0xcfd5db, 12, 28); Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5 }); sun.shadow.camera.updateProjectionMatrix(); }
+  for (const k of Object.keys(VW)) { const b = el("button", "vb", k); b.onclick = () => setView(k); bar.appendChild(b); }
   const spd = el("span", "vb-spd", "仿真速度 " + [1, 5, 20].map(v => `<button class="vb" data-s="${v}">${v}×</button>`).join("")); bar.appendChild(spd);
   spd.querySelectorAll("button").forEach(b => b.onclick = () => { SPD = +b.dataset.s; spd.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); });
   spd.querySelector("button").classList.add("on");
   const bt = el("button", "vb", "老师：注入故障"); bar.appendChild(bt);
-  const dlg = el("dialog", "lab-docs", `<form method="dialog"><button class="x">关闭</button></form><h2>老师：注入故障</h2>
+  const dlg = el("dialog", "lab-docs", ext ? `<form method="dialog"><button class="x">关闭</button></form><h2>老师：注入故障</h2>${ext.faultsHTML}` : `<form method="dialog"><button class="x">关闭</button></form><h2>老师：注入故障</h2>
     <p><label><input type="checkbox" id="fBeam"> 跟踪仪断光（光路被挡，读数中断，要回鸟巢重新初始化）</label></p>
     ${RUN ? `<p><label>抱闸磨损：关节 <select id="fB"><option value="0">无</option>${[1, 2, 3, 4, 5, 6].map(j => `<option>${j}</option>`).join("")}</select> 保持力矩低 <input id="fBp" value="35" size="3"> %（摩擦片磨了，出厂前要查出来）</label></p>` : ""}
     <p><label>编码器零位丢失：关节 <select id="fJ"><option value="0">无</option>${[1, 2, 3, 4, 5, 6].map(j => `<option>${j}</option>`).join("")}</select> 偏 <input id="fDeg" value="0.5" size="4"> °（装配后撞过一次，零位变了）</label></p>`);
   document.body.appendChild(dlg);
   bt.onclick = () => dlg.showModal();
-  dlg.querySelector("#fBeam").onchange = e => { T.faults.beam = e.target.checked; if (T.faults.beam && T.state === "tracking") T.state = "lost"; };
-  dlg.querySelector("#fJ").onchange = e => { T.faults.zeroJ = +e.target.value; T.faults.zeroDeg = +dlg.querySelector("#fDeg").value || 0; };
-  dlg.querySelector("#fDeg").onchange = e => { T.faults.zeroDeg = +e.target.value || 0; };
+  if (ext) ext.bindFaults(dlg);
+  else dlg.querySelector("#fBeam").onchange = e => { T.faults.beam = e.target.checked; if (T.faults.beam && T.state === "tracking") T.state = "lost"; };
+  if (!ext) dlg.querySelector("#fJ").onchange = e => { T.faults.zeroJ = +e.target.value; T.faults.zeroDeg = +dlg.querySelector("#fDeg").value || 0; };
+  if (!ext) dlg.querySelector("#fDeg").onchange = e => { T.faults.zeroDeg = +e.target.value || 0; };
   if (RUN) {
     dlg.querySelector("#fB").onchange = e => { T.faults.brakeJ = +e.target.value; T.faults.brakePct = +dlg.querySelector("#fBp").value || 35; RN.replaced = {}; };
     dlg.querySelector("#fBp").onchange = e => { T.faults.brakePct = +e.target.value || 35; };
@@ -470,6 +489,7 @@ async function boot(D) {
     brake: () => Object.keys(RN.brakes).length === 6 && Object.values(RN.brakes).every(b => b.pass),
     report: () => RN.report && RN.report["判定"] === "合格",
   };
+  if (ext) Object.assign(CH, ext.checks);
   function drawTasks() {
     const cur = S.tasks.findIndex(t => !st.done[t.id]), n = S.tasks.filter(t => st.done[t.id]).length;
     taskBox.innerHTML = `<h3>${S.title}<span>${n} / ${S.tasks.length}</span></h3><ol>` + S.tasks.map((t, i) => `<li class="${st.done[t.id] ? "done" : i === cur ? "cur" : ""}"><b>${t.text}</b>${i === cur ? `<small>${t.hint || ""}</small>` : ""}</li>`).join("") + "</ol>";
@@ -507,8 +527,9 @@ async function boot(D) {
   let last = performance.now();
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    for (let left = dt * SPD; left > 1e-6; left -= 0.05) { robot.tick(Math.min(0.05, left)); if (RUN) isoTick(); }   // capture on the lab clock, not per frame
+    for (let left = dt * SPD; left > 1e-6; left -= 0.05) { robot.tick(Math.min(0.05, left)); if (RUN) isoTick(); if (ext) ext.step(Math.min(0.05, left)); }   // capture on the lab clock, not per frame
     if (RUN) { runTick(); runUi(); }
+    if (ext) ext.ui();
     if (T.state === "warming") { T.warm += dt * SPD; if (T.warm >= 30) { T.state = "ready"; msg("预热完成：把靶球放在鸟巢里，按“鸟巢初始化”"); } }
     pose();
     const stName = { off: "关机", warming: `预热 ${Math.floor(T.warm)} / 30 s`, ready: "待初始化", tracking: "跟踪中", lost: "断光" }[T.state];
@@ -524,14 +545,15 @@ async function boot(D) {
     if (T.busy !== "verify") $("tVerR").textContent = T.verify ? `标定前 ${f3(T.verifyBefore.mean_mm)} mm（最大 ${f3(T.verifyBefore.max_mm)}）→ 标定后 ${f3(T.verify.mean_mm)} mm（最大 ${f3(T.verify.max_mm)}）· ${T.verify.pass ? "合格" : "不合格"}（≤ ${T.verify.limit_mm}）` : "";
     $("tRecV").innerHTML = T.record ? `<table class="trk-t">${Object.entries(T.record).filter(([k]) => k !== "参数偏差").map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>` : "";
     const c = robot.tcp();
-    hud.innerHTML = `<div><b>${S.serial}</b> · WQ-CR5</div><div>${robot.mode} · ${robot.servo ? "伺服 ON" : "伺服 OFF"}${robot.alarm ? ` · <span class="bad">${robot.alarms[0].code}</span>` : ""}</div>
+    hud.innerHTML = ext ? `<div><b>${S.serial}</b> · WQ-CR5 上下料站</div><div>${robot.mode} · ${robot.servo ? "伺服 ON" : "伺服 OFF"}${robot.alarm ? ` · <span class="bad">${robot.alarms[0].code}</span>` : ""}${robot.run ? ` · ${robot.run.name} 第 ${robot.pc + 1} 行` : ""}</div>
+      <div>${SPD > 1 ? `仿真 ${SPD}× · ` : ""}工具点 ${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)} mm</div>${ext.hud()}` : `<div><b>${S.serial}</b> · WQ-CR5</div><div>${robot.mode} · ${robot.servo ? "伺服 ON" : "伺服 OFF"}${robot.alarm ? ` · <span class="bad">${robot.alarms[0].code}</span>` : ""}</div>
       <div>工具点 ${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)} mm</div><div>${SPD > 1 ? `仿真 ${SPD}× · ` : ""}跟踪仪：${stName}${T.busy ? ` · <span class="busy">${T.busy === "measure" ? "测量中" : "验证中"}</span>` : ""}</div>`;
     ctl.update(); R3.render(scene, cam);
     evalTasks();
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  root.WQLAB = { robot, T, setView, st, I, RN, info, setSpeed: v => { SPD = v; } };
+  root.WQLAB = { robot, T, setView, st, I, RN, info, ext, setSpeed: v => { SPD = v; } };
   return root.WQLAB;
 }
 

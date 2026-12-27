@@ -27,7 +27,7 @@ KINDS = {
     "cnc": {"model": Path("vlab/models/cnc5ax.glb"), "css": ["cnc.css", "cnclab.css"], "js": ["cnc.js", "cncui.js", "cnclab.js"],
             "boot": "WQCNCLAB.boot"},
     "robot": {"model": Path("vlab/models/wqcr5.glb"), "css": ["tp.css", "cnclab.css", "robotlab.css"],
-              "js": ["robot.js", "tpui.js", "cnclab.js", "robotlab.js"], "boot": "WQROBOTLAB.boot"},
+              "js": ["robot.js", "tpui.js", "plc.js", "cnclab.js", "robotcell.js", "robotlab.js"], "boot": "WQROBOTLAB.boot"},
 }
 DATAS = [Path("labs/vlab/M7/machine_labs.yaml"), Path("labs/vlab/R16/machine_labs.yaml")]
 _REPO = Path(__file__).resolve().parents[2]
@@ -65,6 +65,7 @@ def stamp(root: Path) -> str:
     h = hashlib.sha256()
     files = {f for k in KINDS.values() for f in k["css"] + k["js"]}
     for p in [*(root / KIT / f for f in sorted(files)), root / THREE, *(root / k["model"] for k in KINDS.values()),
+              *(root / "vlab/models" / s["model"] for s in SCENARIOS.values() if s.get("model")),
               *(root / d for d in DATAS), Path(__file__)]:
         h.update(p.read_bytes())
     return h.hexdigest()[:16]
@@ -78,7 +79,8 @@ def page(iid: str, root: Path) -> str:
         return (root / p).read_text(encoding="utf-8")
     css = "\n".join(read(KIT / f) for f in K["css"])
     js = "\n".join(read(KIT / f) for f in K["js"])
-    glb = base64.b64encode((root / K["model"]).read_bytes()).decode()
+    model = Path("vlab/models") / sc["model"] if sc.get("model") else K["model"]      # a scenario may bring its own cell
+    glb = base64.b64encode((root / model).read_bytes()).decode()
     data = json.dumps({"scenario": sc, "glb": glb}, ensure_ascii=False).replace("</", "<\\/")
     return (f'<!doctype html><html lang="zh-CN" data-machine="1"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{sc["title"]} · 问渠虚拟实验室</title>\n'

@@ -102,3 +102,15 @@ test("controller deviations are kept in rad and mm: the factory's SI deviations 
   const c = R.tcpOf([20, -110, 100, -80, -90, 30], TOOL, dev);
   near(c.x, -248.52149491661953, 1e-6); near(c.y, -171.17523479172348, 1e-6); near(c.z, 398.6174519652862, 1e-6);
 });
+
+test("a move cut off by a protective stop is driven to its target on resume, not skipped (第 212 轮 R16-2)", () => {
+  const r = ready("AUTO");
+  r.q = [0, -90, 90, -90, -90, 0]; r.teach("1"); r.q = [60, -90, 90, -90, -90, 0]; r.teach("2"); r.q = [30, -90, 90, -90, -90, 0];
+  r.programs.MAIN = "MOVJ P1 V20\nSET DO2=ON\nMOVJ P2 V20";
+  let atSet = null; r.hooks.io = (i, v, rb) => { if (i === 2 && v) atSet = rb.q.slice(); };
+  r.start(); run(r, 0.3);
+  r.setSafety("door", false); assert.equal(r.alarms[0].code, "E002");
+  r.setSafety("door", true); r.reset(); r.start(); run(r, 10);
+  assert.ok(atSet, "the program went on");
+  near(atSet[0], 0, 1e-6);           // the gripper (DO2) acted only once the robot had really reached P1
+});

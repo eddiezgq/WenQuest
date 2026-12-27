@@ -181,7 +181,11 @@ class Robot {
     this.emit("alarm");
   }
   get alarm() { return this.alarms.length > 0; }
+  interrupt() {     // the current line starts again on resume: a cut-off move is driven to its target, a wait waits again
+    if (this.run) { this.run.done = false; this.run.wait = 0; this.run.waitIO = null; }
+  }
   stop(cutServo) {
+    if (this.motion) this.interrupt();
     this.jog = null; this.motion = null;
     if (this.run) { this.run.held = true; this.run.status = "停止"; }
     if (cutServo) this.servo = false;
@@ -303,7 +307,7 @@ class Robot {
     }
     if (this.motion) {
       const why = this.canMove();
-      if (why) { this.motion = null; if (this.run) { this.run.held = true; this.run.status = "暂停"; } if (why !== "E010") this.raise(why); }
+      if (why) { this.interrupt(); this.motion = null; if (this.run) { this.run.held = true; this.run.status = "暂停"; } if (why !== "E010") this.raise(why); }
       else {
         const m = this.motion;
         m.t += dt;
@@ -379,7 +383,7 @@ class Robot {
     this.run = { P, stack: [], name: this.prog, pc: this.pc, held: false, stepOnly, status: "运行", wait: 0, cycle0: this.time, cycles: [] };
     this.emit("start");
   }
-  hold() { if (this.run) { this.run.held = true; this.run.status = "暂停"; this.motion = null; this.emit(); } }
+  hold() { if (this.run) { if (this.motion) this.interrupt(); this.run.held = true; this.run.status = "暂停"; this.motion = null; this.emit(); } }
   abort() { this.run = null; this.motion = null; this.pc = 0; this.emit(); }
 
   stepProgram(dt) {

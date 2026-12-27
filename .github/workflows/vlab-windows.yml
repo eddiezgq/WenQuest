@@ -81,6 +81,9 @@ jobs:
           $ri0 = Invoke-RestMethod -Method Post -Headers $h -ContentType "application/json" -Body '{"serial":"CR5-2612-0007","payload":0}' "http://127.0.0.1:8766/api/robot/runin"
           if (-not $ri0.trip) { throw "torque monitor did not trip without payload" }
           Write-Host "run-in ok: torque monitor trips at $($ri0.trip.joint) without payload"
+          $c2 = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/R16-2"
+          if ($c2.Content -notmatch "WQROBOTCELL" -or $c2.Content -notmatch "WQPLC") { throw "machine-tending cell page incomplete" }
+          Write-Host "R16-2 page ok: $($c2.RawContentLength) bytes"
           $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($chrome) {
             New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null
