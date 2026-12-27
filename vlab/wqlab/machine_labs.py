@@ -24,12 +24,15 @@ THREE = Path("services/gateway/app/production/three/wq3d.js")
 REF_Z = 150.0          # Z reference point in the CAM frame (EX-5AX-AC: Z max)
 # kinds of machine lab: what each page carries (第 210 轮 CNC; 第 212 轮 robot)
 KINDS = {
-    "cnc": {"model": Path("vlab/models/cnc5ax.glb"), "css": ["cnc.css", "cnclab.css"], "js": ["cnc.js", "cncui.js", "cnclab.js"],
+    "cnc": {"model": Path("vlab/models/cnc5ax.glb"), "css": ["cnc.css", "cnclab.css"],
+            "js": ["labrec.js", "cnc.js", "cncui.js", "cnclab.js"],
             "boot": "WQCNCLAB.boot"},
     "robot": {"model": Path("vlab/models/wqcr5.glb"), "css": ["tp.css", "cnclab.css", "robotlab.css"],
-              "js": ["robot.js", "tpui.js", "plc.js", "cnclab.js", "robotcell.js", "robotlab.js"], "boot": "WQROBOTLAB.boot"},
+              "js": ["labrec.js", "robot.js", "tpui.js", "plc.js", "cnclab.js", "robotcell.js", "robotlab.js"], "boot": "WQROBOTLAB.boot"},
+    # 第 213 轮 electronics bench: no 3D model, the instruments are front panels
+    "bench": {"model": None, "css": ["bench.css"], "js": ["labrec.js", "bench.js", "benchui.js"], "boot": "WQBENCHUI.boot", "three": False},
 }
-DATAS = [Path("labs/vlab/M7/machine_labs.yaml"), Path("labs/vlab/R16/machine_labs.yaml")]
+DATAS = [Path("labs/vlab/M7/machine_labs.yaml"), Path("labs/vlab/R16/machine_labs.yaml"), Path("labs/vlab/E1/machine_labs.yaml")]
 _REPO = Path(__file__).resolve().parents[2]
 _RAW = {d: yaml.safe_load((_REPO / d).read_text(encoding="utf-8")) for d in DATAS}
 SCENARIOS, _SRC = {}, {}
@@ -64,7 +67,7 @@ def scenario(iid: str) -> dict:
 def stamp(root: Path) -> str:
     h = hashlib.sha256()
     files = {f for k in KINDS.values() for f in k["css"] + k["js"]}
-    for p in [*(root / KIT / f for f in sorted(files)), root / THREE, *(root / k["model"] for k in KINDS.values()),
+    for p in [*(root / KIT / f for f in sorted(files)), root / THREE, *(root / k["model"] for k in KINDS.values() if k["model"]),
               *(root / "vlab/models" / s["model"] for s in SCENARIOS.values() if s.get("model")),
               *(root / d for d in DATAS), Path(__file__)]:
         h.update(p.read_bytes())
@@ -80,11 +83,11 @@ def page(iid: str, root: Path) -> str:
     css = "\n".join(read(KIT / f) for f in K["css"])
     js = "\n".join(read(KIT / f) for f in K["js"])
     model = Path("vlab/models") / sc["model"] if sc.get("model") else K["model"]      # a scenario may bring its own cell
-    glb = base64.b64encode((root / model).read_bytes()).decode()
+    glb = base64.b64encode((root / model).read_bytes()).decode() if model else ""
     data = json.dumps({"scenario": sc, "glb": glb}, ensure_ascii=False).replace("</", "<\\/")
     return (f'<!doctype html><html lang="zh-CN" data-machine="1"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{sc["title"]} · 问渠虚拟实验室</title>\n'
             f'<style>{css}</style></head><body><div id="app"><div class="lab-loading">正在装载设备……</div></div>\n'
-            f'<script>{read(THREE)}</script>\n<script>{js}</script>\n'
+            + (f'<script>{read(THREE)}</script>\n' if K.get("three", True) else "") + f'<script>{js}</script>\n'
             f'<script id="lab-data" type="application/json">{data}</script>\n'
             f'<script>{K["boot"]}(JSON.parse(document.getElementById("lab-data").textContent));</script></body></html>')

@@ -84,6 +84,9 @@ jobs:
           $c2 = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/R16-2"
           if ($c2.Content -notmatch "WQROBOTCELL" -or $c2.Content -notmatch "WQPLC") { throw "machine-tending cell page incomplete" }
           Write-Host "R16-2 page ok: $($c2.RawContentLength) bytes"
+          $e14 = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/E1-4"
+          if ($e14.Content -notmatch "WQBENCH" -or $e14.Content -notmatch "WQLABREC") { throw "electronics bench page incomplete" }
+          Write-Host "E1-4 bench page ok: $($e14.RawContentLength) bytes"
           $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($chrome) {
             New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null

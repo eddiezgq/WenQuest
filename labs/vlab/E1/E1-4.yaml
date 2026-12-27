@@ -1,52 +1,51 @@
-# E1-4 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E1-4 指导书（第 213 轮重做：在电子仪器台上自己接 RLC 串联电路，用信号源和示波器测谐振曲线）。
 原理:
-- - RLC 串联谐振：ωL = 1/(ωC)，f0 = 1/(2π√(LC))，阻抗最小、电流最大。品质因数 Q = √(L/C)/R，通频带 BW = f0/Q。
-  - 'Series RLC resonance: ωL = 1/(ωC), f0 = 1/(2π√(LC)); impedance is minimum and current maximum. Q = √(L/C)/R, bandwidth BW = f0/Q.'
-- - 给定频率和电感选谐振电容：C = 1/((2πf)²L)。
-  - 'Choosing the resonant capacitor for a given frequency and inductance: C = 1/((2πf)²L).'
+- - RLC 串联谐振：ωL = 1/(ωC) 时回路阻抗最小、电流最大，f0 = 1/(2π√LC)，电流和电源电压同相。
+  - 'Series RLC resonance: when ωL = 1/(ωC) the loop impedance is minimum and the current maximum, f0 = 1/(2π√LC), and the current is in phase with the source voltage.'
+- - 品质因数 Q = √(L/C)/R总 = f0/(f_H − f_L)，f_L、f_H 是电流降到峰值 0.707（−3 dB）的两个频率。R总 = 电阻 + 电感的直流电阻 + 信号源内阻 50 Ω——只算面包板上的电阻，Q 会算大。
+  - 'Quality factor Q = √(L/C)/R_total = f0/(f_H − f_L), where f_L and f_H are the frequencies at which the current falls to 0.707 of its peak (−3 dB). R_total = resistor + the inductor''s DC resistance + the generator''s
+    50 Ω output resistance; counting only the resistor on the breadboard gives too high a Q.'
+- - 示波器的地和信号源的地都接大地。电阻放在接地的一端，两个探头的地夹才能都夹在地上；地夹夹在别的点，就把那一点短到地。
+  - The scope's ground and the generator's ground are both earth. With the resistor at the grounded end both probe ground clips can sit on ground; a ground clip anywhere else shorts that point to earth.
+- - 读数的分辨力：8 位示波器一格分 32 个台阶，波形占 4–6 格时读数最准；不到 2 格读不准，超过屏幕就削顶。
+  - 'Reading resolution: an 8-bit scope has 32 steps a division; a trace 4–6 divisions tall reads best, under 2 divisions reads poorly, and beyond the screen it clips.'
 步骤:
-- - 扫频记录，找峰值，算 f0、Q、BW（表 1，任务 1）。
-  - Sweep, find the peak, compute f0, Q, BW (Table 1, task 1).
-- - 无线充电电容（任务 2）；收音机（任务 3）。
-  - Wireless-charging capacitor (task 2); radio (task 3).
+- - 面包板上插电感 10 mH、电容 47 nF、电阻 100 Ω（首尾相接，电阻接地轨）；接信号源（红夹、黑夹）、CH1（信号源输出）、CH2（电阻上端），地夹都夹地轨。
+  - 'Plug in the 10 mH inductor, 47 nF capacitor and 100 Ω resistor end to end with the resistor on the ground rail; connect the generator (red and black clips), CH1 (generator output) and CH2 (top of the resistor),
+    all ground clips on the ground rail.'
+- - 信号源正弦 2 Vpp、1 kHz、打开输出；示波器调伏/格、秒/格、触发，波形稳定。
+  - 'Generator: sine, 2 Vpp, 1 kHz, output on; scope: set V/div, s/div and the trigger for a stable trace.'
+- - 从 0.4 f0 扫到 2.5 f0，记 10 个以上点（谐振附近加密），每点调伏/格让 CH2 占 2–8 格，从屏上读 Vpp 填表 1。
+  - Sweep from 0.4 f0 to 2.5 f0 with ten or more points (closer near resonance), setting V/div so CH2 spans 2–8 divisions, and read Vpp off the screen into Table 1.
+- - XY 模式细调频率找 f0；找 f_L、f_H，算 Q，和理论比较（表 2）。
+  - Find f0 in XY mode; find f_L and f_H, compute Q and compare with theory (Table 2).
 数据表:
 - 标题:
-  - 表 1  扫频
-  - Table 1  Sweep
-  表头:
-  - 项目
-  - 数值
-  表头英文:
-  - Item
-  - Value
+  - 表 1  扫频（CH2 = 电阻两端电压）
+  - Table 1  Sweep (CH2 = voltage across R)
+  表头: [f / Hz, 伏/格, CH2 Vpp / V]
+  表头英文: [f / Hz, V/div, CH2 Vpp / V]
   行:
-  - - 记录点
-    - '{{pts}}'
-  - - 峰值所在档 / Hz
-    - '{{fpk}}'
+  - [（填）, （填）, （填）]
+  - [（填）, （填）, （填）]
+  - [（填）, （填）, （填）]
 - 标题:
   - 表 2  结果
   - Table 2  Results
-  表头:
-  - 项目
-  - 数值
-  表头英文:
-  - Item
-  - Value
+  表头: [项目, 测量, 理论]
+  表头英文: [Item, Measured, Theory]
   行:
-  - - f0 / Hz
-    - '{{f0}}'
-  - - Q
-    - '{{q}}'
-  - - 通频带 / Hz
-    - '{{bw}}'
-  - - 无线充电电容 / nF
-    - '{{cw}}'
-  - - 收音机电容 / pF
-    - '{{cr}}'
+  - [f0 / Hz, （填）, （填）]
+  - [f_L / Hz, （填）, （填）]
+  - [f_H / Hz, （填）, （填）]
+  - [Q, （填）, （填）]
 注意:
-- - 无线充电、收音机参数是示例值；85 kHz 取自 SAE J2954 的工作频段。仿真峰值按刷新采样，比真实峰值略小，判定用解析值。
-  - Wireless-charging and radio values are examples; 85 kHz is the SAE J2954 band. Simulated peaks are sampled at the refresh rate and read slightly low; checks use analytic values.
+- - 元件实际值（电阻 1%、电感 10%、电容 5% 公差内）、电感直流电阻、仪器噪声都是示例值；每个人盒里的元件不同。
+  - Real component values (within 1 %, 10 % and 5 % of nominal), the inductor's DC resistance and instrument noise are example values; each student's box differs.
+- - 老师可以注入故障：电容内部断路、电感一只脚接触不良、CH2 探头开关拨到 ×1——按波形和读数查出来。
+  - 'The teacher can inject faults: an open capacitor, a loose inductor leg, CH2''s probe switched to ×1 — find them from the traces and readings.'
 思考题:
-- - 谐振时电容上的电压是多少？为什么高 Q 电路的电容要耐高压？
-  - What is the capacitor voltage at resonance, and why must high-Q capacitors withstand high voltage?
+- - 谐振时电容两端的电压是电源电压的几倍？为什么高 Q 电路的电容要耐高压？
+  - At resonance, how many times the source voltage is across the capacitor? Why must capacitors in high-Q circuits withstand high voltage?
+- - 只用面包板上的 100 Ω 算 Q，和测出来的差多少？差在哪里？
+  - How far is Q computed from the 100 Ω alone from the measured Q, and why?

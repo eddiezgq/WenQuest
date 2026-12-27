@@ -171,7 +171,7 @@ async function boot(D) {
       "标定后平均 mm": T.verify.mean_mm, "标定后最大 mm": T.verify.max_mm, "上限 mm": T.verify.limit_mm, "判定": T.verify.pass ? "合格" : "不合格",
       "参数偏差": T.ident ? T.ident.table : [], "日期": new Date().toISOString().slice(0, 10),
     };
-    post(`/api/records/${S.item}`, { scene: S.id, task: "record", values: T.record, at: new Date().toISOString(), complete: !!T.verify.pass }).catch(() => {});
+    root.WQLABREC.save(S.item, { scene: S.id, task: "record", text: "标定记录", values: T.record, complete: !!T.verify.pass }).catch(() => {});
     msg("标定记录已保存到本机实验记录");
   };
 
@@ -299,7 +299,7 @@ async function boot(D) {
         "标定后绝对定位误差 mm（整机标定记录）": info.calibrated.after_mean_mm,
         "判定": ok ? "合格" : "不合格", "日期": new Date().toISOString().slice(0, 10),
       };
-      post(`/api/records/${S.item}`, { scene: S.id, task: "report", values: RN.report, at: new Date().toISOString(), complete: ok }).catch(() => {});
+      root.WQLABREC.save(S.item, { scene: S.id, task: "report", text: "出厂测试报告", values: RN.report, complete: ok }).catch(() => {});
       rmsg(ok ? "出厂测试报告已保存：合格，可以入库" : "出厂测试报告已保存：不合格（看判定项，返修后重测）", !ok);
     };
   }
@@ -363,7 +363,7 @@ async function boot(D) {
   scene.add(sun, new THREE.HemisphereLight(0xffffff, 0x8a8f96, 0.35), L3.factoryFloor(-0.73, CELL ? [-2.6, 2.0, 1.8, -2.0] : [-1.4, 1.4, 2.6, -1.4]));
   const cam = new THREE.PerspectiveCamera(32, 1, 0.02, 60);
   const ctl = new OrbitControls(cam, R3.domElement); ctl.enableDamping = true; ctl.maxPolarAngle = Math.PI * 0.49;
-  const VIEWS0 = { 全景: [[-3.0, 1.6, 3.9], [0.6, 0.15, 0.0]], 机器人: [[-0.95, 0.55, 1.05], [-0.1, 0.3, 0.05]], 跟踪仪: [[0.55, 1.0, 0.75], [1.8, 0.75, 0.9]], 示教: [[-1.6, 0.6, 0.9], [-0.4, 0.1, 0.1]] };
+  const VIEWS0 = { 全景: [[-3.0, 1.6, 3.9], [0.6, 0.15, 0.0]], 机器人: [[-1.55, 0.95, 1.55], [-0.2, 0.22, 0.0]], 跟踪仪: [[0.55, 1.0, 0.75], [1.8, 0.75, 0.9]], 示教: [[-1.6, 0.6, 0.9], [-0.4, 0.1, 0.1]] };
   const VIEWS = CELL ? null : VIEWS0;
   let VW = VIEWS0;
   const setView = k => { const VIEWS = VW; const [e, t] = VIEWS[k]; cam.position.set(...e); ctl.target.set(...t); ctl.update(); };
@@ -497,7 +497,7 @@ async function boot(D) {
   drawTasks();
   function evalTasks() {
     let ch = false;
-    for (const t of S.tasks) if (!st.done[t.id] && CH[t.check] && CH[t.check]()) { st.done[t.id] = true; ch = true; post(`/api/records/${S.item}`, { scene: S.id, task: t.id, text: t.text, at: new Date().toISOString(), complete: S.tasks.every(x => st.done[x.id]) }).catch(() => {}); }
+    for (const t of S.tasks) if (!st.done[t.id] && CH[t.check] && CH[t.check]()) { st.done[t.id] = true; ch = true; root.WQLABREC.save(S.item, { scene: S.id, task: t.id, text: t.text, complete: S.tasks.every(x => st.done[x.id]) }).catch(() => {}); }
     if (ch) drawTasks();
   }
 
@@ -553,7 +553,7 @@ async function boot(D) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  root.WQLAB = { robot, T, setView, st, I, RN, info, ext, setSpeed: v => { SPD = v; } };
+  root.WQLAB = { robot, T, setView, st, I, RN, info, ext, setSpeed: v => { SPD = v; spd.querySelectorAll("button").forEach(x => x.classList.toggle("on", +x.dataset.s === v)); } };
   return root.WQLAB;
 }
 

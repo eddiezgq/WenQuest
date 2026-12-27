@@ -240,7 +240,7 @@ async function start(opt) {
   function record(t) {
     const all = tasks.every(x => st.done[x.id]);
     const payload = { scene: S.id, task: t.id, text: t.text, values: { G54: { ...c.wo.G54 }, H1: c.to[1].H, H2: c.to[2].H, parts: c.parts }, at: new Date().toISOString(), complete: all };
-    fetch(`${opt.api || ""}/api/records/${S.item}`, { method: "POST", headers: { "content-type": "application/json", "x-wqlab": "1" }, body: JSON.stringify(payload) }).catch(() => {});
+    root.WQLABREC.save(S.item, payload, opt.api || "").catch(() => {});
   }
   drawTasks();
 

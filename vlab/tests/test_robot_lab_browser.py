@@ -208,3 +208,54 @@ def test_r16_2_machine_tending_cell(tmp_path):
         until(f"{E}.C.placed.length >= 9", 600)
         assert ev(f"{E}.takt()") <= 22.5 and ev("WQLAB.st.done.takt") is True and ev("WQLAB.st.done.fault") is True
         assert L.errors == []
+
+
+def test_e1_4_rlc_on_the_bench(tmp_path):
+    """E1-4 on the electronics bench (第 213 轮): wire the series RLC on the breadboard, set the generator and the scope,
+    sweep and read Vpp off the screen, find f0 in XY mode, f_L, f_H and Q, and save the report. The bench's own mistakes
+    happen: a ground clip on the generator's output overloads it; a trigger level outside the signal lets the trace run;
+    a meter range too small reads OL; a reading off the screen's resolution is refused. The report reaches the lab server
+    (the machine pages' records had a shape the server refused until 第 213 轮)."""
+    import json
+    import urllib.request
+    type_last = """(v => { const i = document.querySelector('#dRows tr:last-child input'); i.value = v;
+                     i.dispatchEvent(new Event('change')); })"""
+    with _Lab(tmp_path, "E1-4") as L:
+        pg, ev, until = L.pg, L.pg.evaluate, L.until
+        ev("""(() => { const B = WQLAB.B; B.place('L10m','b3','b8'); B.place('C47n','c8','c13'); B.place('R100','d13','BN13');
+              B.clip('genOut','a3'); B.clip('genGnd','BN3'); B.clip('ch1','e3'); B.clip('ch1g','e3');
+              B.clip('ch2','e13'); B.clip('ch2g','BN15'); B.gen.on = true; WQLAB.drawBoard(); })()""")
+        until("WQLAB.B.genStatus().overload === true", 10)                 # CH1's ground clip on the output: shorted
+        ev("WQLAB.B.clip('ch1g', 'BN5'); WQLAB.autoset()")
+        until("WQLAB.st.done.scope === true", 20)
+        assert all(ev(f"WQLAB.st.done.{k}") for k in ("parts", "gen", "ch1", "ch2", "genset"))
+        ev("WQLAB.B.scope.trig.level = 9")
+        until("WQLAB.B.scope.last && !WQLAB.B.scope.last.trig", 10)
+        ev("""(() => { const B = WQLAB.B; B.scope.trig.level = 0; B.clip('dmmV','a13'); B.clip('dmmCom','BN20');
+              B.dmm.range = 0.2; B.gen.freq = WQLAB.circuitTruth().f0; })()""")
+        assert ev("WQLAB.B.dmm.read().text") == "OL"
+        f0 = ev("WQLAB.circuitTruth().f0")
+        for k in (0.4, 0.5, 0.6, 0.75, 0.9, 0.97, 1.0, 1.03, 1.1, 1.3, 1.7, 2.2, 2.8):
+            vpp = ev(f"""(() => {{ const B = WQLAB.B, f = {f0 * k}, s = B.scope; B.gen.freq = f;
+                  s.tdiv = WQBENCH.TDIVS.find(x => x * 10 >= 3 / f); const want = 2 * WQBENCH.cabs(B.solve(f).V('e13'));
+                  s.ch[2].vdiv = WQBENCH.VDIVS.find(v => v * 6 >= want); s.acquire(); return s.measure(2).vpp; }})()""")
+            pg.click("#dRec")
+            ev(f"{type_last}({vpp:.4f})")
+        rows = ev("WQLAB.rows.map(r => r.ok)")
+        assert all(rows) and len(rows) == 13, rows
+        until("WQLAB.st.done.sweep === true", 10)
+        pg.click("#dRec")                                                  # a misread value is refused
+        ev(f"{type_last}(9.99)")
+        assert ev("WQLAB.rows[WQLAB.rows.length - 1].ok") is False
+        ev(f"WQLAB.B.gen.freq = {f0}; WQLAB.B.scope.xy = true")
+        until("WQLAB.st.done.xy === true", 10)
+        t = ev("WQLAB.circuitTruth()")
+        for sel, v in (("#rF0", t["f0"]), ("#rFl", t["fl"]), ("#rFh", t["fh"]), ("#rQ", t["f0"] / (t["fh"] - t["fl"]))):
+            pg.fill(sel, f"{v:.3f}")
+        pg.click("#rChk")
+        until("WQLAB.st.done.result === true", 10)
+        pg.click("#rRep")
+        until("WQLAB.st.done.report === true", 10)
+        recs = json.loads(urllib.request.urlopen(f"http://127.0.0.1:{L.port}/api/records/E1-4").read())["records"]
+        assert any(r["values"].get("task") == "report" and r["values"].get("complete") == 1 for r in recs)
+        assert L.errors == []

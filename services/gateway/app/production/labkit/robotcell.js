@@ -463,7 +463,7 @@ function create(ctx) {
       "报警": C.log.filter(l => l.bad).slice(0, 8).map(l => l.text).join("；") || "无",
       "判定": tk != null && tk <= TAKT && C.events.every(e => e.resolved) ? "节拍达标" : "节拍未达标或有故障未排除", "日期": new Date().toISOString().slice(0, 10),
     };
-    ctx.post(`/api/records/${sc.item}`, { scene: sc.id, task: "record", values: C.record, at: new Date().toISOString(), complete: C.record["判定"] === "节拍达标" }).catch(() => {});
+    root.WQLABREC.save(sc.item, { scene: sc.id, task: "record", text: "交接记录", values: C.record, complete: C.record["判定"] === "节拍达标" }).catch(() => {});
     cmsg("交接记录已保存");
   };
   function takt() { const t = C.placed; if (t.length < 7) return null; const k = t.slice(-7); return (k[6] - k[0]) / 6; }   // two lathes: an even number of intervals
@@ -532,7 +532,7 @@ function create(ctx) {
     record: () => C.record && C.record["判定"] === "节拍达标",
   };
     // camera [eye, target] in the scene (y up; base x → x, base y → −z, base z → y)
-  const views = { 全景: [[-4.7, 3.7, 2.3], [-0.3, -0.25, 0.0]], 机器人: [[-2.0, 1.3, 1.2], [-0.35, -0.1, 0.0]], 车床1: [[-0.1, 0.28, -0.12], [-0.18, -0.04, -0.62]], 车床2: [[-0.1, 0.28, 0.12], [-0.18, -0.04, 0.62]], 进料: [[-1.1, 0.55, 0.6], [-0.62, -0.05, 0.18]], 俯视: [[-0.2, 7.0, 0.01], [-0.2, 0, 0]] };
+  const views = { 全景: [[-4.7, 3.7, 2.3], [-0.3, -0.25, 0.0]], 机器人: [[-2.0, 1.3, 1.2], [-0.35, -0.1, 0.0]], 车床1: [[-0.62, 0.34, -0.18], [-0.18, -0.04, -0.62]], 车床2: [[-0.62, 0.34, 0.18], [-0.18, -0.04, 0.62]], 进料: [[-1.1, 0.55, 0.6], [-0.62, -0.05, 0.18]], 俯视: [[-0.2, 7.0, 0.01], [-0.2, 0, 0]] };
   return { C, PL, IO, devices: [["plc", "PLC 编程器", plcEl], ["pan", "操作面板", panEl]], checks, faultsHTML, bindFaults, step, ui, pose, drawParts, hud, views, inject, pointOk, plcSelfTest: (s) => plcSelfTest(WQPLC, s), AT, takt };
 }
 
