@@ -23,6 +23,7 @@ jobs:
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import json
           it = json.load(open("site/download/versions.json"))["${{ inputs.product }}"]
+          it = it["cn"] if it.get("cn", {}).get("url") else it   # 第 213 轮：国内另有安装包的（问渠电子 -cn），传国内那个
           print("url=" + it["url"]); print("sha=" + it["sha256"].lower()); print("size=" + str(it["size"]))
           print("name=" + it["url"].rsplit("/", 1)[1])
           EOF
@@ -74,8 +75,12 @@ jobs:
           python3 - <<'EOF'
           import json
           p = "site/download/versions.json"; v = json.load(open(p, encoding="utf-8"))
-          v["${{ inputs.product }}"]["url_cn"] = open("cn_url.txt").read().strip()
-          v["${{ inputs.product }}"].pop("cn", None)   # China now has this build: drop the older-build hold-back
+          it = v["${{ inputs.product }}"]
+          if it.get("cn", {}).get("url"):
+              it["cn"]["url_cn"] = open("cn_url.txt").read().strip()
+          else:
+              it["url_cn"] = open("cn_url.txt").read().strip()
+              it.pop("cn", None)   # China now has this build: drop the older-build hold-back
           open(p, "w", encoding="utf-8").write(json.dumps(v, ensure_ascii=False, indent=1) + "\n")
           EOF
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"

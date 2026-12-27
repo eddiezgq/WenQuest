@@ -3,6 +3,11 @@
 # 只增、只改，不删；download/files/ 里的安装包不碰。
 set -euo pipefail
 PATHS="download/index.html download/versions.json help/wqeda"
+SEE="download/ download/versions.json help/wqeda/zh/ help/wqeda/en/ help/wqeda/media/tutorial-zh.mp4 help/wqeda/media/tutorial-en.mp4 help/wqeda/media/demo-zh.mp4 help/wqeda/media/demo-en.mp4"
+if [ "${SITE:-us}" = cn ]; then   # 国内站：页面在 cn/，图和教程从 help/wqeda/ 取；国际版的视频不传过去
+  PATHS="download/versions.json cn/download/index.html cn/help/wqeda help/wqeda/zh/img help/wqeda/media/tutorial-cn-zh.mp4 help/wqeda/media/tutorial-cn-zh.jpg"
+  SEE="download/ download/versions.json help/wqeda/zh/ help/wqeda/zh/img/zh-%E8%AE%BE%E8%AE%A1.jpg help/wqeda/media/tutorial-cn-zh.mp4"
+fi
 test -n "$HOST" || { echo "::error::没有服务器地址"; exit 1; }
 install -d -m 700 ~/.ssh
 printf '%s\n' "$KEY" > ~/.ssh/id_ed25519; chmod 600 ~/.ssh/id_ed25519
@@ -15,7 +20,7 @@ for i in 1 2 3; do
 done
 D=$(ssh "deploy@$HOST" 'grep -E "^SITE_DOMAIN=" /opt/wenquest/.env | tail -n1 | cut -d= -f2-')
 bad=0
-for u in download/ download/versions.json help/wqeda/zh/ help/wqeda/en/ help/wqeda/media/tutorial-zh.mp4 help/wqeda/media/tutorial-en.mp4 help/wqeda/media/demo-zh.mp4 help/wqeda/media/demo-en.mp4; do
+for u in $SEE; do
   c=$(ssh "deploy@$HOST" "curl -s -o /dev/null -w '%{http_code}' --resolve '$D:443:127.0.0.1' 'https://$D/$u'"); echo "$c /$u"
   [ "$c" = 200 ] || bad=1
 done

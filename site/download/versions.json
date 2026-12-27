@@ -124,14 +124,21 @@
   "date": "2026-12-16"
  },
  "wqeda": {
-  "version": "1.1.0",
-  "url": "https://github.com/eddiezgq/wenquest-eda/releases/download/v1.1.0/WenQuestEDA-1.1.0-Setup.exe",
-  "size": 243228039,
-  "sha256": "b15b7391f43dddef80e8e604cc0d811b1b64c757a5cd2d330a0bfa53e2f21d5d",
+  "version": "1.2.0",
+  "url": "https://github.com/eddiezgq/wenquest-eda/releases/download/v1.2.0/WenQuestEDA-1.2.0-Setup.exe",
+  "size": 243248298,
+  "sha256": "3ea6307e238aa2d06e0ba2a23cd36e6e523c32533ad7076e470ff4dc193d1673",
+  "date": "2026-12-27",
   "name": [
    "问渠电子",
    "WenQuest Electronics"
   ],
-  "date": "2026-12-26"
+  "cn": {
+   "version": "1.2.0",
+   "url": "https://github.com/eddiezgq/wenquest-eda/releases/download/v1.2.0/WenQuestEDA-1.2.0-cn-Setup.exe",
+   "size": 243254350,
+   "sha256": "8ba5587ac13f9623cc2f12473bb67c44997122815eaed700f4b93c87e1fbf237",
+   "date": "2026-12-27"
+  }
  }
 }

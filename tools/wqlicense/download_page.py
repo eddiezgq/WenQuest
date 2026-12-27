@@ -97,7 +97,7 @@ OPS_FAQ = (f'<p><b>{T("质量和 ERP 为什么不在线用？", "Why are Quality
            f'{T("这些软件每天都产生企业的生产和质量数据，装在企业自己的服务器或电脑上，数据只留在企业自己那里。", "They hold a company’s production and quality data every day, so they run on the company’s own server or PC and the data stays there.")}</p>\n')
 
 
-# 第 211 轮：问渠电子只在美国站登记；面板和录屏里有 Claude 字样，国内站等出一版国内用的再加
+# 第 211、213 轮：问渠电子两站都有。国内站下的是 -cn 安装包（AI 只有 DeepSeek），帮助只有中文页
 EDA_CARD = f"""<div class="card" data-key="wqeda"><h3>{T("问渠电子", "WenQuest Electronics")} <span class="tag">{T("Windows 10/11 64 位", "Windows 10/11, 64-bit")}</span></h3>
 <p>{T("电路板设计软件，由开源的 KiCad 9 改来，右边多一栏问渠面板：写一段话出板子，检查板子能不能用，导出光绘、物料清单、贴片和测试程序。例子、检查、导出不用联网。设计由 AI 起草，未经硬件验证，投产前要工程师核对。",
       "Circuit board design software based on open-source KiCad 9, with a WenQuest panel: describe a board and get it drafted, check whether it will work, and export Gerbers, bill of materials, placement and test programs. Examples, checks and export work offline. Designs are drafted by AI and not verified on hardware; have an engineer review them before production.")}</p>
@@ -178,7 +178,7 @@ def tutorials(region: str) -> str:
       "When online the software notes a new version in the report view; download the new installer here and install over the old one (no need to re-enter the code). Uninstall in Windows Settings → Apps → WenQuest CAD; the code stays in %APPDATA%\\WenQuest\\license.txt.")}</p>
 </div>
 
-{"" if cn else EDA_TUT}<h2 id="tut-wb">{T("安装教程 · FreeCAD 工作台（缝纫机、轴承、凸轮）", "Install guide · FreeCAD workbenches (Sewing, Bearing, Cam)")}</h2>
+{EDA_TUT}<h2 id="tut-wb">{T("安装教程 · FreeCAD 工作台（缝纫机、轴承、凸轮）", "Install guide · FreeCAD workbenches (Sewing, Bearing, Cam)")}</h2>
 <div class="tut">
 <ol>
 <li>{T("装好问渠 CAD（自带这些工作台的运行环境），或装官方 FreeCAD 1.1（Windows、macOS、Linux 都行）。",
@@ -249,7 +249,7 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
       "FreeCAD 1.1.4 + 41 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.")}</p>
 <div class="meta" data-meta>{T("安装包准备中", "Installer being built")} {cad_note}</div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-cad">{T("安装教程", "Install guide")}</a>{course_btn}</div></div>
-{"" if cn else EDA_CARD}{"" if cn else OPS_CARDS}<div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
+{EDA_CARD.replace("/help/wqeda/en/", "/help/wqeda/zh/") if cn else EDA_CARD}{"" if cn else OPS_CARDS}<div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
 <p>{T("平缝、包缝、绷缝、花样、刺绣、横机的机构设计与校核，出三维零件、计算书；和网页版同一份计算核心。", "Mechanism design and checks for lockstitch, overlock, coverstitch, pattern, embroidery and flat-knitting machines; 3-D parts and reports; same core as the web app.")}</p>
 <div class="meta" data-meta></div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-wb">{T("安装教程", "Install guide")}</a></div></div>

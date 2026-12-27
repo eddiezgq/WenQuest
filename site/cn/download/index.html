@@ -58,6 +58,10 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
 <p><span data-zh>基于 FreeCAD 1.1.4 + 41 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。</span><span data-en>FreeCAD 1.1.4 + 41 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.</span></p>
 <div class="meta" data-meta><span data-zh>安装包准备中</span><span data-en>Installer being built</span> </div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden><span data-zh>下载</span><span data-en>Download</span></a><a class="btn" href="#tut-cad"><span data-zh>安装教程</span><span data-en>Install guide</span></a><a class="btn" href="https://learn.{{env "SITE_DOMAIN"}}/static/help/wqcad/">培训课程</a></div></div>
+<div class="card" data-key="wqeda"><h3><span data-zh>问渠电子</span><span data-en>WenQuest Electronics</span> <span class="tag"><span data-zh>Windows 10/11 64 位</span><span data-en>Windows 10/11, 64-bit</span></span></h3>
+<p><span data-zh>电路板设计软件，由开源的 KiCad 9 改来，右边多一栏问渠面板：写一段话出板子，检查板子能不能用，导出光绘、物料清单、贴片和测试程序。例子、检查、导出不用联网。设计由 AI 起草，未经硬件验证，投产前要工程师核对。</span><span data-en>Circuit board design software based on open-source KiCad 9, with a WenQuest panel: describe a board and get it drafted, check whether it will work, and export Gerbers, bill of materials, placement and test programs. Examples, checks and export work offline. Designs are drafted by AI and not verified on hardware; have an engineer review them before production.</span></p>
+<div class="meta" data-meta><span data-zh>安装包准备中</span><span data-en>Installer being built</span></div><div class="sha" data-sha></div>
+<div class="row"><a class="btn pri" data-dl hidden><span data-zh>下载</span><span data-en>Download</span></a><a class="btn" href="#tut-eda"><span data-zh>安装教程</span><span data-en>Install guide</span></a><a class="btn" data-zh href="/help/wqeda/zh/">视频和帮助</a><a class="btn" data-en href="/help/wqeda/zh/">Videos and help</a></div></div>
 <div class="card" data-key="sewing-freecad"><h3><span data-zh>问渠缝纫机</span><span data-en>WenQuest Sewing</span> <span class="tag"><span data-zh>FreeCAD 工作台</span><span data-en>FreeCAD workbench</span></span></h3>
 <p><span data-zh>平缝、包缝、绷缝、花样、刺绣、横机的机构设计与校核，出三维零件、计算书；和网页版同一份计算核心。</span><span data-en>Mechanism design and checks for lockstitch, overlock, coverstitch, pattern, embroidery and flat-knitting machines; 3-D parts and reports; same core as the web app.</span></p>
 <div class="meta" data-meta></div><div class="sha" data-sha></div>
@@ -121,6 +125,22 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
 </ol>
 <h3><span data-zh>更新与卸载</span><span data-en>Update and uninstall</span></h3>
 <p><span data-zh>软件联网时会在报告视图里提示有新版本；到本页下载新的安装包，直接装在原来的位置上（授权码不用重输）。卸载：Windows 设置 → 应用 → 问渠 CAD → 卸载；授权码留在 %APPDATA%\WenQuest\license.txt，可以手动删。</span><span data-en>When online the software notes a new version in the report view; download the new installer here and install over the old one (no need to re-enter the code). Uninstall in Windows Settings → Apps → WenQuest CAD; the code stays in %APPDATA%\WenQuest\license.txt.</span></p>
+</div>
+
+<h2 id="tut-eda"><span data-zh>安装教程 · 问渠电子（Windows）</span><span data-en>Install guide · WenQuest Electronics (Windows)</span></h2>
+<div class="tut">
+<h3><span data-zh>电脑要求</span><span data-en>Requirements</span></h3>
+<p><span data-zh>Windows 10（1809 以后）或 11，64 位；内存 8 GB 以上；硬盘留 3 GB。不用另装 KiCad、Python、Java；电脑上已有官方 KiCad 也互不影响。</span><span data-en>Windows 10 (1809 or later) or 11, 64-bit; 8 GB RAM or more; 3 GB free disk. You do not need KiCad, Python or Java. An official KiCad on the same computer is left alone.</span></p>
+<h3><span data-zh>安装</span><span data-en>Install</span></h3>
+<ol>
+<li><span data-zh>下载 <b>WenQuestEDA-…-Setup.exe</b>（约 230 MB），双击。Windows 会拦一下，照上面“<a href="#unblock">Windows 不让装怎么办</a>”做。</span><span data-en>Download <b>WenQuestEDA-…-Setup.exe</b> (about 230 MB) and double-click it. Windows will stop it once; follow “<a href="#unblock">Windows won't let me install</a>” above.</span></li>
+<li><span data-zh>选语言，同意许可，一路“下一步”，一两分钟装完。</span><span data-en>Pick a language, accept the terms and keep pressing Next. It takes a minute or two.</span></li>
+<li><span data-zh>打开<b>问渠电子</b>，再打开电路板编辑器。会问元件符号库、封装库用哪个，选推荐的那项。</span><span data-en>Open <b>WenQuest Electronics</b>, then the board editor. When asked which symbol and footprint libraries to use, choose the recommended option.</span></li>
+<li><span data-zh>在本页“领取一年测试授权”里复制授权码，粘贴到右边的问渠面板。不填码也能画图，只是面板用不了。</span><span data-en>Copy your code from “Get a one-year beta licence” on this page and paste it into the WenQuest panel on the right. Without a code you can still draw; only the panel is locked.</span></li>
+<li><span data-zh>在“设计”页选一个例子，点“放一遍”，再点“出板子”。不用密钥，也不用联网。</span><span data-en>On the Design tab choose an example, press Play, then “Make the board”. It needs no key and no internet.</span></li>
+</ol>
+<p class="note"><span data-zh>让 AI 按你写的需求设计，要自己的 AI 密钥，在面板“设计”页填，费用算在你自己的账户上。更新：到本页下载新的安装包，直接装在原来的位置。卸载：Windows 设置 → 应用 → 问渠电子；你的工程、草稿和器件库会留着。</span><span data-en>To have AI design from your own description you need your own AI key, entered on the Design tab; usage is billed to your account. To update, download the new installer here and install over the old one. To uninstall, use Windows Settings → Apps → WenQuest Electronics; your projects, drafts and part library are kept.</span></p>
+<p class="note"><span data-zh>原理图、电路板编辑器由 KiCad 改来，按 GPL 3.0 发布，和 KiCad 官方无关；源代码在哪，见安装文件夹里的 license-zh.txt。</span><span data-en>The schematic and board editors are modified from KiCad, released under GPL 3.0 and not affiliated with the KiCad project. See license-en.txt in the install folder for the source code.</span></p>
 </div>
 
 <h2 id="tut-wb"><span data-zh>安装教程 · FreeCAD 工作台（缝纫机、轴承、凸轮）</span><span data-en>Install guide · FreeCAD workbenches (Sewing, Bearing, Cam)</span></h2>

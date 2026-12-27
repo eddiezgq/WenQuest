@@ -1,17 +1,28 @@
 # 第 211 轮：只上线软件下载页和问渠电子帮助（静态页、图片、视频），几分钟完事。
-# 不动学习平台、教材、网关，也不带 main 上别的窗口还没完工的内容——整站上线仍用 deploy.yml。只上美国站（国内站还没登记问渠电子）。只手动启动，Eddie 说“上线”才跑。
+# 不动学习平台、教材、网关，也不带 main 上别的窗口还没完工的内容——整站上线仍用 deploy.yml。只手动启动，Eddie 说“上线”才跑。
 name: Site static pages 只上线下载页和帮助
 on:
   workflow_dispatch:
+    inputs:
+      target: { description: 上线到哪台, type: choice, options: [both, us, cn], default: both }
 permissions:
   contents: read
 concurrency: site-static
 jobs:
   us:
+    if: inputs.target != 'cn'
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 20
     env: { HOST: "${{ secrets.DEPLOY_HOST }}", KEY: "${{ secrets.DEPLOY_SSH_KEY }}", KNOWN: "${{ secrets.DEPLOY_KNOWN_HOSTS }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/site_static/push.sh
+  cn:
+    if: inputs.target != 'us'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env: { SITE: cn, HOST: "${{ secrets.CN_DEPLOY_HOST }}", KEY: "${{ secrets.CN_DEPLOY_SSH_KEY }}", KNOWN: "${{ secrets.CN_DEPLOY_KNOWN_HOSTS }}" }
     steps:
       - uses: actions/checkout@v4
       - run: bash tools/site_static/push.sh

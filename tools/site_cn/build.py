@@ -788,6 +788,14 @@ def main():
     import download_page
     (OUT / "download").mkdir(exist_ok=True)
     (OUT / "download" / "index.html").write_text(download_page.render("cn", footer(), f'<link rel="stylesheet" href="/assets/cn.css?v={VER}">'), encoding="utf-8")
+    # 第 213 轮：问渠电子帮助。正文由 wenquest-eda 的 desktop/help/build.py --web … --cn 生成，存在 help_wqeda/；这里只加样式和页脚（备案号）。
+    # 图片和视频不另存，Caddy 从 site/help/wqeda/ 取（cn.caddy 的 @shared_asset）
+    h = (HERE / "help_wqeda" / "index.html").read_text(encoding="utf-8")
+    back = '<p style="margin:0;padding:12px 24px"><a href="/download/">← 软件下载</a></p>'
+    h = h.replace("<style>", f'<link rel="stylesheet" href="/assets/cn.css?v={VER}"><style>', 1).replace("<body>", "<body>" + back, 1)
+    h = h.replace("</main></div>", "</main></div>" + footer(), 1)
+    (OUT / "help" / "wqeda" / "zh").mkdir(parents=True)
+    (OUT / "help" / "wqeda" / "zh" / "index.html").write_text(h, encoding="utf-8")
     n = len(list(OUT.rglob("index.html")))
     print(f"site/{OUT.name}: {n} 个页面")
 
