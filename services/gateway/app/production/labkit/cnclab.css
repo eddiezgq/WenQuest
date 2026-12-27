@@ -35,4 +35,5 @@ html, body { margin: 0; height: 100%; background: #c9cfd5; font-family: "Noto Sa
 .lab-docs th { background: #eef2f5; }
 .lab-docs h2 { margin: 0 0 8px; font-size: 17px; } .lab-docs h3 { margin: 12px 0 4px; font-size: 14px; }
 .lab-docs .x { float: right; border: 0; background: #1d2a33; color: #fff; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
-.wqcnc .cnc-mpg { margin-top: 300px; }
+.lab-panel .wqcnc { position: relative; }
+.lab-panel .wqcnc .cnc-mpg { position: absolute; left: 920px; top: 1010px; margin: 0; }

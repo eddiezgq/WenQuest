@@ -255,7 +255,7 @@ async function start(opt) {
   function resize() {
     const w = view.clientWidth, h = view.clientHeight;
     R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
-    const pw = 1430, ph = 880, k = Math.min(right.clientWidth / pw, right.clientHeight / ph);
+    const pw = 1200, ph = 1470, k = Math.min(right.clientWidth / pw, right.clientHeight / ph);
     panelHost.style.transform = `scale(${k})`; panelHost.style.width = pw + "px";
   }
   addEventListener("resize", resize); resize();
