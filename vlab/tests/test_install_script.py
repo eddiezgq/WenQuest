@@ -13,3 +13,11 @@ def test_every_downloaded_folder_is_copied_into_the_app():
     fetched |= {m.split("/")[0] for m in re.findall(r'Get-File "([a-z_]+)/[^"]*\$f"', s)}
     copied = set(re.findall(r'"(\w+)"', re.search(r"foreach \(\$part in @\(([^)]*)\)\)", s).group(1)))
     assert fetched and fetched <= copied, f"downloaded but not copied: {fetched - copied}"
+
+
+def test_one_github_api_call_per_repository():
+    """file lists come from one tree call per repository (this one, and the pinned WenQuest CAM): listing folder by folder
+    used up GitHub's 60 unauthenticated calls an hour on the second update in a row (Windows install test, 第 212 轮)"""
+    s = PS1.read_text(encoding="utf-8-sig")
+    calls = re.findall(r"https://api\.github\.com/[^\"]+", s)
+    assert len(calls) <= 2 and all("/git/trees/" in c and "recursive=1" in c for c in calls), calls

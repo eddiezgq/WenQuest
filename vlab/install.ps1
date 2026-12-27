@@ -60,11 +60,17 @@ function Get-File($path) {
   New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
   Retry { Invoke-WebRequest -Headers $headers -UseBasicParsing "https://raw.githubusercontent.com/$Repo/$Branch/$path" -OutFile $dest } | Out-Null
 }
+# 文件清单一次取全（GitHub 未登录每小时只能问 60 次接口，逐个目录列会在连着更新两次时超限）
+# the whole file list in one API call (unauthenticated GitHub allows 60 calls an hour; listing folder by folder ran out on a second update)
+$script:Tree = $null
 function Get-Dir($path) {
-  $items = Retry { Invoke-RestMethod -Headers $headers "https://api.github.com/repos/$Repo/contents/$($path)?ref=$Branch" }
-  foreach ($it in $items) {
-    if ($it.type -eq "dir") { if ($it.name -ne "tests") { Get-Dir $it.path } }
-    elseif ($it.type -eq "file") { Get-File $it.path }
+  if (-not $script:Tree) {
+    $t = Retry { Invoke-RestMethod -Headers $headers "https://api.github.com/repos/$Repo/git/trees/$($Branch)?recursive=1" }
+    if ($t.truncated) { throw "文件清单太大被截断，请联系维护者 / the file list was truncated" }
+    $script:Tree = $t.tree
+  }
+  foreach ($it in $script:Tree) {
+    if ($it.type -eq "blob" -and $it.path.StartsWith("$path/") -and $it.path.Substring($path.Length) -notmatch "/tests/") { Get-File $it.path }
   }
 }
 Get-Dir "vlab"
