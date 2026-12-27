@@ -5,3 +5,4 @@ httpx>=0.27
 numpy>=1.26
 scipy>=1.11
 jsonschema>=4.18
+mujoco>=3.2        # 机器人跑合力矩（数字工厂 sim/runin.py，第 212 轮）

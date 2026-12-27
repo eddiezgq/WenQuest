@@ -184,6 +184,27 @@ def create(root: Path = ROOT, data: Path | None = None) -> FastAPI:
         body = await _body(req)
         return await _robot(robot_api.verify, str(body["serial"]), body["M"], body.get("p"), body.get("tool"))
 
+    @app.post("/api/robot/test_info")
+    async def robot_test_info(req: Request):
+        body = await _body(req)
+        return await _robot(robot_api.factory_test_info, str(body["serial"]))
+
+    @app.post("/api/robot/iso_read")
+    async def robot_iso_read(req: Request):
+        b = await _body(req)
+        return await _robot(robot_api.iso_read, str(b["serial"]), b["q"], int(b["pose"]), int(b["cycle"]), str(b["mode"]),
+                            float(b.get("still", 0)), b.get("zero"))
+
+    @app.post("/api/robot/runin")
+    async def robot_runin(req: Request):
+        b = await _body(req)
+        return await _robot(robot_api.runin, str(b["serial"]), float(b.get("payload", 0)))
+
+    @app.post("/api/robot/brake")
+    async def robot_brake(req: Request):
+        b = await _body(req)
+        return await _robot(robot_api.brake, str(b["serial"]), int(b["joint"]), b.get("worn"), bool(b.get("replaced")))
+
     @app.get("/api/cam/program/{job}")
     async def cam_program(job: str):
         if job not in cam_api.JOBS:

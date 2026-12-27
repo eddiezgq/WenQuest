@@ -76,7 +76,8 @@ Get-Dir "services/gateway/app/production/three"
 Get-File "services/gateway/app/library.py"
 Get-Dir "textbook/robotics/models"
 # 机器人实验（第 212 轮）用数字工厂的标定模型 / the digital factory's calibration model for the robot labs
-foreach ($f in @("__init__.py", "calib.py")) { Get-File "factory/digital/sim/$f" }
+foreach ($f in @("__init__.py", "calib.py", "runin.py")) { Get-File "factory/digital/sim/$f" }
+foreach ($f in @("__init__.py", "wqcr5.py")) { Get-File "factory/digital/cae/$f" }
 if (-not (Test-Path "$Stage\vlab\wqlab\__main__.py") -or -not (Test-Path "$Stage\services\gateway\app\production\labkit\kit.js")) { throw "程序没有下载全 / download incomplete" }
 foreach ($part in @("vlab", "labs", "services", "textbook")) {
   robocopy (Join-Path $Stage $part) (Join-Path $App $part) /MIR /R:3 /W:2 /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null

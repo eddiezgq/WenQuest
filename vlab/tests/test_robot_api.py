@@ -49,3 +49,45 @@ def test_endpoints_need_the_lab_header():
     assert r.status_code == 200 and len(r.json()["tracker_mm"]) == 3
     assert client.get("/api/robot/nominal").json()["limit_mm"] == RA.calib().LIMIT_MM
     assert math.isclose(client.get("/api/robot/nominal").json()["tool_mm"][0], 50.0)
+
+
+# ---------------------------------------------------------------- R16-3 出厂测试
+def test_brake_specs_match_the_factory_joint_test():
+    import yaml
+    got = {}
+    text = (ROOT / "factory" / "plants" / "wenquest-robot.yaml").read_text(encoding="utf-8")
+    for size in ("L", "M", "S"):
+        i = text.rindex(f"- item: WQJ-{size}")          # the joint-test block (the last mention)
+        line = next(ln for ln in text[i:].splitlines() if "code: brake_hold" in ln)
+        d = yaml.safe_load(line.strip()[2:])
+        got[size] = tuple(float(d[k]) for k in ("nominal", "lo", "hi", "sigma"))
+    assert got == RA.BRAKE
+
+
+def test_repeatability_needs_static_averaging():
+    """single tracker shots scatter as much as the robot does: RP measured that way fails; static averaging passes"""
+    q = [-9.0, -96.0, 105.0, -99.0, -90.0, -9.0]
+    def rp(mode):
+        P = np.array([to_base(RA.iso_read(SERIAL, q, 0, c, mode, 1.0)["tracker_mm"]) for c in range(30)])
+        dist = np.linalg.norm(P - P.mean(0), axis=1)
+        return dist.mean() + 3 * dist.std(ddof=1)
+    assert rp("static") <= RA.REPEAT[2] < rp("single")
+
+
+def test_iso_points_in_the_cube():
+    P = np.asarray(RA.iso_points())
+    assert np.allclose(P[0], RA.CUBE["center"])
+    assert np.allclose(np.abs(P[1:] - P[0]), RA.CUBE["side"] / 2 * 0.8)
+
+
+def test_torque_monitor_trips_without_the_payload():
+    ok = RA.runin(SERIAL, 5.0)
+    assert ok["trip"] is None and ok["pass"] is True and len(ok["series"]["q"]) == 6
+    bad = RA.runin(SERIAL, 0.0)
+    assert bad["trip"]["joint"] == "J2" and bad["pass"] is None
+
+
+def test_worn_brake_fails_and_a_new_motor_passes():
+    assert all(RA.brake(SERIAL, j)["pass"] for j in range(1, 7))
+    assert not RA.brake(SERIAL, 2, [2, 35])["pass"]
+    assert RA.brake(SERIAL, 2, [2, 35], replaced=True)["pass"]

@@ -15,7 +15,7 @@ import yaml
 
 STATUSES = ("done", "adapt", "new", "planned")
 # items that are a machine to operate (第 210 轮; scenarios in labs/vlab/M7/machine_labs.yaml, pages by machine_labs.py)
-MACHINE_ITEMS = ("M7-2", "M7-6", "R16-1")
+MACHINE_ITEMS = ("M7-2", "M7-6", "R16-1", "R16-3")
 
 
 @dataclass

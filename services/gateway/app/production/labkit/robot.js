@@ -38,6 +38,7 @@ const ALARMS = {
   E032: "找不到点位",
   E040: "碰撞：机器人撞到东西，已停",
   E041: "夹爪没夹到工件",
+  E042: "力矩监视：实测力矩和模型差得太多，已停（查负载设置，或真撞了）",
   E050: "编码器零位丢失，要重新校零",
 };
 
@@ -146,6 +147,7 @@ class Robot {
     this.model = null;                         // the controller's deviations (null = nominal; after calibration: compensation)
     this.truth = cfg.truth || null;            // the unit's real deviations (hidden from the student)
     this.tool = this.cfg.tool.slice();
+    this.payload = { kg: 0, com: [0, 0, 0] };   // load on the flange as set on the pendant (the torque monitor's model uses it)
     this.mode = "T1";                          // T1 / T2 / AUTO
     this.enable = false;                       // 3-position switch in the middle
     this.estop = false; this.servo = false;

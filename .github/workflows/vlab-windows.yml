@@ -76,6 +76,11 @@ jobs:
           $rd = Invoke-RestMethod -Method Post -Headers $h -ContentType "application/json" -Body '{"serial":"CR5-2612-0007","q":[0,-90,90,-90,-90,0],"k":1}' "http://127.0.0.1:8766/api/robot/measure"
           if ($rd.tracker_mm.Count -ne 3) { throw "tracker reading missing" }
           Write-Host "robot ok: tracker reading $($rd.tracker_mm -join ', ')"
+          $ri = Invoke-RestMethod -Method Post -Headers $h -ContentType "application/json" -Body '{"serial":"CR5-2612-0007","payload":5}' "http://127.0.0.1:8766/api/robot/runin"
+          if ($ri.pass -ne $true) { throw "run-in model missing or failing" }
+          $ri0 = Invoke-RestMethod -Method Post -Headers $h -ContentType "application/json" -Body '{"serial":"CR5-2612-0007","payload":0}' "http://127.0.0.1:8766/api/robot/runin"
+          if (-not $ri0.trip) { throw "torque monitor did not trip without payload" }
+          Write-Host "run-in ok: torque monitor trips at $($ri0.trip.joint) without payload"
           $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($chrome) {
             New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null

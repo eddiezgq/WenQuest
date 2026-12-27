@@ -57,7 +57,7 @@ def scenario(iid: str) -> dict:
     if s["kind"] == "cnc":
         s.update(truth=TRUTH, programs=raw["programs"], docs=_fill(raw["docs"]), setterBase=SETTER_BASE)
     else:
-        s.update(docs=raw.get("docs", ""))
+        s.setdefault("docs", raw.get("docs", ""))         # a scenario may carry its own station papers
     return s
 
 

@@ -106,8 +106,12 @@ function mount(host, r, opts = {}) {
     } else if (tab === "set") {
       pane.innerHTML = `<h4>工具坐标（法兰坐标系，mm）</h4><div class="tp-row">${["X", "Y", "Z"].map((a, i) => `<label>${a} <input class="tp-in" data-k="${i}" value="${r.tool[i]}" size="6"></label>`).join("")}</div>
         <div class="tp-dim small">工具点决定直线运动和工具坐标点动绕哪个点转。标定工位用靶球：X 50、Y 0、Z 100。</div>
+        <h4>负载（装在法兰上的东西）</h4><div class="tp-row"><label>质量 kg <input class="tp-in" data-p="kg" value="${r.payload.kg}" size="5"></label>${["X", "Y", "Z"].map((a, i) => `<label>重心 ${a} <input class="tp-in" data-c="${i}" value="${r.payload.com[i]}" size="5"></label>`).join("")}</div>
+        <div class="tp-dim small">力矩监视按这里的负载算每个关节该用多大力矩；填错了，跑起来实测和模型对不上就报 E042 停机。</div>
         <h4>机器人</h4><div class="tp-dim">出厂编号 ${r.cfg.serial} · 运动学模型：${r.model ? "已写入标定补偿" : "名义参数"}</div>`;
       pane.querySelectorAll("[data-k]").forEach(i => i.onchange = () => { const v = +i.value; if (Number.isFinite(v)) { r.tool[+i.dataset.k] = v; r.emit(); } });
+      pane.querySelectorAll("[data-p]").forEach(i => i.onchange = () => { const v = +i.value; if (Number.isFinite(v) && v >= 0) { r.payload.kg = v; r.emit(); } });
+      pane.querySelectorAll("[data-c]").forEach(i => i.onchange = () => { const v = +i.value; if (Number.isFinite(v)) { r.payload.com[+i.dataset.c] = v; r.emit(); } });
     }
     refresh();
   }

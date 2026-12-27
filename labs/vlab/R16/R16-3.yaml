@@ -1,67 +1,61 @@
-# R16-3 指导书（第 207 轮新写；后面部分取自《机器人学》25.5）。
+# R16-3 指导书（第 212 轮重做：在数字工厂机器人厂负载跑合台，给标定好的 WQ-CR5 做出厂测试）。
 原理:
-- - ISO 9283：在测试立方体的 5 个位姿上各循环 30 次。位姿准确度 AP = 重心到指令点的距离；位姿重复性 RP = l̄ + 3S_l（l 为到达点到重心的距离）。以 5 个位姿中最差的为准。
-  - 'ISO 9283: cycle 30 times at each of five poses in the test cube. Pose accuracy AP = distance from barycentre to command; pose repeatability RP = l̄ + 3S_l (l being each hit''s distance from the barycentre).
-    The worst of the five poses counts.'
-- - 出厂测试是逐项对规格，任何一项不合格就不能出厂；绝缘、抱闸等安全项尤其不能放过。
-  - End-of-line testing checks every item against its spec; any failure stops shipment, and safety items such as insulation and brakes above all.
+- - ISO 9283：额定负载、100% 速度，在测试立方体的 5 个位姿 P1–P5 上循环 30 次。位姿准确度 AP = 实到点重心到指令点的距离；位置重复精度 RP = l̄ + 3S_l（l 为每次实到点到重心的距离）。取 5 个位姿中最差的。
+  - 'ISO 9283: rated load, 100 % speed, 30 cycles over the five poses P1–P5 of the test cube. Pose accuracy AP = distance from the barycentre of the attained points to the command; position repeatability RP = l̄ + 3S_l
+    (l being each attained point''s distance from the barycentre). The worst of the five poses counts.'
+- - 测量系统要比被测量好得多（一般差一个数量级）。重复精度几十微米，跟踪仪单点测量噪声约 0.02 mm，测出来的 RP 主要是跟踪仪自己的散布；静态平均 1 s 把噪声压到几微米，前提是机器人停稳不动。
+  - The measuring system must be much better than what it measures (typically ten times). Repeatability is tens of micrometres; a single tracker shot scatters about 0.02 mm, so the RP measured that way is mostly the tracker's own
+    scatter. Averaging for 1 s brings the noise down to a few micrometres, provided the robot stands still.
+- - 负载跑合：带 5 kg 标准负载走标准动作，驱动器按电流记力矩。力矩裕量：均方根 ≤ 谐波减速器额定力矩、峰值 ≤ 关节力矩上限。控制器的力矩监视按示教器设定的负载算模型力矩，实测差得太多就停机（E042）——负载设错和真撞了，它分不出来。
+  - 'Load run-in: the standard motion with the 5 kg standard load; the drives log torque from current. Torque margin: RMS ≤ the strain-wave gear''s rated torque, peak ≤ the joint limit. The controller''s torque monitor
+    computes the model torque for the payload set on the pendant and stops (E042) when the measured torque is far off — it cannot tell a wrong payload from a real collision.'
+- - 摩擦辨识（《机器人学》26.4 节）：τ实测 − 刚体逆动力学 = fc·tanh(θ̇/0.01) + fv·θ̇，每个关节两个未知数，最小二乘。
+  - 'Friction identification (Robotics 26.4): τ_measured − rigid-body inverse dynamics = fc·tanh(θ̇/0.01) + fv·θ̇, two unknowns per joint, least squares.'
+- - 抱闸是安全项：断电或急停时托住手臂。抱闸合上，驱动器加力矩直到输出端编码器看到打滑，这个力矩就是保持力矩。
+  - 'The brakes are a safety item: they hold the arm on power loss or e-stop. With the brake closed, the drive raises the torque until the output encoder sees slip; that torque is the holding torque.'
 步骤:
-- - 5 个位姿各循环 30 次（表 1，任务 1）。
-  - Cycle 30 times at each of five poses (Table 1, task 1).
-- - 三台逐台判定（表 2，任务 2）；电子秤重复性（任务 3）。第二部分做满载测试，看哪个关节先超限。
-  - 'Judge the three robots (Table 2, task 2); scale repeatability (task 3). Part 2 is the payload test: which joint hits its limit first.'
+- - 装 5 kg 标准负载，示教器设负载 5 kg、重心 Z 60；跟踪仪预热初始化，三个基准座拟合基座坐标系，靶球装到负载的靶球座，工具坐标 X50 Y0 Z100。
+  - 'Mount the 5 kg standard load; set the payload on the pendant (5 kg, centre of mass Z 60); warm up and initialise the tracker, fit the base frame on the three nests, mount the ball on the load''s seat, tool X50 Y0 Z100.'
+- - 跟踪仪软件把 P1–P5 发到示教器、导入程序 ISO9283；按测量方式改好停留时间；开始采集，示教器 AUTO 运行，30 个循环后读 AP、RP（表 1）。先用单点测量做一遍再用静态平均做一遍，比较 RP。
+  - Send P1–P5 to the pendant and load program ISO9283; set the dwell to suit the measuring mode; arm the capture and run in AUTO; read AP and RP after 30 cycles (Table 1). Do it once with single shots and once with static averaging, and compare RP.
+- - 负载跑合，看实测和仿真力矩曲线、力矩裕量（表 2）；辨识摩擦。
+  - Run the load run-in; look at the measured and simulated torque curves and the margins (Table 2); identify friction.
+- - 回原点，六个关节抱闸测试（表 3）；不合格的返修重测。生成出厂测试报告。
+  - Go home and test the six brakes (Table 3); repair and retest any failure. Generate the factory test report.
 数据表:
 - 标题:
-  - 表 1  ISO 9283 准确度与重复性
-  - Table 1  ISO 9283 accuracy and repeatability
-  表头:
-  - 位姿
-  - AP / mm
-  - RP / mm
-  表头英文:
-  - Pose
-  - AP / mm
-  - RP / mm
+  - 表 1  ISO 9283 位姿准确度与重复精度
+  - Table 1  ISO 9283 pose accuracy and repeatability
+  表头: [测量方式, AP 最大 / mm, RP 最大 / mm, 判定]
+  表头英文: [Measuring mode, AP max / mm, RP max / mm, Result]
   行:
-  - - P1
-    - '{{ap1}}'
-    - '{{rp1}}'
-  - - P2
-    - '{{ap2}}'
-    - '{{rp2}}'
-  - - P3
-    - '{{ap3}}'
-    - '{{rp3}}'
-  - - P4
-    - '{{ap4}}'
-    - '{{rp4}}'
-  - - P5
-    - '{{ap5}}'
-    - '{{rp5}}'
-  - - 最差
-    - '{{apw}}'
-    - '{{rpw}}'
+  - [单点, （填）, （填）, （填）]
+  - [静态平均, （填）, （填）, （填）]
 - 标题:
-  - 表 2  出厂判定
-  - Table 2  Verdicts
-  表头:
-  - 机器人
-  - 判定
-  表头英文:
-  - Robot
-  - Verdict
+  - 表 2  负载跑合力矩裕量
+  - Table 2  Run-in torque margins
+  表头: [关节, 均方根 / 额定 N·m, 峰值 / 限值 N·m, 判定]
+  表头英文: [Joint, RMS / rated N·m, Peak / limit N·m, Result]
   行:
-  - - 1 号
-    - '{{u1}}'
-  - - 2 号
-    - '{{u2}}'
-  - - 3 号
-    - '{{u3}}'
-  - - 电子秤样本标准差 / g
-    - '{{std}}'
+  - [J1, （填）, （填）, （填）]
+  - [J2, （填）, （填）, （填）]
+  - [J3, （填）, （填）, （填）]
+- 标题:
+  - 表 3  抱闸保持力矩
+  - Table 3  Brake holding torque
+  表头: [关节, 保持力矩 / N·m, 规格 / N·m, 判定]
+  表头英文: [Joint, Holding torque / N·m, Spec / N·m, Result]
+  行:
+  - [J1, （填）, 160–320, （填）]
+  - [J2, （填）, 160–320, （填）]
+  - [J3, （填）, 80–160, （填）]
 注意:
-- - 测量数据和规格都是示例值；AP、RP 的定义按 ISO 9283，真测要用激光跟踪仪或三坐标，并规定负载、速度和预热。
-  - Measurements and specs are example values; AP and RP follow ISO 9283 definitions, while a real test uses a laser tracker or CMM with a stated payload, speed and warm-up.
+- - 机器人的偏差、重复精度、摩擦、抱闸力矩、跟踪仪噪声都是这台虚拟机器人的示例值，由本机实验服务按出厂编号用数字工厂的模型（标定 calib.py、跑合 runin.py、关节测试规格）算出。
+  - Deviations, repeatability, friction, brake torques and tracker noise are example values computed by the lab server from the serial number with the digital factory's models (calib.py, runin.py, joint-test specs).
+- - 老师可以注入“抱闸磨损”“编码器零位丢失”“跟踪仪断光”：按读数和报警查出原因，排除（换电机、重新标定、重新初始化）后重测。
+  - 'The teacher can inject a worn brake, a lost encoder zero or a tracker beam break: find the cause from the readings and alarms, fix it (replace the motor, recalibrate, reinitialise) and retest.'
 思考题:
-- - 为什么出厂测试前要先让机器人预热运行一段时间？
-  - Why is a robot run for a while to warm up before the end-of-line test?
+- - 用单点测量时 RP 为什么不合格？换静态平均后 AP 为什么几乎不变？
+  - Why does RP fail with single shots? Why does AP hardly change with static averaging?
+- - 示教器负载填 3 kg 会怎样？填 8 kg 呢？力矩监视的阈值定大定小各有什么风险？
+  - What happens with 3 kg set on the pendant? With 8 kg? What are the risks of a large or a small torque-monitor threshold?
