@@ -100,14 +100,18 @@ def flow(spec: dict) -> str:
 # ------------------------------------------------------------------ fill
 
 def fill(spec: dict) -> str:
-    """几根条按比例填满。bars: [[中,英,百分比], …]；可选 unit。"""
+    """几根条按比例填满。bars: [[中,英,百分比], …]；第四项可写成要显示的文字（比例只管条长）；可选 unit。"""
     _need(spec, "bars")
     bars = spec["bars"]
     body = []
     top, bh, gap = 100, 92, 46
     x0, x1 = 330, W - 120
     for i, b in enumerate(bars):
-        zh, en, pct = b[0], (b[1] if len(b) > 2 else ""), float(b[-1])
+        if len(b) >= 3:
+            zh, en, pct = b[0], b[1], float(b[2])
+        else:
+            zh, en, pct = b[0], "", float(b[1])
+        show = str(b[3]) if len(b) > 3 else f'{pct:g}{spec.get("unit", "%")}'
         y = top + i * (bh + gap)
         col = SERIES[i % len(SERIES)]
         body.append(_lbl(x0 - 28, y + bh / 2 + 4, zh, en, 24, anchor="end", gap=22))
@@ -117,7 +121,7 @@ def fill(spec: dict) -> str:
         body.append(f'<rect x="{x0}" y="{y}" height="{bh}" rx="10" fill="{col}" opacity="0.88">'
                     f'<animate attributeName="width" from="0" to="{w:.1f}" dur="1.3s" begin="0.2s" fill="freeze"/></rect>')
         body.append(f'<text x="{x0 + w + 16:.1f}" y="{y + bh / 2 + 10}" fill="{col}" font-family="{EN}" '
-                    f'font-size="36" font-weight="700" opacity="0">{pct:g}{_e(spec.get("unit", "%"))}'
+                    f'font-size="36" font-weight="700" opacity="0">{_e(show)}'
                     f'<animate attributeName="opacity" from="0" to="1" dur="0.4s" begin="1.3s" fill="freeze"/></text>')
     return _svg("".join(body))
 

@@ -48,6 +48,17 @@ slides:
       - "六站。第一站给定义。第二站看历史上人们试过的三条路，其中一条就是今天的神经网络。第三站走一遍七十年的起落。第四站讲今天这一波靠的三样东西。第五站回答开头那个问题，顺便说清为什么非 GPU 不可。第六站讲 CUDA 的来历。中间有两段动画、两个虚拟实验，我会在页面上直接演示。"
       - "Six stops. The first gives the definition. The second looks at the three routes people tried, one of which became today's neural networks. The third walks through seventy years of rise and fall. The fourth covers the three things today's wave rests on. The fifth answers the opening question and explains why a GPU is required. The sixth is where CUDA came from. Two animations and two virtual labs along the way, which I will run right here."
 
+  - layout: points
+    tag: ["先说清楚", "Before we start"]
+    title: ["这门课需要什么数学基础", "What mathematics this course needs"]
+    points:
+      - ["只要中学数学：加减乘除、百分比、乘方、一次函数、简单的坐标和向量", "Only school mathematics: arithmetic, percentages, powers, straight lines, simple coordinates and vectors"]
+      - ["超过这条线的，用到之前我一定先补一页，讲完立刻用，不展开成数学课", "Anything beyond that gets its own page first, used immediately, and not turned into a maths course"]
+      - ["这一讲要补三样：加权求和、数量级、对数坐标", "This lecture adds three: weighted sums, orders of magnitude, log scales"]
+    notes:
+      - "开讲之前先交个底，免得有人一看到式子就想退课。这门课需要的数学，到中学为止：加减乘除、百分比、乘方、一次函数、简单的坐标和向量，就这些。超过这条线的东西，比如今天要用到的加权求和、数量级、对数坐标，我都会在用到之前先花一页讲明白，讲完马上就用，不会展开成一堂数学课。如果哪一页你看不懂，多半不是你的问题，是我没补到位——课后告诉我，我补。"
+      - "Before we start, let me set your mind at rest, in case a formula makes anyone want to drop the course. The mathematics this course needs stops at school level: arithmetic, percentages, powers, straight lines, simple coordinates and vectors. That is all. Anything beyond that line — today it will be weighted sums, orders of magnitude and log scales — gets a page of its own before it is used, and is used straight away rather than turned into a maths lesson. If a page loses you, it is probably not you; it is a gap I failed to fill. Tell me afterwards and I will fill it."
+
   - layout: section
     num: "01"
     title: ["人工智能是什么", "What artificial intelligence is"]
@@ -80,7 +91,7 @@ slides:
       - ["把看到的一切，对应到这一步做什么", "Everything seen so far, carried to what to do now"]
       - ["函数是标量对标量；映射是空间对空间——观测是图像、文字、声音，不是数", "A function takes scalars to scalars; a map takes a space to a space — and observations are images, text, sound"]
       - ["设计一个智能体，就是找一个好的 f", "Designing an agent is finding a good f"]
-    visual: {tex: 'a_t = f(o_1, o_2, \dots, o_t)'}
+    visual: {tex: '\underbrace{a_t}_{\text{这一步做什么}} = f(\underbrace{o_1, o_2, \dots, o_t}_{\text{到现在为止看到的一切}})'}
     notes:
       - "这一页是本讲的骨架。智能体做的事，数学上就是一个映射：把看到的一切，对应到这一步做什么。这里要分清两个词，后面全书都这么用：函数是标量对标量，比如后面要讲的激活函数，输入一个数输出一个数；映射是空间对空间，这里的观测可以是图像、文字、声音，根本不是一个数，只有映射这个词装得下。经典文献里把它叫 agent function，本书用映射。设计一个智能体，就是找一个好的 f。"
       - "This page is the skeleton of the lecture. What an agent does is, mathematically, a map: everything seen so far is carried to what to do now. Two words to keep apart, and the book uses them this way throughout: a function takes scalars to scalars — the activation function later on takes one number and returns one number; a map takes a space to a space, and an observation here is an image, text or sound, not a number at all, so only map is wide enough. The classic literature calls it the agent function; this book says map. Designing an agent is finding a good f."
@@ -154,13 +165,29 @@ slides:
       - "三条路线分别叫符号主义、连接主义、行为主义。分歧在于智能的根基是什么：是对符号的操作，是大量简单单元的连接，还是身体在环境中的行动。今天占上风的是中间这条——连接主义，也就是神经网络。但另外两条没有消失，今天的系统常常把三者结合起来。接下来我们把连接主义最小的那个模型，从头推一遍。"
       - "They are called symbolic, connectionist and behaviourist. They disagree about what intelligence rests on: manipulating symbols, connecting many simple units, or a body acting in the world. The middle one — connectionism, that is, neural networks — is ahead today. The other two did not disappear, and current systems often combine all three. Next we derive the smallest connectionist model from scratch."
 
+  - layout: split
+    tag: ["补课", "Math aside"]
+    title: ["补一样：加权求和", "A tool first: the weighted sum"]
+    points:
+      - ["算学期总分：不是直接平均，是各科分数乘学分再加起来", "A term average: not a plain average, but each mark times its credits"]
+      - ["「加权求和」就是这件事：每项乘一个表示它多重要的数，再加起来", "That is a weighted sum: each item times how much it counts, then added"]
+      - ["写成式子 w₁x₁ + w₂x₂ + … + b：w 是分量，b 是起评分", "In symbols w₁x₁ + w₂x₂ + … + b: w the weight, b the starting score"]
+    visual:
+      motion:
+        kind: fill
+        bars: [["语文 90 分 ×3 学分", "90 × 3 credits", 38.8, "270"], ["数学 85 分 ×5 学分", "85 × 5 credits", 61.2, "425"], ["加权总分（÷8 学分 = 86.9）", "total ÷ 8 credits = 86.9", 100, "695"]]
+        note: ["学分就是权重：越重要的科目，乘的数越大", "Credits are the weights: the more a subject counts, the bigger its multiplier"]
+    notes:
+      - "下一页就要出式子了，先补一样东西，你一定用过。算学期总分的时候，语文 90 分 3 学分，数学 85 分 5 学分，不是直接把 90 和 85 平均，而是各乘学分再加起来——学分多的科目占的分量大。这就叫加权求和。写成式子就是 w 一 x 一 加 w 二 x 二 一直加下去，再加一个 b：x 是每一项的值，w 是这一项的分量，也叫权重，b 是起评分。记住这个形状，下一页的感知机就是它，一个字都不多。"
+      - "A formula is coming on the next page, so here is one tool first, and you have certainly used it. When a term average is worked out, ninety marks in a three-credit subject and eighty-five in a five-credit one are not simply averaged; each is multiplied by its credits and then added, so the subject with more credits counts for more. That is a weighted sum. Written out it is w-one x-one plus w-two x-two and so on, plus a b: x is each value, w is how much that value counts — its weight — and b is the starting score. Remember the shape, because the perceptron on the next page is exactly this and nothing more."
+
   - layout: figure
     title: ["感知机：1957 年，一个神经元", "The perceptron: one neuron, 1957"]
     visual: {fig: fig1_2_1}
-    caption: ["输入各自乘一个权重加起来，加偏置，再取符号——正的一类，负的另一类", "Multiply each input by a weight, sum, add a bias, take the sign — positive one class, negative the other"]
+    caption: ["就是上一页那个加权总分，再看一眼正负：总分为正判一类，为负判另一类", "The weighted total from the last page, then just its sign: positive is one class, negative the other"]
     notes:
-      - "连接主义最小的例子是 1957 年的感知机，结构简单得出奇：输入各自乘一个权重加起来，加上一个偏置，再取符号，正的判一类、负的判另一类。今天神经网络里的每一个神经元，仍然是这个结构，只是把“取符号”换成别的激活函数，再堆很多层。所以把这一个弄懂，后面都好办。"
-      - "The smallest connectionist example is the perceptron of 1957, and its structure is surprisingly simple: multiply each input by a weight, sum them, add a bias, take the sign — positive is one class, negative the other. Every neuron in today's networks still has this shape; we only replace the sign with another activation and stack many layers. Understand this one and the rest follows."
+      - "连接主义最小的例子是 1957 年的感知机。它就是上一页那个加权总分：每个输入乘一个权重加起来，再加一个起评分 b，然后只看结果是正是负——正的判一类，负的判另一类。就这么简单，没有别的。今天神经网络里的每一个神经元仍然是这个结构，只是把“看正负”换成别的激活函数，再堆很多层。所以把这一个弄懂，后面都好办。"
+      - "The smallest connectionist example is the perceptron of 1957. It is the weighted total from the last page: each input times its weight, added up, plus a starting score b, and then we look only at whether the result is positive or negative — positive is one class, negative the other. That is all there is to it. Every neuron in today's networks still has this shape; we only replace looking at the sign with another activation and stack many layers. Understand this one and the rest follows."
 
   - layout: figure
     title: ["它怎么学：判错一个，就朝它转一点", "How it learns: get one wrong, turn a little towards it"]
@@ -196,14 +223,14 @@ slides:
     nums:
       - n: "{{ex1_2.bound:.0f}}"
         n_en: "updates at most"
-        label: ["两类能用直线分开时，更新次数不超过 (R/γ)²——这里是 {{ex1_2.bound:.0f}} 次", "If a line separates them, the updates are at most (R/γ)² — here {{ex1_2.bound:.0f}}"]
+        label: ["两类能用直线分开时，更新次数一定有上界——这里算出来是 {{ex1_2.bound:.0f}} 次", "If a line separates them, the number of updates is bounded — here {{ex1_2.bound:.0f}}"]
       - n: "{{ex1_2.epochs}}"
         n_en: "passes needed"
         label: ["实际只走了 {{ex1_2.epochs}} 遍数据就收敛，比上界小得多", "In practice it converged in {{ex1_2.epochs}} passes, far below the bound"]
       - n: "{{ex1_2.xor_updates}}"
         n_en: "and still wrong"
         label: ["换成异或那四个点，走了 {{ex1_2.xor_updates}} 次更新还是错 {{ex1_2.xor_errors}} 个——直线分不开", "On the four XOR points, {{ex1_2.xor_updates}} updates still leave {{ex1_2.xor_errors}} wrong — no line can do it"]
-    foot: ["上界只和“点离分界线多远”有关：挨得越近，要转的次数越多", "The bound depends only on how far the points sit from the boundary: closer means more turning"]
+    foot: ["上界只和一件事有关：两类点离分界线有多远。挨得越近，要转的次数越多", "The bound depends on one thing: how far the two classes sit from the boundary. Closer means more turning"]
     notes:
       - "感知机有一条漂亮的定理：只要两类数据能用一条直线分开，更新次数一定有上界，这里算出来是 {{ex1_2.bound:.0f}} 次。实际只走了 {{ex1_2.epochs}} 遍数据就收敛，比上界宽松得多。第三个数是它的命门：异或那四个点，走了 {{ex1_2.xor_updates}} 次更新还是错 {{ex1_2.xor_errors}} 个，因为一条直线永远分不开它们。"
       - "The perceptron has a clean theorem: if a straight line separates the two classes, the number of updates is bounded, here {{ex1_2.bound:.0f}}. In practice it converged in {{ex1_2.epochs}} passes, far inside the bound. The third number is its weakness: on the four XOR points, {{ex1_2.xor_updates}} updates still leave {{ex1_2.xor_errors}} misclassified, because no straight line can separate them."
@@ -276,6 +303,17 @@ slides:
       - "第四站：等了二十六年，到底在等什么。"
       - "Fourth stop: what those twenty-six years were waiting for."
 
+  - layout: points
+    tag: ["补课", "Math aside"]
+    title: ["补一样：数量级", "A tool first: orders of magnitude"]
+    points:
+      - ["10 的 n 次方就是 1 后面跟 n 个零：10⁶ 是一百万，10⁹ 是十亿", "Ten to the n is a one with n zeros: 10⁶ is a million, 10⁹ a billion"]
+      - ["相差一个数量级 = 相差十倍。听到「差三个数量级」，就是差一千倍", "One order of magnitude is ten times; three orders is a thousand times"]
+      - ["这一节会出现 10²³ 这种数：1 后面 23 个零，写满一行都费劲——所以才要这么记", "This section reaches 10²³: a one with twenty-three zeros, which is why we write it this way"]
+    notes:
+      - "这一节要出现一些非常大的数，先把记法说清。10 的 n 次方，就是 1 后面跟 n 个零：10 的 6 次方是一百万，10 的 9 次方是十亿。两个数相差一个数量级，意思就是相差十倍；听到有人说“差三个数量级”，就是差一千倍。为什么非这么写不可？因为马上要出现 10 的 23 次方这种数——1 后面 23 个零，写出来一行都快放不下，更别说比较大小了。往后凡是看到这种写法，你只要数一下右上角那个数字，就知道它有多大。"
+      - "This section is about to produce some very large numbers, so let us fix the notation. Ten to the power n is a one followed by n zeros: ten to the sixth is a million, ten to the ninth a billion. Two numbers an order of magnitude apart differ by a factor of ten; three orders of magnitude is a thousand times. Why bother writing it this way? Because we are about to meet ten to the twenty-third — a one with twenty-three zeros, which barely fits on a line, let alone compares with anything. From here on, whenever you see this notation, the little number up top tells you the size."
+
   - layout: figure
     title: ["盖楼要三样：图纸、材料、工人", "Building needs three things: drawings, materials, workers"]
     visual:
@@ -317,6 +355,24 @@ slides:
     notes:
       - "把这个算力换成时间。训练 GPT-3 这么多运算，用一张 A100、按 {{ex1_4.u_pct:.0f}}% 的利用率算，要 {{ex1_4.T1_years:.0f}} 年——没人等得起。用 {{ex1_4.n_a:,}} 张卡，{{ex1_4.T_1024_days:.0f}} 天。所以在这个领域，并行不是锦上添花，是唯一能把事情做成的办法。这也是这门课为什么整本上篇都在讲并行。"
       - "Turn that compute into time. GPT-3's arithmetic on a single A100 at {{ex1_4.u_pct:.0f}} per cent utilisation takes {{ex1_4.T1_years:.0f}} years — nobody can wait. On {{ex1_4.n_a:,}} cards it is {{ex1_4.T_1024_days:.0f}} days. In this field parallelism is not a bonus; it is the only way the job gets done at all. It is also why the whole first part of this course is about parallelism."
+
+  - layout: split
+    tag: ["补课", "Math aside"]
+    title: ["补一样：对数坐标", "A tool first: the log scale"]
+    points:
+      - ["下一张图的纵轴，每往上一格不是加十，是「乘十」", "Each step up the next figure's vertical axis multiplies by ten"]
+      - ["这样画，「每年翻几倍」就变成一条直线——斜率越陡，翻得越快", "Drawn that way, steady multiplication becomes a straight line: the steeper, the faster"]
+      - ["因为最小和最大的数差一百万倍，普通坐标上小的那头全贴在底线上", "The numbers differ a millionfold; an ordinary axis flattens the small end"]
+    visual:
+      motion:
+        kind: plot
+        pts: [[0, 0], [1, 1], [2, 2], [3, 3], [4, 4], [5, 5], [6, 6]]
+        xlab: ["年", "Year"]
+        ylab: ["对数坐标上的算力", "Compute, on a log scale"]
+        mark: [3, 3, "每年乘同一个数 = 一条直线", "Same factor each year = a straight line"]
+    notes:
+      - "再补一样，不然下一张图会看不懂。那张图的纵轴不是普通的坐标：普通坐标每往上一格是加十，它每往上一格是乘十。为什么要这么画？因为图上最小的数和最大的数差一百万倍，画在普通坐标上，小的那一头全挤在底线上，什么也看不出来。换成对数坐标之后有个很好的性质：凡是“每年乘同一个数”的增长，都会变成一条直线，斜率越陡说明翻得越快。所以下一张图你只要看三条线谁更陡，就知道谁长得快，不用去读刻度。"
+      - "One more tool, or the next figure will not make sense. Its vertical axis is not an ordinary one: on an ordinary axis each step up adds ten, and on this one each step up multiplies by ten. Why? Because the smallest and largest numbers on it differ by a factor of a million, and on an ordinary axis the small end is squashed onto the baseline where nothing can be seen. A log scale has a lovely property: anything growing by the same factor every year becomes a straight line, and the steeper the line the faster the growth. So on the next figure you only need to see which of the three lines is steepest; you never have to read the scale."
 
   - layout: figure
     title: ["算力的增长，比摩尔定律快得多", "Compute grew far faster than Moore's law"]

@@ -422,7 +422,7 @@ def L_question(s, ctx):
 
 
 def L_split(s, ctx):
-    return (f'<div class="slide split"><div class="grain"></div>{head(s["title"])}<div class="body">{points(s["points"])}'
+    return (f'<div class="slide split"><div class="grain"></div>{head(s["title"], s.get("tag"))}<div class="body">{points(s["points"])}'
             f'<div class="vis">{media(s["visual"], ctx, 640)}</div></div>{ctx["foot"]}</div>')
 
 
