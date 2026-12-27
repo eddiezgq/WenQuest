@@ -558,7 +558,7 @@ tiers:
       hours: 2
       kind: verify
     - id: M7-2
-      name: 数控铣编程
+      name: 对刀与工件坐标系
       hours: 2
       kind: verify
     - id: M7-3

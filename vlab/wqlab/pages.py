@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+from . import machine_labs
 from .registry import Catalog
 
 KIT_MODULE = Path("services/gateway/app/production/labs.py")
@@ -74,7 +75,12 @@ def build(cat: Catalog, out: Path, only: list[str] | None = None) -> dict[str, s
     kit = None
     result = {}
     for iid, it in cat.items.items():
-        if not it["code"] or (only and iid not in only):
+        if only and iid not in only:
+            continue
+        if iid in machine_labs.SCENARIOS:      # a real machine to operate (第 210 轮), not a kit lab
+            result[iid] = _build_machine(cat.root, out, iid)
+            continue
+        if not it["code"]:
             continue
         code_ps = [cat.root / c for c in it["code"]]
         page = out / f"{iid}.html"
@@ -105,6 +111,20 @@ def build(cat: Catalog, out: Path, only: list[str] | None = None) -> dict[str, s
     return result
 
 
+def _build_machine(root: Path, out: Path, iid: str) -> str:
+    page, stamp_p = out / f"{iid}.html", out / f"{iid}.stamp"
+    stamp = machine_labs.stamp(root)
+    if page.exists() and stamp_p.exists() and stamp_p.read_text() == stamp:
+        return "fresh"
+    page.write_text(machine_labs.page(iid, root), encoding="utf-8")
+    stamp_p.write_text(stamp)
+    return "built"
+
+
+MACHINE_CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; "
+               "font-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'")
+
+
 def guide(cat: Catalog, iid: str) -> dict:
     """The item's guide (原理, 步骤, 数据表, 注意, 思考题) as JSON for the portal; {} when there is none."""
     it = cat.items[iid]
@@ -114,6 +134,8 @@ def guide(cat: Catalog, iid: str) -> dict:
 
 
 def page_csp(cat: Catalog, html: str) -> str:
+    if 'data-machine="1"' in html[:200]:
+        return MACHINE_CSP       # machine labs ask this computer's lab server for programs and simulation runs
     return _kit(cat.root).csp_for(html)
 
 

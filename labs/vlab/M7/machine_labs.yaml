@@ -1,0 +1,206 @@
+# 机器实验（第 210 轮，虚拟实验室“数控与 CAM”）的场景数据：任务、提示、工艺资料和这套虚拟设备的“真实情况”（示例值）。
+# 由 vlab/wqlab/machine_labs.py 读；{setter_base}、{tool1}、{tool2} 在装页面时替换。
+truth:
+  gauge: 400.0
+  stock:
+  - -90
+  - -90
+  - 70
+  - 90
+  - 90
+  - 100
+  fixtures:
+  - - -70
+    - -70
+    - 0
+    - 70
+    - 70
+    - 55
+  - - -100
+    - -100
+    - 55
+    - 100
+    - 100
+    - 70
+  tools:
+    '1':
+      name: Ø10 立铣刀（硬质合金，2 刃）
+      kind: endmill
+      d: 10
+      flute: 25
+      L: 120.0
+    '2':
+      name: 光电寻边器（球径 Ø10）
+      kind: edge
+      d: 10
+      L: 95.0
+  toolSetter:
+    x: 205.0
+    y: 0.0
+    base: -60.0
+    top: 30.0
+    stroke: 1.0
+  zSetter:
+    x: -50.0
+    y: -50.0
+    base: 100.0
+    top: 150.0
+    stroke: 1.0
+  g54fanuc:
+  - -300.0
+  - -250.0
+  - -450.0
+docs: '<h2>工艺资料 · 圆锥台（NAS 979 简化）</h2>
+
+  <table><tr><th>项</th><th>内容</th></tr>
+
+  <tr><td>零件</td><td>圆锥台：底圆 R75、高 15、锥面半角 15°，五轴联动侧刃一圈（问渠 CAM 例子 3）</td></tr>
+
+  <tr><td>毛坯</td><td>铝块 180 × 180 × 30，上表面中心为工件零点（程序 X0 Y0 Z0）</td></tr>
+
+  <tr><td>夹具</td><td>垫块 140 × 140 × 55 + 夹具底板 200 × 200 × 15，摆在回转台中心</td></tr>
+
+  <tr><td>程序</td><td>O7101，问渠 CAM 编程、FANUC 后处理；G43.4 H01 刀尖跟随（RTCP）</td></tr>
+
+  </table>
+
+  <h3>刀具表</h3>
+
+  <table><tr><th>刀号</th><th>刀具</th><th>补偿号</th><th>说明</th></tr>
+
+  <tr><td>T1</td><td>{tool1}</td><td>H1</td><td>刀长在机床上用对刀仪量</td></tr>
+
+  <tr><td>T2</td><td>{tool2}</td><td>—</td><td>碰工件侧面时灯亮；主轴不转</td></tr></table>
+
+  <h3>机床上的量具</h3>
+
+  <table><tr><th>量具</th><th>用法</th></tr>
+
+  <tr><td>对刀仪（装在摇篮右侧）</td><td>刀尖压下去灯亮，压下行程 1 mm，超过就撞坏。<b>对刀仪基准：机械坐标 Z {setter_base}</b>（刀长为 0 时刀尖碰到对刀仪的机械坐标，用基准棒标定过）。刀长 H = 碰到时的机械坐标 Z − 基准。</td></tr>
+
+  <tr><td>Z 设定器（高 50.000）</td><td>放在毛坯上表面；刀尖压到表针指零、灯亮时，刀尖离毛坯上表面 50.000 mm。</td></tr>
+
+  <tr><td>{tool2}</td><td>球碰到侧面灯亮，此时球心离侧面 5.000 mm。毛坯左侧面在程序 X−90，前侧面在 Y−90。</td></tr></table>
+
+  <h3>工艺卡（自己填，交报告时附上）</h3>
+
+  <table><tr><th>工步</th><th>刀具</th><th>转速 r/min</th><th>进给 mm/min</th><th>G54 / 刀长</th><th>加工时间</th></tr>
+
+  <tr><td>锥面侧刃</td><td>T1</td><td></td><td></td><td></td><td></td></tr></table>
+
+  '
+programs:
+- text: 'O0001 (SPINDLE WARM UP)
+
+    M03 S1000;
+
+    G04 P10000;
+
+    S3000;
+
+    G04 P10000;
+
+    M05;
+
+    M30;'
+  opts: {}
+scenarios:
+  M7-2:
+    id: M7-2
+    item: M7-2
+    title: M7-2 对刀与工件坐标系（五轴加工中心）
+    job: cone5x
+    view: 全景
+    controller:
+      tool: 0
+    tasks:
+    - id: ready
+      check: ready
+      text: 开机、松开急停、复位，五根轴回零
+      hint: NC ON → 点急停松开 → RESET；方式“回零”，先 +Z，再 +X、+Y、+A、+C。
+    - id: t1
+      check: t1
+      text: MDI 换上 1 号刀（Ø10 立铣刀）
+      hint: 方式 MDI → PROG → 键入 T1M06 → INSERT → 循环启动。
+    - id: touch
+      check: h1touch
+      text: 刀尖碰对刀仪：灯亮，压下不超过 1 mm
+      hint: 手动把刀移到对刀仪上方（X −95、Y −250 附近），手轮 Z 轴 ×100 靠近，最后换 ×1 一格一格压，灯一亮就停（多压 0.01 mm 刀长就差 0.01）。
+    - id: h1
+      check: h1
+      text: 算出并输入 1 号刀长 H1
+      hint: H1 = 现在的机械坐标 Z − 对刀仪基准（{setter_base}）。OFS/SET → [刀偏] → 光标到 001 长度形状 → 键入数值 → INPUT。
+    - id: t2
+      check: t2
+      text: 换上光电寻边器（T2 M06）
+      hint: 先把 Z 抬高离开对刀仪，再 MDI 执行 T2M06。
+    - id: x
+      check: efX
+      text: 寻边器碰毛坯左侧面，测量输入 G54 X
+      hint: 先把球移到毛坯左边外面、高度在机械 Z 约 −370（球心低于毛坯上表面），再沿 +X 靠近，最后用 ×1 一格一格走，灯一亮就停；[坐标系] → 光标到 G54 X → 键入 X-95. → [测量]。
+    - id: y
+      check: efY
+      text: 寻边器碰毛坯前侧面，测量输入 G54 Y
+      hint: 同上，从前面靠近；光标到 G54 Y，键入 Y-95. → [测量]。
+    - id: z
+      check: g54Z
+      text: 换回 T1，放上 Z 设定器，测量输入 G54 Z
+      hint: MDI T1M06；点“放上 Z 设定器”；刀尖移到设定器上方（程序 X−50 Y−50，即机械 X −350、Y −300），压到灯亮；光标到 G54 Z，键入 Z50. → [测量]（系统会扣掉 1 号刀长）。
+    - id: verify
+      check: verify
+      text: 验证：刀尖停在毛坯中心上方 50 mm
+      hint: MDI 执行 G90G54G43H1G00X0Y0Z50.，看位置页绝对坐标和机床上的刀尖。
+    - id: sbk
+      check: sbk
+      text: 关门、自动方式单段试走 O7101
+      hint: 关门；方式“自动”，键入 O7101 按[O检索]；打开“单段”，按循环启动。整机仿真按你输入的 G54 和刀长计算，输错了会在撞机那一行停下。
+    - id: part
+      check: part
+      text: 关掉单段连续加工，完成零件，没有撞机
+      hint: 加工完零件数加 1；按“工艺资料”填工艺卡。
+  M7-6:
+    id: M7-6
+    item: M7-6
+    title: M7-6 五轴联动加工（圆锥台侧刃）
+    job: cone5x
+    view: 主轴
+    controller:
+      tool: 1
+    preset: true
+    tasks:
+    - id: ready
+      check: ready
+      text: 开机、松开急停、复位，五根轴回零
+      hint: 同 M7-2。偏置是上一班量好的，先在 OFS/SET 里看一眼。
+    - id: check
+      check: check
+      text: 检视程序：找到 G43.4 H01（刀尖跟随）和 A、C 转角
+      hint: 方式“自动”，键入 O7101 按[O检索]，再按[检视]看当前段和模态；按[程序]翻看 A、C 怎么变。
+    - id: door
+      check: door
+      text: 关门后启动（门开着不能自动运行）
+      hint: 点“开门 / 关门”或面板上的“防护门”键。
+    - id: sbk
+      check: sbk
+      text: 单段走过前几段，看 A 轴倾斜、C 轴转位
+      hint: 打开“单段”，每按一次循环启动走一段；用“主轴”视角看。
+    - id: graph
+      check: graph
+      text: 图形页看刀尖轨迹
+      hint: 按 GRAPH；[XY] 看一圈的轨迹。
+    - id: ovr
+      check: ovr
+      text: 运行中把进给倍率调到 50% 再调回 100%
+      hint: 倍率旋钮点左半边减、右半边加；速度马上变。
+    - id: part
+      check: part
+      text: 连续加工完成零件，记下加工时间
+      hint: 位置页右边有循环时间。
+    - id: inject
+      check: crashSeen
+      text: 错误注入：1 号刀长度磨损输 −40，再运行，看在哪一行撞
+      hint: OFS/SET → [刀偏] → 001 长度磨损 → 键入 -40 → INPUT；复位后再运行。看报警和撞机位置。
+    - id: restore
+      check: restored
+      text: 把磨损改回 0，复位，再完整加工一次
+      hint: 磨损键入 0 → INPUT。

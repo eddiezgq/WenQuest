@@ -1,38 +1,53 @@
-# M7-2 指导书（第 207 轮新写）。
+# M7-2 指导书（第 210 轮重做：在五轴加工中心上对刀、建立工件坐标系，再用整机仿真验证）。
 原理:
-- - 钻孔循环 G81：快移到孔位、快移到 R 平面、进给到孔底 Z、快移退回（G98 回初始平面，G99 回 R 平面）。后面只写 X、Y 就重复钻孔，G80 取消。
-  - 'Drilling cycle G81: rapid to the hole, rapid to the R plane, feed to Z, rapid back (G98 to the initial plane, G99 to R). Following X/Y words repeat it; G80 cancels.'
-- - 刀具半径补偿：按图纸轮廓编程，G41（刀在轨迹左侧）或 G42（右侧）加刀补号 D，控制系统自动把刀心偏开 D 里登记的半径；G40 取消。刀具磨损或换刀只改 D 值，程序不变。
-  - 'Cutter compensation: program the drawn contour with G41 (tool left of path) or G42 (right) and offset D; the control shifts the tool centre by the radius stored in D; G40 cancels. Wear or a new cutter
-    changes only D, not the program.'
-- - 外形实测比图纸大 Δ，D 减小 Δ/2。
-  - If the outline measures Δ oversize, reduce D by Δ/2.
+- - '数控机床的机械坐标以参考点为零；程序里的坐标是工件坐标。两者之间差的就是工件坐标系偏置 G54（X、Y、Z）和刀具长度补偿 H：刀尖的机械位置 = G54 + 程序坐标 + 刀长。对刀就是把这两样量准、输进系统。'
+  - 'Machine coordinates are zero at the reference point; programs are written in work coordinates. The difference is the work offset G54 (X, Y, Z) and the tool length H — tool tip in machine coordinates = G54 + program position + tool length. Setting up means measuring both and entering them.'
+- - '刀长用机内对刀仪量：对刀仪的“基准”是刀长为 0 时刀尖碰到它的机械坐标 Z（用基准棒标定）。刀尖碰到对刀仪时，H = 机械坐标 Z − 基准。五轴机床刀尖跟随（G43.4）要用刀的真实长度，所以五轴机床都用这种“全长”法。'
+  - 'The tool length comes from the on-machine tool setter, whose datum is the machine Z at which a zero-length tool would touch it (calibrated with a master). When the tip touches, H = machine Z − datum. Five-axis tool-centre-point control (G43.4) needs the real length, which is why five-axis machines use this method.'
+- - 'X、Y 用光电寻边器：球径 Ø10，碰到侧面灯亮，这时球心离侧面 5 mm。在偏置页键入球心此刻的工件坐标（左侧面 X−90 → X−95.）按[测量]，系统算出 G54 X = 机械坐标 − 键入值。'
+  - 'X and Y come from an electronic edge finder (Ø10 ball): the lamp lights when it touches a face, with the ball centre 5 mm from it. Type the ball centre''s work coordinate (left face at X−90 → X−95.) and press [MEASURE]: G54 X = machine position − typed value.'
+- - 'Z 用 50 mm Z 设定器：放在毛坯上表面，刀尖压到灯亮时离上表面 50 mm；键入 Z50. 按[测量]，系统再扣掉主轴上这把刀的长度，得到 G54 Z。'
+  - 'Z comes from a 50 mm Z setter on the top face: when the tip presses it to the lamp, it is 50 mm above the face; type Z50. and press [MEASURE]; the control also takes off the length of the tool in the spindle to give G54 Z.'
+- - '量错的后果由问渠 CAM 整机仿真算出：机床照你输入的偏置走，刀长少输、Z 低输会撞夹具或毛坯，报警停机并报出撞在第几行；Z 高输会在空中切，零件没加工到。'
+  - 'What a wrong entry does is computed by WenQuest CAM''s whole-machine simulation: the machine moves by your offsets; a short tool length or a low Z hits the fixture or the stock, the machine stops with an alarm naming the line; a high Z cuts air and leaves the part unmachined.'
 步骤:
-- - 孔系：算节圆上另外三个孔的坐标（x = 20cosθ，y = 20sinθ），补进程序运行（任务 1）。
-  - 'Holes: compute the other three coordinates (x = 20 cos θ, y = 20 sin θ), add them and run (task 1).'
-- - 法兰：用 G41 D1 按图纸写外形，运行到吻合（任务 2）。换新刀“铣并测量”，改 D1 到合格（任务 3），记录实测尺寸。
-  - 'Flange: write the outline with G41 D1 and run to a match (task 2). Fit the new cutter, cut and measure, adjust D1 until in tolerance (task 3) and record the size.'
-- - 3D 打印：找出不挤出的那条边，按每毫米 0.05 补上 E（任务 4）。
-  - '3D printer: find the side that does not extrude and add E at 0.05 per mm (task 4).'
+- - '开机、松开急停、复位，五根轴回零（先 Z）。'
+  - 'Power on, release the emergency stop, reset, reference-return all five axes (Z first).'
+- - 'MDI 换 1 号刀，移到对刀仪上方，手轮 ×100 靠近，×1 压到灯亮；算 H1 输入刀偏页。'
+  - 'Change to T1 in MDI, go above the tool setter, approach with the handwheel at ×100 and press to the lamp at ×1; compute H1 and enter it.'
+- - '换寻边器（T2），碰毛坯左侧面和前侧面，测量输入 G54 X、Y。'
+  - 'Change to the edge finder (T2), touch the left and front faces, measure G54 X and Y.'
+- - '换回 T1，放 Z 设定器，测量输入 G54 Z；MDI 执行 G90 G54 G43 H1 G00 X0 Y0 Z50. 验证刀尖在毛坯中心上方 50 mm。'
+  - 'Back to T1, place the Z setter, measure G54 Z; check with MDI G90 G54 G43 H1 G00 X0 Y0 Z50. that the tip is 50 mm above the stock centre.'
+- - '关门，自动方式选 O7101，单段试走，再连续加工；记下 G54、H1 和加工时间，填工艺卡。'
+  - 'Close the door, select O7101 in memory mode, run single block, then continuously; record G54, H1 and the cycle time and fill in the process card.'
 数据表:
 - 标题:
-  - 表 1  结果
-  - Table 1  Results
+  - '表 1  对刀结果'
+  - 'Table 1  Setup results'
   表头:
-  - 进给路程 / mm
-  - 进给时间 / s
-  - 实测外形 / mm
+  - 'H1 / mm'
+  - 'G54 X / mm'
+  - 'G54 Y / mm'
+  - 'G54 Z / mm'
+  - '加工时间'
   表头英文:
-  - Feed length / mm
-  - Feed time / s
-  - Measured outline / mm
+  - 'H1 / mm'
+  - 'G54 X / mm'
+  - 'G54 Y / mm'
+  - 'G54 Z / mm'
+  - 'Cycle time'
   行:
-  - - '{{lf}}'
-    - '{{tf}}'
-    - '{{W}}'
+  - - '（填）'
+    - '（填）'
+    - '（填）'
+    - '（填）'
+    - '（填）'
 注意:
-- - 刀补按交点法连接拐角（与常见控制系统的“交点型”相同），起刀段和取消段按直线处理。
-  - Compensation joins corners by intersection (like the common intersection type); the start-up and cancel moves are treated as lines.
+- - '对刀仪、Z 设定器压下行程 1 mm，压过了算撞坏；寻边器压进 1.5 mm 以上算撞。最后一段一定用 ×1。'
+  - 'The tool setter and the Z setter travel 1 mm; pressing further breaks them; the edge finder crashes beyond 1.5 mm. Always finish at ×1.'
+- - '机床上的“真实情况”（毛坯位置、真实刀长）是这台虚拟机床的示例值。'
+  - 'The "truth" of this machine (stock position, real tool lengths) is example data of the virtual setup.'
 思考题:
-- - 如果把 G41 写成 G42，会铣成什么样？
-  - What would be cut if G41 were written as G42?
+- - '如果 H1 多输了 0.05 mm，零件的锥面会怎样？五轴联动时这个误差沿哪个方向？'
+  - 'If H1 were 0.05 mm too long, what happens to the cone surface? In five-axis motion, along which direction does this error act?'

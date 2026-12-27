@@ -22,7 +22,7 @@ jobs:
           $R = "$env:USERPROFILE\wenquest-vlab"
           foreach ($p in @("$R\app\venv\Scripts\pythonw.exe", "$R\app\vlab\wqlab\__main__.py", "$R\app\labs\registry\plan.yaml",
                            "$R\app\services\gateway\app\production\labkit\kit.js", "$R\data\pages\J1-6.html", "$R\data\pages\M2-3.html",
-                           "$R\data\pages\R3-2.html", "$R\app\vendor\mujoco\3.14.0\mujoco.wasm", "$R\app\vendor\mujoco\3.14.0\mujoco.js")) {
+                           "$R\data\pages\R3-2.html", "$R\data\pages\M7-2.html", "$R\app\vendor\mujoco\3.14.0\mujoco.wasm", "$R\app\vendor\mujoco\3.14.0\mujoco.js")) {
             if (-not (Test-Path $p)) { throw "missing: $p" } else { Write-Host "ok $p" }
           }
           $lnk = Get-ChildItem ([Environment]::GetFolderPath("Desktop")) -Filter *.lnk | Where-Object { $_.Length -gt 0 }
@@ -57,6 +57,32 @@ jobs:
           $w = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/vendor/npm/@mujoco/mujoco@3.14.0/mujoco.wasm"
           if ($w.Headers["Content-Type"] -ne "application/wasm" -or $w.RawContentLength -lt 1000000) { throw "MuJoCo not served" }
           Write-Host "physics page and MuJoCo ok ($($w.RawContentLength) bytes)"
+          # CNC machine lab (第 210 轮): the page talks only to this computer; WenQuest CAM (pinned) gives the program and the
+          # whole-machine simulation; a wrong tool length must crash at a program line, the right one must not
+          $m = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/M7-2"
+          if ($m.Headers["Content-Security-Policy"] -notlike "*connect-src 'self'*") { throw "machine page CSP wrong" }
+          $g = Invoke-RestMethod "http://127.0.0.1:8766/api/cam/program/cone5x"
+          if ($g.gcode -notmatch "G43\.4") { throw "CAM program missing: $($g.status)" }
+          $h = @{ "x-wqlab" = "1" }
+          $ok = Invoke-RestMethod -Method Post -Headers $h -ContentType "application/json" -Body '{"tool_len_mm":{"1":120},"g54_mm":[0,0,100]}' "http://127.0.0.1:8766/api/cam/run/cone5x"
+          $bad = Invoke-RestMethod -Method Post -Headers $h -ContentType "application/json" -Body '{"tool_len_mm":{"1":80},"g54_mm":[0,0,100]}' "http://127.0.0.1:8766/api/cam/run/cone5x"
+          $e1 = @($ok.checks | Where-Object { $_.level -eq "error" }); $e2 = @($bad.checks | Where-Object { $_.level -eq "error" -and $_.line })
+          if ($e1.Count -ne 0) { throw "right offsets reported a crash" }
+          if ($e2.Count -lt 1) { throw "wrong tool length not caught" }
+          Write-Host "CAM ok: $($ok.frames.Count) frames, crash with H 80 at line $($e2[0].line)"
+          $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if ($chrome) {
+            New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null
+            & $chrome --headless=new --disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader --window-size=1680,945 --virtual-time-budget=25000 --screenshot="$env:RUNNER_TEMP\shots\M7-2.png" "http://127.0.0.1:8766/lab/M7-2" | Out-Null
+            Write-Host "screenshot: $((Get-Item "$env:RUNNER_TEMP\shots\M7-2.png" -ErrorAction SilentlyContinue).Length) bytes"
+          }
+      - name: Keep the machine lab screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vlab-shots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore
       - name: Run the installer again while the app is open (this is how Eddie updates)
         shell: powershell
         run: |

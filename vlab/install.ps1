@@ -99,6 +99,25 @@ if (-not (Test-Path "$MjDir\mujoco.wasm")) {
   Remove-Item -Recurse -Force $mjx, $tgz -ErrorAction SilentlyContinue
 }
 
+# 数控与 CAM 实验室用的问渠 CAM 计算包（freecad-ai-parts 钉死的版本，见 vlab/wqlab/cam_pin.json；git 树一次列出、按文件下载）
+# WenQuest CAM for the CNC lab: the pinned commit of eddiezgq/freecad-ai-parts, listed once from the git tree, file by file
+$Pin = Get-Content -Raw -Encoding UTF8 "$App\vlab\wqlab\cam_pin.json" | ConvertFrom-Json
+$CamDir = Join-Path $App ("vendor\cam\" + $Pin.commit.Substring(0, 12))
+if (-not (Test-Path "$CamDir\analysis\cam\__init__.py")) {
+  $tree = Retry { Invoke-RestMethod -Headers $headers "https://api.github.com/repos/$($Pin.repo)/git/trees/$($Pin.commit)?recursive=1" }
+  $want = $tree.tree | Where-Object { $_.type -eq "blob" -and $_.path -notlike "*__pycache__*" -and $_.path -notlike "*/tests/*" } |
+    Where-Object { $p = $_.path; $Pin.paths | Where-Object { $p -eq $_ -or $p.StartsWith("$_/") } }
+  $camNew = "$CamDir._new"
+  if (Test-Path $camNew) { Remove-Item -Recurse -Force $camNew }
+  foreach ($f in $want) {
+    $dest = Join-Path $camNew ($f.path -replace "/", "\")
+    New-Item -ItemType Directory -Force -Path (Split-Path $dest) | Out-Null
+    Retry { Invoke-WebRequest -Headers $headers -UseBasicParsing "https://raw.githubusercontent.com/$($Pin.repo)/$($Pin.commit)/$($f.path)" -OutFile $dest } | Out-Null
+  }
+  if (-not (Test-Path "$camNew\analysis\cam\__init__.py")) { throw "问渠 CAM 计算包没下载全 / WenQuest CAM download incomplete" }
+  Move-Item $camNew $CamDir
+}
+
 Step "4/6 Python 环境与依赖 / virtual environment and packages"
 $Venv = Join-Path $App "venv"
 if (-not (Test-Path "$Venv\Scripts\python.exe")) { & $Py -m venv $Venv }

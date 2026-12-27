@@ -14,6 +14,8 @@ from pathlib import Path
 import yaml
 
 STATUSES = ("done", "adapt", "new", "planned")
+# items that are a machine to operate (第 210 轮; scenarios in labs/vlab/M7/machine_labs.yaml, pages by machine_labs.py)
+MACHINE_ITEMS = ("M7-2", "M7-6")
 
 
 @dataclass
@@ -52,7 +54,8 @@ def load(root: Path) -> Catalog:
                 it["code"] = [str(c.relative_to(root)) for c in ([main] if main.exists() else []) + parts]
                 guide = d / f"{it['id']}.yaml"
                 it["guide"] = str(guide.relative_to(root)) if guide.exists() else ""
-                if it["status"] == "done" and not it["code"]:
+                it["machine"] = it["id"] in MACHINE_ITEMS
+                if it["status"] == "done" and not it["code"] and not it["machine"]:
                     raise ValueError(f"{it['id']} is marked done but has no lab code at {main.relative_to(root)}")
                 counts[it["status"]] += 1
                 items[it["id"]] = it

@@ -1,1 +1,13 @@
-{"repo": "eddiezgq/freecad-ai-parts", "commit": "853b8f8be452661a8724e3aaa1d93eedad5463fe", "paths": ["analysis/__init__.py", "analysis/cam", "analysis/common"], "note": "问渠 CAM 计算包的钉死版本（第 210 轮）；换版本单独一个提交，跑 tests/test_cam_api.py"}
+{
+ "repo": "eddiezgq/freecad-ai-parts",
+ "commit": "853b8f8be452661a8724e3aaa1d93eedad5463fe",
+ "paths": [
+  "analysis/__init__.py",
+  "analysis/cam",
+  "analysis/common",
+  "kb/__init__.py",
+  "kb/validation.py",
+  "schema"
+ ],
+ "note": "问渠 CAM 计算包的钉死版本（第 210 轮）；换版本单独一个提交，跑 tests/test_cam_api.py；安装脚本按 git 树一次列出文件、逐个下载这些路径（kb 两个文件与 schema 是问渠 CAM 校验机床、后处理文件要用的）"
+}

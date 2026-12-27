@@ -30,7 +30,7 @@ def build() -> dict[str, str]:
         if it["status"] != "done" or not it.get("guide"):
             continue
         lab = cat.labs[it["lab"]]
-        m = labdocs.meta(ROOT / it["code"][0])
+        m = {"scenes": []} if it.get("machine") else labdocs.meta(ROOT / it["code"][0])     # machine labs: no kit program
         m["title"] = [f"{iid} {it['name']}", f"{iid} {it.get('name_en') or it['name']}"]
         g = yaml.safe_load((ROOT / it["guide"]).read_text(encoding="utf-8"))
         where = (f"问渠虚拟实验室 · {lab['id']} {lab['name']}", f"WenQuest Virtual Lab · {lab['id']} {lab.get('name_en') or lab['name']}")

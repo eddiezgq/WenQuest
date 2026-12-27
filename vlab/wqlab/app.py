@@ -135,6 +135,13 @@ def create(root: Path = ROOT, data: Path | None = None) -> FastAPI:
         return {"ok": True}
 
     # 数控与 CAM 实验室（第 210 轮）：按学生输入的刀长、工件零点调用问渠 CAM 整机仿真；计算在本机、不联网
+    @app.get("/api/cam/program/{job}")
+    async def cam_program(job: str):
+        if job not in cam_api.JOBS:
+            raise HTTPException(404, "no such job")
+        from starlette.concurrency import run_in_threadpool
+        return await run_in_threadpool(cam_api.program, job)
+
     @app.post("/api/cam/run/{job}")
     async def cam_run(job: str, req: Request):
         local_only(req)

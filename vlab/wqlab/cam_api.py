@@ -73,9 +73,10 @@ def _cone5x_program(n: int = 120, f: float = 600.0) -> dict:
 
 JOBS = {
     "cone5x": {
-        "machine": "EX-5AX-AC", "post": "siemens", "program": _cone5x_program,
+        "machine": "EX-5AX-AC", "post": "fanuc", "program": _cone5x_program,
         "stock": {"box": [-90, -90, 90, 90], "height": 30},
-        "fixtures": [{"id": "plate", "name": "夹具底板", "box_mm": [-100, -100, -45, 100, 100, -30]}],
+        "fixtures": [{"id": "plate", "name": "夹具底板", "box_mm": [-100, -100, -45, 100, 100, -30]},
+                     {"id": "riser", "name": "垫块", "box_mm": [-70, -70, -100, 70, 70, -45]}],
         "truth": {"tool_len_mm": {"1": 120.0}, "g54_mm": [0.0, 0.0, 100.0]},     # 示例值：真实刀长、工件真实零点（机床坐标）
         "tool_id": {"1": "EM10"},
     },
@@ -110,14 +111,31 @@ def build_setup(job_id: str, entered: dict) -> tuple[dict, dict]:
     setup = {"mode": "program", "machine": job["machine"], "program": prog, "post": job["post"], "stock": stock,
              "machine_sim": {"work_offset_mm": g54_in, "fixtures": fixtures,
                              "tools": {n: {"tool": job["tool_id"][n], "length_mm": truth["tool_len_mm"][n]} for n in job["tool_id"]}}}
-    return setup, {"delta_g54_mm": d}
+    return setup, {"delta_g54_mm": d, "g54_entered": g54_in}
 
 
 def _r(a, nd=4):
     return [round(float(x), nd) for x in a]
 
 
-def run(job_id: str, entered: dict, frames: int = 240, stock_snaps: int = 6) -> dict:
+_PROGRAMS: dict = {}
+
+
+def program(job_id: str) -> dict:
+    """The job's NC program as the post-processor writes it (true offsets; the program does not depend on them)."""
+    if job_id not in JOBS:
+        return {"status": "unknown_job"}
+    if job_id not in _PROGRAMS:
+        mods = _import()
+        if mods is None:
+            return {"status": "not_installed", "text": "问渠 CAM 计算包没装到本机：重跑安装命令。"}
+        setup, _ = build_setup(job_id, {})
+        res = mods[0].run(setup)
+        _PROGRAMS[job_id] = {"status": "ok", "gcode": res["data"]["programs"][0].get("gcode", "")}
+    return _PROGRAMS[job_id]
+
+
+def run(job_id: str, entered: dict, frames: int = 1200, stock_snaps: int = 5, comp: bool = False, stride: int = 4) -> dict:
     """算一遍：返回检查结果（整机仿真 + 程序检查）、回放帧（各部件、刀具、工件的位姿）、在制毛坯网格快照"""
     mods = _import()
     if mods is None:
@@ -144,22 +162,26 @@ def run(job_id: str, entered: dict, frames: int = 240, stock_snaps: int = 6) -> 
         f = rp.frames[i] if rp.frames else None
         q = mv.q_at(i, s)
         ps = mv.poses(q)
-        out_frames.append({"t": round(t, 3), "i": i, "line": f["line"] if f else 0, "rapid": bool(f and f["rapid"]),
-                           "q": {a: round(float(v), 4) for a, v in q.items()},
-                           "comp": {cid: _r(np.asarray(Tm).ravel()) for cid, Tm in ps["components"].items()},
-                           "work": _r(np.asarray(ps["work"]).ravel()), "tool": _r(np.asarray(ps["tool"]).ravel())})
+        fo = {"t": round(t, 3), "i": i, "line": f["line"] if f else 0, "rapid": bool(f and f["rapid"]),
+              "q": {a: round(float(v), 4) for a, v in q.items()},
+              "work": _r(np.asarray(ps["work"]).ravel()), "tool": _r(np.asarray(ps["tool"]).ravel())}
+        if comp:
+            fo["comp"] = {cid: _r(np.asarray(Tm).ravel()) for cid, Tm in ps["components"].items()}
+        out_frames.append(fo)
     snaps = []
     n = len(rp.frames)
-    for j in range(stock_snaps + 1):
+    for j in range(stock_snaps + 1 if stock_snaps > 0 else 0):
         cut = round(n * j / stock_snaps)
         dx = rp.stock_after(cut)
         try:
-            V, F = solid_mesh(dx, stride=3)
+            V, F = solid_mesh(dx, stride=stride)
             snaps.append({"after": cut, "v": _r(np.asarray(V).ravel(), 1), "f": [int(x) for x in np.asarray(F).ravel()]})
         except Exception:
             pass
     return {"status": ms.get("status", "unknown"), "verdict": res["data"].get("verdict"), "checks": checks,
             "gcode": p.get("gcode", ""), "duration_s": round(float(T), 2), "info": info,
             "machine": {"id": setup["machine"], "axes": [a["id"] for a in rm["model"]["axes"]],
-                        "components": mv.components, "fixtures": mv.fixtures, "tool": mv.tool_parts(1)},
+                        "components": mv.components, "fixtures": mv.fixtures, "tool": mv.tool_parts(1),
+                        "tip0": _r(mv._tip0(1, None)[0])},
+            "g54_entered": info.get("g54_entered"),
             "frames": out_frames, "stock": snaps}

@@ -53,6 +53,11 @@ const ALARMS = {
   PS0301: "英制（G20）本系统不用",
   PS1101: "没有选刀就换刀（M06 前要有 T）",
   PS5010: "程序结束（%）前没有 M30 / M02",
+  EX2000: "整机仿真：撞机，机床已停",
+  EX2001: "整机仿真算不了",
+  EX2002: "没有刀长，不能运行五轴程序",
+  EX1002: "撞坏对刀仪 / Z 设定器（压下超过行程）",
+  EX1003: "撞刀：刀具撞进工件或夹具",
   OT0500: "正向超程（软限位）",
   OT0501: "负向超程（软限位）",
   EX1000: "门打开，不能自动运行",
@@ -87,17 +92,19 @@ function tokenizeBlock(text) {      // one block (no ';') → [{a, v, raw}] or t
 
 // program text → { number, blocks: [[raw words]] }; blocks keep the raw words for the editor
 function parseProgram(text) {
-  const lines = String(text).replace(/\r/g, "").split(/[;\n]/);
-  const blocks = [];
+  const rows = String(text).replace(/\r/g, "").split("\n");
+  const blocks = [], src = [];
   let number = null;
-  for (const ln of lines) {
-    const t = ln.trim();
-    if (!t || t === "%") continue;
-    const m = t.match(/^[O:](\d{1,4})\s*(\(.*\))?$/i);
-    if (m && number === null && blocks.length === 0) { number = +m[1]; continue; }
-    blocks.push(splitWords(t));
-  }
-  return { number, blocks };
+  rows.forEach((row, li) => {
+    for (const ln of row.split(";")) {
+      const t = ln.trim();
+      if (!t || t === "%") continue;
+      const m = t.match(/^[O:](\d{1,4})\s*(\(.*\))?$/i);
+      if (m && number === null && blocks.length === 0) { number = +m[1]; continue; }
+      blocks.push(splitWords(t)); src.push(li + 1);
+    }
+  });
+  return { number, blocks, src };
 }
 
 function splitWords(t) {   // keeps comments as one word
@@ -119,6 +126,13 @@ function programText(p) {
   return `O${String(p.number).padStart(4, "0")};\n` + p.blocks.map(b => b.join(" ") + ";").join("\n");
 }
 
+function p_index(p, line) {      // program line → block index (src keeps the line of each block)
+  if (!p.src) return 0;
+  let k = 0;
+  for (let i = 0; i < p.src.length; i++) { if (p.src[i] <= line) k = i; else break; }
+  return k;
+}
+
 const fmt = (v, d = 3) => (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d);
 
 // ------------------------------------------------------------------ controller
@@ -134,6 +148,9 @@ class Controller {
     this.hnd = { axis: "X", mul: 10 };
     this.spindle = { dir: 0, s: 0, rpm: 0 };
     this.alarms = []; this.history = []; this.messages = [];
+    this.wo = Object.fromEntries(["EXT", "G54", "G55", "G56", "G57", "G58", "G59"].map(k => [k, Object.fromEntries(this.ax.map(a => [a, 0]))]));
+    this.to = Array.from({ length: this.cfg.tools + 1 }, () => ({ H: 0, HW: 0, D: 0, DW: 0 }));
+    this.path = []; this.parts = 0; this.door = false; this.tool = 1; this.mode = "JOG";
     this.powerOff();
   }
 
@@ -221,7 +238,10 @@ class Controller {
   woSum(a) { return (this.wo.EXT[a] || 0) + (this.wo[this.modal.wcs][a] || 0); }
   tlen() { return this.modal.tlc ? (this.to[this.modal.h]?.H || 0) + (this.to[this.modal.h]?.HW || 0) : 0; }
   absOf(mpos) { const o = {}; for (const a of this.ax) o[a] = mpos[a] - this.woSum(a) - (a === "Z" ? this.tlen() : 0); return o; }
-  get abs() { return this.absOf(this.mv); }
+  get abs() {
+    if (this.exec && this.exec.play && this.playAbs) return { ...this.absOf(this.mv), ...this.playAbs };
+    return this.absOf(this.mv);
+  }
   get relPos() { const o = {}; for (const a of this.ax) o[a] = this.mv[a] - this.relBase[a]; return o; }
   toMachine(work) { const o = {}; for (const a of this.ax) o[a] = work[a] + this.woSum(a) + (a === "Z" ? this.tlen() : 0); return o; }
   camQ() { const q = {}; for (const a of this.cfg.axes) q[a.id] = this.m[a.id] + a.ref; return q; }
@@ -431,7 +451,8 @@ class Controller {
   addProgram(text, opts = {}) {
     const p = parseProgram(text);
     if (p.number == null) p.number = opts.number || 1;
-    p.locked = !!opts.locked;
+    p.locked = !!opts.locked || !!opts.cam;
+    p.cam = opts.cam || null;          // {job}: run by the whole-machine simulation (5-axis, RTCP), see camStart
     this.programs[p.number] = p;
     if (this.cur.prog == null) { this.cur.prog = p.number; this.cur.block = 0; this.cur.word = 0; }
     this.emit();
@@ -546,9 +567,11 @@ class Controller {
       const m = buf.match(/^([XYZAC])(-?\d*\.?\d*)$/);
       if (!m || m[1] !== t.axis) return this.msg(`键入 ${t.axis} 和刀具现在所在的工件坐标值（例如 ${t.axis}0），再按[测量]`);
       const v = m[2] === "" ? 0 : +m[2];
-      // work offset = machine position − typed value (Z also takes off the active tool length, as with G43)
+      // work offset = machine position − typed value; Z also takes off the length (H) of the tool in the spindle,
+      // so that G43 H<that tool> puts the tip on the measured surface (the "tool length = gauge to tip" method)
       const other = t.set === "EXT" ? 0 : this.wo.EXT[t.axis];
-      this.wo[t.set][t.axis] = this.m[t.axis] - v - other - (t.axis === "Z" ? this.tlen() : 0);
+      const len = (this.to[this.tool]?.H || 0) + (this.to[this.tool]?.HW || 0);
+      this.wo[t.set][t.axis] = this.m[t.axis] - v - other - (t.axis === "Z" ? len : 0);
     } else {
       if (t.field !== "H") return this.msg("测量只用于长度形状（H）");
       const m = buf.match(/^Z?(-?\d*\.?\d*)$/);
@@ -564,7 +587,7 @@ class Controller {
   // ---------------------------------------------------------------- reset / start / hold
   reset() {
     if (this.estop) return;
-    this.alarms = [];
+    this.alarms = []; this.crashed = null;
     this.exec = null; this.jog = null; this.hTarget = null;
     this.status = "RSET"; this.motion = "";
     this.spindle.dir = 0;
@@ -586,10 +609,109 @@ class Controller {
     if (this.cfg.requireRef && !this.sw.MLK && LIN.some(a => !this.refed[a])) return this.raise("PS0224");
     const p = this.mode === "MDI" ? this.mdi : this.programs[this.cur.prog];
     if (!p || !p.blocks.length) return this.msg("没有可运行的程序");
+    if (p.cam && this.mode === "MEM") return this.camStart(p);
     this.exec = { prog: p, mdi: this.mode === "MDI", bi: this.mode === "MDI" ? 0 : this.cur.block, ops: [], seg: null, held: false, wait: 0 };
     this.status = "STRT";
     this.cycleTime = 0;
     this.emit("start");
+  }
+
+  // ---------------------------------------------------------------- whole-machine simulation playback
+  // The host computes the run with WenQuest CAM (cam_api) from the operator's offsets; the controller plays it back
+  // under the operator's hand: single block, feed hold, feed override, reset, and stops with an alarm where it crashes.
+  camStart(p) {
+    if (!this.camHook) return this.msg("这台机床的整机仿真没有接上");
+    const tw = p.blocks.map(b => b.join(" ")).find(x => /\bT\d+/.test(x) && /\bM0?6\b/.test(x));
+    const t = tw ? +tw.match(/\bT(\d+)/)[1] : this.tool;           // the program's tool (T1 M06 at its start)
+    const len = (this.to[t]?.H || 0) + (this.to[t]?.HW || 0);
+    if (!len) return this.raise("EX2002", `T${t} 的长度形状 H 是 0`);
+    this.progTool = t;
+    this.exec = { prog: p, play: null, loading: true, held: false, bi: this.cur.block };
+    this.status = "STRT"; this.cycleTime = 0; this.motion = "";
+    this.msg("整机仿真计算中…");
+    const keep = this.tool; this.tool = t; const req = this.camEntries(); this.tool = keep;
+    Promise.resolve(this.camHook(p.cam, req)).then(res => this.camLoaded(p, res), e => { this.exec = null; this.raise("EX2001", String(e && e.message || e)); });
+    this.emit("start");
+  }
+
+  camLoaded(p, res) {
+    const ex = this.exec;
+    if (!ex || ex.prog !== p) return;
+    if (!res || res.status === "not_installed") { this.exec = null; this.status = "RSET"; return this.raise("EX2001", res && res.text || ""); }
+    const errs = (res.checks || []).filter(c => c.level === "error");
+    const lines = errs.map(c => c.line).filter(x => x != null);
+    const crashLine = lines.length ? Math.min(...lines) : (errs.length ? 0 : null);
+    // lead-in: the simulation starts where the first move starts; the machine gets there from where it is now, the way
+    // the program's own first blocks take it (tool change at the Z reference, A/C turn, then X/Y and Z)
+    const fr = res.frames || [];
+    const lineOf = re => { const i = p.blocks.findIndex(b => re.test(b.join(" "))); return i >= 0 && p.src ? p.src[i] : (fr[0] ? fr[0].line : 0); };
+    const pre = [], q = this.camQ(), zref = this.axisCfg("Z").ref;
+    const push = (to, line, wait = 0) => { const from = pre.length ? pre[pre.length - 1].q : q; const qq = { ...from, ...to }; let T = wait;
+      for (const a of this.ax) T = Math.max(T, Math.abs(qq[a] - from[a]) / this.axisCfg(a).rapid * 60); pre.push({ q: qq, line, rapid: true, dt: T }); };
+    if (fr.length) {
+      const f0 = fr[0].q;
+      push({ Z: zref }, lineOf(/\bM0?6\b/));
+      if (this.progTool !== this.tool) push({}, lineOf(/\bM0?6\b/), this.cfg.toolChangeS);
+      push({ A: f0.A ?? 0, C: f0.C ?? 0 }, lineOf(/\bA-?[\d.]+|\bC-?[\d.]+/));
+      push({ X: f0.X, Y: f0.Y }, fr[0].line);
+      push({ Z: f0.Z }, fr[0].line);
+    }
+    let t0 = 0;
+    const frames = [{ t: 0, q, line: pre.length ? pre[0].line : 0, rapid: true }];
+    for (const s of pre) { t0 += s.dt; frames.push({ t: t0, q: s.q, line: s.line, rapid: true }); }
+    frames.forEach((f, i) => { if (i < frames.length - 1) f.line = frames[i + 1].line; });
+    for (const f of fr) frames.push({ ...f, t: f.t + t0 });
+    ex.play = { res: { ...res, frames }, t: 0, fi: 0, crashLine, crashText: errs.length ? errs[0].text : "", lastLine: -1, lead: frames.length - fr.length };
+    ex.loading = false;
+    this.messages = [];
+    if (crashLine === 0) { this.exec = null; this.status = "RSET"; return this.raise("EX2000", ex.play.crashText); }
+    this.emit("camloaded");
+  }
+
+  playStep(dt) {
+    const ex = this.exec, pl = ex.play, fr = pl.res.frames;
+    if (!fr || !fr.length) { this.finish(); return false; }
+    const cur = fr[Math.min(pl.fi, fr.length - 1)];
+    const k = cur.rapid ? this.rapidFactor() : this.ov.feed / 100;
+    if (k <= 0) { this.motion = ""; return false; }
+    pl.t += dt * k;
+    while (pl.fi < fr.length - 1 && fr[pl.fi + 1].t <= pl.t) pl.fi++;
+    const a = fr[pl.fi], b = fr[Math.min(pl.fi + 1, fr.length - 1)];
+    const s = b.t > a.t ? Math.max(0, Math.min(1, (pl.t - a.t) / (b.t - a.t))) : 1;
+    const q = {}; for (const ax of this.ax) q[ax] = a.q[ax] + ((b.q[ax] ?? a.q[ax]) - a.q[ax]) * s;
+    this.playQ = q;
+    for (const c of this.cfg.axes) { this.mv[c.id] = q[c.id] - c.ref; if (!this.sw.MLK) this.m[c.id] = this.mv[c.id]; }
+    this.playAbs = this.progPoint(a, b, s, pl.res.machine && pl.res.machine.tip0);
+    this.motion = "MTN";
+    // block tracking (the simulation reports the program line of each move)
+    const line = a.line;
+    if (this.progTool && this.tool !== this.progTool && pl.fi >= 2) this.tool = this.progTool;
+    if (line !== pl.lastLine) {
+      const bi = p_index(ex.prog, line);
+      if (pl.lastLine !== -1 && this.sw.SBK) { pl.lastLine = line; this.cur.block = bi; ex.held = true; this.status = "STOP"; this.motion = ""; this.emit("block"); return true; }
+      pl.lastLine = line; this.cur.block = bi; this.emit("block");
+    }
+    if (pl.crashLine != null && pl.fi >= pl.lead && line >= pl.crashLine) {
+      this.exec = null;
+      this.raise("EX2000", pl.crashText);
+      this.crashed = { line, q };
+      this.emit("crash");
+      return true;
+    }
+    if (pl.t >= fr[fr.length - 1].t) {
+      this.parts += 1; this.spindle.dir = 0; this.coolant = false; this.cur.block = 0;
+      this.finish();
+    }
+    return true;
+  }
+
+  progPoint(a, b, s, tip0) {    // tool tip in program coordinates: work⁻¹ · tool · tip0 (interpolated between frames)
+    if (!tip0 || !a.work || !a.tool) return null;
+    const lerp = (x, y) => x.map((v, i) => v + ((y ? y[i] : v) - v) * s);
+    const W = lerp(a.work, b.work), T = lerp(a.tool, b.tool);
+    const tp = [0, 1, 2].map(r => T[r * 4] * tip0[0] + T[r * 4 + 1] * tip0[1] + T[r * 4 + 2] * tip0[2] + T[r * 4 + 3]);
+    const d = [tp[0] - W[3], tp[1] - W[7], tp[2] - W[11]];       // rigid inverse: Rᵀ (p − t)
+    return { X: W[0] * d[0] + W[4] * d[1] + W[8] * d[2], Y: W[1] * d[0] + W[5] * d[1] + W[9] * d[2], Z: W[2] * d[0] + W[6] * d[1] + W[10] * d[2] };
   }
 
   feedHold() {
@@ -795,7 +917,8 @@ class Controller {
       if (this.hTarget && !Object.keys(this.hTarget).length) this.hTarget = null;
     }
     // automatic
-    if (this.exec && !this.exec.held && !this.alarm) moved = this.stepExec(dt) || moved;
+    if (this.exec && this.exec.play && !this.exec.held && !this.alarm) moved = this.playStep(dt) || moved;
+    else if (this.exec && !this.exec.loading && !this.exec.play && !this.exec.held && !this.alarm) moved = this.stepExec(dt) || moved;
     if (moved) {
       const ab = this.abs;
       const last = this.path[this.path.length - 1];

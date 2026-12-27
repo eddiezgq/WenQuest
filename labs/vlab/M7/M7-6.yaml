@@ -1,40 +1,42 @@
-# M7-6 指导书（第 207 轮新写）。
+# M7-6 指导书（第 210 轮重做：五轴联动加工圆锥台，问渠 CAM 编程、FANUC 后处理、整机仿真）。
 原理:
-- - AC 双转台五轴机床：主轴竖直不动，工作台绕 X 轴摆 A、绕 Z 轴转 C。要让工件上的孔轴 (i, j, k) 对准主轴：C = atan2(i, j)，A = atan2(√(i² + j²), k)；另一组解 C + 180°、−A。
-  - 'An AC trunnion five-axis machine keeps the spindle vertical while the table tilts A about X and rotates C about Z. To align a hole axis (i, j, k) with the spindle: C = atan2(i, j), A = atan2(√(i² +
-    j²), k); the other solution is C + 180°, −A.'
-- - RTCP：转台转动后，工件上的点 p 到了 R·p，直线轴要跟着补，刀尖才保持在工件同一点。绕 X 转 A：Y′ = y cosA − z sinA，Z′ = y sinA + z cosA。
-  - 'RTCP: after the table turns, a point p on the work moves to R·p and the linear axes must follow to keep the tip on it. For A about X: Y′ = y cos A − z sin A, Z′ = y sin A + z cos A.'
-- - 刀轴接近竖直时 C 不定（奇异点），刀轴稍越过竖直，C 就要转近 180°。
-  - Near a vertical tool axis C is undefined (singularity); a slight crossing needs nearly 180° of C.
+- - '摇篮式五轴（A/C）：A 轴让摇篮绕 X 倾斜，C 轴让回转台绕 Z 转，刀具只做 X、Y、Z 直线运动。侧刃铣锥面时刀轴一直贴着锥面母线，A、C 随刀位连续变化。'
+  - 'Trunnion five-axis (A/C): A tilts the cradle about X, C turns the table about Z, the tool moves only in X, Y, Z. Flank-milling a cone keeps the tool axis on the cone''s rulings, so A and C change continuously.'
+- - '刀尖跟随（RTCP，FANUC 写 G43.4 H01）：程序里写的是刀尖在工件上的位置和刀轴方向，控制系统按机床结构和刀长实时算出各轴位置；所以五轴程序要用真实刀长，刀长错了刀尖沿刀轴偏。'
+  - 'Tool centre point control (RTCP; G43.4 H01 on FANUC): the program gives the tip on the part and the tool direction; the control computes the axes from the machine''s kinematics and the tool length in real time — so five-axis programs need the real tool length; a wrong length shifts the tip along the tool axis.'
+- - '上机前用整机仿真查撞机：问渠 CAM 按机床文件把刀、刀柄、主轴头、摇篮、夹具、毛坯一起扫一遍，算出撞在第几行；本实验室的机床就照这个结果运行。'
+  - 'Check for collisions before the machine moves: WenQuest CAM sweeps the tool, holder, spindle head, cradle, fixture and stock along the program from the machine file and reports the line of any collision; this lab''s machine runs on that result.'
 步骤:
-- - 斜孔：调 A、C 对准主轴，与公式比较（任务 1）。
-  - 'Inclined hole: align with A and C and compare with the formula (task 1).'
-- - RTCP：算 A = 30° 后 P 的 Y、Z（任务 2）。
-  - 'RTCP: compute P''s Y and Z after A = 30° (task 2).'
-- - 关节壳体：比较两组解，选 C 不动的（任务 3）。
-  - 'Joint housing: compare the two solutions and choose the one with C unchanged (task 3).'
-- - 牙冠：算两点之间 C 的转角（任务 4）。
-  - 'Crown: compute the C rotation between the two points (task 4).'
+- - '回零；在偏置页核对上一班量好的 G54 和 H1。'
+  - 'Reference-return; check last shift''s G54 and H1 on the offset page.'
+- - '自动方式选 O7101，[检视]页看 G43.4、A/C 转角；关门，单段走前几段，用“主轴”视角看 A 倾斜、C 转位。'
+  - 'Select O7101 in memory mode, look at G43.4 and the A/C angles on the check page; close the door, single-block the first blocks and watch A tilt and C index from the spindle view.'
+- - '连续加工；运行中把进给倍率调到 50% 再调回；看图形页轨迹，记下加工时间。'
+  - 'Run continuously; turn the feed override to 50 % and back while running; look at the path on the graphics page and note the cycle time.'
+- - '错误注入：H1 磨损输 −40 再运行，看整机仿真在哪一行停机、撞的是什么；改回 0 再完整加工。'
+  - 'Error injection: enter −40 as H1 wear and run again; see where the simulation stops the machine and what it hits; restore 0 and machine the part again.'
 数据表:
 - 标题:
-  - 表 1  转台角度
-  - Table 1  Table angles
+  - '表 1  五轴加工记录'
+  - 'Table 1  Five-axis machining record'
   表头:
-  - A / °
-  - C / °
-  - 孔轴与主轴夹角 / °
+  - 'A 角范围 / °'
+  - 'C 角范围 / °'
+  - '加工时间'
+  - '磨损 −40 时撞在第几行、撞什么'
   表头英文:
-  - A / °
-  - C / °
-  - Hole–spindle angle / °
+  - 'A range / °'
+  - 'C range / °'
+  - 'Cycle time'
+  - 'With −40 wear, line and what it hits'
   行:
-  - - '{{A}}'
-    - '{{C}}'
-    - '{{err}}'
+  - - '（填）'
+    - '（填）'
+    - '（填）'
+    - '（填）'
 注意:
-- - 不同机床的 A、C 正方向和零位约定不同，以机床说明书为准；这里的约定写在实验页注释里。
-  - Machines differ in the positive directions and zeros of A and C; follow the machine manual. This lab's convention is stated in its notes.
+- - '整机仿真里切深、刀柄与剩余材料的碰撞有一部分查不了的，系统报“未知”，在信息页能看到；未知不当通过。'
+  - 'Some checks (cut depth, holder against remaining material) cannot be made by the simulation; they are reported as "unknown" on the message page and do not count as passed.'
 思考题:
-- - 双摆头机床（刀轴摆动）和双转台机床各适合什么零件？
-  - Which parts suit a double-swivel head and which a trunnion table?
+- - '不开 G43.4，直接照刀尖坐标走 X、Y、Z，会怎样？为什么五轴程序和机床结构有关？'
+  - 'What would happen without G43.4, moving X, Y, Z straight to the tip coordinates? Why does a five-axis program depend on the machine''s structure?'

@@ -200,3 +200,78 @@ test("parser rejects bad words with the right alarm", () => {
   assert.throws(() => N.tokenizeBlock("X123456789"), e => e.code === "PS0003");
   assert.deepEqual(N.parseProgram("%\nO0012(TEST)\nG90 G54;\nM30\n%").blocks, [["G90", "G54"], ["M30"]]);
 });
+
+// ---- whole-machine simulation playback (the host's camHook stands in for cam_api here)
+const GCODE = "%\nO7101 (CONE)\nG21 G17 G90\nT1 M06\nG54\nG43.4 H01\nG00 X100. Z10.\nG01 X80. F600.\nX70.\nM30\n%";
+function fakeRun(crashLine) {
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  const fr = (t, line, X, rapid = false) => ({ t, line, rapid, q: { X, Y: 0, Z: -100, A: -15, C: 90 }, work: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 100, 0, 0, 0, 1], tool: [1, 0, 0, X, 0, 1, 0, 0, 0, 0, 1, -100, 0, 0, 0, 1] });
+  void I;
+  return { status: crashLine ? "error" : "ok", checks: crashLine ? [{ level: "error", text: "刀杆碰到夹具“夹具底板”", line: crashLine }] : [{ level: "unknown", text: "x", line: null }],
+    frames: [fr(0, 7, 100, true), fr(1, 7, 100, true), fr(2, 8, 80), fr(3, 9, 70), fr(4, 9, 70)], machine: { tip0: [0, 0, 280] } };
+}
+async function camReady(crashLine) {
+  const c = ready();
+  c.to[1].H = 120; c.tool = 1;
+  c.camHook = (job, req) => { c.lastReq = { job, req }; return fakeRun(crashLine); };
+  c.addProgram(GCODE, { cam: { job: "cone5x" } });
+  c.mcp("MEM");
+  return c;
+}
+
+test("CAM program: start asks the simulation with the operator's offsets, plays the frames to the end", async () => {
+  const c = await camReady(null);
+  c.mcp("START"); await new Promise(r => setTimeout(r, 0));
+  assert.equal(c.lastReq.job.job, "cone5x");
+  assert.deepEqual(c.lastReq.req.tool_len_mm, { 1: 120 });
+  const t0 = c.exec.play.res.frames[c.exec.play.lead].t;   // lead-in from where the machine is to the first move
+  assert.ok(t0 > 1 && t0 < 2, `lead-in ${t0}`);
+  run(c, t0 + 2.5);                                 // frames: t 2 → X80, t 3 → X70; at 2.5 halfway
+  near(c.m.X, 75 - 300, 0.5);                       // machine = q − reference
+  near(c.abs.X, 75, 0.5);                           // program point from work⁻¹·tool·tip0
+  near(c.abs.Z, 180 - 100, 0.5);
+  run(c, 3);
+  assert.equal(c.exec, null); assert.equal(c.parts, 1);
+});
+
+test("CAM program: a crash in the simulation stops the machine at that line with EX2000", async () => {
+  const c = await camReady(9);
+  c.mcp("START"); await new Promise(r => setTimeout(r, 0));
+  run(c, 5);
+  assert.equal(c.alarms[0].code, "EX2000");
+  assert.match(c.alarms[0].text, /夹具底板/);
+  near(c.m.X, 70 - 300, 3);
+  assert.equal(c.programs[7101].blocks[c.cur.block].join(" "), "X70.");
+});
+
+test("CAM program: single block stops at each new line; feed override 0 holds it", async () => {
+  const c = await camReady(null);
+  c.mcp("SBK"); c.mcp("START"); await new Promise(r => setTimeout(r, 0));
+  const seen = [];
+  for (let k = 0; k < 10; k++) {
+    run(c, 6);
+    assert.equal(c.status, "STOP");
+    seen.push(c.programs[7101].blocks[c.cur.block].join(" "));
+    if (seen[seen.length - 1] === "G01 X80. F600.") break;
+    c.mcp("START");
+  }
+  assert.equal(seen[seen.length - 1], "G01 X80. F600.", seen.join(" | "));   // the first block (lead-in + G00) ran, then it stopped
+  c.mcp("SBK"); c.set("feedOv", 0); c.mcp("START");
+  const x = c.m.X; run(c, 2); near(c.m.X, x);
+  c.set("feedOv", 100); run(c, 4); assert.equal(c.parts, 1);
+});
+
+test("CAM program: no tool length → EX2002, never sent to the simulation", async () => {
+  const c = await camReady(null);
+  c.to[1].H = 0; c.mcp("START");
+  assert.equal(c.alarms[0].code, "EX2002"); assert.equal(c.lastReq, undefined);
+});
+
+test("G54 Z measurement takes off the length of the tool in the spindle (with or without G43)", () => {
+  const c = ready();
+  c.to[1].H = 120; c.tool = 1;
+  c.mcp("HND"); c.set("hAxis", "Z"); c.set("hMul", 100); c.handle(-2800); run(c, 30);   // Z = −280
+  c.key("OFS"); c.key("SOFT3"); c.screen.cur = 7;
+  type(c, "Z50."); c.key("SOFT4");
+  near(c.wo.G54.Z, -280 - 50 - 120);
+});
