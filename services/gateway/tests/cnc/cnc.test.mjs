@@ -202,7 +202,7 @@ test("parser rejects bad words with the right alarm", () => {
 });
 
 // ---- whole-machine simulation playback (the host's camHook stands in for cam_api here)
-const GCODE = "%\nO7101 (CONE)\nG21 G17 G90\nT1 M06\nG54\nG43.4 H01\nG00 X100. Z10.\nG01 X80. F600.\nX70.\nM30\n%";
+const GCODE = "%\nO7101 (CONE)\nG21 G17 G90\nT1 M06\nG54 S6000 M03\nG43.4 H01\nG00 X100. Z10.\nG01 X80. F600.\nX70.\nM30\n%";
 function fakeRun(crashLine) {
   const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
   const fr = (t, line, X, rapid = false) => ({ t, line, rapid, q: { X, Y: 0, Z: -100, A: -15, C: 90 }, work: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 100, 0, 0, 0, 1], tool: [1, 0, 0, X, 0, 1, 0, 0, 0, 0, 1, -100, 0, 0, 0, 1] });
@@ -230,6 +230,7 @@ test("CAM program: start asks the simulation with the operator's offsets, plays 
   near(c.m.X, 75 - 300, 0.5);                       // machine = q − reference
   near(c.abs.X, 75, 0.5);                           // program point from work⁻¹·tool·tip0
   near(c.abs.Z, 180 - 100, 0.5);
+  near(c.spindle.rpm, 6000, 1);                     // the program's S6000 M03 turns the spindle during playback
   run(c, 3);
   assert.equal(c.exec, null); assert.equal(c.parts, 1);
 });

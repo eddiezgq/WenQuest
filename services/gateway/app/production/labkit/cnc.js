@@ -664,6 +664,11 @@ class Controller {
     ex.play = { res: { ...res, frames }, t: 0, fi: 0, crashLine, crashText: errs.length ? errs[0].text : "", lastLine: -1, lead: frames.length - fr.length };
     ex.loading = false;
     this.messages = [];
+    const txt = p.blocks.map(b => b.join(" ")).join("\n");          // spindle and coolant as the program commands them
+    const sw = txt.match(/\bS(\d+)/);
+    if (sw) { this.spindle.s = +sw[1]; this.modal.S = +sw[1]; }
+    if (/\bM0?3\b/.test(txt)) this.spindle.dir = 1; else if (/\bM0?4\b/.test(txt)) this.spindle.dir = -1;
+    if (/\bM0?8\b/.test(txt)) this.coolant = true;
     if (crashLine === 0) { this.exec = null; this.status = "RSET"; return this.raise("EX2000", ex.play.crashText); }
     this.emit("camloaded");
   }
