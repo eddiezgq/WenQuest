@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>问渠示教器 WQ-TP · 操作练习</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tp.css">
+<style>
+  html, body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #e9edf0, #c8ced3 70%); min-height: 100vh; font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #1c2329; }
+  header { padding: 14px 24px 0; } header h1 { font-size: 18px; margin: 0; } header p { margin: 4px 0 0; font-size: 13px; color: #56636e; }
+  #stage { transform-origin: 0 0; padding: 22px 24px; display: flex; gap: 26px; align-items: flex-start; width: max-content; }
+  #side { width: 360px; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.12); font-size: 13px; line-height: 1.5; }
+  .card h2 { font-size: 15px; margin: 0 0 8px; }
+  #view { width: 332px; height: 300px; display: block; background: linear-gradient(#f4f6f8, #e3e7eb); border-radius: 8px; }
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: t; }
+  li { counter-increment: t; padding: 7px 0 7px 28px; position: relative; border-top: 1px solid #eef1f3; }
+  li::before { content: counter(t); position: absolute; left: 0; top: 8px; width: 20px; height: 20px; border-radius: 50%; background: #e7ebee; color: #56636e; font-size: 12px; text-align: center; line-height: 20px; font-weight: 700; }
+  li.done::before { content: "✓"; background: #2f9e55; color: #fff; } li.done b { color: #2f9e55; }
+  li small { display: block; color: #6b7782; }
+  .io { display: flex; gap: 8px; flex-wrap: wrap; } .io button { border: 0; border-radius: 6px; padding: 6px 10px; background: #e7ebee; cursor: pointer; font: inherit; font-size: 12px; } .io button.on { background: #ffcf6a; }
+</style></head>
+<body>
+<header><h1>问渠示教器 WQ-TP · 操作练习</h1><p>WQ-CR5 协作机器人的示教器：按键、使能开关、模式钥匙、急停、触摸屏都能操作。右边的小图是关节角驱动的示意视图（俯视、侧视），实验页里换成三维机器人。</p></header>
+<div id="stage"><div id="tp"></div>
+<div id="side">
+  <div class="card"><h2>机器人（示意：上俯视，下侧视）</h2><canvas id="view" width="664" height="600"></canvas></div>
+  <div class="card"><h2>外部信号（练习用）</h2><div class="io"><button data-k="door">安全门：关</button><button data-k="di1">DI1 料到位</button><button data-k="di2">DI2 夹紧到位</button></div></div>
+  <div class="card"><h2>练习</h2><ol id="tl"></ol></div>
+</div></div>
+<script src="robot.js"></script>
+<script src="tpui.js"></script>
+<script>
+const r = new WQROBOT.Robot({ tool: [0, 0, 120], serial: "CR5-2612-0007" });
+r.inputNames = { 1: "料到位", 2: "夹紧到位" }; r.outputNames = { 1: "夹爪闭合", 2: "机床门开" };
+r.setEstop(true);
+r.programs.MAIN = "; 练习程序：先在“点位”页记下 P1、P2\nLABEL L1\nMOVJ P1 V50\nWAIT DI1=ON T10\nMOVL P1 V100 +X0 Y0 Z-60\nSET DO1=ON\nDELAY 0.5\nMOVL P1 V100 +X0 Y0 Z0\nMOVJ P2 V50\nSET DO1=OFF\nGOTO L1\n";
+WQTPUI.mount(document.getElementById("tp"), r);
+// side view: top (x–y) and side (x–z) projections of the true link frames
+const cv = document.getElementById("view"), g = cv.getContext("2d");
+function draw() {
+  const F = r.framesTrue().T, P = F.map(T => [T[3], T[7], T[11]]);
+  const tool = WQROBOT.apply(F[6], r.tool); P.push(tool);
+  g.clearRect(0, 0, 664, 600);
+  const panel = (y0, h, pick, lab) => {
+    g.fillStyle = "#eef1f4"; g.fillRect(10, y0, 644, h - 10); g.fillStyle = "#6b7782"; g.font = "22px sans-serif"; g.fillText(lab, 22, y0 + 28);
+    const s = 0.3, ox = 332, oy = y0 + (pick === "top" ? h / 2 : h - 40);
+    const pt = p => pick === "top" ? [ox - p[0] * s, oy + p[1] * s] : [ox - p[0] * s, oy - p[2] * s];
+    if (pick !== "top") { g.strokeStyle = "#9aa4ad"; g.beginPath(); g.moveTo(40, oy); g.lineTo(624, oy); g.stroke(); }
+    g.lineCap = "round"; g.lineJoin = "round";
+    for (let i = 1; i < P.length; i++) { const [a, b] = [pt(P[i - 1]), pt(P[i])]; g.strokeStyle = i === P.length - 1 ? "#f2b134" : "#2a3a48"; g.lineWidth = i === P.length - 1 ? 6 : 14; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); }
+    P.slice(0, 7).forEach(p => { const [x, y] = pt(p); g.fillStyle = "#4fb2ff"; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); });
+  };
+  panel(0, 300, "top", "俯视 x–y"); panel(300, 300, "side", "侧视 x–z");
+  requestAnimationFrame(draw);
+}
+draw();
+document.querySelectorAll(".io button").forEach(b => b.onclick = () => {
+  if (b.dataset.k === "door") { const open = r.safety.door; r.setSafety("door", !open); b.textContent = "安全门：" + (open ? "开" : "关"); b.classList.toggle("on", open); }
+  else { const i = +b.dataset.k.slice(2); r.setDI(i, !r.di[i]); b.classList.toggle("on", r.di[i]); }
+});
+const tasks = [
+  ["松开急停、复位、伺服上电", "点急停按钮旋开 → 复位 → 伺服上电（按键变蓝）。", () => !r.estop && !r.alarm && r.servo],
+  ["手动 T1 关节点动", "按住左边黄色“使能”（或空格键）不放，同时按右边 J1 的 + / −。松开使能机器人立刻停。", () => s.jogJ],
+  ["换基座坐标，沿 Z 直线抬高", "点动页选“基座”，按住使能 + Z+，看工具点 Z 变大、X、Y 不变。", () => s.jogZ],
+  ["记两个点 P1、P2", "移到一个位置 → “点位”页“记录当前位置”；再移开记 P2。", () => r.points["1"] && r.points["2"]],
+  ["单步试走程序", "“程序”页看练习程序；按住使能，每按一次“单步”走一行。WAIT 那行要点右边 DI1 让它过。", () => s.step >= 3],
+  ["自动方式连续运行一圈", "钥匙转到 AUTO，关好安全门，按“开始”；循环时间显示在程序页。", () => s.cycle],
+  ["运行中打开安全门", "点“安全门”打开：机器人保护停止、报 E002；关门、复位、再开始。", () => s.doorStop],
+];
+const s = {};
+r.on(ev => {
+  if (r.jog && r.frame === "JOINT") s.jogJ = true;
+  if (r.jog && r.frame === "BASE" && r.jog.axis === 2) s.jogZ = true;
+  if (ev === "step") s.step = (s.step || 0) + 1;
+  if (ev === "cycle" && r.mode === "AUTO") s.cycle = true;
+  if (ev === "alarm" && r.alarms.some(a => a.code === "E002")) s.doorStop = true;
+  tl.innerHTML = tasks.map(([t, d, f]) => `<li class="${f() ? "done" : ""}"><b>${t}</b><small>${d}</small></li>`).join("");
+});
+const tl = document.getElementById("tl"); r.emit();
+function fit() { const st = document.getElementById("stage"); st.style.transform = "none"; const k = Math.min(1, (innerWidth - 10) / st.scrollWidth, (innerHeight - 70) / st.scrollHeight); st.style.transform = `scale(${k})`; }
+addEventListener("resize", fit); fit();
+</script></body></html>
