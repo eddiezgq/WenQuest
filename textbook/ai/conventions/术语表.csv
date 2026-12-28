@@ -749,3 +749,7 @@ M0,近似,approximation,
 M0,蒙特卡洛方法,Monte Carlo method,用有限次随机抽样顶替算不出来的积分
 M0,边缘,edge,图像里明暗交界处
 M0,垂足,foot of the perpendicular,从一点向平面作垂线，落下的那个点；投影给出的就是它
+M3,最大似然,maximum likelihood,在所有解释里挑最能让眼前证据显得正常的那一个
+M0,对数,logarithm,问「底数自乘几次能到这么大」；把乘变成加
+M4,溢出,overflow,算出的数超出这种格式能表示的范围
+M4,下溢,underflow,算出的数小到被舍成零
