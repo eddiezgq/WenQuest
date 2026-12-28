@@ -673,7 +673,12 @@ def directive_html(sec: Section, kind: str, num: str, body: str, values: dict, r
     note = "\n".join(rest).strip()
     label = f"{english.LABEL[kind]} {num}" if en else f"{kind} {num}"
     sec.defines.add(f"{kind} {num}")
-    cap = html.escape(meta.get("说明", "") or meta.get("caption", ""))
+    raw_cap = meta.get("说明", "") or meta.get("caption", "")
+    # 图注不走数学排版：写 $L_1$ 会原样显示成美元符号（2026-12-27 Eddie 截图抓到）。
+    if re.search(r"\$[^$]+\$", raw_cap):
+        rep.add("error", "图注", sec.id,
+                f"{label}：说明里不要写 $…$，图注不过数学排版，会原样显示；改成 L₁、eᶻ 这样的普通字符")
+    cap = html.escape(raw_cap)
     box = f"[{label}] " if en else f"【{label}】"          # what shows until the media is there
     gap = ". " if en else "　"
     if kind == "程序":
