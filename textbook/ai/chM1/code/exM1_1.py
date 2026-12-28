@@ -36,6 +36,10 @@ v["flop_score"] = 2 * n * d
 loop = np.array([sum(X[i, j] * w[j] for j in range(d)) for i in range(n)])
 assert np.allclose(loop, s), "循环写法与矩阵乘向量必须给出同一个结果"
 # 不记耗时：同一段代码在不同机器上快慢不同，书里的数要能复算（实测统一放第 4 章起的云端 GPU 实验）
+# 质检台账头两行，正文 M1.1.2 节那张表直接引这几个数（书里不许手写数字）
+for r in (0, 1):
+    for c in range(d):
+        v[f"t{r + 1}{c + 1}"] = float(X[r, c])
 v["nominal_od"], v["unit_od"] = NOMINAL[0], UNITS[0]
 v["f1"], v["f4"], v["f5"] = FEATURES[0], FEATURES[3], FEATURES[4]
 out(**v)

@@ -748,3 +748,4 @@ M0,浮点数,floating-point number,计算机里存小数的办法；可表示的
 M0,近似,approximation,
 M0,蒙特卡洛方法,Monte Carlo method,用有限次随机抽样顶替算不出来的积分
 M0,边缘,edge,图像里明暗交界处
+M0,垂足,foot of the perpendicular,从一点向平面作垂线，落下的那个点；投影给出的就是它
