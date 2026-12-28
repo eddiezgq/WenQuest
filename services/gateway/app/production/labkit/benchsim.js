@@ -35,7 +35,7 @@ function luSolve(A, p, b, n) {
   return b;
 }
 
-const GMIN = 1e-12;
+const GMIN = 1e-9;            // leakage of every node to earth (1 GΩ): a floating circuit still has a level
 
 class Circuit {
   // nodes: number of unknown nodes; els: element list
@@ -121,6 +121,12 @@ class Circuit {
   dcop() {
     this.v.fill(0);
     let ok = this._newton("dc", 0, 0, 200);
+    for (let k = 0; k < 6; k++) {                 // devices with modes (a supply in CV / CC) settle them at the operating point
+      const before = this.els.map((e) => e.mode).join();
+      for (const e of this.els) if (e.t === "X" && e.mode !== undefined && e.accept) e.accept(e, this.volts(e.nodes), 0, "dc");
+      if (this.els.map((e) => e.mode).join() === before) break;
+      ok = this._newton("dc", 0, 0, 200);
+    }
     if (!ok) {
       for (const e of this.els) if (e.t === "X" && e.soft) e.soft = 1;
       for (const s of [1e-2, 1e-4, 1e-6, 1e-8, 0]) { this._gextra = s; ok = this._newton("dc", 0, 0, 200); }
@@ -138,12 +144,19 @@ class Circuit {
   vd(a, b) { return (a >= 0 ? this.v[a] : 0) - (b >= 0 ? this.v[b] : 0); }
   volts(nodes) { return nodes.map((k) => (k >= 0 ? this.v[k] : 0)); }
   // advance one step of dt from this.t (sub-stepping when Newton does not converge)
-  step(dt) {
+  step(dt, depth = 0) {
     const save = Float64Array.from(this.v);
-    if (this._newton("tran", dt, this.t + dt)) { this._accept(dt); return true; }
+    if (this._newton("tran", dt, this.t + dt)) {
+      for (let k = 0; k < 3; k++) {              // a device that changes mode at this step (supply CV → CC) re-solves it
+        let changed = false;
+        for (const e of this.els) if (e.modeCheck && e.modeCheck(e, this.volts(e.nodes))) changed = true;
+        if (!changed || !this._newton("tran", dt, this.t + dt)) break;
+      }
+      this._accept(dt); return true;
+    }
     this.v = save;
-    if (dt < 1e-12) { this.t += dt; return false; }
-    return this.step(dt / 2) && this.step(dt / 2);
+    if (depth >= 8) { this._newton("tran", dt, this.t + dt, 200); this._accept(dt); this.stuck = (this.stuck || 0) + 1; return false; }
+    return this.step(dt / 2, depth + 1) && this.step(dt / 2, depth + 1);
   }
   _accept(dt) {
     this.t += dt;
@@ -231,7 +244,7 @@ function opamp(p = {}) {
         out[6] = i1; out[7] = i5; out[4] -= i1 + i5;
         trim = 33 * (i5 - i1);
       }
-      const vd = vp - vn + vos + trim;
+      const vd = vp - vn + vos + trim + (e.nz || 0);
       if (!on) { out[5] = (x - mid) / rx; out[2] = (vo - mid) / 1e6; out[3] += -out[2]; return out; }
       const ixx = imax * Math.tanh(gm * vd / imax);
       let ic = 0;
@@ -247,6 +260,7 @@ function opamp(p = {}) {
     },
     accept(e, v, dt, mode) {
       const x = v[5];
+      e.nz = mode === "tran" ? 2e-5 * (Math.random() - 0.5) : 0;      // input noise, ~10 µV: an oscillator starts from it
       if (mode === "tran") { const g = 2 * e.cx / dt; e.ix = g * (x - e.vx) - e.ix; } else e.ix = 0;
       e.vx = x;
     },
@@ -255,14 +269,14 @@ function opamp(p = {}) {
   return el;
 }
 // three-terminal regulator; nodes [in, ref(gnd or adj), out]; vref 5 (7805) or 1.25 (LM317); thermal model with heatsink
-function regulator(vref, iref, drop, rth, hs) {
+function regulator(vref, iref, drop, rth, hs, line = 0.0015) {
   return {
     t: "X", tj: 25, off: false, pw: 0,
     f(v, e) {
       const [vi, vr, vo] = v;
       const sp = (x, k) => (x > 30 / k ? x : Math.log1p(Math.exp(k * x)) / k);          // smooth max(0, x)
       const smin = (a, b) => a - sp(a - b, 40);                                          // smooth min
-      const want = vref - (vo - vr);                             // error amplifier
+      const want = vref + line * (vi - vo - 5) - (vo - vr);      // error amplifier; line regulation ≈ 60 dB ripple rejection
       let i = sp(20 * want, 40);                                 // pass element current into the output
       i = smin(i, sp(vi - vo - drop, 40) * 20);                  // dropout: the pass element saturates
       i = smin(i, 1.6);                                          // short-circuit current limit

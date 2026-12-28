@@ -15,7 +15,12 @@ const fmtDiv = (v) => (v >= 1 ? v + " V" : v * 1000 + " mV");
 const fmtT = (t) => (t >= 1e-3 ? t * 1e3 + " ms" : t >= 1e-6 ? +(t * 1e6).toFixed(3) + " µs" : +(t * 1e9).toFixed(1) + " ns");
 const LEADS = {                                     // lead colours on the bench
   genOut: "#e0322a", genGnd: "#1c1c1c", ch1: "#e8c21a", ch1g: "#2a2a2a", ch2: "#21b5d6", ch2g: "#333", dmmV: "#d8262b", dmmCom: "#111",
+  ps1p: "#e3342f", ps1n: "#1f1f1f", ps2p: "#f06a2a", ps2n: "#3a3a3a", psG: "#2c8a3c", acA: "#7a4bd0", acB: "#4b2a90",
 };
+const INST_TERMS = { gen: ["genOut", "genGnd"], scope: ["ch1", "ch1g", "ch2", "ch2g"], dmm: ["dmmV", "dmmCom"], ps: ["ps1p", "ps1n", "ps2p", "ps2n", "psG"], ac: ["acA", "acB"] };
+const LEGACY_PARTS = ["R10", "R47", "R100", "R1k", "L10m", "L33m", "C10n", "C47n", "C100n", "C1u"];
+const KIND_CN = { R: "电阻", L: "电感", C: "电容", POT: "", SW: "", D: "", Q: "", U: "", REG: "" };
+const fmtI = (i) => (Math.abs(i) >= 1 ? i.toFixed(3) + " A" : (i * 1000).toFixed(1) + " mA");
 
 function seedOf(sc) {
   let s = 0;
@@ -26,6 +31,9 @@ function seedOf(sc) {
 function boot(D) {
   const S = D.scenario;
   const B = new W.Bench({ seed: S.seed || seedOf(S) });
+  const INST = S.instruments || ["gen", "scope", "dmm"];
+  const ui = { meas: true, fft: false, cur: null, ledI: {} };
+  const LAB = (root.WQBENCHLABS || {})[S.id] || null;
   const app = document.getElementById("app"); app.innerHTML = ""; app.className = "bn";
   const left = el("div", "bn-left"), right = el("div", "bn-right"); app.append(left, right);
   const shelf = el("div", "bn-shelf"), deskEl = el("div", "bn-desk"); left.append(shelf, deskEl);
@@ -44,7 +52,8 @@ function boot(D) {
       <div class="kgrp"><h5>水平</h5><div class="krow"><button data-a="t-">◀</button><span id="kT"></span><button data-a="t+">▶</button></div></div>
       <div class="kgrp"><h5>触发</h5><div class="krow"><button data-a="ts" id="kTs"></button><button data-a="tsl" id="kTsl"></button></div>
         <div class="krow"><button data-a="tl-">▼</button><span id="kTl"></span><button data-a="tl+">▲</button></div><div class="krow"><button data-a="t50">50%</button></div></div>
-      <div class="kgrp"><h5>功能</h5><div class="krow"><button data-a="meas" id="kMeas">测量</button><button data-a="xy" id="kXy">XY</button></div><div class="krow"><button data-a="run" id="kRun" class="run">RUN</button><button data-a="auto">AUTO</button></div></div>
+      <div class="kgrp"><h5>功能</h5><div class="krow"><button data-a="meas" id="kMeas">测量</button><button data-a="xy" id="kXy">XY</button><button data-a="fft" id="kFft">FFT</button></div><div class="krow"><button data-a="run" id="kRun" class="run">RUN</button><button data-a="single" id="kSgl">单次</button><button data-a="auto">AUTO</button></div></div>
+      <div class="kgrp"><h5>光标</h5><div class="krow"><button data-a="cur" id="kCur">光标</button><button data-a="csel" id="kCsel">X1</button></div><div class="krow"><button data-a="c-">◀▼</button><button data-a="c+">▶▲</button><button data-a="csrc" id="kCsrc">CH2</button></div></div>
     </div></div>
     <div class="scope-front"><span class="bnc y">CH1</span><span class="bnc c">CH2</span><span class="bnc g">EXT</span><span class="pw">⏻</span></div>`;
   const cv = sc.querySelector("canvas"), g = cv.getContext("2d");
@@ -64,15 +73,30 @@ function boot(D) {
   const mm = el("div", "inst dmm");
   mm.innerHTML = `<div class="inst-brand"><b>WQ-M45</b><span>4½ 位万用表</span></div><div class="dmm-lcd"><div id="mR"></div><div id="mV" class="dmm-v"></div><div id="mU"></div></div>
     <div class="dmm-keys"><button data-m="ACV">V~</button><button data-m="DCV">V⎓</button><button data-m="OHM">Ω</button></div>
-    <div class="dmm-keys"><button data-m="auto">AUTO</button><button data-m="r-">▼</button><button data-m="r+">▲</button></div>
-    <div class="dmm-jacks"><span class="jk r">V Ω</span><span class="jk k">COM</span></div>`;
+    <div class="dmm-keys"><button data-m="DCA">A⎓</button><button data-m="ACA">A~</button><button data-m="auto">AUTO</button></div>
+    <div class="dmm-keys"><button data-m="r-">▼</button><button data-m="r+">▲</button><button data-m="fuse" id="mFuse" title="拆后盖换保险丝">换保险丝</button></div>
+    <div class="dmm-jacks"><button data-m="jackV" id="mJV" class="jk r">V Ω</button><button data-m="jackA" id="mJA" class="jk a">mA</button><span class="jk k">COM</span></div>`;
   const $m = (id) => mm.querySelector("#" + id);
-  shelf.append(sc, gn, mm);
+  // ================================================================ dual DC supply + 12 V AC output (第 214 轮)
+  const ps = el("div", "inst psu");
+  ps.innerHTML = `<div class="inst-brand"><b>WQ-PS3005D</b><span>双路直流稳压电源 0–30 V / 0–3 A</span></div>
+    <div class="psu-chs">${[1, 2].map((c) => `<div class="psu-ch"><div class="psu-lcd"><div class="psu-v" id="pV${c}">0.00</div><div class="psu-i" id="pI${c}">0.000</div>
+      <div class="psu-led"><i id="pCV${c}">CV</i><i id="pCC${c}">CC</i></div></div>
+      <div class="krow"><label>V <input id="pVs${c}" size="4"></label><label>I <input id="pIs${c}" size="4"></label><button data-p="set${c}">设定</button></div>
+      <div class="krow"><button data-p="v${c}-">V▼</button><button data-p="v${c}+">V▲</button><button data-p="i${c}-">I▼</button><button data-p="i${c}+">I▲</button></div>
+      <div class="psu-jacks"><span class="jk r">CH${c} +</span><span class="jk k">CH${c} −</span></div></div>`).join("")}</div>
+    <div class="krow"><button data-p="out" id="pOut" class="outbtn">OUTPUT</button><span class="jk g">GND ⏚</span><span class="dim">两路浮地，GND 接大地</span></div>`;
+  const $p = (id) => ps.querySelector("#" + id);
+  const acb = el("div", "inst acbox");
+  acb.innerHTML = `<div class="inst-brand"><b>WQ-T12</b><span>隔离变压器 220 V → 12 V~ 50 Hz</span></div>
+    <div class="krow"><button data-x="ac" id="xOn" class="outbtn">电源</button><span class="jk p">A</span><span class="jk p">B</span></div>`;
+  const col = el("div", "bn-col"); if (INST.includes("gen")) col.appendChild(gn); if (INST.includes("ps")) col.appendChild(ps); if (INST.includes("ac")) col.appendChild(acb);
+  if (INST.includes("scope")) shelf.appendChild(sc); shelf.appendChild(col); if (INST.includes("dmm")) shelf.appendChild(mm);
 
   // ================================================================ breadboard + parts box + leads
   const desk = el("div", "bb-wrap");
   desk.innerHTML = `<div class="bb-tools"><div class="bb-h">元件盒</div><div id="bbParts"></div><div class="bb-h">导线与夹子</div><div id="bbLeads"></div>
-      <div class="bb-h">操作</div><div class="krow"><button id="bbDel">拔掉选中的</button><button id="bbCancel">取消</button></div><div class="bb-hint" id="bbHint">选一个元件或夹子，再点面包板上的孔</div></div>
+      <div class="bb-h">操作</div><div class="krow"><button id="bbDel">拔掉选中的</button><button id="bbCancel">取消</button></div><div class="krow" id="bbSel"></div><div class="bb-hint" id="bbHint">选一个元件或夹子，再点面包板上的孔</div></div>
     <div class="bb-board"><svg id="bbSvg" viewBox="0 0 980 330"></svg></div>`;
   deskEl.appendChild(desk);
   const svg = desk.querySelector("#bbSvg"), NS = "http://www.w3.org/2000/svg";
@@ -105,27 +129,14 @@ function boot(D) {
       svg.appendChild(e);
     }
     // parts
-    for (const p of B.parts) {
-      const P = W.PARTS[p.type], [x1, y1] = pos[p.a], [x2, y2] = pos[p.b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      const gp = sv("g", { class: "part" + (sel.item === p.id ? " sel" : ""), "data-id": p.id });
-      gp.appendChild(sv("line", { x1, y1, x2, y2, stroke: "#a9adb2", "stroke-width": 2 }));
-      const ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-      const body = sv("g", { transform: `translate(${mx},${my}) rotate(${ang})` });
-      if (P.kind === "R") { body.appendChild(sv("rect", { x: -16, y: -6, width: 32, height: 12, rx: 5, fill: "#d9c29a", stroke: "#8f7a52" }));
-        for (const [k, cl] of [[-9, "#7a3b12"], [-3, "#111"], [3, "#7a3b12"], [10, "#c9a227"]]) body.appendChild(sv("rect", { x: k, y: -6, width: 3, height: 12, fill: cl })); }
-      else if (P.kind === "L") { body.appendChild(sv("rect", { x: -15, y: -10, width: 30, height: 20, rx: 9, fill: "#2f3e5c", stroke: "#18233a" }));
-        const t = sv("text", { x: 0, y: 4, "text-anchor": "middle", fill: "#e6ecf5", "font-size": 8 }); t.textContent = P.label.replace(" ", ""); body.appendChild(t); }
-      else { body.appendChild(sv("rect", { x: -9, y: -11, width: 18, height: 22, rx: 3, fill: "#e8b84a", stroke: "#a5801f" }));
-        const t = sv("text", { x: 0, y: 3, "text-anchor": "middle", fill: "#4a3a10", "font-size": 7 }); t.textContent = P.label.replace(" ", ""); body.appendChild(t); }
-      gp.appendChild(body); svg.appendChild(gp);
-    }
+    for (const p of B.parts) drawPart(p);
     for (const w of B.wires) {
       const [x1, y1] = pos[w.a], [x2, y2] = pos[w.b];
       svg.appendChild(sv("path", { d: `M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 28} ${x2} ${y2}`, fill: "none", stroke: sel.item === w.id ? "#ff9f1a" : "#2f8f45", "stroke-width": 3.2, "stroke-linecap": "round", class: "wire", "data-id": w.id }));
     }
     // leads from the instruments (drawn from the top edge) to their clips
     for (const [t, h] of Object.entries(B.clips)) {
-      const [x, y] = pos[h], sx = { genOut: 560, genGnd: 580, ch1: 90, ch1g: 110, ch2: 160, ch2g: 180, dmmV: 900, dmmCom: 930 }[t];
+      const [x, y] = pos[h], sx = { genOut: 560, genGnd: 580, ch1: 90, ch1g: 110, ch2: 160, ch2g: 180, dmmV: 900, dmmCom: 930, ps1p: 620, ps1n: 640, ps2p: 680, ps2n: 700, psG: 720, acA: 780, acB: 800 }[t];
       svg.appendChild(sv("path", { d: `M${sx} 0 C${sx} 60 ${x} ${y - 70} ${x} ${y - 9}`, fill: "none", stroke: LEADS[t], "stroke-width": 3.4, opacity: 0.92, "stroke-linecap": "round" }));
       const clip = sv("g", { class: "clip" + (sel.item === t ? " sel" : ""), "data-t": t });
       clip.appendChild(sv("rect", { x: x - 6, y: y - 16, width: 12, height: 14, rx: 3, fill: LEADS[t], stroke: "#000", "stroke-opacity": 0.4 }));
@@ -134,17 +145,95 @@ function boot(D) {
       svg.appendChild(clip);
     }
   }
+  function txt(parent, x, y, t, size, fill, anchor) { const e = sv("text", { x, y, "font-size": size, fill, "text-anchor": anchor || "middle" }); e.textContent = t; parent.appendChild(e); return e; }
+  function drawPart(p) {
+    const P = W.PARTS[p.type], pins = p.pins || [p.a, p.b], pts = pins.map((h) => pos[h]);
+    const gp = sv("g", { class: "part" + (sel.item === p.id ? " sel" : "") + (p.dmg ? " dmg" : ""), "data-id": p.id });
+    if (pins.length === 2) {
+      const [[x1, y1], [x2, y2]] = pts, mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      gp.appendChild(sv("line", { x1, y1, x2, y2, stroke: "#a9adb2", "stroke-width": 2 }));
+      const ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+      const body = sv("g", { transform: `translate(${mx},${my}) rotate(${ang})` });
+      if (P.kind === "R") {
+        const big = P.pmax && P.pmax > 1;
+        body.appendChild(sv("rect", { x: big ? -20 : -16, y: big ? -8 : -6, width: big ? 40 : 32, height: big ? 16 : 12, rx: big ? 2 : 5, fill: p.dmg ? "#2b2520" : big ? "#e9e4da" : "#d9c29a", stroke: "#8f7a52" }));
+        if (!big && !p.dmg) for (const [k, cl] of bands(B.real[p.type] && P.nom)) body.appendChild(sv("rect", { x: k, y: -6, width: 3, height: 12, fill: cl }));
+        if (big) txt(body, 0, 3, P.label.split(" ")[0], 7, "#333");
+      } else if (P.kind === "L") { body.appendChild(sv("rect", { x: -15, y: -10, width: 30, height: 20, rx: 9, fill: "#2f3e5c", stroke: "#18233a" })); txt(body, 0, 4, P.label.replace(" ", ""), 8, "#e6ecf5"); }
+      else if (P.kind === "C" && P.polar) {
+        const bul = p.dmg === "bulged";
+        body.appendChild(sv("rect", { x: -13, y: -10, width: 26, height: 20, rx: 4, fill: "#1f4f9a", stroke: "#0d2a5a" }));
+        body.appendChild(sv("rect", { x: 7, y: -10, width: 5, height: 20, fill: "#d6dde8" }));          // the − stripe on the b leg side
+        txt(body, 9.5, 3, "−", 8, "#1f4f9a");
+        txt(body, -2, 3, P.label.split("/")[0].replace(" ", ""), 6.5, "#e8eefa");
+        if (bul) body.appendChild(sv("ellipse", { cx: 0, cy: -11, rx: 12, ry: 4, fill: "#9aa3b0", stroke: "#5a2a1a" }));
+      } else if (P.kind === "C") { body.appendChild(sv("rect", { x: -9, y: -11, width: 18, height: 22, rx: 3, fill: "#e8b84a", stroke: "#a5801f" })); txt(body, 0, 3, P.label.replace(" ", ""), 7, "#4a3a10"); }
+      else if (P.kind === "D" && P.led) {
+        const lit = p.dmg ? 0 : Math.min(1, (ui.ledI && ui.ledI[p.id] || 0) / 0.012);
+        body.appendChild(sv("circle", { r: 9, fill: p.dmg ? "#4a1a16" : `rgba(255,${60 + 80 * lit},${50 + 40 * lit},${0.45 + 0.55 * lit})`, stroke: "#8a1a10" }));
+        if (lit > 0.05) body.appendChild(sv("circle", { r: 9 + 10 * lit, fill: "rgba(255,70,50,.25)" }));
+        body.appendChild(sv("rect", { x: 6, y: -9, width: 2, height: 18, fill: "#6a0f08" }));        // flat side = cathode (b)
+      } else if (P.kind === "D") {
+        body.appendChild(sv("rect", { x: -12, y: -5, width: 24, height: 10, rx: 2, fill: P.vz ? "#d76d6d" : p.type === "D4148" ? "#d97a3a" : "#222", stroke: "#000" }));
+        body.appendChild(sv("rect", { x: 7, y: -5, width: 3, height: 10, fill: "#d8d8d8" }));          // band = cathode
+        if (p.dmg) txt(body, 0, -8, "✕", 9, "#c00");
+      } else if (P.kind === "SW") {
+        body.appendChild(sv("rect", { x: -12, y: -7, width: 24, height: 14, rx: 2, fill: "#333" }));
+        body.appendChild(sv("rect", { x: p.on ? 1 : -9, y: -5, width: 8, height: 10, rx: 1, fill: p.on ? "#7fe08a" : "#ccc", class: "sw-k" }));
+      }
+      gp.appendChild(body);
+    } else {
+      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      if (P.kind === "U") {
+        gp.appendChild(sv("rect", { x: Math.min(...xs) - 10, y: rowY.e - 2, width: Math.max(...xs) - Math.min(...xs) + 20, height: rowY.f - rowY.e + 4, rx: 3, fill: p.dmg ? "#3a1a14" : "#1d1f22", stroke: "#000" }));
+        gp.appendChild(sv("path", { d: `M${Math.min(...xs) - 10} ${cy - 6} a6 6 0 0 1 0 12`, fill: "#555" }));
+        gp.appendChild(sv("circle", { cx: Math.min(...xs) - 2, cy: rowY.f - 8, r: 2.2, fill: "#666" }));
+        txt(gp, cx, cy + 3, "μA741", 9, "#ddd");
+        pins.forEach((h, i) => txt(gp, pos[h][0], pos[h][1] + (i < 4 ? 12 : -7), String(i + 1), 7, "#555"));
+      } else {
+        const lab = P.kind === "Q" ? P.pinout.split("") : P.kind === "REG" ? (P.pinout === "IGO" ? ["IN", "GND", "OUT"] : ["ADJ", "OUT", "IN"]) : ["1", "2", "3"];
+        if (P.kind === "POT") {
+          gp.appendChild(sv("rect", { x: cx - 32, y: cy - 34, width: 64, height: 26, rx: 3, fill: "#2a5fae", stroke: "#123" }));
+          const ang = -135 + 270 * p.pos;
+          const k = sv("g", { transform: `translate(${cx},${cy - 21}) rotate(${ang})` }); k.appendChild(sv("circle", { r: 10, fill: "#e9e9e9", stroke: "#777" })); k.appendChild(sv("line", { x1: 0, y1: 0, x2: 0, y2: -9, stroke: "#333", "stroke-width": 2 }));
+          gp.appendChild(k); txt(gp, cx + 22, cy - 11, Math.round(p.pos * 100) + "%", 7, "#fff");
+        } else if (P.kind === "REG" || P.power) {
+          gp.appendChild(sv("rect", { x: cx - 30, y: cy - 46, width: 60, height: 14, rx: 2, fill: p.hs ? "#b9c2cc" : "#c9ccd0", stroke: "#666" }));
+          if (p.hs) for (let i = -26; i <= 26; i += 6) gp.appendChild(sv("rect", { x: cx + i - 1, y: cy - 66, width: 3, height: 22, fill: "#8d99a6" }));
+          gp.appendChild(sv("rect", { x: cx - 30, y: cy - 33, width: 60, height: 24, rx: 2, fill: p.dmg ? "#2b2420" : "#1f2124", stroke: "#000" }));
+          txt(gp, cx, cy - 18, P.label.split(" ")[0], 8.5, "#eee");
+          const it = B.inst && B.inst[p.id];
+          if (it && it.temp > 60) txt(gp, cx, cy - 50 - (p.hs ? 20 : 0), `${it.temp.toFixed(0)} °C${it.off ? " 过热关断" : ""}`, 8.5, it.temp > 120 ? "#c0160b" : "#b06a00");
+        } else {
+          gp.appendChild(sv("path", { d: `M${cx - 30} ${cy - 10} L${cx - 30} ${cy - 28} A30 14 0 0 1 ${cx + 30} ${cy - 28} L${cx + 30} ${cy - 10} Z`, fill: p.dmg ? "#3a2420" : "#18191b", stroke: "#000" }));
+          txt(gp, cx, cy - 16, P.label.split(" ")[0], 8.5, "#ddd");
+        }
+        pins.forEach((h, i) => { gp.appendChild(sv("line", { x1: pos[h][0], y1: cy - 10, x2: pos[h][0], y2: pos[h][1], stroke: "#a9adb2", "stroke-width": 2 })); txt(gp, pos[h][0], pos[h][1] + 13, lab[i], 7, "#444"); });
+      }
+    }
+    svg.appendChild(gp);
+  }
+  // colour bands for a resistor value (4 bands, 1 % → brown tolerance band)
+  function bands(v) {
+    const C = ["#111", "#7a3b12", "#d0261b", "#f07b1a", "#f2d21b", "#2f9e3f", "#2a5fd0", "#7a3bd0", "#888", "#f5f5f5"];
+    if (!v) return [];
+    const e = Math.floor(Math.log10(v)) - 1, d = Math.round(v / 10 ** e), d1 = Math.floor(d / 10), d2 = d % 10;
+    return [[-11, C[d1]], [-5, C[d2]], [1, C[Math.max(0, e)]], [10, "#7a3b12"]];
+  }
   const sel = { kind: null, type: null, first: null, item: null };
   const hint = (t, bad) => { const e = desk.querySelector("#bbHint"); e.textContent = t; e.classList.toggle("bad", !!bad); };
   const partsBox = desk.querySelector("#bbParts");
-  for (const [k, p] of Object.entries(W.PARTS)) { const b = el("button", "pbtn", `${{ R: "电阻", L: "电感", C: "电容" }[p.kind]} ${p.label}`); b.dataset.p = k; b.onclick = () => pick("part", k); partsBox.appendChild(b); }
+  for (const k of S.parts || LEGACY_PARTS) { const p = W.PARTS[k]; if (!p) continue; const b = el("button", "pbtn", `${KIND_CN[p.kind] ? KIND_CN[p.kind] + " " : ""}${p.label}`); b.dataset.p = k; b.onclick = () => pick("part", k); partsBox.appendChild(b); }
   const wb = el("button", "pbtn", "跳线"); wb.onclick = () => pick("wire", null); partsBox.appendChild(wb);
   const leads = desk.querySelector("#bbLeads");
-  for (const [t, label] of Object.entries(W.TERMS)) { const b = el("button", "lbtn", `<i style="background:${LEADS[t]}"></i>${label}`); b.dataset.t = t; b.onclick = () => pick("clip", t); leads.appendChild(b); }
+  for (const [t, label] of Object.entries(W.TERMS).filter(([t]) => INST.some((i) => INST_TERMS[i].includes(t)))) { const b = el("button", "lbtn", `<i style="background:${LEADS[t]}"></i>${label}`); b.dataset.t = t; b.onclick = () => pick("clip", t); leads.appendChild(b); }
   function pick(kind, type) {
     Object.assign(sel, { kind, type, first: null, item: null });
     desk.querySelectorAll(".pbtn,.lbtn").forEach((b) => b.classList.toggle("on", (kind === "part" && b.dataset.p === type) || (kind === "clip" && b.dataset.t === type) || (kind === "wire" && b === wb)));
-    hint(kind === "clip" ? `点面包板上的孔，把“${W.TERMS[type]}”夹上去` : kind === "wire" ? "点跳线的第一头，再点第二头" : `点 ${W.PARTS[type].label} 的第一只脚要插的孔`);
+    const multi = kind === "part" && type && (W.PARTS[type].pins || ["Q", "REG"].includes(W.PARTS[type].kind));
+    hint(kind === "clip" ? `点面包板上的孔，把“${W.TERMS[type]}”夹上去` : kind === "wire" ? "点跳线的第一头，再点第二头"
+      : !type ? "选一个元件或夹子，再点面包板上的孔" : multi ? (W.PARTS[type].kind === "U" ? "点 f 行的孔放 1 脚（芯片骑在中间槽上，缺口朝左）" : `点最左边那只脚的孔（${W.PARTS[type].pinout || "1 2 3"} 依次往右）`) : `点 ${W.PARTS[type].label} 的第一只脚要插的孔`);
     drawBoard();
   }
   svg.addEventListener("click", (e) => {
@@ -153,6 +242,7 @@ function boot(D) {
       const h = hole.dataset.h;
       try {
         if (sel.kind === "clip") { B.clip(sel.type, h); act("clip", sel.type, h); sel.kind = null; hint(`${W.TERMS[sel.type]} 夹在 ${h}`); }
+        else if (sel.kind === "part" && W.pinHoles(sel.type, h)) { const pp = B.place(sel.type, h); act("place", sel.type, h); hint(`${W.PARTS[sel.type].label} 插在 ${pp.pins.join(" ")}`); }
         else if (!sel.first) { sel.first = h; hint(`第一头在 ${h}，再点第二头`); }
         else {
           if (sel.kind === "part") { B.place(sel.type, sel.first, h); act("place", sel.type, h); hint(`${W.PARTS[sel.type].label} 插在 ${sel.first}–${h}`); }
@@ -164,10 +254,25 @@ function boot(D) {
       drawBoard(); return;
     }
     const it = (part && part.dataset.id) || (wire && wire.dataset.id) || (clip && clip.dataset.t);
-    if (it) { Object.assign(sel, { kind: null, first: null, item: it }); hint("选中了：按“拔掉选中的”取下来"); drawBoard(); }
+    if (it) {
+      Object.assign(sel, { kind: null, first: null, item: it });
+      const pp = B.parts.find((q) => q.id === it), P = pp && W.PARTS[pp.type];
+      if (P && P.kind === "SW") { pp.on = !pp.on; act("switch", pp.id, pp.on); hint(`开关 ${pp.on ? "合上" : "断开"}（再点一下切换）`); }
+      else hint(P && P.kind === "POT" ? "选中电位器：用下面的 ◀ ▶ 转旋钮" : P && (P.kind === "REG" || P.power) ? "选中：可以装 / 拆散热片" : "选中了：按“拔掉选中的”取下来");
+      drawBoard(); drawSelTools();
+    }
   });
   desk.querySelector("#bbDel").onclick = () => { if (!sel.item) return hint("先点选一个元件、跳线或夹子", true); if (W.TERMS[sel.item]) B.clip(sel.item, null); else B.remove(sel.item); sel.item = null; drawBoard(); };
   desk.querySelector("#bbCancel").onclick = () => pick(null, null);
+  function drawSelTools() {
+    const box = desk.querySelector("#bbSel"); box.innerHTML = "";
+    const pp = B.parts.find((q) => q.id === sel.item); if (!pp) return;
+    const P = W.PARTS[pp.type];
+    const btn = (t, f) => { const b = el("button", "", t); b.onclick = () => { f(); drawBoard(); drawSelTools(); }; box.appendChild(b); };
+    if (P.kind === "POT") { btn("◀◀", () => { pp.pos = Math.max(0, pp.pos - 0.1); act("pot", pp.id, pp.pos); }); btn("◀", () => { pp.pos = Math.max(0, +(pp.pos - 0.01).toFixed(3)); act("pot", pp.id, pp.pos); }); btn("▶", () => { pp.pos = Math.min(1, +(pp.pos + 0.01).toFixed(3)); act("pot", pp.id, pp.pos); }); btn("▶▶", () => { pp.pos = Math.min(1, pp.pos + 0.1); act("pot", pp.id, pp.pos); }); }
+    if (P.kind === "REG" || P.power) btn(pp.hs ? "拆散热片" : "装散热片", () => { pp.hs = !pp.hs; act("heatsink", pp.id, pp.hs); });
+    if (pp.dmg) box.appendChild(el("span", "bad", { open: "已损坏（断路）", bulged: "已鼓包", dead: "已烧坏" }[pp.dmg] + "：拔掉换新的"));
+  }
   drawBoard();
 
   // ================================================================ instrument controls
@@ -185,7 +290,13 @@ function boot(D) {
     else if (a === "t50") { const m = s.measure(s.trig.src); s.trig.level = m.mean; }
     else if (a === "meas") ui.meas = !ui.meas;
     else if (a === "xy") s.xy = !s.xy;
-    else if (a === "run") s.run = !s.run;
+    else if (a === "run") { s.run = !s.run; s.single = null; }
+    else if (a === "single") { s.single = "armed"; s.run = true; }
+    else if (a === "fft") ui.fft = !ui.fft;
+    else if (a === "cur") ui.cur = ui.cur ? null : { x1: -2, x2: 2, y1: 1, y2: -1, k: "x1", src: 2 };
+    else if (a === "csrc" && ui.cur) ui.cur.src = ui.cur.src === 1 ? 2 : 1;
+    else if (a === "csel" && ui.cur) ui.cur.k = { x1: "x2", x2: "y1", y1: "y2", y2: "x1" }[ui.cur.k];
+    else if ((a === "c+" || a === "c-") && ui.cur) { const lim = ui.cur.k[0] === "x" ? 5 : 4; ui.cur[ui.cur.k] = Math.max(-lim, Math.min(lim, +(ui.cur[ui.cur.k] + (a === "c+" ? 0.1 : -0.1)).toFixed(2))); }
     else if (a === "auto") autoset();
     act("scope", a);
   }));
@@ -197,7 +308,6 @@ function boot(D) {
     }
     s.trig.src = 1; s.trig.level = 0;
   }
-  const ui = { meas: true };
   gn.querySelectorAll("[data-g]").forEach((b) => (b.onclick = () => {
     const a = b.dataset.g, G = B.gen;
     if (["sine", "square", "tri"].includes(a)) G.wave = a;
@@ -211,16 +321,31 @@ function boot(D) {
   function syncGen() { $g("gFi").value = +(B.gen.freq / +$g("gFu").value).toPrecision(7); $g("gAi").value = B.gen.vpp; $g("gOi").value = B.gen.offset; }
   syncGen();
   mm.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => {
-    const a = b.dataset.m, M = B.dmm, rs = M.mode === "OHM" ? W.DMM.ranges_ohm : W.DMM.ranges_v;
-    if (["ACV", "DCV", "OHM"].includes(a)) { M.mode = a; M.range = "AUTO"; }
+    const a = b.dataset.m, M = B.dmm, rs = M.mode === "OHM" ? W.DMM.ranges_ohm : M.mode === "DCA" || M.mode === "ACA" ? W.DMMI.ranges_a : W.DMM.ranges_v;
+    if (["ACV", "DCV", "OHM", "DCA", "ACA"].includes(a)) { M.mode = a; M.range = "AUTO"; }
+    else if (a === "jackV" || a === "jackA") M.jack = a === "jackA" ? "mA" : "V";
+    else if (a === "fuse") { if (M.fuse) return msg("保险丝是好的"); B.replaceFuse(); msg("换上了新保险丝（记进实验记录）"); }
     else if (a === "auto") M.range = "AUTO";
     else { const cur = M.range === "AUTO" ? (M.read().range || rs[0]) : M.range; const i = rs.indexOf(cur); M.range = rs[Math.max(0, Math.min(rs.length - 1, i + (a === "r+" ? 1 : -1)))]; }
     act("dmm", a);
   }));
 
+  ps.querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => {
+    const a = b.dataset.p, P = B.ps;
+    const m = /^([vi])([12])([+-])$/.exec(a);
+    if (m) { const c = P.ch[+m[2]], k = m[1], d = (m[3] === "+" ? 1 : -1) * (k === "v" ? 0.1 : 0.01); c[k] = Math.max(0, Math.min(k === "v" ? W.SUPPLY.vmax : W.SUPPLY.imax, +(c[k] + d).toFixed(3))); }
+    else if (/^set[12]$/.test(a)) { const c = +a[3], v = parseFloat($p("pVs" + c).value), i = parseFloat($p("pIs" + c).value); if (v >= 0 && v <= 30) P.ch[c].v = v; if (i > 0 && i <= 3) P.ch[c].i = i; }
+    else if (a === "out") P.on = !P.on;
+    act("ps", a, JSON.stringify(P.ch)); syncPs();
+  }));
+  function syncPs() { for (const c of [1, 2]) { $p("pVs" + c).value = B.ps.ch[c].v; $p("pIs" + c).value = B.ps.ch[c].i; } }
+  syncPs();
+  acb.querySelector("#xOn").onclick = () => { B.ac.on = !B.ac.on; act("ac", B.ac.on); };
+
   // ================================================================ right: tasks, data table, curve
   const taskBox = el("div", "lab-tasks bn-tasks"), dataBox = el("div", "bn-data"), msgBox = el("div", "bn-msg");
   right.append(taskBox, dataBox, msgBox);
+  if (S.schSvg) { const sb = el("details", "bn-sch", `<summary>原理图</summary>${S.schSvg}`); sb.open = true; right.insertBefore(sb, taskBox); }
   dataBox.innerHTML = `<h4>数据表 · 扫频（CH2 = 电阻两端电压 ∝ 电流）</h4>
     <div class="krow"><button id="dRec">记录这一点</button><span class="dim">记录时自动填频率和 CH2 伏/格，峰峰值自己从屏上读、自己填</span></div>
     <table class="dt"><thead><tr><th>#</th><th>f</th><th>伏/格</th><th>CH2 Vpp（读数）</th><th></th></tr></thead><tbody id="dRows"></tbody></table>
@@ -324,13 +449,16 @@ function boot(D) {
     result: () => res.checked && res.checked.okF0 && res.checked.okFl && res.checked.okFh && res.checked.okQ,
     report: () => res.report && res.report["判定"] === "合格",
   };
+  let GEN = null;
+  if (S.record && root.WQBENCHGEN) { GEN = root.WQBENCHGEN.mount({ B, S, ui, act: (...x) => act(...x), msg: (...x) => msg(...x) }); dataBox.innerHTML = ""; dataBox.appendChild(GEN.el); }
+  const check = (name) => (GEN && GEN.CH[name]) || CH[name];
   function drawTasks() {
     const cur = S.tasks.findIndex((t) => !st.done[t.id]), n = S.tasks.filter((t) => st.done[t.id]).length;
     taskBox.innerHTML = `<h3>${S.title}<span>${n} / ${S.tasks.length}</span></h3><ol>` + S.tasks.map((t, i) => `<li class="${st.done[t.id] ? "done" : i === cur ? "cur" : ""}"><b>${t.text}</b>${i === cur ? `<small>${t.hint || ""}</small>` : ""}</li>`).join("") + "</ol>";
   }
   function evalTasks() {
     let ch = false;
-    for (const t of S.tasks) if (!st.done[t.id] && CH[t.check] && CH[t.check]()) { st.done[t.id] = true; ch = true; root.WQLABREC.save(S.item, { scene: S.id, task: t.id, text: t.text, complete: S.tasks.every((x) => st.done[x.id]) }).catch(() => {}); }
+    for (const t of S.tasks) if (!st.done[t.id] && check(t.check) && check(t.check)()) { st.done[t.id] = true; ch = true; root.WQLABREC.save(S.item, { scene: S.id, task: t.id, text: t.text, complete: S.tasks.every((x) => st.done[x.id]) }).catch(() => {}); }
     if (ch) drawTasks();
   }
   drawTasks();
@@ -338,8 +466,9 @@ function boot(D) {
   function act(kind, a, b) { acts.push({ t: Date.now(), kind, a, b }); }
 
   // ================================================================ teacher faults, docs, bar
-  bar.innerHTML = `<b>${S.title}</b><span class="dim">元件实际值、电感直流电阻、仪器噪声为示例值</span>`;
+  bar.innerHTML = `<b>${S.title}</b><span class="dim">元件实际值${S.record ? "、器件参数" : "、电感直流电阻"}、仪器噪声为示例值</span>`;
   const bt = el("button", "vb", "老师：注入故障"), bd = el("button", "vb", "实验资料"); bar.append(bt, bd);
+  if (S.record) bt.style.display = "none";            // the RLC faults below belong to E1-4
   const dlg = el("dialog", "lab-docs", `<form method="dialog"><button class="x">关闭</button></form><h2>老师：注入故障</h2>
     <p><button data-f="open">电容内部断路</button>（换上的电容是坏的：谐振峰没了）</p>
     <p><button data-f="loose">电感一只脚接触不良</button>（面包板孔松：波形时有时无）</p>
@@ -361,10 +490,28 @@ function boot(D) {
     if (now - last > 90) {
       last = now; tick++;
       if (B.faults.looseLeg) B.faults.openPart = (Math.sin(now / 370) + Math.sin(now / 910)) > 0.6 ? B.faults.looseLeg : null;   // the leg makes and breaks contact
-      if (B.scope.run) B.scope.acquire();
+      const rdt = Math.min(0.5, (now - (ui.lastT || now)) / 1000 || 0.09); ui.lastT = now;
+      if (B.scope.run) B.scope.acquire(); else if (B.tranNeeded()) B.advance(Math.max(1e-3, B.scope.tdiv * 2), Math.max(1e-6, B.scope.tdiv / 50), []);
+      ledCurrents();
+      B.slow(rdt); ui.evN = ui.evN || 0;
+      while (ui.evN < B.events.length) event(B.events[ui.evN++]);
+      if (tick % 3 === 0) drawBoard();
       drawScope(); drawPanels(); evalTasks();
     }
     requestAnimationFrame(frame);
+  }
+  function ledCurrents() {
+    const sim = B._sim, w = B._win; ui.ledI = {};
+    if (!sim || !w) return;
+    sim.stress.forEach((st, i) => { if (st.kind === "D" && W.PARTS[st.p.type].led) ui.ledI[st.p.id] = Math.abs(w.acc[i].a); });
+  }
+  const evBox = el("div", "bn-events"); left.appendChild(evBox);
+  function event(e) {
+    const d = el("div", "ev " + e.kind, `⚠ ${e.text}`); evBox.prepend(d); setTimeout(() => d.classList.add("old"), 6000);
+    while (evBox.children.length > 4) evBox.lastChild.remove();
+    act("event", e.kind, e.text);
+    root.WQLABREC.save(S.item, { scene: S.id, task: "event", text: e.text, values: { kind: e.kind, part: e.part || "" }, complete: false }).catch(() => {});
+    drawBoard(); drawSelTools();
   }
   function drawScope() {
     const s = B.scope, a = s.last, Wc = cv.width, Hc = cv.height;
@@ -395,10 +542,28 @@ function boot(D) {
       for (const c of [1, 2]) { const y = Hc / 2 - s.ch[c].off / s.ch[c].vdiv * Hc / 8; g.fillStyle = col[c]; g.fillRect(0, y - 5, 10, 10); g.fillStyle = "#000"; g.font = "bold 9px sans-serif"; g.fillText(c, 2, y + 4); }
     }
     g.shadowBlur = 0;
+    if (ui.fft && !s.xy) {                     // spectrum of CH1 (or CH2 if CH1 is not connected), 10 dB/div, top = +20 dBV
+      const c = a.ch[1].connected ? 1 : 2, F = s.fft(c), fmax = F.df * F.mag.length;
+      g.strokeStyle = "#ff6ad5"; g.lineWidth = 1.2; g.beginPath();
+      for (let k = 1; k < F.mag.length; k++) { const x = k / F.mag.length * Wc, db = 20 * Math.log10(F.mag[k] + 1e-9), y = (20 - db) / 10 * Hc / 8; k > 1 ? g.lineTo(x, Math.min(Hc, y)) : g.moveTo(x, Math.min(Hc, y)); }
+      g.stroke(); g.fillStyle = "#ff6ad5"; g.font = "11px monospace"; g.fillText(`FFT CH${c}  0 – ${fmtF(fmax)}  10 dB/div（顶 +20 dBV）`, 8, 34);
+      const th = B.gen.on ? s.thd(c) : null; if (th) g.fillText(`THD ${(th.thd * 100).toFixed(2)} %`, 8, 48);
+    }
+    if (ui.cur && !s.xy) {
+      const X = (d) => Wc / 2 + d * Wc / 10, Y = (d) => Hc / 2 - d * Hc / 8;
+      g.setLineDash([5, 4]); g.lineWidth = 1;
+      for (const k of ["x1", "x2"]) { g.strokeStyle = ui.cur.k === k ? "#fff" : "#aaa"; g.beginPath(); g.moveTo(X(ui.cur[k]), 0); g.lineTo(X(ui.cur[k]), Hc); g.stroke(); }
+      for (const k of ["y1", "y2"]) { g.strokeStyle = ui.cur.k === k ? "#fff" : "#aaa"; g.beginPath(); g.moveTo(0, Y(ui.cur[k])); g.lineTo(Wc, Y(ui.cur[k])); g.stroke(); }
+      g.setLineDash([]);
+      const c = ui.cur.src || 2, r = s.cursors(c, ui.cur.x1, ui.cur.x2, ui.cur.y1, ui.cur.y2);
+      g.fillStyle = "#fff"; g.font = "11px monospace"; g.fillText(`ΔT ${fmtT(r.dt)}  1/ΔT ${r.f ? fmtF(r.f) : "—"}  ΔV(CH${c}) ${fmtV(r.dv)}`, 8, Hc - 26);
+      ui.curRead = r;
+    }
   }
   function drawPanels() {
     const s = B.scope, a = s.last;
-    $s("sTrig").textContent = !a ? "" : a.trig ? "T'D 已触发" : "AUTO 未触发"; $s("sTrig").className = a && a.trig ? "ok" : "bad";
+    $s("sTrig").textContent = s.single === "armed" ? "单次：等待触发" : s.single === "done" ? "单次：已捕获（STOP）" : !a ? "" : a.trig ? "T'D 已触发" : "AUTO 未触发"; $s("sTrig").className = a && a.trig ? "ok" : "bad";
+    $s("kSgl").classList.toggle("on", !!s.single); $s("kFft").classList.toggle("on", ui.fft); $s("kCur").classList.toggle("on", !!ui.cur); $s("kCsel").textContent = ui.cur ? ui.cur.k.toUpperCase() : "X1"; $s("kCsrc").textContent = "CH" + (ui.cur ? ui.cur.src || 2 : 2);
     $s("sTb").textContent = `${fmtT(s.tdiv)}/div`;
     $s("sC1").textContent = `CH1 ${fmtDiv(s.ch[1].vdiv)}/div ${s.ch[1].coup} ×${s.ch[1].set}`; $s("sC2").textContent = `CH2 ${fmtDiv(s.ch[2].vdiv)}/div ${s.ch[2].coup} ×${s.ch[2].set}`;
     $s("sTl").textContent = `触发 CH${s.trig.src} ${s.trig.slope === "rise" ? "↑" : "↓"} ${fmtV(s.trig.level)}`;
@@ -419,10 +584,22 @@ function boot(D) {
     const r = B.dmm.read();
     $m("mV").textContent = r.text; $m("mV").classList.toggle("ol", !!r.over);
     $m("mR").textContent = B.dmm.range === "AUTO" ? "AUTO" : "MANU";
-    $m("mU").textContent = { ACV: "V AC", DCV: "V DC", OHM: "Ω" }[B.dmm.mode] + (r.range ? ` · 量程 ${B.dmm.mode === "OHM" ? r.range + " Ω" : r.range + " V"}` : "") + (r.warn ? " · " + r.warn : "");
+    const isA = B.dmm.mode === "DCA" || B.dmm.mode === "ACA";
+    $m("mU").textContent = { ACV: "V AC", DCV: "V DC", OHM: "Ω", DCA: "mA DC", ACA: "mA AC" }[B.dmm.mode] + (r.range ? ` · 量程 ${B.dmm.mode === "OHM" ? r.range + " Ω" : isA ? r.range * 1000 + " mA" : r.range + " V"}` : "") + (r.warn ? " · " + r.warn : "") + (B.dmm.fuse ? "" : " · 保险丝断");
+    $m("mJV").classList.toggle("on", B.dmm.jack === "V"); $m("mJA").classList.toggle("on", B.dmm.jack === "mA");
+    ui.dmmRead = r;
+    if (INST.includes("ps")) {
+      for (const c of [1, 2]) {
+        const rd = B.ps.read[c], on = B.ps.on && (B.clips["ps" + c + "p"] || B.clips["ps" + c + "n"]);
+        $p("pV" + c).textContent = (B.ps.on ? (on ? rd.v : B.ps.ch[c].v) : 0).toFixed(2); $p("pI" + c).textContent = (B.ps.on && on ? Math.abs(rd.i) : 0).toFixed(3);
+        $p("pCV" + c).classList.toggle("on", B.ps.on && !(on && rd.cc)); $p("pCC" + c).classList.toggle("on", B.ps.on && on && rd.cc);
+      }
+      $p("pOut").classList.toggle("on", B.ps.on);
+    }
+    if (INST.includes("ac")) acb.querySelector("#xOn").classList.toggle("on", B.ac.on);
   }
   requestAnimationFrame(frame);
-  root.WQLAB = { B, rows, res, st, CH, autoset, circuitTruth, truthVpp, ui, drawBoard };
+  root.WQLAB = { B, rows, res, st, CH, GEN, check, autoset, circuitTruth, truthVpp, ui, drawBoard, S, LAB, event };
   return root.WQLAB;
 }
 

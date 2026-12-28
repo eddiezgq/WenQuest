@@ -62,3 +62,246 @@ scenarios:
       check: report
       text: 生成并保存实验报告（合格）
       hint: 记录点、读数核对、f0、Q 都对才合格。
+  E1-1:
+    id: E1-1
+    item: E1-1
+    kind: bench
+    title: E1-1 叠加定理与戴维南定理（电子仪器台）
+    instruments: [ps, dmm]
+    parts: [R100, R470, R1k, R2k2, R4k7, R10k]
+    schematic: e1_1
+    variants:
+      both:
+        nets: {gnd: "@ps1n|@ps2n", e1: "@ps1p", e2: "@ps2p"}
+        parts: {R1: [R1k, e1, a], R2: [R2k2, a, e2], R3: [R470, a, gnd]}
+      e1:
+        nets: {gnd: "@ps1n", e1: "@ps1p"}
+        parts: {R1: [R1k, e1, a], R2: [R2k2, a, gnd], R3: [R470, a, gnd]}
+      e2:
+        nets: {gnd: "@ps2n", e2: "@ps2p"}
+        parts: {R1: [R1k, a, gnd], R2: [R2k2, a, e2], R3: [R470, a, gnd]}
+      open:
+        nets: {gnd: "@ps1n|@ps2n", e1: "@ps1p", e2: "@ps2p"}
+        parts: {R1: [R1k, e1, a], R2: [R2k2, a, e2]}
+      dead:
+        parts: {R1: [R1k, a, gnd], R2: [R2k2, a, gnd]}
+    record:
+      title: 数据表 · 万用表读数
+      conds:
+      - {k: both, label: "E1、E2 共同作用 · U_A", unit: V, variant: both, lab: va}
+      - {k: e1, label: "E1 单独作用 · U_A'", unit: V, variant: e1, lab: va1}
+      - {k: e2, label: "E2 单独作用 · U_A''", unit: V, variant: e2, lab: va2}
+      - {k: open, label: "断开 R3 · 开路电压 U_oc", unit: V, variant: open, lab: voc}
+      - {k: short, label: "A 对地短路 · 短路电流 I_sc", unit: mA, variant: open, lab: isc}
+      - {k: dead, label: "除源 · 欧姆表量 R_eq", unit: "Ω", variant: dead, lab: req}
+      - {k: load, label: "接回 R3 · 负载电压 U_L", unit: V, variant: both, lab: vl}
+      cols:
+      - {k: x, label: 表上读数, src: dmm}
+      require: [both, e1, e2, open, short, dead, load]
+    results:
+    - {k: sum, label: "U_A' + U_A''", unit: V}
+    - {k: uoc, label: "U_oc", unit: V}
+    - {k: isc, label: "I_sc", unit: mA}
+    - {k: req, label: "R_eq = U_oc / I_sc", unit: "Ω"}
+    - {k: ul, label: "等效电路算 U_L", unit: V}
+    docs: |
+      <h2>E1-1 叠加定理与戴维南定理 · 实验资料</h2>
+      {{sch:e1_1}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电路</td><td>E1（电源 CH1，12 V）经 R1 = 1 kΩ 到 A 点，E2（电源 CH2，6 V）经 R2 = 2.2 kΩ 到 A 点，R3 = 470 Ω 从 A 点到地。两路电源的 − 端都接地轨</td></tr>
+      <tr><td>电源</td><td>WQ-PS3005D 两路浮地。先设电压，再把限流设到 0.1 A（保护电路），再按 OUTPUT。限流指示灯 CC 亮表示被短路或负载太重，电压会掉下来</td></tr>
+      <tr><td>单独作用</td><td>让一个电源单独作用：拆下另一路电源的两个夹子，<b>再</b>用跳线把它原来的两点短接（理想电压源置零 = 短路）。顺序反了，就是用跳线把正在输出的电源短路——它会进 CC</td></tr>
+      <tr><td>万用表</td><td>测电压：V⎓ 档，红表笔插 V Ω 孔；测电流：A⎓ 档，红表笔<b>插 mA 孔</b>，表串在电路里；mA 孔里的表笔去量电压就是把电源短路，保险丝（250 mA）会熔断。测电阻：必须除源（关电源、拆夹子）</td></tr>
+      <tr><td>理论</td><td>叠加：U_A = U_A' + U_A''。戴维南：从 R3 两端看进去，U_oc = (E1/R1 + E2/R2)/(1/R1 + 1/R2)，R_eq = R1∥R2，I_sc = U_oc/R_eq；接 R_L 时 U_L = U_oc·R_L/(R_eq + R_L)</td></tr>
+      </table><p>元件实际值在 1% 公差内，每个人盒里的不一样（示例值）。</p>
+    tasks:
+    - {id: wire, check: "match:both", text: 按原理图接好电路，两路电源接上（− 端都接地轨）, hint: "R1 一头接 CH1 +，R2 一头接 CH2 +，两只的另一头和 R3 一头接在同一列（A 点）；R3 另一头接蓝色 − 轨；CH1 −、CH2 − 夹在 − 轨上。"}
+    - {id: psset, check: "lab:psset", text: 电源：CH1 12 V、CH2 6 V，限流 0.1 A，打开输出, hint: "在每路输入 V、I 按“设定”，再按 OUTPUT。限流别放到 3 A：接错时它保护不了电路。"}
+    - {id: both, check: "row:both", text: 测共同作用时 A 点电压 U_A 并记录, hint: "万用表 V⎓，红表笔 A 点，黑表笔地轨，按“记录这一点”，把读数抄进表里。"}
+    - {id: e1, check: "row:e1", text: E1 单独作用：拆下 CH2 的夹子，再把 R2 原来接 CH2 + 的那头短接到地，测 U_A', hint: "先拆夹子再短接。顺序反了，CH2 会进 CC。"}
+    - {id: e2, check: "row:e2", text: E2 单独作用：恢复 CH2，拆下 CH1 并短接，测 U_A'', hint: 同上，换另一路。}
+    - {id: superpos, check: "lab:superpos", text: 核对叠加：U_A' + U_A'' 与 U_A 相差不到 1%, hint: 三行都要读数核对通过。}
+    - {id: open, check: "row:open", text: 两路电源都接回，拔掉 R3，测 A 点开路电压 U_oc, hint: 这就是从 R3 两端看进去的戴维南等效电压。}
+    - {id: short, check: "row:short", text: 用万用表电流档把 A 点对地短路，测 I_sc, hint: "A⎓ 档，红表笔换到 mA 孔，红表笔 A 点、黑表笔地轨——表就是那根短路线。测完把红表笔插回 V Ω 孔。"}
+    - {id: dead, check: "row:dead", text: 除源（关电源、拆夹子、两处短接），用欧姆表量 A 点对地的 R_eq, hint: "电压源置零 = 短接。带电量电阻表会显示 ----。"}
+    - {id: load, check: "row:load", text: 恢复原电路，测接 470 Ω 时的 U_L, hint: 和戴维南等效电路算出来的比一比。}
+    - {id: results, check: "results", text: 算出 U_A'+U_A''、U_oc、I_sc、R_eq、等效电路的 U_L 并核对, hint: "R_eq = U_oc / I_sc；U_L = U_oc·R_L/(R_eq + R_L)。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: 七种测量都要有核对通过的一行。}
+  E1-2:
+    id: E1-2
+    item: E1-2
+    kind: bench
+    title: E1-2 一阶电路的暂态响应（电子仪器台）
+    instruments: [gen, scope, dmm]
+    parts: [R100, R1k, R4k7, R10k, R1M, C1n, C10n, C100n, L10m]
+    schematic: e1_2
+    variants:
+      rc:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {R1: [R10k, in, out], C1: [C10n, out, gnd], P1: ["@CH1", in], P2: ["@CH2", out]}
+      rc2:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {R1: [R4k7, in, out], C1: [C10n, out, gnd], P1: ["@CH1", in], P2: ["@CH2", out]}
+      rl:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {L1: [L10m, in, x], R1: [R100, x, gnd], P1: ["@CH1", in], P2: ["@CH2", x]}
+      hiz:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {R1: [R1M, in, out], C1: [C1n, out, gnd], P1: ["@CH1", in], P2: ["@CH2", out]}
+    record:
+      title: 数据表 · 光标读数
+      note: 光标：X1 放在方波跳变的时刻，X2 移到 CH2 走到 63.2% 的地方，ΔT 就是 τ。按“记录”时记下光标和示波器此刻的显示，再把读到的数填进去。
+      conds:
+      - {k: rc, label: "RC（10 kΩ, 10 nF）τ", variant: rc, lab: cur, cols: [tau]}
+      - {k: rc2, label: "RC（4.7 kΩ, 10 nF）τ", variant: rc2, lab: cur, cols: [tau]}
+      - {k: rl, label: "RL（10 mH, 100 Ω）τ", variant: rl, lab: cur, cols: [tau]}
+      - {k: x10, label: "1 MΩ/1 nF · ×10 探头", variant: hiz, lab: x10, cols: [tau, vpp]}
+      - {k: x1, label: "1 MΩ/1 nF · ×1 探头", variant: hiz, lab: x1, cols: [tau, vpp]}
+      cols:
+      - {k: tau, label: "ΔT", src: cur.dt, unit: "µs"}
+      - {k: vpp, label: "CH2 Vpp", src: ch2.vpp, unit: V}
+      require: [rc, rc2, rl, x10, x1]
+    results:
+    - {k: trc, label: "τ（10 kΩ）理论", unit: "µs"}
+    - {k: trc2, label: "τ（4.7 kΩ）理论", unit: "µs"}
+    - {k: trl, label: "τ（RL）理论", unit: "µs"}
+    - {k: tx1, label: "×1 探头时 τ 理论", unit: "µs"}
+    - {k: ratio, label: "幅度比 ×1 / ×10"}
+    docs: |
+      <h2>E1-2 一阶电路的暂态响应 · 实验资料</h2>
+      {{sch:e1_2}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>激励</td><td>方波 500 Hz、2 Vpp、偏置 1 V（0 ↔ 2 V 跳变）。半个周期 1 ms 要比 τ 长 5 倍以上，响应才走到稳态</td></tr>
+      <tr><td>τ 的测法</td><td>触发 CH1 上升沿；打开光标，X1 对准跳变，X2 移到 CH2 上升了 63.2% 的位置，ΔT = τ。单次触发能把一次充电过程定格在屏上</td></tr>
+      <tr><td>信号源内阻</td><td>50 Ω 串在回路里：RC 的 τ = (R + 50)C，RL 的 τ = L/(R + 50 + 电感直流电阻)</td></tr>
+      <tr><td>探头负载</td><td>×10 探头 10 MΩ∥12 pF，×1 探头 1 MΩ∥15 pF。在 1 MΩ/1 nF 这种高阻节点上，×1 探头并上去，τ 和稳态幅度都变了——测量改变了被测电路</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:rc", text: 接 RC 电路：信号源 → 10 kΩ → 10 nF → 地；CH1 测输入，CH2 测电容, hint: "电容接地这一头，两个地夹都夹地轨。"}
+    - {id: genset, check: "lab:genset", text: 信号源：方波 500 Hz、2 Vpp、偏置 1 V，打开输出, hint: "偏置 1 V 让方波在 0 和 2 V 之间跳。"}
+    - {id: scope, check: "lab:scope", text: 示波器稳定触发在 CH1 上升沿，CH2 至少 2 格, hint: "秒/格放到 100 µs 左右，能看清一次充电。"}
+    - {id: single, check: "lab:single", text: 用单次触发定格一次充电过程, hint: "按“单次”，屏上显示“已捕获”后波形停住；再按 RUN 恢复。"}
+    - {id: rc, check: "row:rc", text: 光标测 τ 并记录（10 kΩ）, hint: "光标键打开，X1/X2/Y1/Y2 轮流选，◀▶ 移动。"}
+    - {id: rc2, check: "row:rc2", text: 换 4.7 kΩ 再测 τ, hint: 拔下 10 kΩ 插 4.7 kΩ。}
+    - {id: rl, check: "row:rl", text: 改接 RL：信号源 → 10 mH → 100 Ω → 地，CH2 测电阻（∝ 电流），测 τ, hint: "电流上升到 63.2% 的时间就是 τ。秒/格要调小。"}
+    - {id: x10, check: "row:x10", text: 换成 1 MΩ/1 nF，用 ×10 探头测 τ 和 CH2 幅度, hint: "τ 约 1 ms：方波降到 100 Hz 以下（半周期 ≥ 5τ），秒/格放到 500 µs。"}
+    - {id: x1, check: "row:x1", text: 把 CH2 探头开关拨到 ×1（通道也设 ×1）再测, hint: 比一比：τ 和幅度为什么变了？}
+    - {id: results, check: "results", text: 用元件实际值算出各个 τ 的理论值和幅度比并核对, hint: "实际值可以用万用表欧姆档量电阻；电容按标称值也行（5% 公差内）。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: 五行测量都要核对通过。}
+  E1-3:
+    id: E1-3
+    item: E1-3
+    kind: bench
+    title: E1-3 二阶电路的阶跃响应（电子仪器台）
+    instruments: [gen, scope, dmm]
+    parts: [R100, R1k, R10k, POT10k, L10m, C10n, C47n]
+    schematic: e1_3
+    variants:
+      under:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {R1: [R100, in, x], L1: [L10m, x, y], C1: [C10n, y, gnd], P1: ["@CH1", in], P2: ["@CH2", y]}
+      crit:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {P1: [POT10k, {"1": in, "2": x}], L1: [L10m, x, y], C1: [C10n, y, gnd], S1: ["@CH1", in], S2: ["@CH2", y]}
+      potm:
+        parts: {P1: [POT10k, {"1": a, "2": b}], V: ["@VM", a, b]}
+      over:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {R1: [R10k, in, x], L1: [L10m, x, y], C1: [C10n, y, gnd], P1: ["@CH1", in], P2: ["@CH2", y]}
+    record:
+      title: 数据表 · 光标与欧姆表读数
+      conds:
+      - {k: td, label: "欠阻尼 · 振荡周期 T_d（相邻两峰）", variant: under, lab: cur, cols: [dt]}
+      - {k: p1, label: "欠阻尼 · 第一个过冲（峰 − 稳态）", variant: under, lab: cur, cols: [dv]}
+      - {k: p2, label: "欠阻尼 · 第二个过冲", variant: under, lab: cur, cols: [dv]}
+      - {k: rpot, label: "调到临界后电位器 1–2 脚电阻", unit: "Ω", variant: potm, dmm: OHM, lab: ohm, cols: [x]}
+      cols:
+      - {k: dt, label: "ΔT / µs", src: cur.dt, unit: "µs"}
+      - {k: dv, label: "ΔV / V", src: cur.dv, unit: V}
+      - {k: x, label: "欧姆表", src: dmm}
+      require: [td, p1, p2, rpot]
+    results:
+    - {k: td, label: "T_d 理论", unit: "µs"}
+    - {k: dec, label: "对数衰减率 δ 理论"}
+    - {k: rcrit, label: "临界电阻 理论", unit: "Ω"}
+    - {k: rpot, label: "实测电位器阻值", unit: "Ω"}
+    docs: |
+      <h2>E1-3 二阶电路的阶跃响应 · 实验资料</h2>
+      {{sch:e1_3}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电路</td><td>方波（500 Hz、2 Vpp、偏置 1 V）→ R → L 10 mH → C 10 nF → 地，CH2 测电容电压</td></tr>
+      <tr><td>三种阻尼</td><td>R总 = R + 50 Ω（信号源）+ 电感直流电阻。R总 &lt; 2√(L/C) 欠阻尼（振荡衰减），= 临界，&gt; 过阻尼（爬升无过冲）</td></tr>
+      <tr><td>测量</td><td>光标 X1、X2 放在相邻两个峰，ΔT = T_d；Y1 放稳态、Y2 放峰，ΔV = 过冲。δ = ln(第一过冲/第二过冲) = α·T_d，α = R总/2L</td></tr>
+      <tr><td>临界</td><td>电位器 1、2 脚当可变电阻串进去，慢慢调到刚好没有过冲；关掉信号源后用欧姆表量 1–2 脚（量的时候要把电位器从电路里拔出来或断开一头，否则量到的是并联值）</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:under", text: 接欠阻尼电路：信号源 → 100 Ω → 10 mH → 10 nF → 地，CH1 输入、CH2 电容, hint: 电容接地这一头。}
+    - {id: genset, check: "lab:genset", text: 信号源：方波 500 Hz、2 Vpp、偏置 1 V, hint: ""}
+    - {id: scope, check: "lab:scope", text: 示波器稳定触发，看到衰减振荡, hint: "秒/格 50 µs 左右。"}
+    - {id: td, check: "row:td", text: 光标测振荡周期 T_d, hint: "X1、X2 放在相邻两个波峰。"}
+    - {id: p1, check: "row:p1", text: 光标测第一个过冲, hint: "Y1 放稳态值、Y2 放第一个峰。"}
+    - {id: p2, check: "row:p2", text: 光标测第二个过冲, hint: ""}
+    - {id: crit, check: "lab:crit", text: 换成 10 kΩ 电位器（1、2 脚），调到临界阻尼, hint: "从大往小调，过冲刚出现之前那一点。"}
+    - {id: rpot, check: "row:rpot", text: 关信号源，拔出电位器用欧姆表量 1–2 脚的阻值, hint: "旋钮别动。"}
+    - {id: over, check: "lab:over", text: 换 10 kΩ 电阻看过阻尼, hint: 爬升慢、没有过冲。}
+    - {id: results, check: "results", text: 算 T_d、δ、临界电阻的理论值并核对, hint: "R总 里别忘了 50 Ω 和电感的直流电阻。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  E1-5:
+    id: E1-5
+    item: E1-5
+    kind: bench
+    title: E1-5 二端口网络参数的测定（电子仪器台）
+    instruments: [ps, dmm]
+    parts: [R470, R1k, R2k2, R4k7, R10k]
+    schematic: e1_5
+    variants:
+      o2_u1: {nets: {g: "@ps1n", p1: "@ps1p"}, parts: {R1: [R1k, p1, m], R2: [R2k2, m, g], R3: [R470, m, p2], V: ["@VM", p1, g]}}
+      o2_i1: {nets: {g: "@ps1n", s: "@ps1p"}, parts: {R1: [R1k, p1, m], R2: [R2k2, m, g], R3: [R470, m, p2], A: ["@AM", s, p1]}}
+      o2_u2: {nets: {g: "@ps1n", p1: "@ps1p"}, parts: {R1: [R1k, p1, m], R2: [R2k2, m, g], R3: [R470, m, p2], V: ["@VM", p2, g]}}
+      s2_i2: {nets: {g: "@ps1n", p1: "@ps1p"}, parts: {R1: [R1k, p1, m], R2: [R2k2, m, g], R3: [R470, m, p2], A: ["@AM", p2, g]}}
+      s2_i1: {nets: {g: "@ps1n", s: "@ps1p"}, parts: {R1: [R1k, p1, m], R2: [R2k2, m, g], R3: [R470, m, g], A: ["@AM", s, p1]}}
+      o1_u1: {nets: {g: "@ps1n", p2: "@ps1p"}, parts: {R1: [R1k, p1, m], R2: [R2k2, m, g], R3: [R470, m, p2], V: ["@VM", p1, g]}}
+      o1_i2: {nets: {g: "@ps1n", s: "@ps1p"}, parts: {R1: [R1k, p1, m], R2: [R2k2, m, g], R3: [R470, m, p2], A: ["@AM", s, p2]}}
+      o1_u2: {nets: {g: "@ps1n", p2: "@ps1p"}, parts: {R1: [R1k, p1, m], R2: [R2k2, m, g], R3: [R470, m, p2], V: ["@VM", p2, g]}}
+    record:
+      title: 数据表 · 端口电压电流
+      conds:
+      - {k: o2_u1, label: "输入端加压、输出开路 · U1", unit: V, variant: o2_u1, dmm: DCV, lab: cc}
+      - {k: o2_i1, label: "输入端加压、输出开路 · I1", unit: mA, variant: o2_i1, dmm: DCA, lab: cc}
+      - {k: o2_u2, label: "输入端加压、输出开路 · U2", unit: V, variant: o2_u2, dmm: DCV, lab: cc}
+      - {k: s2_i2, label: "输入端加压、输出短路 · I2", unit: mA, variant: s2_i2, dmm: DCA, lab: cc}
+      - {k: s2_i1, label: "输入端加压、输出短路 · I1", unit: mA, variant: s2_i1, dmm: DCA, lab: cc}
+      - {k: o1_u2, label: "输出端加压、输入开路 · U2", unit: V, variant: o1_u2, dmm: DCV, lab: cc}
+      - {k: o1_i2, label: "输出端加压、输入开路 · I2", unit: mA, variant: o1_i2, dmm: DCA, lab: cc}
+      - {k: o1_u1, label: "输出端加压、输入开路 · U1", unit: V, variant: o1_u1, dmm: DCV, lab: cc}
+      cols:
+      - {k: x, label: 表上读数, src: dmm}
+      require: [o2_u1, o2_i1, o2_u2, s2_i2, s2_i1, o1_u2, o1_i2, o1_u1]
+    results:
+    - {k: z11, label: "Z11", unit: "Ω"}
+    - {k: z21, label: "Z21", unit: "Ω"}
+    - {k: z12, label: "Z12", unit: "Ω"}
+    - {k: z22, label: "Z22", unit: "Ω"}
+    - {k: a, label: "T 参数 A"}
+    docs: |
+      <h2>E1-5 二端口网络参数的测定 · 实验资料</h2>
+      {{sch:e1_5}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>网络</td><td>T 形：输入 1–1' 经 R1 = 1 kΩ 到中点 m，R2 = 2.2 kΩ 从 m 到公共端，R3 = 470 Ω 从 m 到输出 2–2'</td></tr>
+      <tr><td>电源</td><td>CH1 10 V、限流 0.1 A，− 端接公共端。从输入端加压时 + 接 1，从输出端加压时 + 接 2</td></tr>
+      <tr><td>测电流</td><td>万用表 A⎓ 档、红表笔插 mA 孔，表串在电源和端口之间；输出“短路”就是电流表直接接在 2–2'</td></tr>
+      <tr><td>参数</td><td>Z11 = U1/I1，Z21 = U2/I1（I2 = 0）；Z12 = U1/I2，Z22 = U2/I2（I1 = 0）；互易：Z12 = Z21。T 参数 A = U1/U2（I2 = 0），C = I1/U2，B = −U1/I2、D = −I1/I2（U2 = 0）</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:o2_u1", text: 接好 T 形网络，CH1 从输入端加压，万用表量 U1, hint: "R1、R2、R3 一头都接 m 那一列；R2 另一头接 − 轨（公共端）。"}
+    - {id: psset, check: "ps:1:10", text: 电源 CH1 10 V，限流 0.1 A，打开输出, hint: ""}
+    - {id: o2_u1, check: "row:o2_u1", text: 输出开路，记录 U1, hint: ""}
+    - {id: o2_i1, check: "row:o2_i1", text: 输出开路，电流表串在电源和输入端之间，记录 I1, hint: "A⎓ 档，红表笔插 mA 孔。"}
+    - {id: o2_u2, check: "row:o2_u2", text: 输出开路，记录 U2, hint: "测完电流记得把红表笔插回 V Ω 孔。"}
+    - {id: s2, check: "row:s2_i2:s2_i1", text: 输出短路，分别记录 I2（电流表接在 2–2'）和 I1（输出用跳线短接）, hint: ""}
+    - {id: o1_u2, check: "row:o1_u2", text: 改从输出端加压、输入开路，记录 U2, hint: "电源 + 改接到 2 端。"}
+    - {id: o1_i2, check: "row:o1_i2", text: 记录 I2, hint: ""}
+    - {id: o1_u1, check: "row:o1_u1", text: 记录 U1, hint: ""}
+    - {id: recip, check: "lab:recip", text: 核对互易性：Z12 = Z21（差不到 2%）, hint: "Z21 = U2/I1（输出开路），Z12 = U1/I2（输入开路）。"}
+    - {id: results, check: "results", text: 算出 Z11、Z21、Z12、Z22 和 A 并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

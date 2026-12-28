@@ -97,7 +97,10 @@ P.buildCircuit = function () {
       case "Q": {
         const it = instOf(b, p), at = (ch) => nh(pins[T.pinout.indexOf(ch)]);
         const e = Object.assign(S.bjt(T.pol, T.is * it.isk, it.beta, 2, 80), { nodes: [at("C"), at("B"), at("E")], key: p.id });
-        els.push(e); stress.push({ p, e, kind: "Q" }); break;
+        els.push(e); stress.push({ p, e, kind: "Q" });
+        // junction capacitances (fixed, 示例值): they set the stage's upper cut-off through the Miller effect
+        els.push({ t: "C", a: at("B"), b: at("E"), c: T.power ? 300e-12 : 25e-12, key: p.id + ":cbe" }, { t: "C", a: at("B"), b: at("C"), c: T.power ? 60e-12 : 4e-12, key: p.id + ":cbc" });
+        break;
       }
       case "U": {
         const it = instOf(b, p), [p1, p2, p3, p4, p5, p6, p7] = pins.map(nh);
@@ -106,7 +109,7 @@ P.buildCircuit = function () {
       }
       case "REG": {
         const at = (ch) => nh(pins[T.pinout.indexOf(ch)]);
-        const e = Object.assign(S.regulator(v, T.iref, T.drop, { hs: 6, free: 65 }, p.hs), { nodes: [at("I"), T.pinout.includes("G") ? at("G") : at("A"), at("O")], key: p.id });
+        const e = Object.assign(S.regulator(v, T.iref, T.drop, { hs: 6, free: 65 }, p.hs, T.line), { nodes: [at("I"), T.pinout.includes("G") ? at("G") : at("A"), at("O")], key: p.id });
         e.off = !!(this.inst[p.id] && this.inst[p.id].off);
         els.push(e); stress.push({ p, e, kind: "REG" }); break;
       }
@@ -132,8 +135,17 @@ P.buildCircuit = function () {
     const hp = c["ps" + ch + "p"], hn = c["ps" + ch + "n"];
     if (!this.ps.on || (!hp && !hn)) continue;
     const st = this.ps.ch[ch];
-    const e = { t: "X", nodes: [hp ? nh(hp) : nid("ps" + ch + "p:open"), hn ? nh(hn) : nid("ps" + ch + "n:open")], key: "ps" + ch,
-      f(vv) { const ilim = Math.max(1e-4, st.i), raw = (st.v - (vv[0] - vv[1])) / SUPPLY.rout, i = ilim * Math.tanh(raw / ilim); return [-i, i]; } };
+    // CV: EMF behind 10 mΩ. When the current would pass the limit it switches to CC (a current source at the limit) and
+    // back to CV once the load lets the voltage reach the setting — the supply's own control loop, one step behind
+    const e = { t: "X", nodes: [hp ? nh(hp) : nid("ps" + ch + "p:open"), hn ? nh(hn) : nid("ps" + ch + "n:open")], key: "ps" + ch, mode: "CV", sgn: 1,
+      f(vv, el) { const vd = vv[0] - vv[1], i = el.mode === "CV" ? (st.v - vd) / SUPPLY.rout : el.sgn * Math.max(1e-4, st.i) + (st.v - vd) * 1e-4; return [-i, i]; },
+      modeCheck(el, vv) {
+        const vd = vv[0] - vv[1], icv = (st.v - vd) / SUPPLY.rout, ilim = Math.max(1e-4, st.i), m0 = el.mode;
+        if (el.mode === "CV" && Math.abs(icv) > ilim) { el.mode = "CC"; el.sgn = Math.sign(icv); }
+        else if (el.mode === "CC" && el.sgn * (st.v - vd) <= 0) el.mode = "CV";
+        return el.mode !== m0;
+      } };
+    e.accept = (el, vv) => { el.modeCheck(el, vv); };
     els.push(e); stress.push({ e, kind: "PS", ch });
   }
   if (this.ac.on && (c.acA || c.acB)) els.push({ t: "N", a: c.acA ? nh(c.acA) : nid("acA:open"), b: c.acB ? nh(c.acB) : nid("acB:open"), g: 1 / AC.rs,
@@ -159,6 +171,7 @@ P.circuit = function () {
       if (e.t === "C" && o.t === "C") { e.vc = o.vc; e.ic = 0; }
       if (e.t === "L" && o.t === "L") { e.il = o.il; e.vl = 0; }
       if (e.t === "X" && o.t === "X" && o.vx !== undefined) { e.vx = o.vx; e.ix = 0; }
+      if (e.t === "X" && o.t === "X" && o.mode !== undefined) { e.mode = o.mode; e.sgn = o.sgn; }
     }
     for (const [name, k] of nb.idx) { const ok = old.idx.get(name); if (ok !== undefined) nb.ckt.v[k] = old.ckt.v[ok]; }
     nb.ckt.t = this.t;
@@ -190,7 +203,7 @@ P.advance = function (span, dt, probes) {
       else if (st.kind === "Q") { const v = ck.volts(e.nodes), cur = e.f(v, e); A.b += Math.abs(cur[0] * (v[0] - v[2])) * dt; A.a += cur[0] * dt; }
       else if (st.kind === "U") { const v = ck.volts(e.nodes); A.mn = Math.min(A.mn, v[3] - v[4]); A.a += (v[3] - v[4]) * dt; }
       else if (st.kind === "REG") { const v = ck.volts(e.nodes), i = Math.max(0, e.f(v, e)[0]); A.a += i * dt; A.b += Math.max(0, (v[0] - v[2]) * i) * dt; }
-      else if (st.kind === "PS") { const v = ck.volts(e.nodes), i = -e.f(v, e)[0]; A.a += i * dt; A.b += (v[0] - v[1]) * dt; A.mx = Math.max(A.mx, Math.abs(i)); }
+      else if (st.kind === "PS") { const v = ck.volts(e.nodes), i = -e.f(v, e)[0]; A.a += i * dt; A.b += (v[0] - v[1]) * dt; A.mx = Math.max(A.mx, Math.abs(i)); if (e.mode === "CC") A.mn = 1; }
     }
   }
   const T = n * dt;
@@ -204,7 +217,7 @@ P.slow = function (realDt) {
   _init(this);
   const sim = this._sim, w = this._win; if (!sim || !w) return [];
   const out = [], ev = (kind, p, text) => { const e = { t: Date.now(), kind, part: p && p.id, text }; this.events.push(e); out.push(e); };
-  const k = Math.min(1, realDt);
+  for (const ch of [1, 2]) if (!sim.stress.some((st) => st.kind === "PS" && st.ch === ch)) this.ps.read[ch] = { v: 0, i: 0, cc: false };
   sim.stress.forEach((st, s) => {
     const A = w.acc[s], p = st.p, T = p && PARTS[p.type], it = p && (this.inst[p.id] || (this.inst[p.id] = { temp: 25 }));
     if (st.kind === "R" && !p.dmg) {
@@ -236,13 +249,14 @@ P.slow = function (realDt) {
       st.e.off = it.off;
     } else if (st.kind === "FUSE") {
       const i = Math.abs(A.b), d = this.dmm;
-      d.fuseHeat += ((A.mx / DMMI.fuse_mA) ** 2 - d.fuseHeat) * Math.min(1, realDt / 0.3);
+      const irms = Math.sqrt(Math.max(0, A.a * st.e.g));                     // I²t heats a fuse, not a microsecond spike
+      d.fuseHeat += ((irms / DMMI.fuse_mA) ** 2 - d.fuseHeat) * Math.min(1, realDt / 0.3);
       d.lastI = A.b;
-      if (d.fuse && d.fuseHeat > 1.5) { d.fuse = false; ev("fuse", null, `万用表 mA 档保险丝熔断（电流达 ${(A.mx * 1000).toFixed(0)} mA）——电流档用来测电压，或者串错了地方`); }
+      if (d.fuse && d.fuseHeat > 1.5) { d.fuse = false; ev("fuse", null, `万用表 mA 档保险丝熔断（电流达 ${(irms * 1000).toFixed(0)} mA）——电流档用来测电压，或者串错了地方`); }
       void i;
     } else if (st.kind === "PS") {
       const r = this.ps.read[st.ch], set = this.ps.ch[st.ch];
-      r.i = A.a; r.v = A.b; r.cc = Math.abs(A.mx) >= set.i * 0.97;
+      r.i = A.a; r.v = A.b; r.cc = A.mn === 1 || Math.abs(A.mx) >= set.i * 0.97;
     }
   });
   return out;
@@ -258,7 +272,7 @@ P.acquireTran = function (scope) {
   const fmax = Math.max(this.gen.on ? this.gen.freq * (this.gen.wave === "sine" ? 1 : 8) : 0, this.ac.on ? AC.f : 0);
   let dt = span / 1000; if (fmax > 0) dt = Math.min(dt, 1 / (fmax * 40));
   const fper = Math.min(this.gen.on ? this.gen.freq : Infinity, this.ac.on ? AC.f : Infinity);
-  const W1 = Math.max(span * 1.5, isFinite(fper) ? Math.min(span + 1.2 / fper, span * 4) : 0);   // room for a trigger every sweep
+  const W1 = Math.max(span * 1.5, isFinite(fper) ? Math.min(span + 1.2 / fper, span * 40) : 0);   // room for a trigger every sweep
   const steps = W1 / dt; if (steps > 6000) dt = W1 / 6000;
   const r = this.advance(W1, dt, [this.clips.ch1, this.clips.ch2]);
   const fn = (j) => { const b = r.buf[j]; return (t) => { const x = (t - r.t0) / r.dt, i = Math.max(0, Math.min(b.length - 2, Math.floor(x))), f = Math.max(0, Math.min(1, x - i)); return b[i] + (b[i + 1] - b[i]) * f; }; };

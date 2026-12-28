@@ -101,6 +101,7 @@ const PARTS = {                                // the parts box (nominal values;
   R1M: { kind: "R", nom: 1e6, tol: 0.01, label: "1 MΩ" },
   R8W: { kind: "R", nom: 8, tol: 0.02, label: "8 Ω / 10 W 负载", pmax: 10 },
   R1W: { kind: "R", nom: 1, tol: 0.02, label: "1 Ω / 2 W", pmax: 2 },
+  R5W: { kind: "R", nom: 5, tol: 0.02, label: "5 Ω / 10 W 负载", pmax: 10 },
   POT10k: { kind: "POT", nom: 1e4, tol: 0.1, label: "10 kΩ 电位器", pins: 3 },
   POT1k: { kind: "POT", nom: 1e3, tol: 0.1, label: "1 kΩ 电位器", pins: 3 },
   SW: { kind: "SW", nom: 1e-3, tol: 0, label: "拨动开关" },
@@ -293,28 +294,36 @@ class Scope {
   acquire() {
     const S = SCOPE, n = S.points, span = this.tdiv * S.divs_x, dt = span / n;
     if (this.single === "done" && this.last) return this.last;   // single sweep: the screen holds the captured trace
-    const fns = {};
-    const tran = this.b.tranNeeded && this.b.tranNeeded() ? this.b.acquireTran(this) : null;
-    for (const c of [1, 2]) {
-      const f = tran ? (this.b.clips["ch" + c] ? tran.f[c - 1] : null) : this.b.signal(this.b.clips["ch" + c]);
-      const k = this.ch[c].set / this.probe(c);   // displayed = real × (channel setting ÷ probe attenuation)
-      fns[c] = f ? ((t) => f(t) * k) : (() => 0);
-      if (f && this.ch[c].coup === "AC") {
-        const g0 = fns[c]; let m = 0;
-        if (tran) { const bb = tran.buf[c - 1]; for (const x of bb) m += x * k; m /= bb.length; }
-        else { for (let i = 0; i < 400; i++) m += g0(i / 400 / Math.max(1, this.b.gen.freq)); m /= 400; }
-        fns[c] = (t) => g0(t) - m;
+    // a real scope waits for its trigger: in AUTO it shows an untriggered sweep only if none came for ~50 ms. On the
+    // time-domain path keep running the circuit window after window until a trigger edge turns up (or that time passes)
+    const tranMode = this.b.tranNeeded && this.b.tranNeeded();
+    let tran = null, fns, t0 = null, waited = 0;
+    for (let attempt = 0; attempt < 40; attempt++) {
+      tran = tranMode ? this.b.acquireTran(this) : null;
+      fns = {};
+      for (const c of [1, 2]) {
+        const f = tran ? (this.b.clips["ch" + c] ? tran.f[c - 1] : null) : this.b.signal(this.b.clips["ch" + c]);
+        const k = this.ch[c].set / this.probe(c);   // displayed = real × (channel setting ÷ probe attenuation)
+        fns[c] = f ? ((t) => f(t) * k) : (() => 0);
+        if (f && this.ch[c].coup === "AC") {
+          const g0 = fns[c]; let m = 0;
+          if (tran) { const bb = tran.buf[c - 1]; for (const x of bb) m += x * k; m /= bb.length; }
+          else { for (let i = 0; i < 400; i++) m += g0(i / 400 / Math.max(1, this.b.gen.freq)); m /= 400; }
+          fns[c] = (t) => g0(t) - m;
+        }
       }
-    }
-    const tr = this.trig, ft = fns[tr.src];
-    let t0 = null;
-    const lo = tran ? tran.t0 + span / 2 : -span * 2, hi = tran ? tran.t1 - span / 2 : 0;
-    const M = 3000, st = (hi - lo) / M;
-    let prev = ft(lo);
-    for (let i = 1; i <= M; i++) {
-      const t = lo + i * st, y = ft(t);
-      if (tr.slope === "rise" ? (prev < tr.level && y >= tr.level) : (prev > tr.level && y <= tr.level)) t0 = t;
-      prev = y;
+      const tr = this.trig, ft = fns[tr.src];
+      const lo = tran ? tran.t0 + span / 2 : -span * 2, hi = tran ? tran.t1 - span / 2 : 0;
+      const M = 3000, st = (hi - lo) / M;
+      let prev = ft(lo);
+      for (let i = 1; i <= M; i++) {
+        const t = lo + i * st, y = ft(t);
+        if (tr.slope === "rise" ? (prev < tr.level && y >= tr.level) : (prev > tr.level && y <= tr.level)) t0 = t;
+        prev = y;
+      }
+      if (t0 !== null || !tran) break;
+      waited += tran.t1 - tran.t0;
+      if (waited > 0.05) break;
     }
     const trig = t0 !== null;
     if (!trig && tran) t0 = tran.t1 - span / 2;      // AUTO: the latest screenful, rolling
@@ -406,9 +415,11 @@ class Meter {
       const idx = new Map(); const id = (n) => { if (!idx.has(n)) idx.set(n, idx.size); return idx.get(n); };
       const els = [];
       for (const p of b.parts) {
-        if (b.faults.openPart === p.id) continue;
+        if (b.faults.openPart === p.id || p.dmg === "open") continue;
         const P = PARTS[p.type], v = b.real[p.type];
         if (P.kind === "R") els.push([net(p.a), net(p.b), 1 / v]); else if (P.kind === "L") els.push([net(p.a), net(p.b), 1 / b.dcr[p.type]]);
+        else if (P.kind === "POT") { els.push([net(p.pins[0]), net(p.pins[1]), 1 / (v * p.pos + 0.5)]); els.push([net(p.pins[1]), net(p.pins[2]), 1 / (v * (1 - p.pos) + 0.5)]); }
+        else if (P.kind === "SW" && p.on) els.push([net(p.a), net(p.b), 1e3]);
       }
       id(na); id(nc); for (const [x, y] of els) { id(x); id(y); }
       const N = idx.size, A = Array.from({ length: N }, () => Array.from({ length: N }, () => C(0))), rhs = Array.from({ length: N }, () => C(0));

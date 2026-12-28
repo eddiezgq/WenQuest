@@ -84,3 +84,28 @@ html, body { margin: 0; height: 100%; background: #c9cfd5; font: 13px/1.45 "Noto
 .lab-docs .x { float: right; border: 0; background: #dfe6ec; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
 .lab-docs table { border-collapse: collapse; font-size: 13px; } .lab-docs td, .lab-docs th { border: 1px solid #dde3e8; padding: 4px 8px; vertical-align: top; }
 .lab-docs button { border: 0; border-radius: 6px; padding: 4px 10px; background: #dfe6ec; cursor: pointer; }
+
+/* 第 214 轮：电源、变压器、事件、原理图、通用数据表 */
+.bn-col { display: flex; flex-direction: column; gap: 8px; }
+.bn-shelf { flex-wrap: nowrap; overflow-x: auto; }
+.psu { width: 290px; background: linear-gradient(#4a5560, #2d353c 18%, #242a30); }
+.psu-chs { display: flex; gap: 8px; } .psu-ch { flex: 1; }
+.psu-lcd { background: #0d1410; border: 3px solid #10161a; border-radius: 5px; padding: 3px 6px; font: 12px ui-monospace, Consolas, monospace; }
+.psu-v { color: #ff5a3d; font-size: 19px; text-align: right; } .psu-v::after { content: " V"; font-size: 11px; }
+.psu-i { color: #6aff7a; font-size: 15px; text-align: right; } .psu-i::after { content: " A"; font-size: 11px; }
+.psu-led { display: flex; gap: 6px; justify-content: flex-end; font-size: 9px; }
+.psu-led i { font-style: normal; padding: 0 4px; border-radius: 3px; background: #333; color: #777; }
+.psu-led i.on { background: #2f9e55; color: #fff; } .psu-led i[id^=pCC].on { background: #d0352b; }
+.psu-jacks { display: flex; gap: 6px; margin-top: 4px; }
+.acbox { width: 290px; padding: 6px 10px; }
+.jk.g { border: 2px solid #2c8a3c; } .jk.p { border: 2px solid #7a4bd0; } .jk.a { border: 2px solid #f0a020; }
+.dmm .dmm-jacks button.jk { color: #fff; background: #1b1b1b; padding: 2px 8px; border-radius: 10px; font-size: 10px; }
+.dmm .dmm-jacks button.jk.on { box-shadow: 0 0 0 2px #fff, 0 0 6px 2px #ffd667; }
+.dmm { width: 170px; }
+.bn-events { position: fixed; left: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 20; max-width: 520px; }
+.bn-events .ev { background: #fff3f0; color: #8a1206; border: 1px solid #e0a097; border-left: 5px solid #d0352b; border-radius: 6px; padding: 6px 10px; box-shadow: 0 6px 18px rgba(0,0,0,.25); font-size: 13px; transition: opacity .8s; }
+.bn-events .ev.old { opacity: .55; } .bn-events .ev.hot, .bn-events .ev.thermal-on, .bn-events .ev.fuse-new { border-left-color: #e6a91a; color: #6a4a00; background: #fffbea; }
+.bn-sch { background: #fff; border-radius: 8px; padding: 4px 8px; margin: 8px 8px 0; }
+.bn-sch summary { cursor: pointer; font-weight: 600; } .bn-sch svg, .lab-docs .sch svg { max-width: 100%; height: auto; }
+.bn-gen h4 { margin: 8px 0 4px; } .gres { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; } .gres label { font-size: 12px; }
+.part.dmg { filter: saturate(.3); }

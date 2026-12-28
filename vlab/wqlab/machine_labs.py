@@ -30,7 +30,9 @@ KINDS = {
     "robot": {"model": Path("vlab/models/wqcr5.glb"), "css": ["tp.css", "cnclab.css", "robotlab.css"],
               "js": ["labrec.js", "robot.js", "tpui.js", "plc.js", "cnclab.js", "robotcell.js", "robotlab.js"], "boot": "WQROBOTLAB.boot"},
     # 第 213 轮 electronics bench: no 3D model, the instruments are front panels
-    "bench": {"model": None, "css": ["bench.css"], "js": ["labrec.js", "bench.js", "benchui.js"], "boot": "WQBENCHUI.boot", "three": False},
+    "bench": {"model": None, "css": ["bench.css"],
+              "js": ["labrec.js", "bench.js", "benchsim.js", "benchckt.js", "benchlab.js", "benchlabs.js", "benchui.js"],
+              "boot": "WQBENCHUI.boot", "three": False},
 }
 DATAS = [Path("labs/vlab/M7/machine_labs.yaml"), Path("labs/vlab/R16/machine_labs.yaml"), Path("labs/vlab/E1/machine_labs.yaml")]
 _REPO = Path(__file__).resolve().parents[2]
@@ -51,6 +53,18 @@ def _fill(text: str) -> str:
             .replace("{tool1}", TRUTH["tools"]["1"]["name"]).replace("{tool2}", TRUTH["tools"]["2"]["name"]))
 
 
+def _sch(lab_dir: Path, text: str) -> str:
+    """{{sch:name}} in station papers → the schematic SVG inlined (第 214 轮; drawn by vlab/models/schematics.py)"""
+    import re
+
+    def one(m):
+        f = _REPO / lab_dir / "sch" / f"{m.group(1)}.svg"
+        svg = f.read_text(encoding="utf-8")
+        svg = svg[svg.index("<svg"):]
+        return f'<div class="sch">{svg}</div>'
+    return re.sub(r"\{\{sch:([\w-]+)\}\}", one, text)
+
+
 def scenario(iid: str) -> dict:
     s = json.loads(json.dumps(SCENARIOS[iid]))
     raw = _RAW[_SRC[iid]]
@@ -61,6 +75,10 @@ def scenario(iid: str) -> dict:
         s.update(truth=TRUTH, programs=raw["programs"], docs=_fill(raw["docs"]), setterBase=SETTER_BASE)
     else:
         s.setdefault("docs", raw.get("docs", ""))         # a scenario may carry its own station papers
+        d = _SRC[iid].parent
+        s["docs"] = _sch(d, s["docs"])
+        if s.get("schematic"):
+            s["schSvg"] = _sch(d, "{{sch:%s}}" % s["schematic"])
     return s
 
 
@@ -69,7 +87,7 @@ def stamp(root: Path) -> str:
     files = {f for k in KINDS.values() for f in k["css"] + k["js"]}
     for p in [*(root / KIT / f for f in sorted(files)), root / THREE, *(root / k["model"] for k in KINDS.values() if k["model"]),
               *(root / "vlab/models" / s["model"] for s in SCENARIOS.values() if s.get("model")),
-              *(root / d for d in DATAS), Path(__file__)]:
+              *(root / d for d in DATAS), *sorted(p for d in DATAS for p in (root / d).parent.glob("sch/*.svg")), Path(__file__)]:
         h.update(p.read_bytes())
     return h.hexdigest()[:16]
 
