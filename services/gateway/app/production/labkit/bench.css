@@ -109,3 +109,13 @@ html, body { margin: 0; height: 100%; background: #c9cfd5; font: 13px/1.45 "Noto
 .bn-sch summary { cursor: pointer; font-weight: 600; } .bn-sch svg, .lab-docs .sch svg { max-width: 100%; height: auto; }
 .bn-gen h4 { margin: 8px 0 4px; } .gres { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; } .gres label { font-size: 12px; }
 .part.dmg { filter: saturate(.3); }
+/* 第 214 轮：仪器多了架子变高，面包板缩放到剩下的高度里（不被裁掉），元件盒自己滚动 */
+.bn-desk { display: flex; flex-direction: column; overflow: hidden; }
+.bb-wrap { flex: 1; min-height: 0; height: auto; }
+.bb-tools { max-height: 100%; box-sizing: border-box; }
+.bb-board { min-height: 0; min-width: 0; overflow: hidden; }
+.psu-lcd { padding: 2px 6px; } .psu-v { font-size: 17px; } .psu-i { font-size: 13px; }
+.psu .krow { margin: 2px 0; } .gen .krow { margin: 2px 0; }
+.bn-left { min-height: 0; overflow: hidden; }
+.bn-shelf { flex: none; transform-origin: 0 100%; }
+.bn-shelf > .inst { flex: none; } .bn-shelf { overflow: visible; }

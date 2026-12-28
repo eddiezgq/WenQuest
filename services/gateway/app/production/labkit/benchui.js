@@ -90,8 +90,15 @@ function boot(D) {
   const acb = el("div", "inst acbox");
   acb.innerHTML = `<div class="inst-brand"><b>WQ-T12</b><span>隔离变压器 220 V → 12 V~ 50 Hz</span></div>
     <div class="krow"><button data-x="ac" id="xOn" class="outbtn">电源</button><span class="jk p">A</span><span class="jk p">B</span></div>`;
-  const col = el("div", "bn-col"); if (INST.includes("gen")) col.appendChild(gn); if (INST.includes("ps")) col.appendChild(ps); if (INST.includes("ac")) col.appendChild(acb);
-  if (INST.includes("scope")) shelf.appendChild(sc); shelf.appendChild(col); if (INST.includes("dmm")) shelf.appendChild(mm);
+  // the instruments stand side by side on the shelf; when they are wider than the bench the whole shelf is scaled down to fit
+  // (zoom keeps clicks right), so the breadboard keeps its room
+  if (INST.includes("scope")) shelf.appendChild(sc);
+  if (INST.includes("gen")) shelf.appendChild(gn);
+  if (INST.includes("ps")) shelf.appendChild(ps);
+  if (INST.includes("ac")) shelf.appendChild(acb);
+  if (INST.includes("dmm")) shelf.appendChild(mm);
+  const fitShelf = () => { shelf.style.zoom = 1; const need = shelf.scrollWidth, have = left.clientWidth; shelf.style.zoom = need > have ? Math.max(0.6, have / need).toFixed(3) : 1; };
+  window.addEventListener("resize", fitShelf); setTimeout(fitShelf, 0);
 
   // ================================================================ breadboard + parts box + leads
   const desk = el("div", "bb-wrap");
