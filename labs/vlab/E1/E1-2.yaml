@@ -1,38 +1,80 @@
-# E1-2 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E1-2 指导书（第 214 轮重做：用方波激励 RC、RL 电路，示波器光标测时间常数，观察探头负载效应）。
 原理:
-- - 一阶电路的响应 f(t) = f(∞) + [f(0⁺) − f(∞)]e^(−t/τ)；RC 电路 τ = RC，RL 电路 τ = L/R。到 τ 时完成 63.2%，5τ 后视为稳态。
-  - First-order response f(t) = f(∞) + [f(0⁺) − f(∞)]e^(−t/τ); τ = RC for RC, L/R for RL. 63.2% is reached at τ; after 5τ it is taken as settled.
-- - 到达比例 k 的时间 t = −τ ln(1 − k)：80% 为 τ ln 5，90% 为 τ ln 10。
-  - 'Time to reach fraction k: t = −τ ln(1 − k); 80% at τ ln 5, 90% at τ ln 10.'
+- - 一阶电路的阶跃响应按 e^(−t/τ) 变化，经过 τ 走完全程的 63.2%；RC 电路 τ = RC，RL 电路 τ = L/R。信号源内阻 50 Ω 和电感直流电阻都在回路里。
+  - A first-order step response follows e^(−t/τ) and covers 63.2 % of the way in one τ; τ = RC for RC and L/R for RL. The generator's 50 Ω and the inductor's DC resistance are part of the loop.
+- - 方波的半个周期要大于 5τ，响应才能走到稳态；单次触发能把一次过渡过程定格在屏上。
+  - The half period must exceed 5τ for the response to settle; single-shot triggering freezes one transient on the screen.
+- - 探头不是理想的：×10 探头 10 MΩ∥12 pF，×1 探头 1 MΩ∥15 pF。高阻节点上，探头并上去会改变 τ 和稳态幅度。
+  - 'Probes are not ideal: ×10 is 10 MΩ∥12 pF, ×1 is 1 MΩ∥15 pF. On a high-impedance node the probe changes both τ and the settled amplitude.'
 步骤:
-- - 从 RC 曲线读 τ，与 RC 对照（任务 1）。
-  - Read τ off the RC curve and compare with RC (task 1).
-- - 抱闸松闸时间（任务 2）；闪光灯（任务 3）。
-  - Brake release time (task 2); flash (task 3).
+- - 接 RC（10 kΩ、10 nF），方波 500 Hz、2 Vpp、偏置 1 V；触发 CH1 上升沿，单次触发定格一次充电。
+  - Wire RC (10 kΩ, 10 nF); square wave 500 Hz, 2 Vpp, 1 V offset; trigger on CH1's rising edge and freeze one charge with single-shot.
+- - 光标 X1 对准跳变、X2 移到 63.2% 处，读 ΔT = τ；换 4.7 kΩ 再测（表 1）。
+  - Cursor X1 on the edge, X2 at 63.2 %, read ΔT = τ; repeat with 4.7 kΩ (Table 1).
+- - 改接 RL（10 mH、100 Ω），CH2 测电阻电压，测 τ。
+  - Rewire as RL (10 mH, 100 Ω), CH2 on the resistor, and measure τ.
+- - 换 1 MΩ/1 nF，方波降到 100 Hz 以下，分别用 ×10、×1 探头测 τ 和幅度，解释差别（表 1、表 2）。
+  - Change to 1 MΩ/1 nF, drop the square wave below 100 Hz, measure τ and amplitude with the ×10 and ×1 probe, and explain the difference (Tables 1, 2).
 数据表:
 - 标题:
-  - 表 2  结果
-  - Table 2  Results
+  - 表 1  光标读数
+  - Table 1  Cursor readings
+  表头:
+  - 电路
+  - τ / µs
+  - CH2 Vpp / V
+  表头英文:
+  - Circuit
+  - τ / µs
+  - CH2 Vpp / V
+  行:
+  - - RC 10 kΩ/10 nF
+    - （填）
+    - —
+  - - RC 4.7 kΩ/10 nF
+    - （填）
+    - —
+  - - RL 10 mH/100 Ω
+    - （填）
+    - —
+  - - 1 MΩ/1 nF ×10
+    - （填）
+    - （填）
+  - - 1 MΩ/1 nF ×1
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  理论值
+  - Table 2  Theory
   表头:
   - 项目
-  - 数值
+  - 理论
+  - 实测
   表头英文:
   - Item
-  - Value
+  - Theory
+  - Measured
   行:
-  - - R / C
-    - '{{R}} kΩ / {{C}} µF'
-  - - τ = RC / ms
-    - '{{tau}}'
-  - - 读出的 τ / ms
-    - '{{tread}}'
-  - - 抱闸松闸时间 / ms
-    - '{{trel}}'
-  - - 闪光灯充到 90% / s
-    - '{{t90}}'
+  - - τ（10 kΩ）/ µs
+    - （填）
+    - （填）
+  - - τ（4.7 kΩ）/ µs
+    - （填）
+    - （填）
+  - - τ（RL）/ µs
+    - （填）
+    - （填）
+  - - τ（×1 探头）/ µs
+    - （填）
+    - （填）
+  - - 幅度比 ×1/×10
+    - （填）
+    - （填）
 注意:
-- - 抱闸线圈、闪光灯参数是示例值。仿真采样点受刷新速度限制，判定用解析值。
-  - Brake-coil and flash values are examples. Simulation points are limited by the refresh rate; checks use analytic values.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 线圈加续流二极管后，断电时电流怎样衰减？时间常数是多少？
-  - With a freewheeling diode, how does the coil current decay at switch-off, and with what time constant?
+- - 为什么高阻节点要用 ×10 探头？×10 探头的代价是什么？
+  - Why use the ×10 probe on a high-impedance node? What does it cost?
+- - 用 τ 还可以测什么未知量？举一个例子。
+  - What unknown quantity could you measure through τ? Give an example.

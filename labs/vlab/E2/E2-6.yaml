@@ -1,36 +1,67 @@
-# E2-6 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E2-6 指导书（第 214 轮重做：在电子仪器台上接文氏桥正弦振荡器和方波–三角波发生器，观察起振、削顶与稳幅）。
 原理:
-- - 文氏桥振荡器：RC 串并联网络在 f0 = 1/(2πRC) 处相移为 0、传输系数 1/3。幅度条件 1 + R_f/R_g ≥ 3，相位条件由网络满足。
-  - 'Wien-bridge oscillator: the series-parallel RC network has zero phase shift and transfer 1/3 at f0 = 1/(2πRC). Gain condition 1 + R_f/R_g ≥ 3; the network meets the phase condition.'
-- - 略大于 3 才能起振，幅度靠非线性元件稳住；只靠运放饱和会削顶失真。
-  - Gain slightly above 3 starts oscillation and a nonlinear element holds the amplitude; relying on op-amp saturation clips the waveform.
+- - 文氏桥选频网络在 f0 = 1/(2πRC) 处相移为零、衰减为 1/3；同相放大倍数略大于 3 才能起振，小于 3 不起振，远大于 3 输出削顶。
+  - The Wien network has zero phase shift and 1/3 attenuation at f0 = 1/(2πRC); the amplifier needs a gain just over 3 to start — below 3 nothing, well above 3 the output clips.
+- - 两只反向并联的二极管跨在 R_F 的一部分上：幅度大时导通、放大倍数自动回到 3，得到失真小的正弦波。
+  - Two antiparallel diodes across part of R_F conduct at large amplitude and pull the gain back to 3, giving a clean sine.
+- - 方波–三角波发生器：迟滞比较器 + 积分器，f = R2/(4R1RC)，三角波峰峰值 = 2U_om·R1/R2；频率高了运放压摆率会拖慢翻转。
+  - 'Square/triangle generator: hysteresis comparator + integrator, f = R2/(4R1RC), triangle peak to peak = 2U_om·R1/R2; at high frequency the op-amp''s slew rate slows the switching.'
 步骤:
-- - 改 R_f 看衰减、起振、削顶，找最小起振 R_f（任务 1）。
-  - Change R_f to see decay, start-up and clipping; find the smallest R_f that starts (task 1).
-- - 超声波 40 kHz 的 R（任务 2）；555 门铃（任务 3）。
-  - R for 40 kHz ultrasound (task 2); 555 doorbell (task 3).
+- - 接文氏桥振荡器（不接二极管），电位器调小看不起振，调大看起振削顶，记录频率、幅度、THD。
+  - Build the Wien oscillator without diodes; turn the pot down (no oscillation) and up (oscillates, clipped); record frequency, amplitude, THD.
+- - 并上二极管、电位器调回到刚好起振，记录（表 1）。
+  - Add the diodes, set the pot just above start-up and record (Table 1).
+- - 接方波–三角波发生器（两片 741），记录频率和三角波幅度（表 1）。
+  - Build the square/triangle generator (two 741s); record its frequency and triangle amplitude (Table 1).
+- - 算理论值并比较（表 2）。
+  - Compute the theory and compare (Table 2).
 数据表:
 - 标题:
-  - 表 1  结果
-  - Table 1  Results
+  - 表 1  测量
+  - Table 1  Measurements
   表头:
-  - 项目
-  - 数值
+  - 电路
+  - f / Hz
+  - U_o 峰峰 / V
+  - THD / %
   表头英文:
-  - Item
-  - Value
+  - Circuit
+  - f / Hz
+  - U_o p-p / V
+  - THD / %
   行:
-  - - 最小起振 R_f / kΩ（放大倍数）
-    - '{{rf}}（{{gain}}）'
-  - - 振荡频率 / Hz
-    - '{{f0}}'
-  - - 40 kHz 所需 R / Ω
-    - '{{us}}'
-  - - 门铃频率 / kHz
-    - '{{bell}}'
+  - - 文氏桥 无稳幅
+    - （填）
+    - （填）
+    - （填）
+  - - 文氏桥 二极管稳幅
+    - （填）
+    - （填）
+    - （填）
+  - - 方波–三角波
+    - （填）
+    - （填）
+    - —
+- 标题:
+  - 表 2  理论
+  - Table 2  Theory
+  表头:
+  - f0 / Hz
+  - 方波频率 / Hz
+  - 三角波峰峰值 / V
+  表头英文:
+  - f0 / Hz
+  - Square frequency / Hz
+  - Triangle p-p / V
+  行:
+  - - （填）
+    - （填）
+    - （填）
 注意:
-- - 仿真里电容给 0.1 V 初值代替噪声启动；放大倍数刚过 3 时幅度增长很慢，要多等一会。
-  - The simulated capacitor starts at 0.1 V in place of noise; just above a gain of 3 the amplitude grows slowly, so wait a while.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 怎样用二极管让文氏桥稳幅？
-  - How can diodes stabilise a Wien bridge's amplitude?
+- - 没有任何输入，振荡器的输出从哪里来？
+  - With no input at all, where does the oscillator's output come from?
+- - 怎样把方波–三角波发生器的频率做成可调？
+  - How would you make the square/triangle frequency adjustable?

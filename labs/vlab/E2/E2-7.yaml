@@ -1,38 +1,70 @@
-# E2-7 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E2-7 指导书（第 214 轮重做：在电子仪器台上接 OCL 互补功率放大电路，观察交越失真，测输出功率和效率，体会功率管的散热）。
 原理:
-- - 互补推挽（OCL）：两管各管半周。乙类无偏置，过零处有交越失真；甲乙类给两管各约 0.6 V 偏置消除。
-  - 'Complementary push-pull (OCL): each transistor handles half a cycle. Class B has no bias and shows crossover distortion at zero; class AB biases each by about 0.6 V to remove it.'
-- - 理想乙类：P_o = U_om²/(2R_L)，P_V = 2V_CC U_om/(πR_L)，η = πU_om/(4V_CC)，最大 78.5%；每管最大损耗 V_CC²/(π²R_L)。
-  - 'Ideal class B: P_o = U_om²/(2R_L), P_V = 2V_CC U_om/(πR_L), η = πU_om/(4V_CC), at most 78.5%; worst per-transistor dissipation V_CC²/(π²R_L).'
+- - 互补射极跟随器两只管子各管半个周期；没有预偏置时输出过零附近有 V_BE 死区，即交越失真。反馈取自负载能压低它，二极管给基极预偏置（甲乙类）基本消除。
+  - In a complementary emitter follower each transistor handles half the cycle; without bias the V_BE dead zone near zero causes crossover distortion. Feedback from the load reduces it; diode pre-bias (class
+    AB) removes it.
+- - P_o = U_o²/R_L（有效值），P_V = V_CC(I_+ + I_−)，η = P_o/P_V，理想乙类最大 78.5%；功率管耗散 P_V − P_o，要装散热片。
+  - P_o = U_o²/R_L (r.m.s.), P_V = V_CC(I_+ + I_−), η = P_o/P_V, at most 78.5 % for ideal class B; the transistors dissipate P_V − P_o and need heatsinks.
 步骤:
-- - 看乙类、甲乙类波形，算 U_om = 10 V 的效率（任务 1）。
-  - Compare class B and AB waveforms; compute efficiency at U_om = 10 V (task 1).
-- - AGV 选电源电压（任务 2）；蓝牙音箱（任务 3）。
-  - Choose the AGV supply (task 2); Bluetooth speaker (task 3).
+- - ±12 V（限流 ≥ 1 A）接无偏置输出级、反馈取自运放输出，1 kHz 小信号记 THD（表 1）。
+  - ±12 V (limit ≥ 1 A), unbiased output stage with feedback from the op-amp output; record THD at 1 kHz small signal (Table 1).
+- - 反馈改取自负载，记 THD；加二极管偏置，再记 THD。
+  - Take the feedback from the load and record THD; add diode bias and record again.
+- - 功率管装散热片，加大输入到最大不失真输出（THD < 3%），记 U_o 和两路电源电流（表 2）。
+  - Fit heatsinks, increase the input to the largest undistorted output (THD < 3 %), record U_o and both supply currents (Table 2).
+- - 算 P_o、P_V、η。
+  - Compute P_o, P_V and η.
 数据表:
 - 标题:
-  - 表 1  结果
-  - Table 1  Results
+  - 表 1  交越失真
+  - Table 1  Crossover distortion
   表头:
-  - 项目
-  - 数值
+  - 电路
+  - U_o / V
+  - THD / %
   表头英文:
-  - Item
-  - Value
+  - Circuit
+  - U_o / V
+  - THD / %
   行:
-  - - P_o / P_V（W）
-    - '{{po}} / {{pv}}'
-  - - 效率 / %
-    - '{{eta}}'
-  - - 每管损耗 / W
-    - '{{pt}}'
-  - - AGV 所需电压 / 选定（V）
-    - '{{vneed}} / {{vbest}}'
-  - - 蓝牙音箱功率 / W
-    - '{{btl}}'
+  - - 无偏置、反馈取自运放
+    - （填）
+    - （填）
+  - - 无偏置、反馈取自负载
+    - （填）
+    - （填）
+  - - 二极管偏置
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  功率与效率
+  - Table 2  Power and efficiency
+  表头:
+  - U_o 峰峰 / V
+  - I_+ / A
+  - I_− / A
+  - P_o / W
+  - P_V / W
+  - η / %
+  表头英文:
+  - U_o p-p / V
+  - I_+ / A
+  - I_− / A
+  - P_o / W
+  - P_V / W
+  - η / %
+  行:
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - 饱和压降、扬声器参数是示例值；仿真里的输出比输入低约 0.6 V（发射极跟随），功率按理想公式算。
-  - Saturation drop and speaker values are examples; the simulated output sits about 0.6 V below the input (emitter follower), and power uses the ideal formulas.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 甲乙类的偏置太大会怎样（静态电流、热失控）？
-  - What happens if class-AB bias is too large (quiescent current, thermal runaway)?
+- - 发射极串的 1 Ω 电阻有什么用？
+  - What are the 1 Ω emitter resistors for?
+- - 输出功率最大时功率管的耗散最大吗？
+  - Is transistor dissipation greatest at maximum output power?

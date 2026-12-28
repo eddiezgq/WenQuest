@@ -133,7 +133,7 @@ scenarios:
     - {id: ad, check: "row:ad", text: 信号源 1 kHz 正弦 20 mVpp 加到 Q1 基极，测差模输出, hint: "万用表换交流电压档；CH1 看输入。"}
     - {id: ac, check: "row:ac", text: 两个基极连起来加 1 Vpp 共模信号，CH2 测 U_c1, hint: "共模输出很小，伏/格调小。"}
     - {id: ccwire, check: "match:accc", text: 把尾电阻换成 9013 恒流源, hint: "Q3 集电极接电位器滑动端，基极两只 10 kΩ 分压（地、−12 V），发射极 4.7 kΩ 到 −12 V。"}
-    - {id: accc, check: "row:accc", text: 恒流源尾巴下再测共模输出, hint: "共模输出只剩几 mV：共模信号加到 5 Vpp，CH2 伏/格放到 1 mV。"}
+    - {id: accc, check: "row:accc", text: 恒流源尾巴下再测共模输出, hint: "共模输出只剩几 mV：共模信号加到 8 Vpp，CH2 伏/格放到 1 mV。"}
     - {id: results, check: "results", text: 算出 A_d、A_c1、两种 K_CMR 并核对, hint: "K_CMR = 20 lg(A_d1/A_c1)，A_d1 = A_d/2。"}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   E2-3:
@@ -371,7 +371,7 @@ scenarios:
     kind: bench
     title: E2-7 功率放大电路（电子仪器台）
     instruments: [ps, gen, scope, dmm]
-    parts: [R1W, R8W, R2k2, R10k, R47k, D4148, TIP41, TIP42, U741]
+    parts: [R1W, R8W, R470, R2k2, R10k, R47k, D4148, TIP41, TIP42, U741]
     schematic: e2_7
     variants:
       local:
@@ -382,7 +382,7 @@ scenarios:
         parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": d, "7": vcc}], R1: [R10k, i, n], RF: [R47k, n, out], Q1: [TIP41, {B: d, C: vcc, E: en}], Q2: [TIP42, {B: d, C: vee, E: ep}], RE1: [R1W, en, out], RE2: [R1W, ep, out], RL: [R8W, out, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
       bias:
         nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
-        parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": d, "7": vcc}], R1: [R10k, i, n], RF: [R47k, n, out], RB1: [R2k2, vcc, bn], D1: [D4148, bn, d], D2: [D4148, d, bp], RB2: [R2k2, bp, vee], Q1: [TIP41, {B: bn, C: vcc, E: en}], Q2: [TIP42, {B: bp, C: vee, E: ep}], RE1: [R1W, en, out], RE2: [R1W, ep, out], RL: [R8W, out, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
+        parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": d, "7": vcc}], R1: [R10k, i, n], RF: [R47k, n, out], RB1: [R470, vcc, bn], D1: [D4148, bn, d], D2: [D4148, d, bp], RB2: [R470, bp, vee], Q1: [TIP41, {B: bn, C: vcc, E: en}], Q2: [TIP42, {B: bp, C: vee, E: ep}], RE1: [R1W, en, out], RE2: [R1W, ep, out], RL: [R8W, out, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
     record:
       title: 数据表 · 交越失真与输出功率
       conds:
@@ -413,7 +413,7 @@ scenarios:
     - {id: xlocal, check: "row:xlocal", text: 1 kHz 小信号（输出约 2 Vpp），按 FFT 记 THD, hint: "能看到过零时的台阶。"}
     - {id: global, check: "match:global", text: 反馈改接到负载端, hint: ""}
     - {id: xglobal, check: "row:xglobal", text: 记录 THD, hint: ""}
-    - {id: bias, check: "match:bias", text: 加二极管偏置（两只 2.2 kΩ、两只 1N4148）, hint: "运放输出接在两只二极管中间。"}
+    - {id: bias, check: "match:bias", text: 加二极管偏置（两只 470 Ω、两只 1N4148）, hint: "运放输出接在两只二极管中间；470 Ω 既给偏置也给功率管基极电流，太大了大信号时推不动。"}
     - {id: xbias, check: "row:xbias", text: 记录 THD, hint: ""}
     - {id: better, check: "lab:better", text: 核对：偏置后 THD 降到无偏置的 1/3 以下, hint: ""}
     - {id: hs, check: "lab:hs", text: 两只功率管装上散热片, hint: "大功率时不装会过热。"}

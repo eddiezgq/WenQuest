@@ -362,7 +362,12 @@ L["E2-6"] = {
 L["E2-7"] = {
   conds: {
     thd: (ctx) => (!ctx.ui.fft ? "按 FFT 键读 THD" : genSine(ctx, 1000) ? both(ctx) : "信号源 1 kHz 正弦"),
-    pmax: (ctx) => (genSine(ctx, 1000) ? both(ctx) || ([1, 2].some((k) => ctx.B.ps.read[k].cc) ? "电源进了 CC：限流设得太小，输出被削掉了" : null) : "信号源 1 kHz 正弦"),
+    pmax: (ctx) => {
+      if (!genSine(ctx, 1000)) return "信号源 1 kHz 正弦";
+      if ([1, 2].some((k) => ctx.B.ps.read[k].cc)) return "电源进了 CC：限流设得太小，输出被削掉了";
+      const th = ctx.B.scope.thd(2); if (th && th.thd > 0.03) return `输出已经失真（THD ${(th.thd * 100).toFixed(1)}%）：“最大不失真”要退回到 THD 3% 以下`;
+      return both(ctx);
+    },
   },
   checks: {
     pm12: (ctx) => ctx.B.ps.on && [1, 2].every((k) => Math.abs(ctx.B.ps.ch[k].v - 12) < 0.051 && ctx.B.ps.ch[k].i >= 1),

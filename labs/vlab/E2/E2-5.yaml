@@ -1,48 +1,80 @@
-# E2-5 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E2-5 指导书（第 214 轮重做：在电子仪器台上接二阶 Sallen-Key 低通、高通滤波器，逐点测幅频特性）。
 原理:
-- - 二阶 Sallen-Key 低通（等值 R、C）：f_c = 1/(2πRC)，Q = 1/(3 − K)，K = 1.586 时为巴特沃斯（通带最平），截止处增益为 0.707K。
-  - 'Second-order Sallen-Key low-pass (equal R, C): f_c = 1/(2πRC), Q = 1/(3 − K); K = 1.586 gives Butterworth (flattest passband), with gain 0.707K at cut-off.'
-- - 二阶巴特沃斯衰减 10 lg(1 + (f/f_c)⁴) dB，远离截止后每十倍频 40 dB。抗混叠要在奈奎斯特频率处衰减够。
-  - Second-order Butterworth attenuation is 10 lg(1 + (f/f_c)⁴) dB, 40 dB per decade well past cut-off. Anti-alias filters must attenuate enough at the Nyquist frequency.
+- - 等值 R、C 的 Sallen-Key 二阶滤波器（741 跟随器）：f0 = 1/(2πRC)，Q = 0.5；−3 dB 点低通约 0.64 f0、高通约 1.55 f0。
+  - 'An equal-component Sallen-Key second-order filter (741 follower): f0 = 1/(2πRC), Q = 0.5; the −3 dB point is about 0.64 f0 (low-pass) and 1.55 f0 (high-pass).'
+- - 二阶滤波器阻带每十倍频衰减 40 dB；在对数频率坐标上画增益（dB）能直接看出斜率。
+  - A second-order filter falls 40 dB per decade in the stop band; plotting gain (dB) against log frequency shows the slope directly.
 步骤:
-- - 逐点记录，找截止频率（表 1，任务 1）。
-  - Record point by point and find the cut-off (Table 1, task 1).
-- - 抗混叠选 R（任务 2）；低音炮（任务 3）。
-  - Choose R for anti-aliasing (task 2); subwoofer (task 3).
+- - 接低通、±12 V，输入 1 Vpp 正弦，通带内记 3 点以上。
+  - Build the low-pass with ±12 V, 1 Vpp sine input; record three or more points in the pass band.
+- - 找 −3 dB 点并记录；在 4 f0 以上记 2 点看斜率。
+  - Find and record the −3 dB point; record two points above 4 f0 for the slope.
+- - R、C 对调成高通，记 4 点以上并找 −3 dB 点。
+  - Swap R and C for the high-pass; record four or more points and find the −3 dB point.
+- - 画幅频曲线，算 f_c、f0、斜率（表 2）。
+  - Plot the response and compute f_c, f0 and the slope (Table 2).
 数据表:
 - 标题:
   - 表 1  幅频特性
   - Table 1  Frequency response
   表头:
-  - 项目
-  - 数值
+  - f / Hz
+  - U_i / V
+  - U_o / V
+  - 增益 / dB
   表头英文:
-  - Item
-  - Value
+  - f / Hz
+  - U_i / V
+  - U_o / V
+  - Gain / dB
   行:
-  - - 记录点
-    - '{{pts}}'
-  - - 截止频率 / Hz
-    - '{{fc}}'
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
 - 标题:
   - 表 2  结果
   - Table 2  Results
   表头:
-  - 项目
-  - 数值
+  - 低通 f_c / kHz
+  - 高通 f_c / kHz
+  - f0 / kHz
+  - 斜率 / (dB/十倍频)
   表头英文:
-  - Item
-  - Value
+  - Low-pass f_c / kHz
+  - High-pass f_c / kHz
+  - f0 / kHz
+  - Slope / (dB/decade)
   行:
-  - - 抗混叠 R / kΩ（f_c / Hz）
-    - '{{r}}（{{fcr}}）'
-  - - 500 Hz 处衰减 / dB
-    - '{{att}}'
-  - - 低音炮 R / kΩ
-    - '{{sub}}'
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - 仿真峰值按刷新采样读取，和计算增益基本一致；判定用计算值。
-  - Simulated peaks are sampled at the refresh rate and agree closely with the computed gain; checks use computed values.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 把 R 和 C 位置互换，电路变成什么滤波器？
-  - 'Swap the R and C positions: what filter results?'
+- - 想要更陡的滤波器怎么办？
+  - How would you make the filter steeper?
+- - Q 大于 0.707 时幅频曲线会怎样？
+  - What does the response look like when Q exceeds 0.707?

@@ -1,55 +1,63 @@
-# E1-3 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E1-3 指导书（第 214 轮重做：RLC 串联电路的阶跃响应，欠阻尼、临界、过阻尼，光标测振荡周期和衰减）。
 原理:
-- - RLC 串联：ω0 = 1/√(LC)，ζ = (R/2)√(C/L)，临界电阻 2√(L/C)。ζ < 1 欠阻尼（超调 M_p = e^(−πζ/√(1−ζ²))），ζ = 1 临界，ζ > 1 过阻尼。
-  - 'Series RLC: ω0 = 1/√(LC), ζ = (R/2)√(C/L), critical resistance 2√(L/C). ζ < 1 underdamped (overshoot M_p = e^(−πζ/√(1−ζ²))), ζ = 1 critical, ζ > 1 overdamped.'
-- - 机械类比：m ↔ L、c ↔ R、k ↔ 1/C，临界阻尼 c = 2√(km)。
-  - 'Mechanical analogy: m ↔ L, c ↔ R, k ↔ 1/C; critical damping c = 2√(km).'
+- - RLC 串联电路的阶跃响应由阻尼决定：R总 < 2√(L/C) 欠阻尼衰减振荡，= 临界阻尼，> 过阻尼。R总 = 串联电阻 + 50 Ω（信号源）+ 电感直流电阻。
+  - 'The step response of a series RLC is set by damping: R_total < 2√(L/C) underdamped (decaying oscillation), = critical, > overdamped. R_total = series R + 50 Ω (generator) + the inductor''s DC resistance.'
+- - 欠阻尼：ω_d = √(1/LC − α²)，α = R总/2L，T_d = 2π/ω_d；相邻两个过冲之比的自然对数（对数衰减率）δ = α·T_d。
+  - 'Underdamped: ω_d = √(1/LC − α²), α = R_total/2L, T_d = 2π/ω_d; the logarithmic decrement δ = ln(ratio of successive overshoots) = α·T_d.'
 步骤:
-- - 三种阻尼各记一次（表 1，任务 1）。
-  - Record the three damping cases (Table 1, task 1).
-- - 找超调 ≤ 5% 的最小电阻（任务 2）；悬架（任务 3）。
-  - Find the smallest resistance with ≤ 5% overshoot (task 2); suspension (task 3).
+- - 接 100 Ω–10 mH–10 nF，方波 500 Hz、2 Vpp、偏置 1 V，CH2 测电容电压。
+  - Wire 100 Ω–10 mH–10 nF; square wave 500 Hz, 2 Vpp, 1 V offset; CH2 on the capacitor.
+- - 光标测 T_d 和相邻两个过冲（表 1）。
+  - Measure T_d and two successive overshoots with the cursors (Table 1).
+- - 换 10 kΩ 电位器（1–2 脚）调到临界阻尼，拔出后用欧姆表量阻值。
+  - Replace R by a 10 kΩ pot (pins 1–2), adjust to critical damping, then pull it out and measure it with the ohmmeter.
+- - 换 10 kΩ 观察过阻尼；算理论值并比较（表 2）。
+  - Use 10 kΩ to see overdamping; compute the theory and compare (Table 2).
 数据表:
 - 标题:
-  - 表 1  三种阻尼
-  - Table 1  Damping cases
+  - 表 1  测量
+  - Table 1  Measurements
   表头:
-  - 类型
-  - R / Ω
-  - 超调 / %
+  - 项目
+  - 读数
   表头英文:
-  - Type
-  - R / Ω
-  - Overshoot / %
+  - Item
+  - Reading
   行:
-  - - 欠阻尼
-    - '{{r0}}'
-    - '{{m0}}'
-  - - 临界阻尼
-    - '{{r1}}'
-    - '{{m1}}'
-  - - 过阻尼
-    - '{{r2}}'
-    - '{{m2}}'
+  - - T_d / µs
+    - （填）
+  - - 第一过冲 / V
+    - （填）
+  - - 第二过冲 / V
+    - （填）
+  - - 临界时电位器 / Ω
+    - （填）
 - 标题:
   - 表 2  结果
   - Table 2  Results
   表头:
   - 项目
-  - 数值
+  - 实测
+  - 理论
   表头英文:
   - Item
-  - Value
+  - Measured
+  - Theory
   行:
-  - - 临界电阻 / Ω
-    - '{{rc}}'
-  - - 超调 ≤ 5% 的最小电阻 / Ω（超调 %）
-    - '{{rbest}}（{{mpb}}）'
-  - - 悬架临界阻尼 / N·s/m
-    - '{{ccrit}}'
+  - - T_d / µs
+    - （填）
+    - （填）
+  - - δ
+    - （填）
+    - （填）
+  - - R临界 / Ω
+    - （填）
+    - （填）
 注意:
-- - 悬架参数是示例值。
-  - Suspension values are examples.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 欠阻尼时从曲线上怎样读出 ζ 和 ω0？
-  - How can ζ and ω0 be read off an underdamped curve?
+- - 电位器为什么要拔出来量？在电路里量会量到什么？
+  - Why pull the pot out to measure it? What would you read in circuit?
+- - 示波器探头的电容对 T_d 有影响吗？有多大？
+  - Does the probe capacitance affect T_d? By how much?

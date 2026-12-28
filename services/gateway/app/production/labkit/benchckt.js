@@ -363,7 +363,7 @@ Sc.fft = function (c) {
 // total harmonic distortion of channel c with fundamental f0 (default: the generator's frequency), harmonics 2–9
 Sc.thd = function (c, f0) {
   const F = this.fft(c); f0 = f0 || this.b.gen.freq;
-  const peak = (f) => { const k = Math.round(f / F.df); if (k < 1 || k + 2 >= F.mag.length) return null; let s = 0; for (let j = k - 2; j <= k + 2; j++) s += F.mag[j] ** 2; return Math.sqrt(s / 1.5); };
+  const peak = (f) => { const k = Math.round(f / F.df); if (k < 3 || k + 2 >= F.mag.length) return null; /* needs a few periods on screen */ let s = 0; for (let j = k - 2; j <= k + 2; j++) s += F.mag[j] ** 2; return Math.sqrt(s / 1.5); };
   const a1 = peak(f0); if (!a1) return null;
   let h = 0; for (let k = 2; k <= 9; k++) { const a = peak(f0 * k); if (a) h += a * a; }
   return { fund: a1, thd: Math.sqrt(h) / a1 };

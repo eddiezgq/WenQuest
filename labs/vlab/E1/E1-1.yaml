@@ -1,53 +1,74 @@
-# E1-1 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E1-1 指导书（第 214 轮重做：在电子仪器台上用两路稳压电源和万用表验证叠加定理、测戴维南等效电路）。
 原理:
-- - 叠加定理：线性电路中多个独立源共同作用的响应，等于各源单独作用（其余电压源短路、电流源开路）时响应之和。只适用于电压、电流，不适用于功率。
-  - 'Superposition: in a linear circuit the response to several independent sources equals the sum of the responses to each alone (other voltage sources shorted, current sources opened). It holds for voltages
-    and currents, not power.'
-- - 戴维南定理：任何线性有源二端网络可等效为电压源 U_oc 串联电阻 R_th，R_th = U_oc / I_sc。负载端电压 U = U_oc · R_L / (R_L + R_th)。
-  - 'Thévenin: any linear active two-terminal network is equivalent to a source U_oc in series with R_th, where R_th = U_oc / I_sc. Load voltage U = U_oc · R_L / (R_L + R_th).'
+- - 叠加定理：线性电路中任一支路的电压（电流）等于各独立源单独作用时的代数和；一个电压源“单独作用”时，其余电压源置零（短路）。
+  - 'Superposition: in a linear circuit any branch voltage (current) is the algebraic sum of those produced by each independent source acting alone; with one voltage source acting, the others are set to
+    zero (shorted).'
+- - 戴维南定理：从 R3 两端看进去的有源二端网络等效为 U_oc 串 R_eq；R_eq = U_oc / I_sc，也可除源后用欧姆表直接量；接负载 R_L 时 U_L = U_oc·R_L/(R_eq + R_L)。
+  - 'Thévenin: the active network seen from R3 is equivalent to U_oc in series with R_eq; R_eq = U_oc / I_sc, or measured with the ohmmeter after the sources are removed; with a load R_L, U_L = U_oc·R_L/(R_eq
+    + R_L).'
+- - 电流表串联、内阻很小：红表笔插 mA 孔时不能去量电压，否则就是短路电源、保险丝熔断；稳压电源的限流（CC）能保护电路和表。
+  - 'An ammeter goes in series and has a tiny resistance: with the red lead in the mA jack it must not measure a voltage — that shorts the source and blows the fuse; the supply''s current limit (CC) protects
+    both circuit and meter.'
 步骤:
-- - 三种电源情况各记一次 U_A（表 1，任务 1）。
-  - Record U_A in the three source cases (Table 1, task 1).
-- - 母线端子开路、短路各记一次，求 R_th（任务 2）；电池内阻（任务 3）。
-  - Record the bus terminal open and shorted, find R_th (task 2); battery resistance (task 3).
+- - 按原理图接电路，CH1 12 V、CH2 6 V，限流 0.1 A；测共同作用时的 U_A（表 1）。
+  - Wire the circuit; CH1 12 V, CH2 6 V, limit 0.1 A; measure U_A with both sources (Table 1).
+- - 一个电源单独作用：先拆另一路的夹子，再把它的位置短接；分别测 U_A'、U_A''，核对叠加。
+  - 'One source at a time: remove the other source''s clips first, then short its place; measure U_A'' and U_A'''' and check superposition.'
+- - 拔掉 R3 测 U_oc；万用表电流档（mA 孔）把 A 点对地短路测 I_sc；除源后用欧姆表量 R_eq（表 1）。
+  - Remove R3 and measure U_oc; short A to ground through the meter on the mA range for I_sc; remove the sources and measure R_eq with the ohmmeter (Table 1).
+- - 接回 R3 测 U_L，和戴维南等效电路的计算值比较（表 2）。
+  - Put R3 back, measure U_L and compare with the Thévenin equivalent (Table 2).
 数据表:
 - 标题:
-  - 表 1  叠加定理
-  - Table 1  Superposition
+  - 表 1  万用表读数
+  - Table 1  Meter readings
   表头:
-  - 情况
-  - U_A / V
+  - 条件
+  - 读数
   表头英文:
-  - Case
-  - U_A / V
+  - Condition
+  - Reading
   行:
-  - - 两源同时作用
-    - '{{ua}}'
-  - - 只留 V1
-    - '{{ua1}}'
-  - - 只留 V2
-    - '{{ua2}}'
+  - - 共同作用 U_A / V
+    - （填）
+  - - E1 单独 U_A' / V
+    - （填）
+  - - E2 单独 U_A'' / V
+    - （填）
+  - - 开路 U_oc / V
+    - （填）
+  - - 短路 I_sc / mA
+    - （填）
+  - - R_eq（欧姆表）/ Ω
+    - （填）
+  - - 负载 U_L / V
+    - （填）
 - 标题:
   - 表 2  结果
   - Table 2  Results
   表头:
   - 项目
-  - 数值
+  - 测量
+  - 计算
   表头英文:
   - Item
-  - Value
+  - Measured
+  - Computed
   行:
-  - - 母线 U_oc / I_sc
-    - '{{voc}} V / {{isc}} A'
-  - - R_th / Ω
-    - '{{rth}}'
-  - - 电磁阀最小电阻 / Ω
-    - '{{rlmin}}'
-  - - 电池内阻 / Ω
-    - '{{rbat}}'
+  - - U_A' + U_A'' / V
+    - （填）
+    - （填）
+  - - R_eq = U_oc/I_sc / Ω
+    - （填）
+    - （填）
+  - - U_L / V
+    - （填）
+    - （填）
 注意:
-- - 母线、电池参数是示例值。真机上不能短路 24 V 母线测 I_sc，要用接两个已知负载的方法。
-  - Bus and battery values are examples. Never short a real 24 V bus to measure I_sc; use two known loads instead.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 用两个不同负载电阻的读数，怎样求出 U_oc 和 R_th？
-  - How can U_oc and R_th be found from readings with two different load resistors?
+- - 为什么“单独作用”时要先拆电源再短接？顺序反了会怎样？
+  - Why remove the source before shorting its place? What happens the other way round?
+- - 叠加定理能用来算 R3 上的功率吗？为什么？
+  - Can superposition be used to find the power in R3? Why?

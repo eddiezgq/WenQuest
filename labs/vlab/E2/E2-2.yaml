@@ -1,53 +1,68 @@
-# E2-2 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E2-2 指导书（第 214 轮重做：在电子仪器台上接差分放大电路，调零、测差模和共模增益、比较电阻尾与恒流源尾的共模抑制比）。
 原理:
-- - 长尾对：差模信号让两管电流一增一减，单端输出 A_d = R_C I_C/(2V_T)；共模信号让两管同增同减，只有尾电阻限制它，A_c ≈ R_C/(2R_T)。CMRR = A_d/A_c。
-  - 'Long-tailed pair: a differential input moves the two currents oppositely, single-ended A_d = R_C I_C/(2V_T); a common-mode input moves them together and only the tail resists it, A_c ≈ R_C/(2R_T).
-    CMRR = A_d/A_c.'
-- - 尾部用恒流源（内阻很大）可以把 CMRR 提高几十分贝。
-  - A current-source tail (very high resistance) raises CMRR by tens of dB.
+- - 差分放大放大两输入之差、抑制两者共有的部分；双端输出 A_d ≈ R_C/(r_e + R_P/2)·…（含调零电位器的负反馈），单端输出 A_d1 = A_d/2。
+  - A differential amplifier amplifies the difference of its inputs and rejects what they share; the double-ended gain A_d falls with the emitter trim resistance, and the single-ended gain A_d1 = A_d/2.
+- - 共模增益 A_c1 ≈ R_C/(2R_E)：尾巴电阻越大越好，恒流源的输出电阻高达兆欧，共模增益小几百倍；K_CMR = 20 lg(A_d1/A_c1)。
+  - 'Common-mode gain A_c1 ≈ R_C/(2R_E): the larger the tail resistance the better; a current source''s output resistance is megohms, cutting it hundreds of times; K_CMR = 20 lg(A_d1/A_c1).'
+- - 两只管子不可能完全一样，输入为零时输出有偏移，要用调零电位器调掉。
+  - No two transistors match exactly; with zero input the output is offset, trimmed out with the null pot.
 步骤:
-- - 差模、共模各记一次（表 1，任务 1）。
-  - Record differential and common mode (Table 1, task 1).
-- - 电流采样选尾部（任务 2）；平衡话筒线（任务 3）。
-  - Choose the tail for current sensing (task 2); balanced mic line (task 3).
+- - 接电路、±12 V；输入接地，万用表直流档跨两集电极，调零到 |U_od| < 20 mV。
+  - Wire the circuit with ±12 V; inputs grounded, meter (DC) across the collectors, null to |U_od| < 20 mV.
+- - 一边基极加 1 kHz、20 mVpp，万用表交流档测 U_od（表 1）。
+  - Drive one base with 1 kHz, 20 mVpp; measure U_od with the meter on AC (Table 1).
+- - 两基极相连加 1 Vpp 共模信号，CH2 测 U_c1。
+  - Tie both bases and apply 1 Vpp common mode; CH2 on U_c1.
+- - 换恒流源尾巴，共模加到 8 Vpp 再测；算 A_d、A_c1、K_CMR（表 2）。
+  - Swap in the current-source tail, raise the common mode to 5 Vpp and measure again; compute A_d, A_c1, K_CMR (Table 2).
 数据表:
 - 标题:
-  - 表 1  差模与共模（电阻尾）
-  - Table 1  Differential and common mode (resistor tail)
+  - 表 1  测量
+  - Table 1  Measurements
   表头:
-  - 输入
-  - ΔV_C2 / V
+  - 条件
+  - 输入 / V
+  - 输出
   表头英文:
-  - Input
-  - ΔV_C2 / V
+  - Condition
+  - Input / V
+  - Output
   行:
-  - - 差模 ±1 mV
-    - '{{dd}}'
-  - - 共模 1 V
-    - '{{dc}}'
+  - - 调零后 U_od（直流）
+    - '0'
+    - （填）
+  - - 差模（U_od 有效值）
+    - （填）
+    - （填）
+  - - 共模 电阻尾 U_c1
+    - （填）
+    - （填）
+  - - 共模 恒流源 U_c1
+    - （填）
+    - （填）
 - 标题:
   - 表 2  结果
   - Table 2  Results
   表头:
-  - 项目
-  - 数值
+  - A_d
+  - A_c1 电阻尾
+  - K_CMR 电阻尾 / dB
+  - K_CMR 恒流源 / dB
   表头英文:
-  - Item
-  - Value
+  - A_d
+  - A_c1 resistor tail
+  - K_CMR resistor / dB
+  - K_CMR current source / dB
   行:
-  - - A_d
-    - '{{ad}}'
-  - - 电阻尾 A_c / CMRR（dB）
-    - '{{ac0}} / {{cmrr0}}'
-  - - 恒流源尾 A_c / CMRR（dB）
-    - '{{ac1}} / {{cmrr1}}'
-  - - 电流采样共模误差：电阻尾 / 恒流源（%）
-    - '{{err0}} / {{err1}}'
-  - - 话筒线剩余哼声 / mV
-    - '{{hum}}'
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - 采样信号、干扰幅度是示例值；仿真里两管完全对称，真实电路的 CMRR 还受管子、电阻失配限制。
-  - Signal and noise levels are examples; the simulated pair is perfectly matched, while real CMRR is also limited by device and resistor mismatch.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 双端输出时差模增益和共模增益各变成多少？
-  - With a differential output, what do the differential and common-mode gains become?
+- - 不调零时，差模输出上叠着什么？对后级有什么影响？
+  - Without nulling, what rides on the differential output? How does it affect the next stage?
+- - 为什么集成运放的输入级都是差分对？
+  - Why is every op-amp's input stage a differential pair?

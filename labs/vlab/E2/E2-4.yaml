@@ -1,36 +1,72 @@
-# E2-4 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E2-4 指导书（第 214 轮重做：在电子仪器台上用 μA741 接反相、同相、跟随、积分电路，测输出摆幅、压摆率和积分漂移）。
 原理:
-- - 反相加法器：虚地使各路输入互不影响，U_o = −Σ(R_f/R_i)U_i。
-  - 'Inverting summer: the virtual ground keeps inputs independent; U_o = −Σ(R_f/R_i)U_i.'
-- - 差分放大器（四电阻）：U_o = (R2/R1)(U₊ − U₋)，可同时做增益和电平平移。
-  - 'Difference amplifier (four resistors): U_o = (R2/R1)(U₊ − U₋), giving gain and level shift together.'
+- - 理想运放“虚短、虚断”：反相 A_u = −R_F/R_1，同相 A_u = 1 + R_F/R_1，跟随器 A_u = 1；积分器对方波输出三角波，峰峰值 = U_im·(T/2)/(RC)。
+  - 'Ideal op-amp (virtual short, no input current): inverting A_u = −R_F/R_1, non-inverting 1 + R_F/R_1, follower 1; an integrator turns a square wave into a triangle of U_im·(T/2)/(RC) peak to peak.'
+- - 实际运放：输出摆不到电源轨（741 差约 1.5 V）；输出变化速度受压摆率限制（≈ 0.5 V/µs）；失调电压和偏置电流会把没有直流通路的积分器推到电源轨——并一只大电阻。
+  - 'A real op-amp: the output does not reach the rails (≈ 1.5 V short for the 741); it slews at most ≈ 0.5 V/µs; offset voltage and bias current walk an integrator with no DC path to the rail — hence the
+    parallel resistor.'
 步骤:
-- - 加法器算 U_o，对照仿真（任务 1）。
-  - 'Summer: compute U_o and compare with the simulation (task 1).'
-- - 定增益和基准，把 0.5～4.5 V 映射到 0～3.3 V（任务 2）；调音台（任务 3）。
-  - Set gain and reference to map 0.5–4.5 V onto 0–3.3 V (task 2); mixing desk (task 3).
+- - ±12 V 接 741 反相 ×10，1 kHz、1 Vpp 记录；关掉电源看输出（表 1）。
+  - 741 inverting ×10 on ±12 V, 1 kHz, 1 Vpp; record; switch the supply off and look at the output (Table 1).
+- - 改同相、跟随器，分别记录。
+  - Change to non-inverting and follower and record.
+- - 反相加大输入到削顶记 U_om；10 kHz 2 Vpp 方波下用光标测输出斜边求压摆率。
+  - 'Inverting: drive to clipping for U_om; with a 10 kHz 2 Vpp square wave measure the output slope with the cursors for the slew rate.'
+- - 接积分器（并 1 MΩ），1 kHz 方波记录三角波；去掉 1 MΩ 看漂移（表 2）。
+  - Build the integrator (with 1 MΩ), record the triangle for a 1 kHz square; remove 1 MΩ and watch it drift (Table 2).
 数据表:
 - 标题:
-  - 表 1  结果
-  - Table 1  Results
+  - 表 1  放大电路
+  - Table 1  Amplifiers
+  表头:
+  - 电路
+  - U_i / V
+  - U_o / V
+  - A_u
+  表头英文:
+  - Circuit
+  - U_i / V
+  - U_o / V
+  - A_u
+  行:
+  - - 反相
+    - （填）
+    - （填）
+    - （填）
+  - - 同相
+    - （填）
+    - （填）
+    - （填）
+  - - 跟随
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  非理想特性
+  - Table 2  Non-ideal behaviour
   表头:
   - 项目
-  - 数值
+  - 测量
+  - 理论/手册
   表头英文:
   - Item
-  - Value
+  - Measured
+  - Theory / data sheet
   行:
-  - - U1 / U2 / U_o（V）
-    - '{{v1}} / {{v2}} / {{vo}}'
-  - - 增益 R2/R1 / 基准 U_ref（V）
-    - '{{a}} / {{ref}}'
-  - - 0.5 V / 4.5 V 对应输出（V）
-    - '{{lo}} / {{hi}}'
-  - - 混音输出 / V
-    - '{{mix}}'
+  - - U_om / V
+    - （填）
+    - （填）
+  - - SR / (V/µs)
+    - （填）
+    - '0.5'
+  - - 三角波峰峰值 / V
+    - （填）
+    - （填）
 注意:
-- - 传感器量程、话筒电平是示例值。
-  - Sensor range and microphone levels are examples.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 用一个运放怎样做积分器？它在机器人里能做什么（PI 控制器的 I）？
-  - How do you build an integrator with one op-amp, and what can it do in a robot (the I of a PI controller)?
+- - 为什么压摆率限制会让大信号的高频输出失真，而小信号不会？
+  - Why does slew limiting distort large high-frequency outputs but not small ones?
+- - 积分器并的电阻取多大合适？太大太小各有什么问题？
+  - How large should the integrator's parallel resistor be? What goes wrong if it is too large or too small?

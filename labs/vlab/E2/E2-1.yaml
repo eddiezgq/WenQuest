@@ -1,76 +1,89 @@
-# E2-1 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E2-1 指导书（第 214 轮重做：在电子仪器台上自己接分压偏置共射放大电路，测工作点、放大倍数、输入输出电阻、上限频率和失真）。
 原理:
-- - 分压偏置：V_B ≈ V_CC·R_B2/(R_B1 + R_B2)，I_E = (V_B − V_BE)/(R_E + R_B/(β+1))，R_E 的负反馈让工作点基本不随 β 变。
-  - 'Divider bias: V_B ≈ V_CC·R_B2/(R_B1 + R_B2), I_E = (V_B − V_BE)/(R_E + R_B/(β+1)); feedback through R_E keeps the bias point nearly independent of β.'
-- - 小信号：r_be ≈ βV_T/I_C，R_E 旁路时 A_u = −βR_C/r_be = −R_C I_C/V_T；R_C 越大增益越大，但 V_CE 变小、输出摆幅变小。
-  - 'Small signal: r_be ≈ βV_T/I_C; with R_E bypassed A_u = −βR_C/r_be = −R_C I_C/V_T. Larger R_C raises gain but lowers V_CE and output swing.'
+- - 分压偏置：U_B ≈ V_CC·R_B2/(R_B1 + R_B2)，I_C ≈ I_E = (U_B − 0.65)/R_E；R_E 的负反馈让工作点几乎不随 β 变。
+  - 'Divider bias: U_B ≈ V_CC·R_B2/(R_B1 + R_B2), I_C ≈ I_E = (U_B − 0.65)/R_E; feedback through R_E keeps the bias point nearly independent of β.'
+- - 小信号：g_m = I_C/V_T，R_E 旁路时 |A_u| ≈ g_m(R_C∥R_L∥r_o)；不旁路时 |A_u| ≈ R_C∥R_L/(r_e + R_E)。R_i = R_s·U_i/(U_s − U_i)，R_o = R_L(U_o空载/U_o带载 − 1)。
+  - 'Small signal: g_m = I_C/V_T; with R_E bypassed |A_u| ≈ g_m(R_C∥R_L∥r_o); unbypassed |A_u| ≈ R_C∥R_L/(r_e + R_E). R_i = R_s·U_i/(U_s − U_i), R_o = R_L(U_o,open/U_o,loaded − 1).'
+- - 电解电容有极性，+ 极接直流电位高的一边；接反了会漏电、鼓包，工作点被拉垮。
+  - 'Electrolytic capacitors are polarised: + goes to the higher DC potential; reversed, they leak and bulge and drag the bias point down.'
 步骤:
-- - 读仿真 V_B、V_E、V_C，算 I_C 和 A_u（表 1，任务 1）。
-  - Read simulated V_B, V_E, V_C; compute I_C and A_u (Table 1, task 1).
-- - 逐个记录 R_C，选满足增益和摆幅的（表 2，任务 2）；分贝（任务 3）。
-  - Record each R_C and choose one meeting gain and swing (Table 2, task 2); decibels (task 3).
+- - 按原理图接电路、12 V 电源，万用表测 U_B、U_E、U_C（表 1）。
+  - Wire the circuit with 12 V and measure U_B, U_E, U_C (Table 1).
+- - 1 kHz、10 mVpp 正弦，测带载、空载、串 4.7 kΩ、拔 C_E 四种情况的 U_i、U_o（表 2）。
+  - '1 kHz, 10 mVpp sine: measure U_i and U_o loaded, unloaded, with 4.7 kΩ in series and without C_E (Table 2).'
+- - 升高频率找上限频率 f_H。
+  - Raise the frequency to find the upper cut-off f_H.
+- - 加大输入到削顶，用 FFT 读 THD；算出各参数（表 3）。
+  - Increase the input until it clips and read THD on the FFT; compute the parameters (Table 3).
 数据表:
 - 标题:
-  - 表 1  静态工作点（R_C = 3.3 kΩ，计算）
-  - Table 1  Bias point (R_C = 3.3 kΩ, computed)
+  - 表 1  静态工作点
+  - Table 1  Bias point
   表头:
-  - 项目
-  - 数值
+  - U_B / V
+  - U_E / V
+  - U_C / V
   表头英文:
-  - Item
-  - Value
+  - U_B / V
+  - U_E / V
+  - U_C / V
   行:
-  - - V_B（开路分压）/ V_E / V_C
-    - '{{vb}} / {{ve}} / {{vc}} V'
-  - - I_C / mA
-    - '{{ic}}'
-  - - A_u
-    - '{{av}}'
+  - - （填）
+    - （填）
+    - （填）
 - 标题:
-  - 表 2  R_C 的选择
-  - Table 2  Choosing R_C
+  - 表 2  动态测量
+  - Table 2  Signal measurements
   表头:
-  - R_C / kΩ
-  - V_CE / V
-  - '|A_u|'
+  - 条件
+  - U_i / V
+  - U_o / V
   表头英文:
-  - R_C / kΩ
-  - V_CE / V
-  - '|A_u|'
+  - Condition
+  - U_i / V
+  - U_o / V
   行:
-  - - '1'
-    - '{{v0}}'
-    - '{{a0}}'
-  - - '2.2'
-    - '{{v1}}'
-    - '{{a1}}'
-  - - '3.3'
-    - '{{v2}}'
-    - '{{a2}}'
-  - - '4.7'
-    - '{{v3}}'
-    - '{{a3}}'
-  - - '6.8'
-    - '{{v4}}'
-    - '{{a4}}'
+  - - 带载
+    - （填）
+    - （填）
+  - - 空载
+    - （填）
+    - （填）
+  - - 串 4.7 kΩ（U_s、U_i）
+    - （填）
+    - （填）
+  - - 拔 C_E
+    - （填）
+    - （填）
+  - - f_H 处
+    - （填）
+    - （填）
 - 标题:
   - 表 3  结果
   - Table 3  Results
   表头:
-  - 项目
-  - 数值
+  - I_C / mA
+  - '|A_u|'
+  - R_i / kΩ
+  - R_o / Ω
+  - f_H / kHz
   表头英文:
-  - Item
-  - Value
+  - I_C / mA
+  - '|A_u|'
+  - R_i / kΩ
+  - R_o / Ω
+  - f_H / kHz
   行:
-  - - 选定 R_C / kΩ
-    - '{{rc}}'
-  - - 3.3 kΩ 时增益 / dB
-    - '{{db}}'
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - V_BE 取 0.6 V、V_T 取 25.9 mV，与仿真器晶体管模型一致；真实管子 V_BE 约 0.65～0.7 V，r_be 还要加基区电阻。仿真的 V_B 略低于开路分压值，是基极电流造成的。
-  - V_BE = 0.6 V and V_T = 25.9 mV match the simulator model; real transistors have V_BE ≈ 0.65–0.7 V and r_be includes base resistance. The simulated V_B is slightly below the open-circuit divider value
-    because of base current.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 把 R_E 的旁路电容去掉，放大倍数和输入电阻各变成多少？
-  - Without R_E's bypass capacitor, what do the gain and input resistance become?
+- - 换一只 β 不同的 9013，工作点和放大倍数各变多少？为什么？
+  - With a 9013 of different β, how much do the bias point and gain change? Why?
+- - 上限频率由什么决定？怎样提高？
+  - What sets the upper cut-off? How could it be raised?

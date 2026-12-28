@@ -1,54 +1,76 @@
-# E2-3 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E2-3 指导书（第 214 轮重做：在电子仪器台上接两级放大电路，比较开环和闭环的放大倍数、频带，体会正反馈）。
 原理:
-- - 负反馈：A_f = A/(1 + Aβ)，Aβ ≫ 1 时 A_f ≈ 1/β。开环增益变化 ΔA/A 时，闭环只变 (ΔA/A)/(1 + Aβ)。
-  - 'Negative feedback: A_f = A/(1 + Aβ), ≈ 1/β when Aβ ≫ 1. An open-loop change ΔA/A moves the closed loop by only (ΔA/A)/(1 + Aβ).'
-- - 增益带宽积近似为常数：闭环带宽 ≈ GBW/A_f。增益、带宽、稳定性三者要权衡。
-  - 'The gain-bandwidth product is roughly constant: closed-loop bandwidth ≈ GBW/A_f. Gain, bandwidth and stability must be traded.'
+- - 电压串联负反馈：F = R_E1A/(R_E1A + R_F)，A_f = A/(1 + AF)，深度负反馈时 A_f ≈ 1/F，与管子参数基本无关。
+  - 'Series-voltage negative feedback: F = R_E1A/(R_E1A + R_F), A_f = A/(1 + AF); with deep feedback A_f ≈ 1/F, nearly independent of the transistors.'
+- - 负反馈用增益换来稳定、低失真和更宽的频带（f_H 约扩展 1 + AF 倍，受第二个极点限制）。两级共射输出与输入同相，反馈接到输入端就成了正反馈，电路自激。
+  - Negative feedback trades gain for stability, low distortion and wider bandwidth (f_H extends by about 1 + AF, limited by a second pole). Two CE stages are in phase, so feedback to the input is positive
+    and the circuit oscillates.
 步骤:
-- - 增益 10、100 各记一次（表 1，任务 1）。
-  - Record gains 10 and 100 (Table 1, task 1).
-- - 力传感器选增益（任务 2）；定速巡航（任务 3）。
-  - Choose the force-sensor gain (task 2); cruise control (task 3).
+- - 接两级放大电路（不接 R_F），1 kHz、2 mVpp，记录开环 U_i、U_o，升频找 f_H（表 1）。
+  - Wire the two stages without R_F; 1 kHz, 2 mVpp; record open-loop U_i, U_o and find f_H (Table 1).
+- - 接 R_F 到第一级发射极，记录闭环 U_i、U_o 和 f_H。
+  - Connect R_F to the first emitter; record closed-loop U_i, U_o and f_H.
+- - 拔掉信号源，R_F 改接输入端，观察自激振荡。
+  - Remove the generator, move R_F to the input and watch it oscillate.
+- - 算反馈深度、1/F、频带展宽（表 2）。
+  - Compute the feedback depth, 1/F and the bandwidth extension (Table 2).
 数据表:
 - 标题:
-  - 表 1  闭环特性
-  - Table 1  Closed-loop behaviour
+  - 表 1  测量
+  - Table 1  Measurements
   表头:
-  - 理想增益
-  - A_f
-  - 带宽 / kHz
-  - 开环减半时变化 / %
+  - 条件
+  - f
+  - U_i / V
+  - U_o / V
   表头英文:
-  - Ideal gain
-  - A_f
-  - Bandwidth / kHz
-  - Change if A halves / %
+  - Condition
+  - f
+  - U_i / V
+  - U_o / V
   行:
-  - - '10'
-    - '{{f10}}'
-    - '{{b10}}'
-    - '{{s10}}'
-  - - '100'
-    - '{{f100}}'
-    - '{{b100}}'
-    - '{{s100}}'
+  - - 开环 1 kHz
+    - 1 kHz
+    - （填）
+    - （填）
+  - - 开环 f_H
+    - （填）
+    - （填）
+    - （填）
+  - - 闭环 1 kHz
+    - 1 kHz
+    - （填）
+    - （填）
+  - - 闭环 f_H
+    - （填）
+    - （填）
+    - （填）
 - 标题:
   - 表 2  结果
   - Table 2  Results
   表头:
-  - 项目
-  - 数值
+  - '|A|'
+  - '|A_f|'
+  - 1 + AF
+  - 1/F
+  - f_H闭/f_H开
   表头英文:
-  - Item
-  - Value
+  - '|A|'
+  - '|A_f|'
+  - 1 + AF
+  - 1/F
+  - f_H,closed/f_H,open
   行:
-  - - 力传感器选定增益
-    - '{{best}}'
-  - - 定速巡航掉速 / %
-    - '{{cruise}}'
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - 开环增益 10⁵、GBW 1 MHz 是通用运放的典型量级；仿真器运放的开环增益不同，所以闭环读数和计算有微小差别。
-  - Open-loop gain 10⁵ and 1 MHz GBW are typical of general-purpose op-amps; the simulator's op-amp differs slightly, so readings and calculations differ a little.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 反相放大器的反馈系数 β 和同相放大器有什么不同？带宽怎么算？
-  - How does the inverting amplifier's feedback factor differ from the non-inverting one, and how is its bandwidth found?
+- - 反馈深度越大越好吗？会出现什么问题？
+  - Is more feedback always better? What can go wrong?
+- - 怎样用负反馈降低输出电阻？
+  - How would you use feedback to lower the output resistance?

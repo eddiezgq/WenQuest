@@ -1,52 +1,77 @@
-# E1-5 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E1-5 指导书（第 214 轮重做：在电子仪器台上测 T 形二端口网络的开路、短路参数，验证互易性）。
 原理:
-- - z 参数：U1 = z11 I1 + z12 I2，U2 = z21 I1 + z22 I2；端口 2 开路测 z11、z21，端口 1 开路测 z12、z22。互易网络 z12 = z21。
-  - 'z-parameters: U1 = z11 I1 + z12 I2, U2 = z21 I1 + z22 I2; port 2 open gives z11, z21; port 1 open gives z12, z22. Reciprocal networks have z12 = z21.'
-- - 带源内阻 Rs、负载 RL 时电压增益 U2/Us = z21 RL / ((Rs + z11)(z22 + RL) − z12 z21)。
-  - With source resistance Rs and load RL the voltage gain is U2/Us = z21 RL / ((Rs + z11)(z22 + RL) − z12 z21).
+- - 二端口网络用端口电压电流的关系描述：Z11 = U1/I1、Z21 = U2/I1（输出开路），Z12 = U1/I2、Z22 = U2/I2（输入开路）。
+  - 'A two-port is described by its port voltages and currents: Z11 = U1/I1, Z21 = U2/I1 (output open), Z12 = U1/I2, Z22 = U2/I2 (input open).'
+- - 只由电阻组成的网络是互易的：Z12 = Z21。T 参数 A = U1/U2（输出开路）= Z11/Z21。
+  - 'A network of resistors only is reciprocal: Z12 = Z21. The T parameter A = U1/U2 (output open) = Z11/Z21.'
 步骤:
-- - 两次开路试验（表 1，任务 1）。
-  - Two open-circuit tests (Table 1, task 1).
-- - 传感器到 ADC 的增益，和仿真对照（任务 2）；音量电位器（任务 3）。
-  - Sensor-to-ADC gain, compared with the simulation (task 2); volume knob (task 3).
+- - 接 T 形网络（1 kΩ、2.2 kΩ、470 Ω），CH1 10 V 从输入端加压，输出开路测 U1、I1、U2。
+  - Wire the T network (1 kΩ, 2.2 kΩ, 470 Ω); CH1 10 V on the input; with the output open measure U1, I1, U2.
+- - 输出短路（电流表跨在 2–2'）测 I2，输出用跳线短接测 I1。
+  - Short the output (ammeter across 2–2') for I2; short it with a jumper and measure I1.
+- - 改从输出端加压、输入开路，测 U2、I2、U1。
+  - Drive the output instead with the input open; measure U2, I2, U1.
+- - 算 Z 参数和 A，核对互易性（表 2）。
+  - Compute the Z parameters and A; check reciprocity (Table 2).
 数据表:
 - 标题:
-  - 表 1  开路试验（10 mA）
-  - Table 1  Open-circuit tests (10 mA)
+  - 表 1  端口电压电流
+  - Table 1  Port voltages and currents
   表头:
-  - 试验
-  - U1 / V
-  - U2 / V
+  - 条件
+  - 读数
   表头英文:
-  - Test
-  - U1 / V
-  - U2 / V
+  - Condition
+  - Reading
   行:
-  - - 端口 1 加电流
-    - '{{a1}}'
-    - '{{a2}}'
-  - - 端口 2 加电流
-    - '{{b1}}'
-    - '{{b2}}'
+  - - 输入加压、输出开路 U1 / V
+    - （填）
+  - - 同上 I1 / mA
+    - （填）
+  - - 同上 U2 / V
+    - （填）
+  - - 输出短路 I2 / mA
+    - （填）
+  - - 输出短路 I1 / mA
+    - （填）
+  - - 输出加压、输入开路 U2 / V
+    - （填）
+  - - 同上 I2 / mA
+    - （填）
+  - - 同上 U1 / V
+    - （填）
 - 标题:
-  - 表 2  结果
-  - Table 2  Results
+  - 表 2  参数
+  - Table 2  Parameters
   表头:
-  - 项目
-  - 数值
+  - 参数
+  - 实测
+  - 理论
   表头英文:
-  - Item
-  - Value
+  - Parameter
+  - Measured
+  - Theory
   行:
-  - - z11 / z21 / z22 / z12（Ω）
-    - '{{z11}} / {{z21}} / {{z22}} / {{z12}}'
-  - - 传感器到 ADC 增益
-    - '{{gr}}'
-  - - 音量电位器增益
-    - '{{gp}}'
+  - - Z11 / Ω
+    - （填）
+    - （填）
+  - - Z21 / Ω
+    - （填）
+    - （填）
+  - - Z12 / Ω
+    - （填）
+    - （填）
+  - - Z22 / Ω
+    - （填）
+    - （填）
+  - - A
+    - （填）
+    - （填）
 注意:
-- - 传感器、ADC、电位器参数是示例值。
-  - Sensor, ADC and potentiometer values are examples.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 把这个 T 形网络换成 π 形网络，怎样用 y 参数描述？
-  - If the T network were replaced by a π network, how would you describe it with y-parameters?
+- - 含晶体管的网络还互易吗？为什么？
+  - Is a network with a transistor still reciprocal? Why?
+- - 两个这样的网络级联，总的 T 参数怎么算？
+  - How do you get the T parameters of two such networks in cascade?

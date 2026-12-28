@@ -1,55 +1,69 @@
-# E2-8 指导书（第 207 轮新写；电路在 CircuitJS 里仿真）。
+# E2-8 指导书（第 214 轮重做：在电子仪器台上设计并调试 5 V/1 A 线性稳压电源——整流、滤波电容选择、7805 散热）。
 原理:
-- - 桥式整流后峰值 U_p − 1.4 V，电容滤波纹波 ΔU ≈ I/(2fC)（偏保守估计）。线性稳压器输入最低点要高于输出 + 压差。
-  - After a bridge the peak is U_p − 1.4 V; capacitor ripple ΔU ≈ I/(2fC) (a conservative estimate). The regulator input minimum must exceed output plus dropout.
-- - 设计要按电网最低（−10%）校核；在可行方案里选稳压器发热 (U_avg − U_o)I 最小的。
-  - Check at minimum mains (−10%); among feasible designs pick the least regulator heat (U_avg − U_o)I.
+- - 桥式整流后电容滤波，纹波 ΔU ≈ I_L/(2fC)；7805 输入的最低处要比 5 V 高出压差（≈ 2 V），否则输出跟着纹波掉下来。
+  - After bridge rectification and capacitor filtering the ripple is ΔU ≈ I_L/(2fC); the lowest point at the 7805 input must stay above 5 V plus its dropout (≈ 2 V) or the output follows the ripple.
+- - 7805 耗散 P_D = (U_in − 5 V)·I_L；结温 T_j = 25 °C + P_D·θ，不装散热片 θ ≈ 65 °C/W，几秒就过热关断；装散热片 θ ≈ 10 °C/W。
+  - The 7805 dissipates P_D = (U_in − 5 V)·I_L; T_j = 25 °C + P_D·θ — without a heatsink θ ≈ 65 °C/W and it shuts down within seconds; with one θ ≈ 10 °C/W.
 步骤:
-- - 记录至少 3 种电容的纹波（表 1，任务 1）。
-  - Record ripple for at least three capacitors (Table 1, task 1).
-- - 逐个校核变压器 × 电容组合，定方案（任务 2）；算效率（任务 3）。把方案写成电源设计说明。
-  - Check transformer × capacitor combinations and adopt one (task 2); compute efficiency (task 3). Write it up as the supply design note.
+- - 接桥式整流和滤波电容（注意极性），打开变压器。
+  - Wire the bridge and the filter capacitor (mind the polarity) and switch the transformer on.
+- - 接 7805、10 µF、5 Ω 负载；先用 470 µF，CH1、CH2（AC 耦合）测输入、输出纹波（表 1）。
+  - Add the 7805, 10 µF and the 5 Ω load; with 470 µF measure input and output ripple on CH1, CH2 (AC coupling) (Table 1).
+- - 换 2200 µF 再测；给 7805 装散热片；万用表测满载输出电压。
+  - Change to 2200 µF and measure again; fit the 7805's heatsink; measure the full-load output with the meter.
+- - 写设计核算：纹波、输入平均电压、耗散、结温（表 2）。
+  - 'Write the design check: ripple, mean input voltage, dissipation, junction temperature (Table 2).'
 数据表:
 - 标题:
-  - 表 1  纹波（9 V，1 A，估算）
-  - Table 1  Ripple (9 V, 1 A, estimate)
+  - 表 1  纹波
+  - Table 1  Ripple
   表头:
-  - 电容 / µF
-  - 纹波峰峰值 / V
+  - 滤波电容
+  - 输入纹波 / V
+  - 输出纹波 / mV
   表头英文:
-  - Capacitor / µF
-  - Ripple p-p / V
+  - Filter capacitor
+  - Input ripple / V
+  - Output ripple / mV
   行:
-  - - '1000'
-    - '{{r0}}'
-  - - '2200'
-    - '{{r1}}'
-  - - '4700'
-    - '{{r2}}'
-  - - '10000'
-    - '{{r3}}'
+  - - 470 µF
+    - （填）
+    - （填）
+  - - 2200 µF
+    - （填）
+    - （填）
 - 标题:
-  - 表 2  结果
-  - Table 2  Results
+  - 表 2  设计核算
+  - Table 2  Design check
   表头:
   - 项目
-  - 数值
+  - 计算
+  - 实测
   表头英文:
   - Item
-  - Value
+  - Computed
+  - Measured
   行:
-  - - 方案
-    - '{{best}}'
-  - - 电网低 10% 时最低点 / V
-    - '{{lo}}'
-  - - 稳压器发热 / W
-    - '{{pd}}'
-  - - 效率 / %
-    - '{{eff}}'
+  - - ΔU / V
+    - （填）
+    - （填）
+  - - U_in 平均 / V
+    - （填）
+    - （填）
+  - - P_D / W
+    - （填）
+    - —
+  - - T_j / °C
+    - （填）
+    - —
+  - - U_o / V
+    - '5'
+    - （填）
 注意:
-- - ΔU = I/(2fC) 假设电容整个半周都在放电，比仿真的纹波略大，设计偏安全。压差 2 V 按常见三端稳压器取；真实设计还要核电容耐压、变压器容量和散热器。
-  - ΔU = I/(2fC) assumes discharge over the whole half-cycle, slightly above the simulated ripple, so the design errs safe. The 2 V dropout is typical of three-terminal regulators; real designs also check
-    capacitor rating, transformer VA and heatsinking.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, …) and instrument noise are example values.
 思考题:
-- - 换成低压差稳压器（压差 0.5 V），最优方案会变吗？
-  - With a low-dropout regulator (0.5 V), would the best design change?
+- - 负载电流加倍，滤波电容要多大？7805 还够用吗？
+  - With twice the load current, how large must the filter capacitor be? Is the 7805 still enough?
+- - 开关稳压器和线性稳压器比，各有什么优缺点？
+  - 'Switching versus linear regulator: what are the pros and cons of each?'
