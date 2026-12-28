@@ -270,25 +270,28 @@ function opamp(p = {}) {
 }
 // three-terminal regulator; nodes [in, ref(gnd or adj), out]; vref 5 (7805) or 1.25 (LM317); thermal model with heatsink
 function regulator(vref, iref, drop, rth, hs, line = 0.0015) {
+  // the output is held at vref above the reference pin through 50 mΩ, or at the input minus the dropout if that is lower.
+  // The pass transistor only sources: three modes switched step by step like the bench supply's CV / CC (smooth limits
+  // with no slope would stall Newton): REG, LIM (short-circuit current 1.6 A), CUT (the load is pulling the output up)
+  const rout = 0.05, ilim = 1.6;
+  const sp = (x, k) => (x > 30 / k ? x : Math.log1p(Math.exp(k * x)) / k);
+  const target = (v) => { const [vi, vr, vo] = v, a = vr + vref + line * (vi - vo - 5), b = vi - drop; return a - sp(a - b, 40); };
   return {
-    t: "X", tj: 25, off: false, pw: 0,
+    t: "X", tj: 25, off: false, pw: 0, mode: "REG",
     f(v, e) {
-      const [vi, vr, vo] = v;
-      const sp = (x, k) => (x > 30 / k ? x : Math.log1p(Math.exp(k * x)) / k);          // smooth max(0, x)
-      const smin = (a, b) => a - sp(a - b, 40);                                          // smooth min
-      const want = vref + line * (vi - vo - 5) - (vo - vr);      // error amplifier; line regulation ≈ 60 dB ripple rejection
-      let i = sp(20 * want, 40);                                 // pass element current into the output
-      i = smin(i, sp(vi - vo - drop, 40) * 20);                  // dropout: the pass element saturates
-      i = smin(i, 1.6);                                          // short-circuit current limit
-      if (e.off) i = 0;
-      return [i + iref, -iref, -i];                              // in: supplies output and reference current; ref: returns it
+      const vo = v[2], vt = target(v);
+      let i = e.mode === "REG" ? (vt - vo) / rout : e.mode === "LIM" ? ilim + (vt - vo) * 1e-3 : (vt - vo) * 1e-6;
+      if (e.off) i = (vt - vo) * 1e-6;
+      return [i + iref, -iref, -i];
     },
-    accept(e, v, dt) {
-      const [vi, , vo] = v, i = e.lastI = Math.max(0, e.f(v, e)[0]);
-      e.pw = Math.max(0, (vi - vo) * i);
-      if (dt > 0) { const tau = hs ? 8 : 2; e.tj += (25 + e.pw * (hs ? rth.hs : rth.free) - e.tj) * Math.min(1, dt / tau); }
-      if (e.tj > 150) e.off = true; else if (e.off && e.tj < 130) e.off = false;
+    modeCheck(e, v) {
+      const m0 = e.mode, vt = target(v), want = (vt - v[2]) / rout;
+      if (e.mode === "REG") { if (want > ilim) e.mode = "LIM"; else if (want < -1e-3) e.mode = "CUT"; }
+      else if (e.mode === "LIM") { if (want < ilim) e.mode = "REG"; }
+      else if (want > 0) e.mode = "REG";
+      return e.mode !== m0;
     },
+    accept(e, v) { e.modeCheck(e, v); },
   };
 }
 

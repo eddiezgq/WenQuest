@@ -1,0 +1,482 @@
+# 模拟电子技术实验（第 214 轮，在电子仪器台上重做）的场景数据。由 vlab/wqlab/machine_labs.py 读。
+# 电路由学生在面包板上自己接；页面按接线在时域里解电路（labkit/benchsim.js、benchckt.js）。器件参数、实际值散布为示例值。
+docs: |
+  <h2>模拟电子实验台 · 实验资料</h2>
+  <p>仪器：WQ-PS3005D 双路直流稳压电源（两路浮地，GND 接大地）、WQ-FG20 函数发生器（50 Ω）、WQ-DS2 双通道示波器（50 MHz、8 位，单次、光标、FFT）、WQ-M45 万用表（mA 孔 250 mA 保险丝）。</p>
+  <p>示波器和信号源的地都接大地：电路的地要和电源 − 端连在一起，探头地夹夹在这个地上。</p>
+scenarios:
+  E2-1:
+    id: E2-1
+    item: E2-1
+    kind: bench
+    title: E2-1 单管共射放大电路（电子仪器台）
+    instruments: [ps, gen, scope, dmm]
+    parts: [R470, R2k2, R4k7, R10k, R47k, R100k, C10u, C100u, Q9013]
+    schematic: e2_1
+    variants:
+      base:
+        nets: {gnd: "@E|@ps1n", vcc: "@ps1p"}
+        parts: &e21 {Q1: [Q9013, {E: e, B: b, C: c}], RB1: [R47k, vcc, b], RB2: [R10k, b, gnd], RC: [R2k2, vcc, c], RE: [R470, e, gnd], CE: [C100u, e, gnd], C1: [C10u, b, i], C2: [C10u, c, o], RL: [R10k, o, gnd]}
+      amp:
+        nets: {gnd: "@E|@ps1n", vcc: "@ps1p"}
+        parts: {<<: *e21, G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", o]}
+      open:
+        nets: {gnd: "@E|@ps1n", vcc: "@ps1p"}
+        parts: {Q1: [Q9013, {E: e, B: b, C: c}], RB1: [R47k, vcc, b], RB2: [R10k, b, gnd], RC: [R2k2, vcc, c], RE: [R470, e, gnd], CE: [C100u, e, gnd], C1: [C10u, b, i], C2: [C10u, c, o], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", o]}
+      noce:
+        nets: {gnd: "@E|@ps1n", vcc: "@ps1p"}
+        parts: {Q1: [Q9013, {E: e, B: b, C: c}], RB1: [R47k, vcc, b], RB2: [R10k, b, gnd], RC: [R2k2, vcc, c], RE: [R470, e, gnd], C1: [C10u, b, i], C2: [C10u, c, o], RL: [R10k, o, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", o]}
+      rs:
+        nets: {gnd: "@E|@ps1n", vcc: "@ps1p"}
+        parts: {<<: *e21, RS: [R4k7, s, i], G: ["@GEN", s], P1: ["@CH1", s], P2: ["@CH2", i]}
+    record:
+      title: 数据表 · 静态工作点与动态参数
+      conds:
+      - {k: vb, label: "静态 U_B", unit: V, variant: base, lab: vb, cols: [x]}
+      - {k: ve, label: "静态 U_E", unit: V, variant: base, lab: ve, cols: [x]}
+      - {k: vc, label: "静态 U_C", unit: V, variant: base, lab: vc, cols: [x]}
+      - {k: amp, label: "带 10 kΩ 负载 · U_i、U_o", variant: amp, lab: sig, cols: [vi, vo]}
+      - {k: open, label: "空载 · U_i、U_o", variant: open, lab: sig, cols: [vi, vo]}
+      - {k: rs, label: "串 4.7 kΩ · U_s（CH1）、U_i（CH2）", variant: rs, lab: sig, cols: [vi, vo]}
+      - {k: noce, label: "拔掉 C_E · U_i、U_o", variant: noce, lab: sig, cols: [vi, vo]}
+      - {k: fh, label: "上限频率处 · U_i、U_o", variant: amp, lab: fh, cols: [vi, vo]}
+      auto: [{label: f, src: gen.f}]
+      cols:
+      - {k: x, label: 万用表, src: dmm}
+      - {k: vi, label: "CH1 Vpp / V", src: ch1.vpp, unit: V}
+      - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
+      require: [vb, ve, vc, amp, open, rs, noce, fh]
+    results:
+    - {k: ic, label: "I_C", unit: mA}
+    - {k: av, label: "|A_u|（带载）"}
+    - {k: avo, label: "|A_u|（空载）"}
+    - {k: ro, label: "R_o", unit: "Ω"}
+    - {k: ri, label: "R_i", unit: "kΩ"}
+    - {k: avn, label: "|A_u|（无 C_E）"}
+    - {k: fh, label: "上限频率 f_H", unit: kHz}
+    docs: |
+      <h2>E2-1 单管共射放大电路 · 实验资料</h2>
+      {{sch:e2_1}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电路</td><td>V_CC = 12 V；R_B1 = 47 kΩ、R_B2 = 10 kΩ 分压偏置；R_C = 2.2 kΩ；R_E = 470 Ω 并 100 µF；输入、输出各一只 10 µF 耦合电容；负载 R_L = 10 kΩ</td></tr>
+      <tr><td>9013 管脚</td><td>平面朝自己，从左到右 E、B、C</td></tr>
+      <tr><td>电解电容</td><td>有极性：+ 脚接直流电位高的一边（C1 的 + 接基极，C2 的 + 接集电极，C_E 的 + 接发射极）。接反了反向电压一过 1.5 V 就鼓包、漏电，工作点全乱</td></tr>
+      <tr><td>测量</td><td>静态：万用表 V⎓ 量各极对地。动态：1 kHz 正弦 10 mVpp，CH1 测输入、CH2 测输出（输出用 AC 耦合）。R_i：输入端串 4.7 kΩ，R_i = R_s·U_i/(U_s − U_i)；R_o：R_o = R_L(U_o空载/U_o带载 − 1)。f_H：升高频率到输出降为 0.707 倍</td></tr>
+      <tr><td>失真</td><td>加大输入幅度，输出削顶；FFT 键看谐波、读 THD</td></tr>
+      </table><p>每个人的 9013 β 不一样（120–280，示例值）。</p>
+    tasks:
+    - {id: wire, check: "match:base", text: 按原理图接好放大电路，接 12 V 电源（− 端接地轨，GND 也接地轨）, hint: "9013 平面朝自己 E B C；电解电容注意极性。"}
+    - {id: psset, check: "lab:psset", text: 电源 CH1 12 V、限流 0.1 A，打开输出, hint: ""}
+    - {id: q, check: "row:vb:ve:vc", text: 万用表测静态工作点 U_B、U_E、U_C, hint: "U_C 在 4–8 V 之间才合适；U_C 接近 12 V 说明管子没导通，查管脚和电容极性。"}
+    - {id: gen, check: "lab:gen", text: 信号源 1 kHz、10 mVpp 接输入，CH1 测输入、CH2 测输出，波形稳定不削顶, hint: "CH2 用 AC 耦合；CH1 伏/格放到 5 mV。"}
+    - {id: amp, check: "row:amp", text: 记录带负载的 U_i、U_o, hint: ""}
+    - {id: open, check: "row:open", text: 拔掉负载，记录空载的 U_i、U_o, hint: ""}
+    - {id: rs, check: "row:rs", text: 输入端串 4.7 kΩ，CH1 测 U_s、CH2 测 U_i, hint: "信号源接 4.7 kΩ 的一头，另一头接 C1。"}
+    - {id: noce, check: "row:noce", text: 恢复原电路，拔掉 C_E，记录 U_i、U_o, hint: "R_E 不旁路时放大倍数大幅下降——电流串联负反馈。"}
+    - {id: fh, check: "row:fh", text: 插回 C_E，升高频率找上限频率 f_H（输出降到 0.707）并记录, hint: "先在 1 kHz 记下输出，再往上调频率。"}
+    - {id: clip, check: "lab:clip", text: 加大输入看到输出削顶，用 FFT 看 THD 超过 5%, hint: "幅度加到 100 mVpp 以上。"}
+    - {id: results, check: "results", text: 算出 I_C、|A_u|、R_o、R_i、无 C_E 的 |A_u|、f_H 并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  E2-2:
+    id: E2-2
+    item: E2-2
+    kind: bench
+    title: E2-2 差分放大电路（电子仪器台）
+    instruments: [ps, gen, scope, dmm]
+    parts: [R4k7, R10k, R100k, POT100, Q9013]
+    schematic: e2_2
+    variants:
+      rt:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: &e22 {Q1: [Q9013, {E: e1, B: b1, C: c1}], Q2: [Q9013, {E: e2, B: b2, C: c2}], RC1: [R10k, vcc, c1], RC2: [R10k, vcc, c2], RP: [POT100, {"1": e1, "2": w, "3": e2}], RE: [R10k, w, vee], RB1: [R10k, b1, gnd], RB2: [R10k, b2, gnd]}
+      ad:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {<<: *e22, G: ["@GEN", b1], P1: ["@CH1", b1]}
+      acr:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {Q1: [Q9013, {E: e1, B: b, C: c1}], Q2: [Q9013, {E: e2, B: b, C: c2}], RC1: [R10k, vcc, c1], RC2: [R10k, vcc, c2], RP: [POT100, {"1": e1, "2": w, "3": e2}], RE: [R10k, w, vee], RB1: [R10k, b, gnd], RB2: [R10k, b, gnd], G: ["@GEN", b], P1: ["@CH1", b], P2: ["@CH2", c1]}
+      accc:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {Q1: [Q9013, {E: e1, B: b, C: c1}], Q2: [Q9013, {E: e2, B: b, C: c2}], RC1: [R10k, vcc, c1], RC2: [R10k, vcc, c2], RP: [POT100, {"1": e1, "2": w, "3": e2}], Q3: [Q9013, {C: w, B: b3, E: e3}], RB31: [R10k, gnd, b3], RB32: [R10k, b3, vee], RX: [R4k7, e3, vee], RB1: [R10k, b, gnd], RB2: [R10k, b, gnd], G: ["@GEN", b], P1: ["@CH1", b], P2: ["@CH2", c1]}
+    record:
+      title: 数据表 · 差分放大
+      conds:
+      - {k: off, label: "输入接地 · 调零后 U_od（直流）", unit: V, variant: rt, lab: off, cols: [x]}
+      - {k: ad, label: "差模 · U_i（CH1）、U_od 有效值（万用表交流档）", variant: ad, lab: ad, cols: [vi, x]}
+      - {k: ac, label: "共模（电阻尾）· U_ic（CH1）、U_c1（CH2）", variant: acr, lab: ac, cols: [vi, vo]}
+      - {k: accc, label: "共模（恒流源尾）· U_ic、U_c1", variant: accc, lab: ac, cols: [vi, vo]}
+      cols:
+      - {k: vi, label: "CH1 Vpp / V", src: ch1.vpp, unit: V}
+      - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
+      - {k: x, label: "万用表 / V", src: dmm, unit: V}
+      require: [off, ad, ac, accc]
+    results:
+    - {k: ad, label: "A_d（双端输出）"}
+    - {k: acr, label: "A_c1（电阻尾）"}
+    - {k: cmr, label: "K_CMR 电阻尾", unit: dB}
+    - {k: cmc, label: "K_CMR 恒流源", unit: dB}
+    docs: |
+      <h2>E2-2 差分放大电路 · 实验资料</h2>
+      {{sch:e2_2}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电源</td><td>±12 V：CH1 + 接 + 轨，CH1 − 和 CH2 + 接 − 轨（地），CH2 − 接下面的轨（−12 V），GND 接地</td></tr>
+      <tr><td>电路</td><td>两只 9013 发射极经 100 Ω 调零电位器两端相连，滑动端经 10 kΩ 接 −12 V；集电极各接 10 kΩ 到 +12 V；基极各经 10 kΩ 接地</td></tr>
+      <tr><td>调零</td><td>两只管子不可能完全一样（β、V_BE 各有散布，示例值）：输入接地时 U_od ≠ 0。万用表直流档跨在两个集电极之间，转电位器（微调键）到 |U_od| &lt; 20 mV</td></tr>
+      <tr><td>差模、共模</td><td>差模：信号加一边基极（另一边接地），万用表交流档跨两集电极测 U_od 有效值，峰峰值 = 有效值 × 2√2。共模：两基极连在一起加信号，CH2 看一边集电极</td></tr>
+      <tr><td>恒流源</td><td>把 10 kΩ 尾电阻换成 9013 恒流源（基极两只 10 kΩ 分压，发射极 4.7 kΩ），共模增益大大下降</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:rt", text: 按原理图接好差分放大电路（电阻尾），接 ±12 V, hint: "两只 9013 平面朝自己 E B C。电位器 1、3 脚接两个发射极，2 脚经 10 kΩ 接 −12 V。"}
+    - {id: pm12, check: "lab:pm12", text: 电源两路都设 12 V，打开输出, hint: ""}
+    - {id: zero, check: "lab:zero", text: 输入接地，调电位器使 |U_od| < 20 mV, hint: "万用表直流档跨在两个集电极之间；用“微调 ±”键。"}
+    - {id: off, check: "row:off", text: 记录调零后的 U_od, hint: ""}
+    - {id: ad, check: "row:ad", text: 信号源 1 kHz 正弦 20 mVpp 加到 Q1 基极，测差模输出, hint: "万用表换交流电压档；CH1 看输入。"}
+    - {id: ac, check: "row:ac", text: 两个基极连起来加 1 Vpp 共模信号，CH2 测 U_c1, hint: "共模输出很小，伏/格调小。"}
+    - {id: ccwire, check: "match:accc", text: 把尾电阻换成 9013 恒流源, hint: "Q3 集电极接电位器滑动端，基极两只 10 kΩ 分压（地、−12 V），发射极 4.7 kΩ 到 −12 V。"}
+    - {id: accc, check: "row:accc", text: 恒流源尾巴下再测共模输出, hint: ""}
+    - {id: results, check: "results", text: 算出 A_d、A_c1、两种 K_CMR 并核对, hint: "K_CMR = 20 lg(A_d1/A_c1)，A_d1 = A_d/2。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  E2-3:
+    id: E2-3
+    item: E2-3
+    kind: bench
+    title: E2-3 负反馈放大电路（电子仪器台）
+    instruments: [ps, gen, scope, dmm]
+    parts: [R100, R470, R1k, R2k2, R4k7, R10k, R47k, C10u, C100u, Q9013]
+    schematic: e2_3
+    variants:
+      open:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n"}
+        parts: &e23 {Q1: [Q9013, {E: e1, B: b1, C: c1}], Q2: [Q9013, {E: e2, B: b2, C: c2}], RB11: [R47k, vcc, b1], RB12: [R10k, b1, gnd], RC1: [R4k7, vcc, c1], RE1A: [R100, e1, x], RE1B: [R1k, x, gnd], CE1: [C100u, x, gnd], C12: [C10u, c1, b2], RB21: [R47k, vcc, b2], RB22: [R10k, b2, gnd], RC2: [R2k2, vcc, c2], RE2: [R470, e2, gnd], CE2: [C100u, e2, gnd], CIN: [C10u, b1, i], COUT: [C10u, c2, o], RL: [R10k, o, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", o]}
+      closed:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n"}
+        parts: {<<: *e23, RF: [R10k, o, e1]}
+      pos:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n"}
+        parts: {Q1: [Q9013, {E: e1, B: b1, C: c1}], Q2: [Q9013, {E: e2, B: b2, C: c2}], RB11: [R47k, vcc, b1], RB12: [R10k, b1, gnd], RC1: [R4k7, vcc, c1], RE1A: [R100, e1, x], RE1B: [R1k, x, gnd], CE1: [C100u, x, gnd], C12: [C10u, c1, b2], RB21: [R47k, vcc, b2], RB22: [R10k, b2, gnd], RC2: [R2k2, vcc, c2], RE2: [R470, e2, gnd], CE2: [C100u, e2, gnd], CIN: [C10u, b1, i], COUT: [C10u, c2, o], RL: [R10k, o, gnd], RF: [R10k, o, i], P2: ["@CH2", o]}
+    record:
+      title: 数据表 · 开环与闭环
+      conds:
+      - {k: open, label: "开环 · 1 kHz", variant: open, lab: sig}
+      - {k: openh, label: "开环 · 上限频率处", variant: open, lab: any}
+      - {k: closed, label: "闭环 · 1 kHz", variant: closed, lab: sig}
+      - {k: closedh, label: "闭环 · 上限频率处", variant: closed, lab: any}
+      auto: [{label: f, src: gen.f}]
+      cols:
+      - {k: vi, label: "CH1 Vpp / V", src: ch1.vpp, unit: V}
+      - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
+      require: [open, openh, closed, closedh]
+    results:
+    - {k: ao, label: "开环 |A|"}
+    - {k: af, label: "闭环 |A_f|"}
+    - {k: d, label: "反馈深度 1 + AF"}
+    - {k: af0, label: "1/F（理论闭环）"}
+    - {k: bw, label: "f_H闭 / f_H开"}
+    docs: |
+      <h2>E2-3 负反馈放大电路 · 实验资料</h2>
+      {{sch:e2_3}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电路</td><td>两级阻容耦合共射放大，V_CC = 12 V。第一级发射极电阻分成 R_E1A = 100 Ω（不旁路）和 R_E1B = 1 kΩ（并 100 µF）；第二级 R_E2 = 470 Ω 并 100 µF；负载 10 kΩ</td></tr>
+      <tr><td>反馈</td><td>R_F = 10 kΩ 从输出接回第一级发射极：电压串联负反馈，F = R_E1A/(R_E1A + R_F)，深度负反馈时 A_f ≈ 1/F</td></tr>
+      <tr><td>测量</td><td>信号 1 kHz、2 mVpp（开环增益上千，大了会削顶）。上限频率：升高频率到输出降为 1 kHz 时的 0.707</td></tr>
+      <tr><td>正反馈</td><td>两级共射输出与输入同相：R_F 若接到输入端就是正反馈，不加信号也会自己振荡</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:open", text: 按原理图接好两级放大电路（先不接 R_F），接信号源和两个探头, hint: "第一级发射极：100 Ω 接到 1 kΩ，1 kΩ 并 100 µF 到地。"}
+    - {id: psset, check: "lab:psset", text: 电源 12 V 打开, hint: ""}
+    - {id: open, check: "row:open", text: 开环：1 kHz、2 mVpp，记录 U_i、U_o, hint: "输出不能削顶。"}
+    - {id: openh, check: "row:openh", text: 开环：升频找上限频率并记录, hint: ""}
+    - {id: closedw, check: "match:closed", text: 接上 R_F（输出 → 第一级发射极）, hint: ""}
+    - {id: closed, check: "row:closed", text: 闭环：1 kHz 记录 U_i、U_o, hint: ""}
+    - {id: closedh, check: "row:closedh", text: 闭环：升频找上限频率并记录, hint: "频带变宽了多少？"}
+    - {id: posfb, check: "lab:posfb", text: 拔掉信号源，把 R_F 改接到输入端，看到电路自己振荡, hint: "正反馈：输出不靠输入也有了。看完改回去。"}
+    - {id: results, check: "results", text: 算出开环、闭环放大倍数、反馈深度、1/F、频带展宽倍数并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  E2-4:
+    id: E2-4
+    item: E2-4
+    kind: bench
+    title: E2-4 运算放大器的线性应用（电子仪器台）
+    instruments: [ps, gen, scope, dmm]
+    parts: [R10k, R100k, R1M, C10n, U741]
+    schematic: e2_4
+    variants:
+      inv:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": out, "7": vcc}], R1: [R10k, i, n], RF: [R100k, n, out], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
+      non:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": n, "3": i, "4": vee, "6": out, "7": vcc}], R1: [R10k, n, gnd], RF: [R100k, n, out], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
+      fol:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": out, "3": i, "4": vee, "6": out, "7": vcc}], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
+      integ:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": out, "7": vcc}], R1: [R10k, i, n], C1: [C10n, n, out], RP: [R1M, n, out], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
+      integnr:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": out, "7": vcc}], R1: [R10k, i, n], C1: [C10n, n, out], P2: ["@CH2", out]}
+    record:
+      title: 数据表 · 运放电路
+      conds:
+      - {k: inv, label: "反相 ×10 · U_i、U_o", variant: inv, lab: sig, cols: [vi, vo]}
+      - {k: non, label: "同相 · U_i、U_o", variant: non, lab: sig, cols: [vi, vo]}
+      - {k: fol, label: "跟随器 · U_i、U_o", variant: fol, lab: sig, cols: [vi, vo]}
+      - {k: vom, label: "反相 · 输出削顶时 U_o 峰峰值", variant: inv, lab: clip, cols: [vo]}
+      - {k: slew, label: "反相 · 方波输入，输出斜边（光标）", variant: inv, lab: cur, cols: [dt, dv]}
+      - {k: integ, label: "积分器 · 方波输入，三角波输出", variant: integ, lab: integ, cols: [vi, vo]}
+      cols:
+      - {k: vi, label: "CH1 Vpp / V", src: ch1.vpp, unit: V}
+      - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
+      - {k: dt, label: "ΔT / µs", src: cur.dt, unit: "µs"}
+      - {k: dv, label: "ΔV / V", src: cur.dv, unit: V}
+      require: [inv, non, fol, vom, slew, integ]
+    results:
+    - {k: inv, label: "反相 |A_u|"}
+    - {k: non, label: "同相 A_u"}
+    - {k: fol, label: "跟随 A_u"}
+    - {k: vom, label: "最大输出 U_om（峰值）", unit: V}
+    - {k: sr, label: "压摆率 SR", unit: "V/µs"}
+    - {k: tri, label: "三角波峰峰值 理论", unit: V}
+    docs: |
+      <h2>E2-4 运算放大器的线性应用 · 实验资料</h2>
+      {{sch:e2_4}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>μA741</td><td>DIP-8，缺口朝左、1 脚在左下：2 反相输入、3 同相输入、4 接 −12 V、6 输出、7 接 +12 V；1、5 调零，8 空。芯片骑在中间槽上</td></tr>
+      <tr><td>电源</td><td>±12 V（同 E2-2）。没加电源的运放不是放大器：输出只剩电阻漏过来的一点信号。电源接反会烧芯片</td></tr>
+      <tr><td>电路</td><td>反相：R1 = 10 kΩ、R_F = 100 kΩ；同相：R1 接地；跟随：6 脚接 2 脚；积分：R = 10 kΩ、C = 10 nF，并 1 MΩ 给直流一条通路</td></tr>
+      <tr><td>非理想</td><td>输出摆不到电源轨（差约 1.5 V）；输出变化最快 0.5 V/µs（压摆率）——10 kHz 大方波输入时，输出的边是斜的；积分器去掉 1 MΩ，失调电压会让输出慢慢漂到电源轨</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:inv", text: 接反相放大器（×10）、±12 V、信号源和两个探头, hint: ""}
+    - {id: pm12, check: "lab:pm12", text: ±12 V 电源打开, hint: ""}
+    - {id: inv, check: "row:inv", text: 1 kHz、1 Vpp 正弦，记录 U_i、U_o, hint: ""}
+    - {id: dead, check: "lab:dead", text: 关掉电源看看：没电的运放输出什么, hint: 看完再打开电源。}
+    - {id: non, check: "row:non", text: 改成同相放大器，记录, hint: ""}
+    - {id: fol, check: "row:fol", text: 改成电压跟随器，记录, hint: ""}
+    - {id: vom, check: "row:vom", text: 改回反相，加大输入到输出削顶，记录输出峰峰值, hint: "伏/格要放大，别让示波器屏幕先削掉。"}
+    - {id: slew, check: "row:slew", text: 10 kHz、2 Vpp 方波输入，用光标量输出斜边的 ΔV、ΔT, hint: "光标卡住斜边中间的直线段。"}
+    - {id: integ, check: "row:integ", text: 接积分器（并 1 MΩ），1 kHz、1 Vpp 方波，记录三角波, hint: ""}
+    - {id: drift, check: "lab:drift", text: 拔掉信号源和 1 MΩ，看积分器输出漂到电源轨, hint: "等一会儿。"}
+    - {id: results, check: "results", text: 算出各放大倍数、U_om、SR、三角波理论峰峰值并核对, hint: "SR = ΔV/ΔT；三角波 = U_im·(T/2)/(RC)。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  E2-5:
+    id: E2-5
+    item: E2-5
+    kind: bench
+    title: E2-5 有源滤波器（电子仪器台）
+    instruments: [ps, gen, scope, dmm]
+    parts: [R10k, R100k, C10n, C100n, U741]
+    schematic: e2_5
+    variants:
+      lp:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": o, "3": b, "4": vee, "6": o, "7": vcc}], R1: [R10k, i, a], R2: [R10k, a, b], C1: [C10n, a, o], C2: [C10n, b, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", o]}
+      hp:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": o, "3": b, "4": vee, "6": o, "7": vcc}], C1: [C10n, i, a], C2: [C10n, a, b], R1: [R10k, a, o], R2: [R10k, b, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", o]}
+    record:
+      title: 数据表 · 幅频特性
+      plot: true
+      conds:
+      - {k: lp, label: "低通", variant: lp, lab: sig}
+      - {k: hp, label: "高通", variant: hp, lab: sig}
+      auto: [{label: f, src: gen.f}]
+      cols:
+      - {k: vi, label: "CH1 Vpp / V", src: ch1.vpp, unit: V}
+      - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
+      require: [lp, hp]
+    results:
+    - {k: fcl, label: "低通 f_c", unit: kHz}
+    - {k: fch, label: "高通 f_c", unit: kHz}
+    - {k: f0, label: "f0 = 1/(2πRC)", unit: kHz}
+    - {k: slope, label: "低通阻带斜率", unit: "dB/十倍频"}
+    docs: |
+      <h2>E2-5 有源滤波器 · 实验资料</h2>
+      {{sch:e2_5}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电路</td><td>二阶 Sallen-Key，741 接成跟随器（6 脚接 2 脚）。低通：输入 → R → a → R → 3 脚，a 点经 C 接输出，3 脚经 C 接地；高通把 R 和 C 对调</td></tr>
+      <tr><td>参数</td><td>R = 10 kΩ、C = 10 nF：f0 = 1/(2πRC) ≈ 1.59 kHz，Q = 0.5；−3 dB 点不在 f0：低通约 0.64 f0，高通约 1.55 f0</td></tr>
+      <tr><td>测量</td><td>输入 1 Vpp 正弦，改频率记 U_i、U_o；每点调伏/格让 CH2 占 2–8 格。阻带里输出很小，伏/格要调到 mV 档</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:lp", text: 接二阶低通滤波器、±12 V、信号源和探头, hint: ""}
+    - {id: pm12, check: "lab:pm12", text: ±12 V 打开, hint: ""}
+    - {id: lp3, check: "rows:lp:3", text: 低通：在通带里记 3 点以上, hint: "100 Hz–500 Hz。"}
+    - {id: lpc, check: "lab:lpc", text: 低通：找到 −3 dB 点（输出 0.707 倍）并记录, hint: ""}
+    - {id: lps, check: "lab:lps", text: 低通：在 4 f0 以上记 2 点以上（看斜率）, hint: "6 kHz、20 kHz、60 kHz。"}
+    - {id: wireh, check: "match:hp", text: 改接高通（R、C 对调）, hint: ""}
+    - {id: hp4, check: "rows:hp:4", text: 高通：记 4 点以上, hint: ""}
+    - {id: hpc, check: "lab:hpc", text: 高通：找到 −3 dB 点并记录, hint: ""}
+    - {id: results, check: "results", text: 算出两种 f_c、f0、阻带斜率并核对, hint: "斜率 = 两点分贝差 / 两点频率比的常用对数。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  E2-6:
+    id: E2-6
+    item: E2-6
+    kind: bench
+    title: E2-6 波形发生电路（电子仪器台）
+    instruments: [ps, scope, dmm]
+    parts: [R4k7, R10k, R22k, POT10k, C10n, D4148, U741]
+    schematic: e2_6
+    variants:
+      wien:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: &e26 {U1: [U741, {"2": n, "3": p, "4": vee, "6": out, "7": vcc}], RG: [R10k, n, gnd], RF1: [R10k, n, x], RF2: [R4k7, x, y], PF: [POT10k, {"1": y, "2": out}], RS: [R10k, out, s], CS: [C10n, s, p], RP: [R10k, p, gnd], CP: [C10n, p, gnd], P2: ["@CH2", out]}
+      wiend:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {<<: *e26, D1: [D4148, n, x], D2: [D4148, x, n]}
+      sq:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": gnd, "3": p, "4": vee, "6": sq, "7": vcc}], R1: [R10k, tri, p], R2: [R22k, p, sq], U2: [U741, {"2": n2, "3": gnd, "4": vee, "6": tri, "7": vcc}], RI: [R10k, sq, n2], CI: [C10n, n2, tri], P1: ["@CH1", sq], P2: ["@CH2", tri]}
+    record:
+      title: 数据表 · 振荡器
+      conds:
+      - {k: clip, label: "文氏桥 · 无二极管，起振后", variant: wien, lab: thd, cols: [f, vo, thd]}
+      - {k: wien, label: "文氏桥 · 二极管稳幅", variant: wiend, lab: thd, cols: [f, vo, thd]}
+      - {k: sq, label: "方波–三角波 · 频率与三角波幅度", variant: sq, lab: osc, cols: [f1, vo]}
+      cols:
+      - {k: f, label: "CH2 频率 / Hz", src: ch2.freq, unit: Hz}
+      - {k: f1, label: "CH1 频率 / Hz", src: ch1.freq, unit: Hz}
+      - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
+      - {k: thd, label: "THD / %", src: ch2.thd, unit: "%"}
+      require: [clip, wien, sq]
+    results:
+    - {k: f0, label: "文氏桥 f0 理论", unit: Hz}
+    - {k: gain, label: "稳幅后同相放大倍数"}
+    - {k: fsq, label: "方波频率 理论", unit: Hz}
+    - {k: tri, label: "三角波峰峰值 理论", unit: V}
+    docs: |
+      <h2>E2-6 波形发生电路 · 实验资料</h2>
+      {{sch:e2_6}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>文氏桥</td><td>RC 串并联选频网络（R = 10 kΩ、C = 10 nF）接 741 同相端，f0 = 1/(2πRC)。同相放大倍数 1 + R_F/R_G 要略大于 3 才起振：R_G = 10 kΩ，R_F = 10 kΩ + 4.7 kΩ + 电位器（1–2 脚）</td></tr>
+      <tr><td>稳幅</td><td>两只 1N4148 反向并联在 R_F 的 10 kΩ 上：幅度大时二极管导通、R_F 变小，放大倍数自动回到 3，波形不削顶</td></tr>
+      <tr><td>方波–三角波</td><td>U1 接成迟滞比较器（R1 = 10 kΩ、R2 = 22 kΩ），U2 接成积分器（10 kΩ、10 nF），首尾相接。f = R2/(4R1RC)，三角波峰峰值 = 2U_om·R1/R2</td></tr>
+      <tr><td>读数</td><td>频率看测量栏；失真按 FFT 键看 THD</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:wien", text: 接文氏桥振荡器（先不接二极管）、±12 V, hint: "振荡器不用信号源；CH2 看 6 脚输出。"}
+    - {id: pm12, check: "lab:pm12", text: ±12 V 打开, hint: ""}
+    - {id: nostart, check: "lab:nostart", text: 电位器调小：放大倍数不到 3，不起振, hint: "输出只有噪声。"}
+    - {id: clip, check: "row:clip", text: 电位器调大：起振后削顶，记录频率、幅度、THD, hint: "按 FFT 读 THD。"}
+    - {id: diodes, check: "match:wiend", text: 在 R_F 的 10 kΩ 两端反向并联两只 1N4148, hint: ""}
+    - {id: wien, check: "row:wien", text: 稳幅后记录频率、幅度、THD, hint: "THD 应明显变小。"}
+    - {id: sq, check: "match:sq", text: 另接方波–三角波发生器（两片 741）, hint: ""}
+    - {id: sqr, check: "row:sq", text: 记录方波频率和三角波峰峰值, hint: ""}
+    - {id: results, check: "results", text: 算出 f0、稳幅放大倍数、方波频率、三角波幅度的理论值并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  E2-7:
+    id: E2-7
+    item: E2-7
+    kind: bench
+    title: E2-7 功率放大电路（电子仪器台）
+    instruments: [ps, gen, scope, dmm]
+    parts: [R1W, R8W, R2k2, R10k, R47k, D4148, TIP41, TIP42, U741]
+    schematic: e2_7
+    variants:
+      local:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": d, "7": vcc}], R1: [R10k, i, n], RF: [R47k, n, d], Q1: [TIP41, {B: d, C: vcc, E: en}], Q2: [TIP42, {B: d, C: vee, E: ep}], RE1: [R1W, en, out], RE2: [R1W, ep, out], RL: [R8W, out, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
+      global:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": d, "7": vcc}], R1: [R10k, i, n], RF: [R47k, n, out], Q1: [TIP41, {B: d, C: vcc, E: en}], Q2: [TIP42, {B: d, C: vee, E: ep}], RE1: [R1W, en, out], RE2: [R1W, ep, out], RL: [R8W, out, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
+      bias:
+        nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
+        parts: {U1: [U741, {"2": n, "3": gnd, "4": vee, "6": d, "7": vcc}], R1: [R10k, i, n], RF: [R47k, n, out], RB1: [R2k2, vcc, bn], D1: [D4148, bn, d], D2: [D4148, d, bp], RB2: [R2k2, bp, vee], Q1: [TIP41, {B: bn, C: vcc, E: en}], Q2: [TIP42, {B: bp, C: vee, E: ep}], RE1: [R1W, en, out], RE2: [R1W, ep, out], RL: [R8W, out, gnd], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", out]}
+    record:
+      title: 数据表 · 交越失真与输出功率
+      conds:
+      - {k: xlocal, label: "无偏置、反馈取自运放输出 · THD", variant: local, lab: thd, cols: [vo, thd]}
+      - {k: xglobal, label: "无偏置、反馈取自负载 · THD", variant: global, lab: thd, cols: [vo, thd]}
+      - {k: xbias, label: "二极管偏置、反馈取自负载 · THD", variant: bias, lab: thd, cols: [vo, thd]}
+      - {k: pmax, label: "最大不失真输出 · U_o", variant: bias, lab: pmax, cols: [vo]}
+      cols:
+      - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
+      - {k: thd, label: "THD / %", src: ch2.thd, unit: "%"}
+      require: [xlocal, xglobal, xbias, pmax]
+    results:
+    - {k: po, label: "P_o", unit: W}
+    - {k: pv, label: "P_V（电源）", unit: W}
+    - {k: eta, label: "效率 η", unit: "%"}
+    docs: |
+      <h2>E2-7 功率放大电路（OCL）· 实验资料</h2>
+      {{sch:e2_7}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电路</td><td>741 反相放大（10 kΩ、47 kΩ）推动 TIP41C/TIP42C 互补射极跟随器，±12 V，各串 1 Ω 发射极电阻，负载 8 Ω/10 W</td></tr>
+      <tr><td>TIP41/42</td><td>TO-220，正面朝自己从左到右 B、C、E。功率大时要装散热片（选中元件按“装散热片”）</td></tr>
+      <tr><td>交越失真</td><td>两只管子的 V_BE 死区让输出过零时断一下。反馈取自运放输出时看得最清楚；反馈取自负载能压低它；两只二极管给基极预偏置（甲乙类）基本消除</td></tr>
+      <tr><td>电源</td><td>输出电流近 1 A：电源限流至少设 1 A，否则进 CC、输出被削掉。效率 η = P_o/P_V，电源表头读两路电流</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:local", text: 接无偏置的互补输出级，反馈取自运放输出, hint: "两只管子基极都接 6 脚。"}
+    - {id: pm12, check: "lab:pm12", text: ±12 V、限流 1 A 以上，打开, hint: ""}
+    - {id: xlocal, check: "row:xlocal", text: 1 kHz 小信号（输出约 2 Vpp），按 FFT 记 THD, hint: "能看到过零时的台阶。"}
+    - {id: global, check: "match:global", text: 反馈改接到负载端, hint: ""}
+    - {id: xglobal, check: "row:xglobal", text: 记录 THD, hint: ""}
+    - {id: bias, check: "match:bias", text: 加二极管偏置（两只 2.2 kΩ、两只 1N4148）, hint: "运放输出接在两只二极管中间。"}
+    - {id: xbias, check: "row:xbias", text: 记录 THD, hint: ""}
+    - {id: better, check: "lab:better", text: 核对：偏置后 THD 降到无偏置的 1/3 以下, hint: ""}
+    - {id: hs, check: "lab:hs", text: 两只功率管装上散热片, hint: "大功率时不装会过热。"}
+    - {id: pmax, check: "row:pmax", text: 加大输入到最大不失真输出，记录 U_o（同时记下电源两路电流）, hint: "刚好不削顶。"}
+    - {id: results, check: "results", text: 算出 P_o、P_V、η 并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  E2-8:
+    id: E2-8
+    item: E2-8
+    kind: bench
+    title: E2-8 直流稳压电源的设计与调试（电子仪器台）
+    instruments: [ac, scope, dmm]
+    parts: [R5W, C10u, C470u, C2200u, D4007, U7805]
+    schematic: e2_8
+    variants:
+      rect:
+        nets: {gnd: "@E", a1: "@acA", a2: "@acB"}
+        parts: {D1: [D4007, a1, p], D2: [D4007, a2, p], D3: [D4007, gnd, a1], D4: [D4007, gnd, a2], CF: ["C470u|C2200u", p, gnd]}
+      full:
+        nets: {gnd: "@E", a1: "@acA", a2: "@acB"}
+        parts: &e28 {D1: [D4007, a1, p], D2: [D4007, a2, p], D3: [D4007, gnd, a1], D4: [D4007, gnd, a2], CF: ["C470u|C2200u", p, gnd], U1: [U7805, {I: p, G: gnd, O: o}], CO: [C10u, o, gnd], RL: [R5W, o, gnd]}
+      fullp:
+        nets: {gnd: "@E", a1: "@acA", a2: "@acB"}
+        parts: {<<: *e28, P1: ["@CH1", p], P2: ["@CH2", o]}
+      small:
+        nets: {gnd: "@E", a1: "@acA", a2: "@acB"}
+        parts: {D1: [D4007, a1, p], D2: [D4007, a2, p], D3: [D4007, gnd, a1], D4: [D4007, gnd, a2], CF: [C470u, p, gnd], U1: [U7805, {I: p, G: gnd, O: o}], CO: [C10u, o, gnd], RL: [R5W, o, gnd], P1: ["@CH1", p], P2: ["@CH2", o]}
+      final:
+        nets: {gnd: "@E", a1: "@acA", a2: "@acB"}
+        parts: {D1: [D4007, a1, p], D2: [D4007, a2, p], D3: [D4007, gnd, a1], D4: [D4007, gnd, a2], CF: [C2200u, p, gnd], U1: [U7805, {I: p, G: gnd, O: o}], CO: [C10u, o, gnd], RL: [R5W, o, gnd], P1: ["@CH1", p], P2: ["@CH2", o]}
+    record:
+      title: 数据表 · 输出电压与纹波
+      conds:
+      - {k: small, label: "470 µF 滤波 · 输入纹波、输出纹波", variant: small, lab: rip, cols: [ri, ro]}
+      - {k: vo, label: "输出电压（满载 1 A）", unit: V, variant: full, lab: vo, cols: [x]}
+      - {k: final, label: "2200 µF 滤波 · 输入纹波、输出纹波", variant: final, lab: rip, cols: [ri, ro]}
+      cols:
+      - {k: ri, label: "CH1 Vpp / V", src: ch1.vpp, unit: V}
+      - {k: ro, label: "CH2 Vpp / mV", src: ch2.vpp, unit: mV}
+      - {k: x, label: "万用表 / V", src: dmm, unit: V}
+      require: [small, vo, final]
+    results:
+    - {k: rip, label: "滤波纹波 ΔU 设计值", unit: V}
+    - {k: vin, label: "7805 输入平均电压", unit: V}
+    - {k: pd, label: "7805 耗散 P_D", unit: W}
+    - {k: tj, label: "结温 T_j（装散热片）", unit: "°C"}
+    docs: |
+      <h2>E2-8 直流稳压电源的设计与调试 · 实验资料</h2>
+      {{sch:e2_8}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>指标</td><td>输出 5 V ± 0.15 V，满载 1 A（负载 5 Ω/10 W），输出纹波 &lt; 10 mV（峰峰值）</td></tr>
+      <tr><td>电路</td><td>隔离变压器 12 V~ → 四只 1N4007 桥式整流 → 滤波电解电容 → 7805（IN、GND、OUT）→ 输出 10 µF → 负载。整流桥的 − 端就是电路的地，示波器地夹夹在这里</td></tr>
+      <tr><td>设计</td><td>纹波 ΔU ≈ I/(2fC)；7805 输入最低处要高于 5 V + 2 V 压差，否则输出跟着纹波掉下来。耗散 P_D = (U_in − 5) × I，不装散热片（≈65 °C/W）几秒就过热关断，装散热片（≈10 °C/W）才行</td></tr>
+      <tr><td>注意</td><td>电解电容 + 极接整流桥 +，接反鼓包。纹波用 AC 耦合看，CH2 伏/格放到 mV 档</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:rect", text: 接桥式整流和滤波电容, hint: "二极管色环一端是负极：两只负极接到 + 输出，两只正极接到地。"}
+    - {id: acon, check: "lab:acon", text: 打开变压器, hint: ""}
+    - {id: full, check: "match:full", text: 接上 7805、输出电容和 5 Ω 负载, hint: "7805 正面朝自己：IN、GND、OUT。"}
+    - {id: small, check: "row:small", text: 先用 470 µF：记录输入纹波和输出纹波, hint: "输入谷底低于 7 V，输出跟着掉——纹波超标。"}
+    - {id: final, check: "row:final", text: 换 2200 µF：记录输入、输出纹波, hint: ""}
+    - {id: vo, check: "row:vo", text: 万用表量满载输出电压, hint: ""}
+    - {id: cool, check: "lab:cool", text: 给 7805 装散热片，确认不再过热关断, hint: "不装散热片，过一会儿输出就时有时无。"}
+    - {id: spec, check: "lab:spec", text: 核对指标：5 V ± 0.15 V、纹波 < 10 mV, hint: ""}
+    - {id: results, check: "results", text: 写出设计核算：纹波、输入平均电压、耗散、结温, hint: ""}
+    - {id: report, check: "report", text: 生成并保存设计报告（合格）, hint: ""}

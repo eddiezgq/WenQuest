@@ -1,0 +1,438 @@
+"""Hand-laid schematics of the E2 bench labs and E1-2 (第 214 轮): a small SVG drawing kit with exact placement, so
+every wire, symbol and label sits where it should (schemdraw's automatic layout left overlaps in the op-amp and
+rectifier drawings). Run: python3 vlab/models/schsvg.py  → labs/vlab/E*/sch/*.svg (inlined into the lab pages)."""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+FONT = "Noto Sans SC, PingFang SC, Microsoft YaHei, sans-serif"
+
+
+class S:
+    def __init__(self, w, h):
+        self.w, self.h, self.o = w, h, []
+
+    def add(self, s):
+        self.o.append(s)
+
+    def wire(self, *p):
+        self.add('<polyline fill="none" points="%s"/>' % " ".join(f"{x},{y}" for x, y in p))
+
+    def text(self, x, y, t, a="middle", size=12):
+        self.add(f'<text x="{x}" y="{y}" text-anchor="{a}" font-size="{size}" stroke="none" fill="#111">{t}</text>')
+
+    def dot(self, x, y):
+        self.add(f'<circle cx="{x}" cy="{y}" r="3" fill="#111"/>')
+
+    def term(self, x, y, t=None, a="end", dx=-6, dy=4):
+        self.add(f'<circle cx="{x}" cy="{y}" r="3.5" fill="#fff"/>')
+        if t:
+            self.text(x + dx, y + dy, t, a)
+
+    def gnd(self, x, y):
+        self.wire((x, y), (x, y + 8))
+        for i, w in enumerate((12, 8, 4)):
+            self.wire((x - w, y + 8 + 4 * i), (x + w, y + 8 + 4 * i))
+
+    def _seg(self, x1, y1, x2, y2, body):
+        """a two-terminal symbol of length `body` centred on the segment; returns (ux, uy, nx, ny, cx, cy)"""
+        L = math.hypot(x2 - x1, y2 - y1)
+        ux, uy = (x2 - x1) / L, (y2 - y1) / L
+        cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+        a = (cx - ux * body / 2, cy - uy * body / 2)
+        b = (cx + ux * body / 2, cy + uy * body / 2)
+        self.wire((x1, y1), a)
+        self.wire(b, (x2, y2))
+        return ux, uy, -uy, ux, cx, cy, a
+
+    def lab(self, cx, cy, nx, ny, t, off=16):
+        if t:
+            x, y = cx + nx * off, cy + ny * off + 4
+            a = "middle" if abs(nx) < 0.5 else ("start" if nx > 0 else "end")
+            self.text(round(x, 1), round(y, 1), t, a)
+
+    def R(self, x1, y1, x2, y2, t="", side=1, arrow=False):
+        ux, uy, nx, ny, cx, cy, a = self._seg(x1, y1, x2, y2, 40)
+        pts = [a]
+        for i in range(1, 8):
+            s = 1 if i % 2 else -1
+            pts.append((a[0] + ux * 5 * i + nx * 6 * s, a[1] + uy * 5 * i + ny * 6 * s))
+        pts.append((a[0] + ux * 40, a[1] + uy * 40))
+        self.wire(*[(round(x, 1), round(y, 1)) for x, y in pts])
+        if arrow:
+            self.add(f'<line x1="{cx + nx * 22}" y1="{cy + ny * 22}" x2="{cx + nx * 8}" y2="{cy + ny * 8}"/>'
+                     f'<polygon points="{cx + nx * 8},{cy + ny * 8} {cx + nx * 13 + ux * 3},{cy + ny * 13 + uy * 3} '
+                     f'{cx + nx * 13 - ux * 3},{cy + ny * 13 - uy * 3}" fill="#111"/>')
+        self.lab(cx, cy, nx * side, ny * side, t, 18 if not arrow else 30)
+
+    def C(self, x1, y1, x2, y2, t="", side=1, polar=False):
+        ux, uy, nx, ny, cx, cy, a = self._seg(x1, y1, x2, y2, 8)
+        for k in (-4, 4):
+            px, py = cx + ux * k, cy + uy * k
+            self.wire((round(px + nx * 11, 1), round(py + ny * 11, 1)), (round(px - nx * 11, 1), round(py - ny * 11, 1)))
+        if polar:
+            self.text(round(cx - ux * 10 + nx * 12, 1), round(cy - uy * 10 + ny * 12 + 4, 1), "+", size=11)
+        self.lab(cx, cy, nx * side, ny * side, t, 22)
+
+    def D(self, x1, y1, x2, y2, t="", side=1):
+        """anode (x1, y1) → cathode (x2, y2)"""
+        ux, uy, nx, ny, cx, cy, a = self._seg(x1, y1, x2, y2, 16)
+        p1 = (a[0] + nx * 8, a[1] + ny * 8)
+        p2 = (a[0] - nx * 8, a[1] - ny * 8)
+        tip = (a[0] + ux * 16, a[1] + uy * 16)
+        self.add('<polygon fill="#fff" points="%s"/>' % " ".join(f"{round(x, 1)},{round(y, 1)}" for x, y in (p1, p2, tip)))
+        self.wire((round(tip[0] + nx * 8, 1), round(tip[1] + ny * 8, 1)), (round(tip[0] - nx * 8, 1), round(tip[1] - ny * 8, 1)))
+        self.lab(cx, cy, nx * side, ny * side, t, 18)
+
+    def src(self, x, y1, y2, t=""):
+        cy = (y1 + y2) / 2
+        self.wire((x, y1), (x, cy - 16))
+        self.wire((x, cy + 16), (x, y2))
+        self.add(f'<circle cx="{x}" cy="{cy}" r="16" fill="#fff"/>')
+        self.add(f'<path d="M{x - 9} {cy} q4.5 -9 9 0 t9 0" fill="none"/>')
+        if t:
+            for i, line in enumerate(t.split("\\n")):
+                self.text(x - 22, cy - 4 + 14 * i, line, "end")
+
+    def opamp(self, x, y, t="741"):
+        """inverting input (x, y−20), non-inverting (x, y+20), output (x+80, y)"""
+        self.add(f'<polygon fill="#fff" points="{x + 10},{y - 40} {x + 10},{y + 40} {x + 70},{y}"/>')
+        self.wire((x, y - 20), (x + 10, y - 20))
+        self.wire((x, y + 20), (x + 10, y + 20))
+        self.wire((x + 70, y), (x + 80, y))
+        self.text(x + 18, y - 16, "−", "start", 14)
+        self.text(x + 18, y + 25, "+", "start", 14)
+        self.text(x + 36, y + 4, t, "middle", 11)
+        return (x, y - 20), (x, y + 20), (x + 80, y)
+
+    def bjt(self, x, y, t="", pnp=False, right=True):
+        """base lead end (x, y); collector (x+30, y−32) top, emitter (x+30, y+32) bottom (pnp: emitter top)"""
+        s = 1 if right else -1
+        bx = x + 14 * s
+        self.add(f'<circle cx="{x + 22 * s}" cy="{y}" r="18" fill="#fff"/>')
+        self.wire((x, y), (bx, y))
+        self.wire((bx, y - 11), (bx, y + 11))
+        top, bot = (x + 30 * s, y - 32), (x + 30 * s, y + 32)
+        self.wire((bx, y - 6), (x + 30 * s, y - 18), top)
+        self.wire((bx, y + 6), (x + 30 * s, y + 18), bot)
+        if not pnp:   # arrow out of the emitter (bottom)
+            ex, ey = x + 30 * s, y + 18
+            self.add(f'<polygon fill="#111" points="{ex},{ey} {ex - 9 * s},{ey - 1} {ex - 4 * s},{ey - 8}"/>')
+        else:         # arrow into the base from the emitter (top)
+            ex, ey = bx + 6 * s, y - 9
+            self.add(f'<polygon fill="#111" points="{ex - 4 * s},{ey + 2} {ex + 5 * s},{ey - 1} {ex + 1 * s},{ey + 7}"/>')
+        if t:
+            self.text(x + 44 * s, y + 4, t, "start" if right else "end")
+        return top, bot
+
+    def rect(self, x, y, w, h, t=""):
+        self.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff"/>')
+        if t:
+            self.text(x + w / 2, y + h / 2 + 4, t)
+
+    def svg(self):
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" width="{self.w}" height="{self.h}" '
+                f'stroke="#111" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" font-family="{FONT}">'
+                f'<rect width="{self.w}" height="{self.h}" fill="#fff" stroke="none"/>' + "".join(self.o) + "</svg>\n")
+
+
+DRAW = {}
+
+
+def sch(name, lab, w, h):
+    def deco(f):
+        DRAW[name] = (lab, w, h, f)
+        return f
+    return deco
+
+
+def pm12(d, x, y):
+    d.text(x, y, "电源 ±12 V：7 脚接 +12 V，4 脚接 −12 V", "start", 11)
+
+
+@sch("e1_2", "E1", 460, 230)
+def e1_2(d):
+    d.src(60, 50, 170, "方波\\n0↔2 V")
+    d.wire((60, 50), (90, 50))
+    d.dot(90, 50)
+    d.text(98, 72, "CH1", "start")
+    d.R(90, 50, 230, 50, "R：10 kΩ / 4.7 kΩ / 1 MΩ", -1)
+    d.dot(230, 50)
+    d.text(222, 72, "CH2", "end")
+    d.wire((230, 50), (270, 50), (270, 80))
+    d.C(270, 80, 270, 140, "C：10 nF / 1 nF")
+    d.wire((270, 140), (270, 170), (60, 170))
+    d.gnd(165, 170)
+    d.text(20, 215, "RL：把 R 换成 10 mH、把 C 换成 100 Ω，CH2 测 100 Ω 两端（∝ 电流）", "start", 11)
+
+
+@sch("e2_1", "E2", 560, 340)
+def e2_1(d):
+    d.wire((120, 30), (380, 30))
+    d.text(380, 22, "+12 V", "middle")
+    d.R(140, 30, 140, 140, "R_B1 47k", -1)
+    d.R(140, 140, 140, 250, "R_B2 10k", -1)
+    d.gnd(140, 250)
+    d.dot(140, 140)
+    d.C(140, 140, 60, 140, "C1 10µ", 1, True)
+    d.term(60, 140, "u_i")
+    d.wire((140, 140), (240, 140))
+    c, e = d.bjt(240, 140, "Q1 9013")
+    d.R(270, 30, 270, 100, "R_C 2.2k", -1)
+    d.wire((270, 100), c)
+    d.dot(270, 100)
+    d.C(270, 100, 380, 100, "C2 10µ", -1, True)
+    d.dot(380, 100)
+    d.text(392, 96, "u_o", "start")
+    d.R(380, 100, 380, 220, "R_L 10k")
+    d.gnd(380, 220)
+    d.wire(e, (270, 200))
+    d.dot(270, 200)
+    d.R(270, 200, 270, 290, "R_E 470", 1)
+    d.gnd(270, 290)
+    d.wire((270, 200), (320, 200))
+    d.C(320, 200, 320, 290, "C_E 100µ", -1, True)
+    d.gnd(320, 290)
+    d.text(20, 330, "9013 平面朝自己：E B C；电解电容 + 接直流电位高的一边", "start", 11)
+
+
+@sch("e2_2", "E2", 560, 360)
+def e2_2(d):
+    d.wire((150, 30), (410, 30))
+    d.text(280, 22, "+12 V")
+    d.R(150, 30, 150, 110, "R_C1 10k", -1)
+    d.R(410, 30, 410, 110, "R_C2 10k")
+    d.term(150, 110, "c1", "start", 8, -4)
+    d.term(410, 110, "c2", "end", -8, -4)
+    c1, e1 = d.bjt(120, 142, "Q1")
+    c2, e2 = d.bjt(440, 142, "Q2", right=False)
+    d.wire((150, 110), c1)
+    d.wire((410, 110), c2)
+    d.wire(e1, (150, 200))
+    d.wire(e2, (410, 200))
+    d.R(150, 200, 410, 200, "R_P 100 Ω 调零", 1, arrow=True)
+    d.wire((280, 182), (280, 230))
+    d.R(280, 230, 280, 310, "R_E 10k（或恒流源）")
+    d.text(280, 330, "−12 V")
+    d.dot(120, 142)
+    d.wire((120, 142), (60, 142))
+    d.term(60, 142, "u_i1")
+    d.R(120, 142, 120, 260, "10k", -1)
+    d.gnd(120, 260)
+    d.R(440, 142, 440, 260, "10k")
+    d.gnd(440, 260)
+    d.text(20, 352, "恒流源：Q3 集电极接 R_P 滑动端，基极 10k/10k 分压（地、−12 V），发射极 4.7k 到 −12 V", "start", 11)
+
+
+@sch("e2_3", "E2", 760, 380)
+def e2_3(d):
+    d.wire((130, 30), (560, 30))
+    d.text(560, 22, "+12 V")
+    d.term(30, 160, "u_i", "start", -2, -10)
+    d.C(30, 160, 110, 160, "C_in 10µ", -1, True)
+    d.dot(130, 160)
+    d.wire((110, 160), (190, 160))
+    d.R(130, 30, 130, 160, "R_B11 47k", -1)
+    d.R(130, 160, 130, 290, "R_B12 10k", -1)
+    d.gnd(130, 290)
+    c, e = d.bjt(190, 160, "Q1")
+    d.R(220, 30, 220, 110, "R_C1 4.7k", -1)
+    d.wire((220, 110), c)
+    d.dot(220, 110)
+    d.wire(e, (220, 210))
+    d.dot(220, 210)
+    d.R(220, 210, 220, 260, "R_E1A 100", -1)
+    d.dot(220, 260)
+    d.R(220, 260, 220, 330, "R_E1B 1k", 1)
+    d.gnd(220, 330)
+    d.wire((220, 260), (270, 260))
+    d.C(270, 260, 270, 330, "100µ", -1, True)
+    d.gnd(270, 330)
+    d.C(220, 110, 330, 110, "C_12 10µ", -1, True)
+    d.wire((330, 110), (360, 110), (360, 160), (420, 160))
+    d.dot(390, 160)
+    d.R(390, 30, 390, 160, "R_B21 47k", -1)
+    d.R(390, 160, 390, 300, "R_B22 10k", -1)
+    d.gnd(390, 300)
+    c2, e2 = d.bjt(420, 160, "Q2")
+    d.R(450, 30, 450, 110, "R_C2 2.2k", -1)
+    d.wire((450, 110), c2)
+    d.dot(450, 110)
+    d.wire(e2, (450, 230))
+    d.R(450, 230, 450, 300, "470", 1)
+    d.gnd(450, 300)
+    d.wire((450, 230), (500, 230))
+    d.C(500, 230, 500, 300, "100µ", -1, True)
+    d.gnd(500, 300)
+    d.C(450, 110, 580, 110, "C_out 10µ", -1, True)
+    d.dot(600, 110)
+    d.wire((580, 110), (600, 110))
+    d.text(612, 106, "u_o", "start")
+    d.R(600, 110, 600, 230, "R_L 10k")
+    d.gnd(600, 230)
+    d.wire((600, 110), (660, 110), (660, 360), (480, 360))
+    d.R(480, 360, 300, 360, "R_F 10k（负反馈：接 Q1 发射极）", 1)
+    d.wire((300, 360), (240, 360), (240, 210), (220, 210))
+
+
+@sch("e2_4", "E2", 520, 260)
+def e2_4(d):
+    n, p, o = d.opamp(250, 140)
+    d.wire(p, (230, 160), (230, 190))
+    d.gnd(230, 190)
+    d.wire(n, (200, 120))
+    d.dot(200, 120)
+    d.R(200, 120, 80, 120, "R1 10k", -1)
+    d.term(80, 120, "u_i")
+    d.wire((200, 120), (200, 60))
+    d.R(200, 60, 350, 60, "R_F 100k（积分器：10 nF ∥ 1 MΩ）", -1)
+    d.wire((350, 60), (350, 140))
+    d.dot(350, 140)
+    d.wire(o, (380, 140))
+    d.term(380, 140, "u_o", "start", 8)
+    pm12(d, 20, 240)
+    d.text(20, 222, "同相：u_i 接 3 脚、R1 接地；跟随器：6 脚接 2 脚", "start", 11)
+
+
+@sch("e2_5", "E2", 580, 280)
+def e2_5(d):
+    d.term(40, 170, "u_i")
+    d.R(40, 170, 160, 170, "R1 10k", -1)
+    d.dot(160, 170)
+    d.text(160, 190, "a")
+    d.R(160, 170, 280, 170, "R2 10k", -1)
+    d.dot(280, 170)
+    d.C(280, 170, 280, 240, "C2 10n")
+    d.gnd(280, 240)
+    n, p, o = d.opamp(320, 150)
+    d.wire((280, 170), p)
+    d.wire(n, (310, 130), (310, 100), (420, 100), (420, 150))
+    d.dot(420, 150)
+    d.wire(o, (460, 150))
+    d.term(460, 150, "u_o", "start", 8)
+    d.wire((160, 170), (160, 50))
+    d.C(160, 50, 440, 50, "C1 10n", -1)
+    d.wire((440, 50), (440, 150))
+    d.dot(440, 150)
+    d.text(20, 270, "高通：R1、R2 换成 10 nF，C1、C2 换成 10 kΩ", "start", 11)
+    pm12(d, 300, 270)
+
+
+@sch("e2_6", "E2", 620, 330)
+def e2_6(d):
+    n, p, o = d.opamp(300, 150)
+    d.wire(n, (250, 130))
+    d.dot(250, 130)
+    d.R(250, 130, 170, 130, "R_G 10k", -1)
+    d.gnd(170, 130)
+    d.wire((250, 130), (250, 50))
+    d.R(250, 50, 340, 50, "10k ∥ 两只 1N4148", -1)
+    d.R(340, 50, 430, 50, "4.7k", -1)
+    d.R(430, 50, 520, 50, "电位器 10k", 1, arrow=True)
+    d.wire((520, 50), (520, 150))
+    d.dot(520, 150)
+    d.wire(o, (560, 150))
+    d.term(560, 150, "u_o", "start", 8)
+    d.wire(p, (200, 170))
+    d.dot(200, 170)
+    d.R(200, 170, 200, 260, "R 10k", 1)
+    d.gnd(200, 260)
+    d.wire((200, 170), (110, 170))
+    d.C(110, 170, 110, 260, "C 10n", 1)
+    d.gnd(110, 260)
+    d.wire((520, 150), (520, 290), (420, 290))
+    d.R(420, 290, 320, 290, "R 10k", 1)
+    d.C(320, 290, 230, 290, "C 10n", 1)
+    d.wire((230, 290), (220, 290), (220, 170), (200, 170))
+    d.text(20, 320, "方波–三角波：比较器（10k、22k）+ 积分器（10k、10n），首尾相接", "start", 11)
+
+
+@sch("e2_7", "E2", 640, 380)
+def e2_7(d):
+    n, p, o = d.opamp(160, 190)
+    d.wire(p, (150, 210), (150, 240))
+    d.gnd(150, 240)
+    d.wire(n, (130, 170))
+    d.dot(130, 170)
+    d.R(130, 170, 40, 170, "10k", -1)
+    d.term(40, 170, "u_i", "start", -2, -10)
+    d.wire(o, (290, 190))
+    d.dot(290, 190)
+    d.D(290, 120, 290, 190, "D1", -1)
+    d.D(290, 190, 290, 260, "D2", -1)
+    d.dot(290, 120)
+    d.dot(290, 260)
+    d.R(290, 50, 290, 120, "2.2k", -1)
+    d.R(290, 260, 290, 340, "2.2k", -1)
+    d.text(290, 44, "+12 V")
+    d.text(290, 356, "−12 V")
+    d.wire((290, 120), (360, 120))
+    d.wire((290, 260), (360, 260))
+    c1, e1 = d.bjt(360, 120, "TIP41")
+    e2, c2 = d.bjt(360, 260, "TIP42", pnp=True)
+    d.text(390, 80, "+12 V")
+    d.text(390, 312, "−12 V")
+    d.R(390, 152, 390, 190, "")
+    d.text(400, 176, "1 Ω", "start", 10)
+    d.R(390, 190, 390, 228, "")
+    d.text(400, 214, "1 Ω", "start", 10)
+    d.dot(390, 190)
+    d.wire((390, 190), (520, 190))
+    d.dot(520, 190)
+    d.R(520, 190, 520, 300, "R_L 8 Ω/10 W")
+    d.gnd(520, 300)
+    d.wire((520, 190), (560, 190), (560, 20), (130, 20))
+    d.R(500, 20, 400, 20, "R_F 47k（接负载端）", -1)
+    d.wire((130, 20), (130, 170))
+    d.text(20, 372, "无偏置时两管基极直接接 6 脚；“反馈取自运放输出”时 R_F 接 6 脚", "start", 11)
+
+
+@sch("e2_8", "E2", 640, 300)
+def e2_8(d):
+    d.src(50, 80, 200, "12 V~\\n50 Hz")
+    cx, cy, r = 170, 140, 60
+    L, T, Rr, B = (cx - r, cy), (cx, cy - r), (cx + r, cy), (cx, cy + r)
+    d.D(L[0], L[1], T[0], T[1], "D1", -1)
+    d.D(B[0], B[1], L[0], L[1], "D4", -1)
+    d.D(Rr[0], Rr[1], T[0], T[1], "D2", 1)
+    d.D(B[0], B[1], Rr[0], Rr[1], "D3", 1)
+    d.wire((50, 80), (50, 60), (90, 60), (90, cy), L)
+    d.wire((50, 200), (50, 230), (250, 230), (250, cy), Rr)
+    d.dot(*T)
+    d.dot(*B)
+    d.wire(T, (cx, 50), (300, 50))
+    d.dot(300, 50)
+    d.wire(B, (cx, 260), (600, 260))
+    d.dot(300, 260)
+    d.C(300, 50, 300, 260, "C_F 2200µ", -1, True)
+    d.wire((300, 50), (360, 50))
+    d.rect(360, 30, 80, 44, "7805")
+    d.text(366, 88, "IN", "start", 9)
+    d.text(434, 88, "OUT", "end", 9)
+    d.wire((400, 74), (400, 260))
+    d.dot(400, 260)
+    d.text(405, 100, "GND", "start", 9)
+    d.wire((440, 50), (600, 50))
+    d.dot(490, 50)
+    d.dot(560, 50)
+    d.text(490, 40, "+5 V")
+    d.C(490, 50, 490, 260, "10µ", 1, True)
+    d.dot(490, 260)
+    d.R(560, 50, 560, 260, "5 Ω 负载", -1)
+    d.dot(560, 260)
+    d.text(320, 290, "整流桥 − 端 = 电路的地（示波器地夹夹这里）；先试 470 µF，纹波不达标再换 2200 µF", "middle", 11)
+
+
+def main():
+    for name, (lab, w, h, f) in DRAW.items():
+        d = S(w, h)
+        f(d)
+        out = ROOT / "labs/vlab" / lab / "sch" / f"{name}.svg"
+        out.write_text(d.svg(), encoding="utf-8")
+        print(out.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    main()

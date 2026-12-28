@@ -104,6 +104,7 @@ const PARTS = {                                // the parts box (nominal values;
   R5W: { kind: "R", nom: 5, tol: 0.02, label: "5 Ω / 10 W 负载", pmax: 10 },
   POT10k: { kind: "POT", nom: 1e4, tol: 0.1, label: "10 kΩ 电位器", pins: 3 },
   POT1k: { kind: "POT", nom: 1e3, tol: 0.1, label: "1 kΩ 电位器", pins: 3 },
+  POT100: { kind: "POT", nom: 100, tol: 0.1, label: "100 Ω 调零电位器", pins: 3 },
   SW: { kind: "SW", nom: 1e-3, tol: 0, label: "拨动开关" },
   C1n: { kind: "C", nom: 1e-9, tol: 0.05, label: "1 nF" }, C10u: { kind: "C", nom: 10e-6, tol: 0.2, label: "10 µF/25 V 电解", polar: true, vmax: 25 },
   C100u: { kind: "C", nom: 100e-6, tol: 0.2, label: "100 µF/25 V 电解", polar: true, vmax: 25 },
@@ -322,6 +323,7 @@ class Scope {
         prev = y;
       }
       if (t0 !== null || !tran) break;
+      if (!(this.b.gen.on && this.b.clips.genOut) && !(this.b.ac && this.b.ac.on) && attempt >= 2) break;   // free-running: no edge is due
       waited += tran.t1 - tran.t0;
       if (waited > 0.05) break;
     }

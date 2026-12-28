@@ -269,7 +269,9 @@ function boot(D) {
     const pp = B.parts.find((q) => q.id === sel.item); if (!pp) return;
     const P = W.PARTS[pp.type];
     const btn = (t, f) => { const b = el("button", "", t); b.onclick = () => { f(); drawBoard(); drawSelTools(); }; box.appendChild(b); };
-    if (P.kind === "POT") { btn("◀◀", () => { pp.pos = Math.max(0, pp.pos - 0.1); act("pot", pp.id, pp.pos); }); btn("◀", () => { pp.pos = Math.max(0, +(pp.pos - 0.01).toFixed(3)); act("pot", pp.id, pp.pos); }); btn("▶", () => { pp.pos = Math.min(1, +(pp.pos + 0.01).toFixed(3)); act("pot", pp.id, pp.pos); }); btn("▶▶", () => { pp.pos = Math.min(1, pp.pos + 0.1); act("pot", pp.id, pp.pos); }); }
+    if (P.kind === "POT") { btn("◀◀", () => { pp.pos = Math.max(0, pp.pos - 0.1); act("pot", pp.id, pp.pos); }); btn("◀", () => { pp.pos = Math.max(0, +(pp.pos - 0.01).toFixed(3)); act("pot", pp.id, pp.pos); }); btn("▶", () => { pp.pos = Math.min(1, +(pp.pos + 0.01).toFixed(3)); act("pot", pp.id, pp.pos); }); btn("▶▶", () => { pp.pos = Math.min(1, pp.pos + 0.1); act("pot", pp.id, pp.pos); });
+      btn("微调 −", () => { pp.pos = Math.max(0, +(pp.pos - 0.001).toFixed(4)); act("pot", pp.id, pp.pos); }); btn("微调 +", () => { pp.pos = Math.min(1, +(pp.pos + 0.001).toFixed(4)); act("pot", pp.id, pp.pos); });
+      box.appendChild(el("span", "dim", `旋钮 ${(pp.pos * 100).toFixed(1)}%`)); }
     if (P.kind === "REG" || P.power) btn(pp.hs ? "拆散热片" : "装散热片", () => { pp.hs = !pp.hs; act("heatsink", pp.id, pp.hs); });
     if (pp.dmg) box.appendChild(el("span", "bad", { open: "已损坏（断路）", bulged: "已鼓包", dead: "已烧坏" }[pp.dmg] + "：拔掉换新的"));
   }

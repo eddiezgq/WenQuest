@@ -215,6 +215,16 @@ P.advance = function (span, dt, probes) {
 // slow consequences on the wall clock: realDt seconds have passed while the last window's averages held
 P.slow = function (realDt) {
   _init(this);
+  // keep circuit time up with the wall clock: the scope's windows advance it only by a few screen widths, which at a fine
+  // time base would leave a coupling capacitor charging for minutes. Run the rest of the elapsed time here, as finely as
+  // the fastest source needs (at least 20 steps a period) within a step budget; if that budget can't hold, skip
+  if (this.tranNeeded() && realDt > 0) {
+    const fmax = Math.max(this.gen.on ? this.gen.freq * (this.gen.wave === "sine" ? 1 : 8) : 0, this.ac.on ? AC.f : 0);
+    // with no source of its own the circuit's time scale is unknown (an oscillator, a slow charge): step it as finely as
+    // the scope does, which the student has set to see it
+    const T = Math.min(realDt, 0.25), dt = fmax > 0 ? 1 / (fmax * 20) : Math.min(T / 50, this.scope.tdiv * 10 / 1000);
+    if (T / dt <= 4000) this.advance(T, dt, []);
+  }
   const sim = this._sim, w = this._win; if (!sim || !w) return [];
   const out = [], ev = (kind, p, text) => { const e = { t: Date.now(), kind, part: p && p.id, text }; this.events.push(e); out.push(e); };
   for (const ch of [1, 2]) if (!sim.stress.some((st) => st.kind === "PS" && st.ch === ch)) this.ps.read[ch] = { v: 0, i: 0, cc: false };
@@ -226,8 +236,9 @@ P.slow = function (realDt) {
       if (it.heat > 2.5) { p.dmg = "open"; ev("burn", p, `${T.label} 电阻冒烟烧断了（功耗 ${A.a.toFixed(2)} W，额定 ${pmax} W）`); }
       else if (it.heat > 1.2 && !it.warned) { it.warned = true; ev("hot", p, `${T.label} 电阻烫手（功耗 ${A.a.toFixed(2)} W，超过额定 ${pmax} W）`); }
     } else if (st.kind === "CP" && !p.dmg) {
-      it.rev = Math.max(0, (it.rev || 0) + (A.mn < -1.5 ? realDt : -realDt * 0.2));
-      if (it.rev > 2) { p.dmg = "bulged"; ev("bulge", p, `${T.label} 电解电容鼓包了（极性接反，反向电压 ${(-A.mn).toFixed(1)} V）`); }
+      // a sustained reverse voltage (the window's mean), not a one-step transient, is what bulges an electrolytic
+      it.rev = Math.max(0, (it.rev || 0) + (A.a < -1.5 ? realDt : -realDt * 0.2));
+      if (it.rev > 2) { p.dmg = "bulged"; ev("bulge", p, `${T.label} 电解电容鼓包了（极性接反，反向电压 ${(-A.a).toFixed(1)} V）`); }
       if (A.mx > T.vmax * 1.15) { it.over = (it.over || 0) + realDt; if (it.over > 2) { p.dmg = "bulged"; ev("bulge", p, `${T.label} 电解电容过压鼓包（${A.mx.toFixed(1)} V，耐压 ${T.vmax} V）`); } }
     } else if (st.kind === "D" && !p.dmg) {
       const imax = T.imax, iav = Math.abs(A.a);
@@ -244,8 +255,9 @@ P.slow = function (realDt) {
       const rth = p.hs ? 6 + 4 : 65, tau = p.hs ? 20 : 6;
       it.temp += (25 + A.b * rth - it.temp) * Math.min(1, realDt / tau);
       st.e.lastP = A.b;
-      if (!it.off && it.temp > 150) { it.off = true; ev("thermal", p, `${T.label} 过热保护，输出关断（芯片温度 ${it.temp.toFixed(0)} °C，耗散 ${A.b.toFixed(1)} W）`); }
-      else if (it.off && it.temp < 125) { it.off = false; ev("thermal-on", p, `${T.label} 冷却后恢复输出`); }
+      // the first shutdown and recovery are reported; after that it just keeps cycling (counted), as a real one does
+      if (!it.off && it.temp > 150) { it.off = true; it.cycles = (it.cycles || 0) + 1; if (it.cycles === 1) ev("thermal", p, `${T.label} 过热保护，输出关断（芯片温度 ${it.temp.toFixed(0)} °C，耗散 ${A.b.toFixed(1)} W）——要装散热片`); }
+      else if (it.off && it.temp < 125) { it.off = false; if (it.cycles === 1) ev("thermal-on", p, `${T.label} 冷却后恢复输出，过一会儿又会关断（输出时有时无）`); }
       st.e.off = it.off;
     } else if (st.kind === "FUSE") {
       const i = Math.abs(A.b), d = this.dmm;
@@ -362,22 +374,35 @@ Sc.cursors = function (c, x1, x2, y1, y2) {
 // frequency response between two holes: the generator swept, gain (dB) and phase (deg) at each frequency, as the bench's
 // frequency-response analyser would measure (small-signal around the present operating point, with the instrument's noise)
 P.bode = function (hin, hout, freqs) {
-  const sim = this.circuit(), ck = sim.ckt, ki = sim.nh(hin), ko = sim.nh(hout), rnd = mulberry32(this.seed ^ 0x2545f491);
+  // hout may be [h1, h2]: the response taken between two nodes (a differential output)
+  const sim = this.circuit(), ck = sim.ckt, ki = sim.nh(hin), rnd = mulberry32(this.seed ^ 0x2545f491);
+  const ko = Array.isArray(hout) ? sim.nh(hout[0]) : sim.nh(hout), ko2 = Array.isArray(hout) ? sim.nh(hout[1]) : -1;
+  // linearise at the quiescent point (sources at their DC value), not at wherever the signal happens to be this instant
+  const saveV = Float64Array.from(ck.v);
+  ck._newton("dc", 0, ck.t, 200);
   const out = [];
   for (const f of freqs) {
     const r = ck.ac(2 * Math.PI * f); if (!r) { out.push({ f, db: null, ph: null }); continue; }
-    const vi = ki < 0 ? [0, 0] : [r.re[ki], r.im[ki]], vo = ko < 0 ? [0, 0] : [r.re[ko], r.im[ko]];
+    const at = (k) => (k < 0 ? [0, 0] : [r.re[k], r.im[k]]), vi = at(ki), o1 = at(ko), o2 = at(ko2), vo = [o1[0] - o2[0], o1[1] - o2[1]];
     const gi = Math.hypot(vi[0], vi[1]), go = Math.hypot(vo[0], vo[1]);
     if (gi < 1e-12) { out.push({ f, db: null, ph: null }); continue; }
     const db = 20 * Math.log10(Math.max(go, 1e-12) / gi) + 0.02 * (2 * rnd() - 1);
     let ph = (Math.atan2(vo[1], vo[0]) - Math.atan2(vi[1], vi[0])) * 180 / Math.PI + 0.3 * (2 * rnd() - 1); ph = ((ph + 540) % 360) - 180;
     out.push({ f, db, ph });
   }
+  ck.v = saveV;
   return out;
 };
 
 // node voltage now (DC side; used by checks)
 P.voltsAt = function (h) { const sim = this.circuit(), k = sim.nh(h); return k < 0 ? 0 : sim.ckt.v[k]; };
+// quiescent node voltages (sources at their DC value), the circuit state left as it was
+P.dcVolts = function (holes) {
+  const sim = this.circuit(), ck = sim.ckt, save = Float64Array.from(ck.v);
+  ck._newton("dc", 0, ck.t, 200);
+  const out = holes.map((h) => { const k = sim.nh(h); return k < 0 ? 0 : ck.v[k]; });
+  ck.v = save; return out;
+};
 
 class BenchX extends Bench { constructor(opt) { super(opt); _init(this); } }
 Object.assign(W, { SUPPLY, AC, DMMI, Bench: BenchX });

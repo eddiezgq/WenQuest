@@ -19,12 +19,14 @@ const el = (t, c, h) => { const e = document.createElement(t); if (c) e.classNam
 
 // ---------------------------------------------------------------- schematic matching
 function pinIndex(type, key) {
+  type = type.split("|")[0];
   const T = W.PARTS[type];
   if (T.kind === "Q" || T.kind === "REG") { const i = T.pinout.indexOf(key); if (i < 0) throw new Error(`${type} 没有 ${key} 脚`); return i; }
   return +key - 1;                                    // op-amp / pot: pin numbers from 1; 2-pin parts: 1 = a, 2 = b
 }
 // orientations a role may take: list of [pinIndex, schNet]
 function roleOptions(type, spec) {
+  type = type.split("|")[0];
   const T = W.PARTS[type];
   if (Array.isArray(spec)) {                          // 2-pin [n1, n2]
     const [n1, n2] = spec, polar = T.polar || T.kind === "D";
@@ -82,13 +84,14 @@ function match(B, sch) {
     return { r, type, opts: roleOptions(type, spec), listed: new Set(roleOptions(type, spec)[0].map(([i]) => i)) };
   });
   const avail = B.parts.filter((p) => !p.dmg);
+  const is = (p, ro) => ro.type.split("|").includes(p.type);
   for (const ro of roles) {
-    if (!avail.some((p) => p.type === ro.type)) {
-      const dmg = B.parts.find((p) => p.type === ro.type && p.dmg);
-      return { ok: false, why: dmg ? `${W.PARTS[ro.type].label} 坏了，换一个新的` : `还没插 ${ro.r}（${W.PARTS[ro.type].label}）` };
+    if (!avail.some((p) => is(p, ro))) {
+      const t0 = ro.type.split("|")[0], dmg = B.parts.find((p) => is(p, ro) && p.dmg);
+      return { ok: false, why: dmg ? `${W.PARTS[dmg.type].label} 坏了，换一个新的` : `还没插 ${ro.r}（${ro.type.split("|").map((t) => W.PARTS[t].label).join(" 或 ")}）`, t0 };
     }
   }
-  roles.sort((a, b) => avail.filter((p) => p.type === a.type).length - avail.filter((p) => p.type === b.type).length);
+  roles.sort((a, b) => avail.filter((p) => is(p, a)).length - avail.filter((p) => is(p, b)).length);
   const s2p = { ...fixed }, p2s = {};
   for (const [s, p] of Object.entries(fixed)) { if (p2s[p] !== undefined && p2s[p] !== s) return { ok: false, why: `${s} 和 ${p2s[p]} 被接到了一起（短路）` }; p2s[p] = s; }
   const used = new Set();
@@ -107,7 +110,7 @@ function match(B, sch) {
     if (k === roles.length) return true;
     const ro = roles[k];
     for (const p of avail) {
-      if (p.type !== ro.type || used.has(p.id)) continue;
+      if (!is(p, ro) || used.has(p.id)) continue;
       const pins = p.pins || [p.a, p.b];
       for (const o of ro.opts) {
         const trail = [];
@@ -148,13 +151,17 @@ function snapshot(B, ui, S) {
     ps: { on: B.ps.on, 1: { ...B.ps.read[1], set: { ...B.ps.ch[1] } }, 2: { ...B.ps.read[2], set: { ...B.ps.ch[2] } } }, dmm: null, tdiv: s.tdiv, match: {} };
   const r = ui.dmmRead || B.dmm.read();
   sn.dmm = { mode: B.dmm.mode, text: r.text, value: r.value, acc: r.acc, res: r.res, over: r.over, warn: r.warn, unit: r.unit };
-  for (const c of [1, 2]) sn["ch" + c] = a && a.ch[c].connected ? { ...s.measure(c), vdiv: s.ch[c].vdiv, tol: (v) => s.tolerance(c, v), trig: a.trig } : null;
+  for (const c of [1, 2]) {
+    sn["ch" + c] = a && a.ch[c].connected ? { ...s.measure(c), vdiv: s.ch[c].vdiv, tol: (v) => s.tolerance(c, v), trig: a.trig } : null;
+    if (sn["ch" + c] && ui.fft) { const m = sn["ch" + c], th = s.thd(c, B.gen.on ? B.gen.freq : m.freq); sn["ch" + c].thd = th ? th.thd * 100 : null; }
+  }
+  sn.ps1i = Math.abs(B.ps.read[1].i); sn.ps2i = Math.abs(B.ps.read[2].i);
   sn.ph = a && a.trig ? s.phase() : null;
   sn.cur = ui.cur ? { ...s.cursors(ui.cur.src || 2, ui.cur.x1, ui.cur.x2, ui.cur.y1, ui.cur.y2), src: ui.cur.src || 2 } : null;
   for (const [k, v] of Object.entries(S.variants || {})) sn.match[k] = match(B, v).ok;
   return sn;
 }
-const UNIT = { V: 1, mV: 1e-3, A: 1, mA: 1e-3, "µA": 1e-6, "Ω": 1, "kΩ": 1e3, Hz: 1, kHz: 1e3, s: 1, ms: 1e-3, "µs": 1e-6, "°": 1, "": 1 };
+const UNIT = { "%": 1, W: 1, V: 1, mV: 1e-3, A: 1, mA: 1e-3, "µA": 1e-6, "Ω": 1, "kΩ": 1e3, Hz: 1, kHz: 1e3, s: 1, ms: 1e-3, "µs": 1e-6, "°": 1, "": 1 };
 // what the student should have read for column `col` in snapshot `sn`, in SI units, with the tolerance
 function truthOf(col, sn, B) {
   const [inst, q] = col.src.split(".");
@@ -168,6 +175,7 @@ function truthOf(col, sn, B) {
     if (q === "mean") return { v: m.mean, tol: m.tol(Math.abs(m.mean)) + 0.02 * m.vdiv, how: "按示波器分辨力" };
     if (q === "freq") return m.freq ? { v: m.freq, tol: m.freq * 0.02 } : null;
     if (q === "acrms") return { v: m.acrms, tol: m.tol(m.acrms) };
+    if (q === "thd") return m.thd == null ? null : { v: m.thd, tol: 0.05 * m.thd + 0.05, how: "FFT 屏上的 THD" };
   }
   if (inst === "ph") return sn.ph == null ? null : { v: sn.ph, tol: 3 };
   if (inst === "cur") { const c = sn.cur; if (!c) return null; const v = q === "dt" ? c.dt : q === "f" ? c.f : c.dv; return v == null ? null : { v, tol: Math.abs(v) * 0.01 + 1e-12 }; }
@@ -196,6 +204,13 @@ function mount(o) {
   ctx.real = (variant, role) => { const p = ctx.part(variant, role); return p ? B.real[p.type] : null; };
   ctx.okRows = (k) => rows.filter((r) => r.cond === k && r.ok);
   ctx.val = (k, col) => { const r = ctx.okRows(k); return r.length ? r[r.length - 1].vals[col] : null; };
+  ctx.truth = (k) => { const r = ctx.okRows(k); return r.length ? r[r.length - 1].sn.truth : null; };
+  ctx.leads = (variant, n1, n2) => {       // the meter across two nets of a matched variant
+    const m = ctx.match(variant); if (!m.ok) return `电路不是这一步要求的接法：${m.why}`;
+    const N = B.nets(), c = B.clips; if (!c.dmmV || !c.dmmCom) return "万用表两支表笔都要接上";
+    const a = N(c.dmmV), b = N(c.dmmCom), x = m.map[n1], y = m.map[n2];
+    return (a === x && b === y) || (a === y && b === x) ? null : "表笔没有接在要测的两点上";
+  };
   const condOk = (c, sn) => {
     if (c.variant && !sn.match[c.variant]) return `电路不是“${c.label}”的接法（对照原理图）`;
     if (c.dmm && sn.dmm.mode !== c.dmm) return `万用表档位应在 ${c.dmm}`;
@@ -205,6 +220,7 @@ function mount(o) {
   $("lRec").onclick = () => {
     const c = conds.find((x) => x.k === $("lCond").value), sn = snapshot(B, ui, S);
     const why = condOk(c, sn);
+    if (!why && LAB.truth) { try { sn.truth = LAB.truth(ctx, c.k); } catch (e) { sn.truth = null; } }   // what the circuit really did then
     const row = { cond: c.k, label: c.label, sn, vals: {}, ok: null, why: why || "" , bad: !!why };
     rows.push(row); act("record", c.k); draw();
     if (why) msg(`这一行记下了，但${why}`, true);
