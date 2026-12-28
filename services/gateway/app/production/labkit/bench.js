@@ -16,7 +16,7 @@ const SCOPE = { bw_hz: 5e7, bits: 8, points: 2000, noise_div: 0.02, divs_x: 10, 
 const DMM = { counts: 20000, ranges_v: [0.2, 2, 20, 200], dcv_pct: 0.05, dcv_dig: 2, acv_pct: 0.8, acv_dig: 5, noise_dig: 0.6, ranges_ohm: [200, 2e3, 2e4, 2e5, 2e6] };
 const GEN = { rs: 50, maxF: 2e7, maxVpp: 20 };
 const VDIVS = [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
-const TDIVS = [1e-7, 2e-7, 5e-7, 1e-6, 2e-6, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2];
+const TDIVS = [1e-7, 2e-7, 5e-7, 1e-6, 2e-6, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2, 2e-2, 5e-2, 0.1, 0.2, 0.5, 1];
 
 function mulberry32(a) {
   return function () {
@@ -93,15 +93,56 @@ const PARTS = {                                // the parts box (nominal values;
   L10m: { kind: "L", nom: 10e-3, tol: 0.10, dcr: 28, label: "10 mH" }, L33m: { kind: "L", nom: 33e-3, tol: 0.10, dcr: 62, label: "33 mH" },
   C10n: { kind: "C", nom: 10e-9, tol: 0.05, label: "10 nF" }, C47n: { kind: "C", nom: 47e-9, tol: 0.05, label: "47 nF" },
   C100n: { kind: "C", nom: 100e-9, tol: 0.05, label: "100 nF" }, C1u: { kind: "C", nom: 1e-6, tol: 0.05, label: "1 µF" },
+  // 第 214 轮：E1 / E2 的元件（数值为示例值；半导体的离散按常见器件手册的范围取）
+  R220: { kind: "R", nom: 220, tol: 0.01, label: "220 Ω" }, R470: { kind: "R", nom: 470, tol: 0.01, label: "470 Ω" },
+  R2k2: { kind: "R", nom: 2200, tol: 0.01, label: "2.2 kΩ" }, R4k7: { kind: "R", nom: 4700, tol: 0.01, label: "4.7 kΩ" },
+  R10k: { kind: "R", nom: 1e4, tol: 0.01, label: "10 kΩ" }, R22k: { kind: "R", nom: 2.2e4, tol: 0.01, label: "22 kΩ" },
+  R47k: { kind: "R", nom: 4.7e4, tol: 0.01, label: "47 kΩ" }, R100k: { kind: "R", nom: 1e5, tol: 0.01, label: "100 kΩ" },
+  R1M: { kind: "R", nom: 1e6, tol: 0.01, label: "1 MΩ" },
+  R8W: { kind: "R", nom: 8, tol: 0.02, label: "8 Ω / 10 W 负载", pmax: 10 },
+  R1W: { kind: "R", nom: 1, tol: 0.02, label: "1 Ω / 2 W", pmax: 2 },
+  POT10k: { kind: "POT", nom: 1e4, tol: 0.1, label: "10 kΩ 电位器", pins: 3 },
+  POT1k: { kind: "POT", nom: 1e3, tol: 0.1, label: "1 kΩ 电位器", pins: 3 },
+  SW: { kind: "SW", nom: 1e-3, tol: 0, label: "拨动开关" },
+  C1n: { kind: "C", nom: 1e-9, tol: 0.05, label: "1 nF" }, C10u: { kind: "C", nom: 10e-6, tol: 0.2, label: "10 µF/25 V 电解", polar: true, vmax: 25 },
+  C100u: { kind: "C", nom: 100e-6, tol: 0.2, label: "100 µF/25 V 电解", polar: true, vmax: 25 },
+  C470u: { kind: "C", nom: 470e-6, tol: 0.2, label: "470 µF/25 V 电解", polar: true, vmax: 25 },
+  C2200u: { kind: "C", nom: 2200e-6, tol: 0.2, label: "2200 µF/25 V 电解", polar: true, vmax: 25 },
+  D4007: { kind: "D", nom: 7e-9, tol: 0.3, n: 1.9, label: "1N4007 整流管", imax: 1 },
+  D4148: { kind: "D", nom: 2.5e-9, tol: 0.3, n: 1.75, label: "1N4148 开关管", imax: 0.3 },
+  DZ5V1: { kind: "D", nom: 2.5e-9, tol: 0.3, n: 1.75, vz: 5.1, label: "5.1 V 稳压管", imax: 0.1 },
+  LEDR: { kind: "D", nom: 7.6e-18, tol: 0.3, n: 2, label: "红色 LED", imax: 0.03, led: true },
+  Q9013: { kind: "Q", pol: 1, nom: 200, tol: 0.4, is: 1e-14, label: "9013 NPN", pinout: "EBC", pmax: 0.625 },
+  Q9012: { kind: "Q", pol: -1, nom: 200, tol: 0.4, is: 1e-14, label: "9012 PNP", pinout: "EBC", pmax: 0.625 },
+  TIP41: { kind: "Q", pol: 1, nom: 60, tol: 0.3, is: 1e-12, label: "TIP41C NPN 功率管", pinout: "BCE", pmax: 2, power: true },
+  TIP42: { kind: "Q", pol: -1, nom: 60, tol: 0.3, is: 1e-12, label: "TIP42C PNP 功率管", pinout: "BCE", pmax: 2, power: true },
+  U741: { kind: "U", nom: 2e5, tol: 0.5, label: "μA741 运放", pins: 8 },
+  U7805: { kind: "REG", nom: 5, tol: 0.02, label: "7805 稳压器", pinout: "IGO", drop: 2, iref: 5e-3 },
+  U317: { kind: "REG", nom: 1.25, tol: 0.02, label: "LM317 可调稳压器", pinout: "AOI", drop: 1.8, iref: 5e-5 },
 };
+const NONLINEAR = new Set(["D", "Q", "U", "REG"]);
+// pins of a part, in order: 2-pin parts (a, b) — a diode's a is the anode; 3-pin parts in three neighbouring columns of
+// one row; the op-amp straddles the centre gap with pin 1 at row f (pins 1–4 on f, 5–8 on e back the other way)
+function pinHoles(type, h) {
+  const P = PARTS[type], n = P.pins || (P.kind === "Q" || P.kind === "REG" ? 3 : 2);
+  const m = /^([a-j])(\d{1,2})$/.exec(h || "");
+  if (n === 2) return null;
+  if (!m) throw new Error("多脚元件要插在面包板中间区域的孔里");
+  const c = +m[2];
+  if (n === 3) { if (c + 2 > COLS) throw new Error("右边放不下三只脚"); return [0, 1, 2].map((k) => m[1] + (c + k)); }
+  if (m[1] !== "f") throw new Error("运放要骑在中间的槽上：1 脚插在 f 行（缺口朝左）");
+  if (c + 3 > COLS) throw new Error("右边放不下");
+  return [0, 1, 2, 3].map((k) => "f" + (c + k)).concat([3, 2, 1, 0].map((k) => "e" + (c + k)));
+}
 // earth-referenced terminals: the generator's black clip and the scope's ground clips are earth; the meter floats
 const TERMS = {
   genOut: "信号源输出（红夹）", genGnd: "信号源地（黑夹）",
   ch1: "CH1 探头勾", ch1g: "CH1 地夹", ch2: "CH2 探头勾", ch2g: "CH2 地夹",
-  dmmV: "万用表 V（红表笔）", dmmCom: "万用表 COM（黑表笔）",
+  dmmV: "万用表 红表笔", dmmCom: "万用表 COM（黑表笔）",
+  ps1p: "电源 CH1 +", ps1n: "电源 CH1 −", ps2p: "电源 CH2 +", ps2n: "电源 CH2 −", psG: "电源 GND（大地）",
+  acA: "交流 12 V 输出 A", acB: "交流 12 V 输出 B",
 };
-const EARTH = new Set(["genGnd", "ch1g", "ch2g"]);
-
+const EARTH = new Set(["genGnd", "ch1g", "ch2g", "psG"]);
 class Bench {
   constructor(opt = {}) {
     this.seed = (opt.seed >>> 0) || 1;
@@ -121,10 +162,18 @@ class Bench {
   // ---- building
   place(type, a, b) {
     if (!PARTS[type]) throw new Error(`没有这种元件 ${type}`);
+    const multi = pinHoles(type, a);
+    if (multi) {
+      if (multi.some((h) => this.used(h))) throw new Error("这个孔已经插了东西");
+      const nodes = multi.map(holeNode);
+      if (PARTS[type].kind !== "U" && new Set(nodes).size < nodes.length) throw new Error("几只脚插进了同一条连通的孔");
+      const p = { id: "P" + this.nextId++, type, pins: multi, a: multi[0], b: multi[multi.length - 1], pos: 0.5, hs: false };
+      this.parts.push(p); return p;
+    }
     if (!holeNode(a) || !holeNode(b)) throw new Error("插不进：不是面包板上的孔");
     if (a === b || holeNode(a) === holeNode(b)) throw new Error("两只脚插在同一条连通的孔里，元件被短路");
     if (this.used(a) || this.used(b)) throw new Error("这个孔已经插了东西");
-    const p = { id: "P" + this.nextId++, type, a, b }; this.parts.push(p); return p;
+    const p = { id: "P" + this.nextId++, type, a, b, pins: [a, b], on: false }; this.parts.push(p); return p;
   }
   wire(a, b) {
     if (!holeNode(a) || !holeNode(b) || a === b) throw new Error("导线两头要插在两个孔里");
@@ -137,7 +186,8 @@ class Bench {
     if (hole == null) delete this.clips[term]; else this.clips[term] = hole;
   }
   remove(id) { this.parts = this.parts.filter((p) => p.id !== id); this.wires = this.wires.filter((w) => w.id !== id); }
-  used(h) { return this.parts.some((p) => p.a === h || p.b === h) || this.wires.some((w) => w.a === h || w.b === h); }
+  used(h) { return this.parts.some((p) => (p.pins || [p.a, p.b]).includes(h)) || this.wires.some((w) => w.a === h || w.b === h); }
+  linear() { return this.parts.every((p) => !NONLINEAR.has(PARTS[p.type].kind)); }
 
   // ---- netlist: union of breadboard strips through wires; earth terminals tie their node to "E"
   nets() {
@@ -162,7 +212,9 @@ class Bench {
       if (this.faults.openPart === p.id) continue;
       if (P.kind === "R") add(net(p.a), net(p.b), C(1 / v));
       else if (P.kind === "L") add(net(p.a), net(p.b), cdiv(C(1), C(this.dcr[p.type], w * v)));
-      else add(net(p.a), net(p.b), C(1e-12, w * v));
+      else if (P.kind === "C") add(net(p.a), net(p.b), C(1e-12, w * v));
+      else if (P.kind === "POT") { add(net(p.pins[0]), net(p.pins[1]), C(1 / (v * p.pos + 0.5))); add(net(p.pins[1]), net(p.pins[2]), C(1 / (v * (1 - p.pos) + 0.5))); }
+      else if (P.kind === "SW" && p.on) add(net(p.a), net(p.b), C(1e3));
     }
     // instrument inputs: scope 1 MΩ ∥ 15 pF (×1) or 10 MΩ ∥ 12 pF (×10) to earth; meter 10 MΩ between its leads
     for (const ch of [1, 2]) {
@@ -174,7 +226,7 @@ class Bench {
     // generator: EMF behind 50 Ω, referenced to earth (Norton form); the black clip need not be attached for that
     const go = this.gen.on && this.clips.genOut ? net(this.clips.genOut) : null;
     if (go !== null) add(go, "E", C(1 / GEN.rs));
-    for (const n of new Set([...this.parts.flatMap((p) => [net(p.a), net(p.b)]), ...Object.values(this.clips).map((h) => net(h))])) id(n);
+    for (const n of new Set([...this.parts.flatMap((p) => (p.pins || [p.a, p.b]).map(net)), ...Object.values(this.clips).map((h) => net(h))])) id(n);
     const N = idx.size;
     const A = Array.from({ length: N }, () => Array.from({ length: N }, () => C(0)));
     const b = Array.from({ length: N }, () => C(0));
@@ -240,24 +292,35 @@ class Scope {
   // one acquisition: what the screen shows (volts as the scope believes them), and whether it triggered
   acquire() {
     const S = SCOPE, n = S.points, span = this.tdiv * S.divs_x, dt = span / n;
+    if (this.single === "done" && this.last) return this.last;   // single sweep: the screen holds the captured trace
     const fns = {};
+    const tran = this.b.tranNeeded && this.b.tranNeeded() ? this.b.acquireTran(this) : null;
     for (const c of [1, 2]) {
-      const f = this.b.signal(this.b.clips["ch" + c]);
+      const f = tran ? (this.b.clips["ch" + c] ? tran.f[c - 1] : null) : this.b.signal(this.b.clips["ch" + c]);
       const k = this.ch[c].set / this.probe(c);   // displayed = real × (channel setting ÷ probe attenuation)
       fns[c] = f ? ((t) => f(t) * k) : (() => 0);
-      if (f && this.ch[c].coup === "AC") { const g0 = fns[c]; let m = 0; for (let i = 0; i < 400; i++) m += g0(i / 400 / Math.max(1, this.b.gen.freq)); m /= 400; fns[c] = (t) => g0(t) - m; }
+      if (f && this.ch[c].coup === "AC") {
+        const g0 = fns[c]; let m = 0;
+        if (tran) { const bb = tran.buf[c - 1]; for (const x of bb) m += x * k; m /= bb.length; }
+        else { for (let i = 0; i < 400; i++) m += g0(i / 400 / Math.max(1, this.b.gen.freq)); m /= 400; }
+        fns[c] = (t) => g0(t) - m;
+      }
     }
     const tr = this.trig, ft = fns[tr.src];
     let t0 = null;
-    const M = 3000, st = span * 2 / M;
-    let prev = ft(-span * 2);
+    const lo = tran ? tran.t0 + span / 2 : -span * 2, hi = tran ? tran.t1 - span / 2 : 0;
+    const M = 3000, st = (hi - lo) / M;
+    let prev = ft(lo);
     for (let i = 1; i <= M; i++) {
-      const t = -span * 2 + i * st, y = ft(t);
+      const t = lo + i * st, y = ft(t);
       if (tr.slope === "rise" ? (prev < tr.level && y >= tr.level) : (prev > tr.level && y <= tr.level)) t0 = t;
       prev = y;
     }
     const trig = t0 !== null;
-    if (!trig) t0 = (this.rnd() - 0.5) * span * 3;    // AUTO: free-running, each sweep starts anywhere — the trace runs
+    if (!trig && tran) t0 = tran.t1 - span / 2;      // AUTO: the latest screenful, rolling
+    else if (!trig) t0 = (this.rnd() - 0.5) * span * 3;    // AUTO: free-running, each sweep starts anywhere — the trace runs
+    if (this.single === "armed" && !trig) return this.last || { t0: 0, dt, span, trig: false, waiting: true, ch: { 1: { v: new Float64Array(n), clip: false, connected: false }, 2: { v: new Float64Array(n), clip: false, connected: false } } };
+    if (this.single === "armed" && trig) this.single = "done";
     const tStart = t0 - this.tdiv * (S.divs_x / 2);   // trigger point at the screen centre
     const alpha = 1 - Math.exp(-2 * Math.PI * S.bw_hz * dt);
     const out = {};
@@ -364,7 +427,7 @@ class Meter {
   }
 }
 
-const API = { Bench, PARTS, TERMS, EARTH, SCOPE, DMM, GEN, VDIVS, TDIVS, COLS, ROWS, holeNode, allHoles, csolve, C, cabs, carg, mulberry32 };
+const API = { Bench, PARTS, NONLINEAR, pinHoles, TERMS, EARTH, SCOPE, DMM, GEN, VDIVS, TDIVS, COLS, ROWS, holeNode, allHoles, csolve, C, cabs, carg, mulberry32 };
 if (typeof module !== "undefined" && module.exports) module.exports = API;
 root.WQBENCH = API;
 })(typeof window !== "undefined" ? window : globalThis);
