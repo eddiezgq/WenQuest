@@ -87,6 +87,12 @@ jobs:
           $e14 = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/E1-4"
           if ($e14.Content -notmatch "WQBENCH" -or $e14.Content -notmatch "WQLABREC") { throw "electronics bench page incomplete" }
           Write-Host "E1-4 bench page ok: $($e14.RawContentLength) bytes"
+          # 第 214 轮: the other E1 / E2 bench labs — the circuit engine, the lab layer and the schematic must all be in the page
+          foreach ($id in @("E1-1","E1-2","E1-3","E1-5","E2-1","E2-2","E2-3","E2-4","E2-5","E2-6","E2-7","E2-8")) {
+            $pg = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/$id"
+            foreach ($k in @("WQSIM", "WQBENCHGEN", "WQBENCHLABS", "schSvg")) { if ($pg.Content -notmatch $k) { throw "$id bench page lacks $k" } }
+            Write-Host "$id bench page ok: $($pg.RawContentLength) bytes"
+          }
           $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($chrome) {
             New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null
