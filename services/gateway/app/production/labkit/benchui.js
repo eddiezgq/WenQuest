@@ -19,7 +19,8 @@ const LEADS = {                                     // lead colours on the bench
 };
 const INST_TERMS = { gen: ["genOut", "genGnd"], scope: ["ch1", "ch1g", "ch2", "ch2g"], dmm: ["dmmV", "dmmCom"], ps: ["ps1p", "ps1n", "ps2p", "ps2n", "psG"], ac: ["acA", "acB"] };
 const LEGACY_PARTS = ["R10", "R47", "R100", "R1k", "L10m", "L33m", "C10n", "C47n", "C100n", "C1u"];
-const KIND_CN = { R: "电阻", L: "电感", C: "电容", POT: "", SW: "", D: "", Q: "", U: "", REG: "", LC: "" };
+const KIND_CN = { R: "电阻", L: "电感", C: "电容", POT: "", SW: "", D: "", Q: "", U: "", REG: "", LC: "", IC: "" };
+Object.assign(LEADS, W.EXTRA_LEADS || {}); Object.assign(INST_TERMS, W.EXTRA_INST_TERMS || {});   // 第 215 轮: plug-in instruments (logic trainer, analyzer)
 const WEIGHTS = [0, 0.5, 1, 2, 5, 20];          // 称重传感器上放的砝码（kg）；20 kg 是超载
 const fmtI = (i) => (Math.abs(i) >= 1 ? i.toFixed(3) + " A" : (i * 1000).toFixed(1) + " mA");
 
@@ -98,6 +99,7 @@ function boot(D) {
   if (INST.includes("ps")) shelf.appendChild(ps);
   if (INST.includes("ac")) shelf.appendChild(acb);
   if (INST.includes("dmm")) shelf.appendChild(mm);
+  for (const P of root.WQBENCHPLUGINS || []) if (P.mount) P.mount({ B, S, ui, shelf, act: (...a) => act(...a), INST });
   const fitShelf = () => { shelf.style.zoom = 1; const need = shelf.scrollWidth, have = left.clientWidth; shelf.style.zoom = need > have ? Math.max(0.6, have / need).toFixed(3) : 1; };
   window.addEventListener("resize", fitShelf); setTimeout(fitShelf, 0);
 
@@ -144,7 +146,7 @@ function boot(D) {
     }
     // leads from the instruments (drawn from the top edge) to their clips
     for (const [t, h] of Object.entries(B.clips)) {
-      const [x, y] = pos[h], sx = { genOut: 560, genGnd: 580, ch1: 90, ch1g: 110, ch2: 160, ch2g: 180, dmmV: 900, dmmCom: 930, ps1p: 620, ps1n: 640, ps2p: 680, ps2n: 700, psG: 720, acA: 780, acB: 800 }[t];
+      const [x, y] = pos[h], sx = { genOut: 560, genGnd: 580, ch1: 90, ch1g: 110, ch2: 160, ch2g: 180, dmmV: 900, dmmCom: 930, ps1p: 620, ps1n: 640, ps2p: 680, ps2n: 700, psG: 720, acA: 780, acB: 800, ...(W.EXTRA_LEAD_X || {}) }[t];
       svg.appendChild(sv("path", { d: `M${sx} 0 C${sx} 60 ${x} ${y - 70} ${x} ${y - 9}`, fill: "none", stroke: LEADS[t], "stroke-width": 3.4, opacity: 0.92, "stroke-linecap": "round" }));
       const clip = sv("g", { class: "clip" + (sel.item === t ? " sel" : ""), "data-t": t });
       clip.appendChild(sv("rect", { x: x - 6, y: y - 16, width: 12, height: 14, rx: 3, fill: LEADS[t], stroke: "#000", "stroke-opacity": 0.4 }));
@@ -193,12 +195,13 @@ function boot(D) {
     } else {
       const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
       const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-      if (P.kind === "U") {
+      if (P.kind === "U" || P.kind === "IC") {
         gp.appendChild(sv("rect", { x: Math.min(...xs) - 10, y: rowY.e - 2, width: Math.max(...xs) - Math.min(...xs) + 20, height: rowY.f - rowY.e + 4, rx: 3, fill: p.dmg ? "#3a1a14" : "#1d1f22", stroke: "#000" }));
         gp.appendChild(sv("path", { d: `M${Math.min(...xs) - 10} ${cy - 6} a6 6 0 0 1 0 12`, fill: "#555" }));
         gp.appendChild(sv("circle", { cx: Math.min(...xs) - 2, cy: rowY.f - 8, r: 2.2, fill: "#666" }));
-        txt(gp, cx, cy + 3, "μA741", 9, "#ddd");
-        pins.forEach((h, i) => txt(gp, pos[h][0], pos[h][1] + (i < 4 ? 12 : -7), String(i + 1), 7, "#555"));
+        txt(gp, cx, cy + 3, P.kind === "U" ? "μA741" : P.label.split(" ")[0], 9, "#ddd");
+        if (p.dmg) txt(gp, cx, cy - 8, "✕ 烧坏", 8, "#f55");
+        pins.forEach((h, i) => txt(gp, pos[h][0], pos[h][1] + (i < pins.length / 2 ? 12 : -7), String(i + 1), 7, "#555"));
       } else {
         const lab = P.kind === "Q" ? P.pinout.split("") : P.kind === "REG" ? (P.pinout === "IGO" ? ["IN", "GND", "OUT"] : ["ADJ", "OUT", "IN"]) : P.kind === "LC" ? ["E+", "E−", "S+", "S−"] : ["1", "2", "3"];
         if (P.kind === "LC") {                  // aluminium bar with a tray; the four wires red / black / green / white
@@ -251,7 +254,7 @@ function boot(D) {
     desk.querySelectorAll(".pbtn,.lbtn").forEach((b) => b.classList.toggle("on", (kind === "part" && b.dataset.p === type) || (kind === "clip" && b.dataset.t === type) || (kind === "wire" && b === wb)));
     const multi = kind === "part" && type && (W.PARTS[type].pins || ["Q", "REG"].includes(W.PARTS[type].kind));
     hint(kind === "clip" ? `点面包板上的孔，把“${W.TERMS[type]}”夹上去` : kind === "wire" ? "点跳线的第一头，再点第二头"
-      : !type ? "选一个元件或夹子，再点面包板上的孔" : multi ? (W.PARTS[type].kind === "U" ? "点 f 行的孔放 1 脚（芯片骑在中间槽上，缺口朝左）" : `点最左边那只脚的孔（${W.PARTS[type].kind === "LC" ? "E+ E− S+ S−" : W.PARTS[type].pinout || "1 2 3"} 依次往右）`) : `点 ${W.PARTS[type].label} 的第一只脚要插的孔`);
+      : !type ? "选一个元件或夹子，再点面包板上的孔" : multi ? (["U", "IC"].includes(W.PARTS[type].kind) ? "点 f 行的孔放 1 脚（芯片骑在中间槽上，缺口朝左）" : `点最左边那只脚的孔（${W.PARTS[type].kind === "LC" ? "E+ E− S+ S−" : W.PARTS[type].pinout || "1 2 3"} 依次往右）`) : `点 ${W.PARTS[type].label} 的第一只脚要插的孔`);
     drawBoard();
   }
   svg.addEventListener("click", (e) => {
@@ -514,7 +517,8 @@ function boot(D) {
       const rdt = Math.min(0.5, (now - (ui.lastT || now)) / 1000 || 0.09); ui.lastT = now;
       if (B.scope.run) B.scope.acquire(); else if (B.tranNeeded()) B.advance(Math.max(1e-3, B.scope.tdiv * 2), Math.max(1e-6, B.scope.tdiv / 50), []);
       ledCurrents();
-      B.slow(rdt); ui.evN = ui.evN || 0;
+      B.slow(rdt); for (const P of root.WQBENCHPLUGINS || []) if (P.frame) P.frame(rdt);
+      ui.evN = ui.evN || 0;
       while (ui.evN < B.events.length) event(B.events[ui.evN++]);
       if (tick % 3 === 0) drawBoard();
       drawScope(); drawPanels(); evalTasks();

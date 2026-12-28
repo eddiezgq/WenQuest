@@ -598,5 +598,66 @@ L["J5-7"] = {
   },
 };
 
+// ------------------------------------------------------------------------ J5-8 组合逻辑与计数器（数字实验箱 + 逻辑分析仪）
+const LGC = () => root.WQLOGIC;
+const chip = (B, t) => B.parts.find((p) => p.type === t && !p.dmg);
+// the analyzer channel whose clip sits on a chip pin's net
+function laOn(B, p, pin) { if (!p) return null; const N = B.nets(), n = N(p.pins[pin - 1]); for (let k = 0; k < 8; k++) if (B.clips["la" + k] && N(B.clips["la" + k]) === n) return k; return null; }
+const qOf = (B) => (lg) => { const p = chip(B, "U74161"); return p ? lg.chips[p.id].q : null; };
+function period(B, n) {                     // the counter's cycle length over 2n clock pulses (null: not a clean cycle)
+  if (!chip(B, "U74161") || !LGC().L(B).on) return null;
+  const s = LGC().sequence(B, 2 * n, qOf(B)); for (let L = 2; L <= 16; L++) { let ok = true; for (let i = L; i < s.length; i++) if (s[i] !== s[i - L]) { ok = false; break; } if (ok) return { L, max: Math.max(...s.slice(0, L)) }; }
+  return null;
+}
+const isMod = (B, n) => { const p = period(B, n); return !!(p && p.L === n && p.max === n - 1); };
+// the cursors on a pulse (or one period) of channel k in the analyzer's capture, within 0.3 division at each end
+function cursorsOn(ctx, k, kind) {
+  const la = ctx.ui.la, cap = la && la.cap, r = ctx.ui.laRead;
+  if (!cap || !cap.trig) return "逻辑分析仪没触发（触发源、沿选对了吗？）";
+  if (!r) return "打开光标，X1、X2 卡在要量的两条边上";
+  const tol = 0.3 * cap.tdiv, lo = Math.min(r.t1, r.t2), hi = Math.max(r.t1, r.t2);
+  let spans;
+  if (kind === "low") spans = LGC().pulses(cap, k, 0);
+  else { const ed = cap.rows[k].filter((x, i) => i > 0 && x[1] === 1).map((x) => x[0]); spans = ed.slice(1).map((t, i) => [ed[i], t]); }
+  if (!spans.length) return kind === "low" ? "屏幕上没看到这个负脉冲：时基调快到 10～20 ns/div" : "屏幕上要有完整的一个周期（两个上升沿）";
+  return spans.some(([a, b]) => Math.abs(a - lo) <= tol && Math.abs(b - hi) <= tol) ? null : "光标没卡准：X1 卡在起始边、X2 卡在结束边（误差 0.3 格以内）";
+}
+L["J5-8"] = {
+  conds: {
+    tt: (ctx) => (LGC().L(ctx.B).on ? null : "实验箱电源没开"),
+    seq: (ctx) => (isMod(ctx.B, 6) ? null : "电路还不是六进制计数器（0→5 循环）：查 CLR̄ 接的是哪两个输出"),
+    glitch: (ctx) => {
+      const B = ctx.B; if (!isMod(B, 6)) return "先接好六进制计数器";
+      const k = laOn(B, chip(B, "U74161"), 1); if (k == null) return "逻辑分析仪要有一个通道夹在 CLR̄（161 的 1 脚）上";
+      if (ctx.ui.la.tdiv > 5e-8) return "时基调到 50 ns/div 以下才看得清这个窄脉冲"; return cursorsOn(ctx, k, "low");
+    },
+    p12: (ctx) => {
+      const B = ctx.B; if (!isMod(B, 12)) return "电路还不是十二进制计数器（0→11 循环）";
+      if (LGC().L(B).clk !== "1000") return "CP 选 1 kHz 连续时钟";
+      const k = laOn(B, chip(B, "U74161"), 11); if (k == null) return "逻辑分析仪要有一个通道夹在 QD（161 的 11 脚）上"; return cursorsOn(ctx, k, "period");
+    },
+  },
+  checks: {
+    maj: (ctx) => { const t = LGC().truthTable(ctx.B, "led1"); return JSON.stringify(t) === "[0,0,0,1,0,1,1,1]"; },
+    tt8: (ctx) => new Set(ctx.okRows("tt").map((r) => r.sn.lg.sw.slice(0, 3).join(""))).size === 8,
+    m6: (ctx) => isMod(ctx.B, 6),
+    la: (ctx) => { const B = ctx.B, p = chip(B, "U74161"); if (!p || !B.clips.laG || !B.clips.lgG || B.nets()(B.clips.laG) !== B.nets()(B.clips.lgG)) return false; return [2, 14, 13, 12, 1].every((pin) => laOn(B, p, pin) != null); },
+    m12: (ctx) => isMod(ctx.B, 12),
+    run: (ctx) => { const B = ctx.B, la = ctx.ui.la; return isMod(B, 6) && LGC().L(B).clk === "1000" && la && la.tdiv <= 2e-8 && la.edge === "fall" && la.src === laOn(B, chip(B, "U74161"), 1); },
+    nopwr: (ctx) => { const B = ctx.B, p = chip(B, "U7448"), N = B.nets(); return !!(p && chip(B, "U74161") && LGC().L(B).on && B.clips.lgV && N(p.pins[15]) !== N(B.clips.lgV) && LGC().state(B).segs === ""); },
+  },
+  results(ctx) {
+    const tt = ctx.okRows("tt"), seen = {}; for (const r of tt) seen[r.sn.lg.sw.slice(0, 3).join("")] = r.vals.y;
+    const g = ctx.val("glitch", "w"), p = ctx.val("p12", "p");
+    return {
+      ones: Object.keys(seen).length < 8 ? { v: null, why: "八种组合都要记" } : { v: Object.values(seen).filter((y) => y === 1).length, tol: 0.01, hint: "表里 Y = 1 的行数（应是 4：三人里至少两人同意）" },
+      w: g == null ? { v: null, why: "先量 CLR̄ 负脉冲" } : { v: g, tol: 0.02 * g + 0.5, hint: "就是你光标量出的宽度（ns）" },
+      gates: g == null ? { v: null, why: "先量 CLR̄ 负脉冲" } : { v: g / (LGC().TD * 1e9), tol: 0.6, hint: "脉冲宽度 ÷ 一级门延迟 10 ns" },
+      n12: p == null ? { v: null, why: "先量 QD 的周期" } : { v: p * 1e-3 * 1000, tol: 0.2, hint: "N = QD 周期 × 时钟频率（1 kHz）" },
+    };
+  },
+  explain: (ctx, w) => `CLR̄ 的负脉冲约 ${w.w.v.toFixed(0)} ns ≈ ${w.gates.v.toFixed(1)} 级门延迟：计数器一到 6，与非门 10 ns 后拉低 CLR̄，161 再过 10～20 ns 清零，QB、QC 一落，与非门又抬起来——状态 6 只存在几十纳秒，肉眼和数码管都看不到，可它确实出现过。异步清零的毛刺会让后面接的电路误动作，所以要求高的设计用同步置数（LOAD̄）代替异步清零。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

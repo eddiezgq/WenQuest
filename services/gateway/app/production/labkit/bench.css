@@ -119,3 +119,17 @@ html, body { margin: 0; height: 100%; background: #c9cfd5; font: 13px/1.45 "Noto
 .bn-left { min-height: 0; overflow: hidden; }
 .bn-shelf { flex: none; transform-origin: 0 100%; }
 .bn-shelf > .inst { flex: none; } .bn-shelf { overflow: visible; }
+/* 第 215 轮：数字电路实验箱 WQ-DL1 与逻辑分析仪 WQ-LA8 */
+.lgbox { background: linear-gradient(#3d5a73, #2a4053 18%, #22364a); }
+.lg-body { display: flex; gap: 14px; align-items: flex-start; }
+.lg-col { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.lg-col h5 { margin: 0; font-size: 11px; color: #b9cad8; font-weight: 600; }
+.lg-sw { display: flex; gap: 4px; } .lg-sw .sw { display: flex; flex-direction: column; align-items: center; min-width: 30px; }
+.lg-sw .sw b { font-size: 13px; } .lg-sw .sw.on { background: linear-gradient(#9ee6a5, #4dbb59); }
+.lg-leds { display: flex; gap: 8px; } .lg-leds span { display: flex; flex-direction: column; align-items: center; font-size: 10px; }
+.lamp { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #3a1d1d; box-shadow: inset 0 1px 2px #000; }
+.lamp.on { background: #ff4433; box-shadow: 0 0 8px #ff4433; } .lamp.g { background: #17331c; } .lamp.g.on { background: #3dff6a; box-shadow: 0 0 8px #3dff6a; }
+.lgbox .pwr.on { background: linear-gradient(#9ee6a5, #4dbb59); }
+.labox { background: linear-gradient(#55585e, #393c42 18%, #2c2f35); }
+.la-body { display: flex; gap: 10px; align-items: flex-start; } .la-body canvas { width: 480px; height: 225px; border-radius: 6px; }
+.la-ctl { display: flex; flex-direction: column; gap: 5px; font-size: 11px; } .la-ctl .krow span { min-width: 28px; color: #b9c2cc; }

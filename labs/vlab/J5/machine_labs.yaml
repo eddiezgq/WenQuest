@@ -269,3 +269,56 @@ scenarios:
     - {id: after, check: "row:after", text: 拿掉 20 kg，空盘再看输出并记录, hint: "回不到 0 了——传感器被压坏了。"}
     - {id: results, check: "results", text: 算出灵敏度、两级放大倍数、示值误差和零点漂移并核对, hint: "灵敏度 = (U_b5 − U_b0)/U_exc（mV/V）；1 g 对应 1 mV。"}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J5-8:
+    id: J5-8
+    item: J5-8
+    kind: bench
+    title: J5-8 组合逻辑与计数器（数字实验箱 · 逻辑分析仪）
+    instruments: [logic, la]
+    parts: [U7400, U7420, U74161, U7448]
+    schematic: j5_8
+    record:
+      title: 数据表 · 真值表、计数序列与逻辑分析仪读数
+      note: "按“记录”时自动记下开关、LED、数码管和分析仪光标此刻的状态；你看到什么就填什么（LED 亮填 1、灭填 0）。"
+      conds:
+      - {k: tt, label: "表决器：S1 S2 S3 → L1", lab: tt, cols: [y]}
+      - {k: seq, label: "六进制：按一次单脉冲后数码管显示", lab: seq, cols: [d]}
+      - {k: glitch, label: "六进制：CLR̄ 负脉冲宽度（分析仪光标）", lab: glitch, cols: [w]}
+      - {k: p12, label: "十二进制：QD 一个周期（分析仪光标，CP 1 kHz）", lab: p12, cols: [p]}
+      auto: [{label: "S1 S2 S3", src: lg.sw}]
+      cols:
+      - {k: y, label: "L1（亮 1 灭 0）", src: lg.led1}
+      - {k: d, label: 数码管, src: lg.seg}
+      - {k: w, label: "ΔT / ns", src: la.dt, unit: ns}
+      - {k: p, label: "ΔT / ms", src: la.dt, unit: ms}
+      require: [tt, seq, glitch, p12]
+    results:
+    - {k: ones, label: "真值表里 Y = 1 的组合数"}
+    - {k: w, label: "CLR̄ 负脉冲宽度", unit: ns}
+    - {k: gates, label: "相当于几级门延迟（10 ns/级）"}
+    - {k: n12, label: "QD 一个周期里的时钟个数 N"}
+    docs: |
+      <h2>J5-8 组合逻辑与计数器 · 实验资料</h2>
+      {{sch:j5_8}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>实验箱</td><td>WQ-DL1 数字电路实验箱：+5 V 电源、四个逻辑开关 S1–S4（拨上 = 1）、CP（单脉冲按钮，或 1 Hz / 10 Hz / 1 kHz 连续时钟）、四个 LED 指示（输入为 1 时亮）、一位共阴数码管（a–g 输入为 1 时该段亮）。实验箱 GND 是全部电路的地</td></tr>
+      <tr><td>芯片</td><td>DIP 封装，缺口朝左、1 脚在左下，芯片骑在面包板中间槽上。14 脚芯片 14 脚接 +5 V、7 脚接地；16 脚芯片 16 脚接 +5 V、8 脚接地。<b>不接电源的芯片什么也不做</b>。74LS00：1、2→3，4、5→6，9、10→8，12、13→11；74LS20：1、2、4、5→6，9、10、12、13→8（3、11 空）</td></tr>
+      <tr><td>74LS161</td><td>1 CLR̄（低电平立即清零，异步）、2 CLK（上升沿计数）、3–6 预置数 A–D、7 ENP、9 LOAD̄、10 ENT、14 QA、13 QB、12 QC、11 QD、15 RCO。计数时 ENP、ENT、LOAD̄ 都接 +5 V</td></tr>
+      <tr><td>74LS48</td><td>7 A、1 B、2 C、6 D（BCD 输入）→ 13 a、12 b、11 c、10 d、9 e、15 f、14 g（高电平有效，接共阴数码管）；3、4、5 悬空。只译 0–9，10–15 显示怪符号或全灭</td></tr>
+      <tr><td>TTL 规矩</td><td>悬空的输入当 1，但容易受干扰——用不到的输入接 +5 V。两个输出不能接在一起：一个拉高、一个拉低会互相顶，芯片发烫烧坏。+5 V 直接碰到地，实验箱电源保护关断</td></tr>
+      <tr><td>逻辑分析仪</td><td>WQ-LA8：8 个通道 D0–D7，GND 夹必须夹在电路的地上，否则波形乱跳。时基 10 ns/div～0.5 s/div；选一个通道当触发源、选上升 / 下降沿；单次可定格；两条光标读 ΔT</td></tr>
+      <tr><td>N 进制</td><td>161 是十六进制。用与非门把状态 N 的“1”位检出来接到 CLR̄：状态一到 N 立刻清零，于是 0 … N−1 循环。六进制检 0110（QB·QC），十二进制检 1100（QC·QD）</td></tr>
+      </table><p>门延迟（每级约 10 ns）为示例值。</p>
+    tasks:
+    - {id: maj, check: "lab:maj", text: 用 74LS00 和 74LS20 接三人表决器（S1、S2、S3 输入，L1 输出），打开实验箱电源, hint: "Y = AB + BC + CA = ((AB)′(BC)′(CA)′)′：三个与非门出 (AB)′、(BC)′、(CA)′，再进 74LS20 的一个与非门；它的第四个输入接 +5 V。"}
+    - {id: tt8, check: "lab:tt8", text: 拨开关走遍八种组合，每种记一行（看 L1 亮不亮）, hint: ""}
+    - {id: m6, check: "lab:m6", text: 拆掉表决器，接 74LS161 + 74LS00 + 74LS48 + 数码管的六进制计数器（骰子）, hint: "与非门两个输入接 QB、QC，输出接 CLR̄；CP 接 161 的 CLK。"}
+    - {id: seq, check: "rows:seq:7", text: 按单脉冲，每按一次记一次数码管显示，至少记 7 次（看到 5 之后回到 0）, hint: "数到 5 再按一下，直接回 0——6 去哪了？"}
+    - {id: nopwr, check: "lab:nopwr", text: 拔掉 74LS48 的 +5 V（16 脚）那根线，看数码管；看完接回, hint: "不接电源的芯片什么也不做——查故障先查电源。"}
+    - {id: la, check: "lab:la", text: 逻辑分析仪 D0 接 CLK、D1–D3 接 QA–QC、D4 接 CLR̄，GND 接地, hint: ""}
+    - {id: run, check: "lab:run", text: CP 改 1 kHz，分析仪触发源 D4、下降沿，时基调到 10～20 ns/div, hint: "单次触发可以把那个窄脉冲定格。"}
+    - {id: glitch, check: "row:glitch", text: 光标卡住 CLR̄ 负脉冲的两条边，记录宽度, hint: "这就是“状态 6”存在的时间。"}
+    - {id: m12, check: "lab:m12", text: 改成十二进制（与非门输入改接 QC、QD）, hint: "装箱计数：12 个一箱。"}
+    - {id: p12, check: "row:p12", text: 分析仪接 QD，时基 5 ms/div，光标量 QD 一个周期并记录, hint: "两条光标卡在相邻两个上升沿。"}
+    - {id: results, check: "results", text: 算出 Y = 1 的组合数、毛刺宽度和门延迟级数、十二进制的 N 并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

@@ -263,3 +263,80 @@ def test_j5_7_weighing_platform(tmp_path):
                             "shift": round(abs(rows["after"]) * 1000, 1)})
         assert res["all"], res
         _finish(L, ev, "J5-7", 13)
+
+
+MAJ = ("(() => { const B = WQLAB.B; B.clip('lgV','TP1'); B.clip('lgG','TN1');"
+       " B.place('U7400','f5'); B.wire('a5','TP5'); B.wire('j11','TN11'); B.wire('h6','h8'); B.wire('i9','b10'); B.wire('h5','c9');"
+       " B.place('U7420','f20'); B.wire('a20','TP20'); B.wire('g26','TN26'); B.wire('g24','TP24');"
+       " B.wire('i7','g20'); B.wire('j10','g21'); B.wire('c11','g23');"
+       " B.clip('sw1','i5'); B.clip('sw2','i6'); B.clip('sw3','h9'); B.clip('led1','h25'); WQLOGIC.L(B).on = true;"
+           " WQLOGIC.step(B, 0.02); })()")
+CNT = ("(() => { const B = WQLAB.B; for (const p of [...B.parts]) B.remove(p.id); for (const w of [...B.wires]) B.remove(w.id);"
+       " for (const t of Object.keys(B.clips)) if (t !== 'lgV' && t !== 'lgG') B.clip(t, null);"
+       " B.place('U74161','f3'); B.wire('a3','TP3'); B.wire('j10','TN10'); B.wire('j9','TP9'); B.wire('a10','TP10'); B.wire('a9','TP19');"
+       " B.place('U7400','f14'); B.wire('a14','TP14'); B.wire('j20','TN20'); B.wire('c6','g14'); B.wire('c7','g15'); B.wire('h16','g3');"
+       " B.clip('cp','g4');"
+       " B.place('U7448','f22'); B.wire('a22','TP22'); B.wire('j29','TN29'); B.wire('b5','g28'); B.wire('b6','g22');"
+           " B.wire('b7','g23'); B.wire('b8','g27');"
+       " for (const [s, h] of [['a','c25'],['b','c26'],['c','c27'],['d','c28'],['e','c29'],['f','c23'],['g','c24']]) B.clip('sg' + s, h);"
+       " WQLOGIC.step(B, 0.02); })()")
+# put the analyzer's cursors on the first span (low pulse, or rising edge to rising edge) of channel k in a frozen capture
+CUR = """((k, kind) => { const la = WQLAB.ui.la; la.cap = WQLOGIC.capture(WQLAB.B, la); la.run = false; const cap = la.cap;
+  let sp; if (kind === 'low') sp = WQLOGIC.pulses(cap, k, 0)[0];
+  else { const ed = cap.rows[k].filter((x, i) => i > 0 && x[1] === 1).map(x => x[0]); sp = [ed[0], ed[1]]; }
+  la.cur = { x1: +((sp[0] - cap.t0) / cap.tdiv).toFixed(4), x2: +((sp[1] - cap.t0) / cap.tdiv).toFixed(4), k: 'x1' };
+  WQLAB.ui.laRead = WQLOGIC.cursors(cap, la.cur.x1, la.cur.x2); return [cap.trig, WQLAB.ui.laRead.dt]; })"""
+
+
+def test_j5_8_logic_and_counters(tmp_path):
+    with _Lab(tmp_path, "J5-8") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        assert ev("!!document.querySelector('.lgbox') && !!document.querySelector('.labox')")
+        ev(MAJ)
+        L.until("WQLAB.st.done.maj", 30)
+        for m in range(8):
+            ev(f"(() => {{ const lg = WQLOGIC.L(WQLAB.B); lg.sw = [{(m >> 2) & 1}, {(m >> 1) & 1}, {m & 1}, 0];"
+                f" WQLOGIC.step(WQLAB.B, 0.02); }})()")
+            r = ev("(() => { const r = T.rec('tt'); return T.type(r, 'y', WQLOGIC.state(WQLAB.B).led[0]); })()")
+            assert r["ok"], r
+        L.until("WQLAB.st.done.tt8", 20)
+        # the mistake: an output tied to +5 V — the chip heats up, then burns
+        ev("(() => { const B = WQLAB.B; B.wire('j7','TP7'); WQLOGIC.L(B).sw = [1, 1, 0, 0]; for (let k = 0; k < 25;"
+            " k++) WQLOGIC.step(B, 0.1); })()")
+        assert ev("WQLAB.B.events.some(e => e.kind === 'dead')")
+        ev(CNT)
+        L.until("WQLAB.st.done.m6", 30)
+        digits = []
+        for _ in range(7):
+            r = ev("(() => { const B = WQLAB.B; WQLOGIC.pulse(B); WQLOGIC.step(B, 0.05); const r = T.rec('seq');"
+                " return T.type(r, 'd', WQLOGIC.state(B).digit); })()")
+            assert r["ok"], r
+            digits.append(r["vals"]["d"])
+        assert digits == [1, 2, 3, 4, 5, 0, 1], digits
+        ev("(() => { const B = WQLAB.B; B.remove(B.wires.find(w => w.a === 'a22').id); WQLOGIC.step(B, 0.02); })()")
+        L.until("WQLAB.st.done.nopwr", 20)
+        ev("(() => { const B = WQLAB.B; B.wire('a22','TP22');"
+           " B.clip('la0','h4'); B.clip('la1','d5'); B.clip('la2','d6'); B.clip('la3','d7'); B.clip('la4','i3'); B.clip('laG','TN3'); })()")
+        L.until("WQLAB.st.done.la", 20)
+        ev("(() => { const B = WQLAB.B, la = WQLAB.ui.la; WQLOGIC.L(B).clk = '1000';"
+            " Object.assign(la, { tdiv: 1e-8, src: 4, edge: 'fall', run: true }); WQLOGIC.step(B, 0.03); })()")
+        L.until("WQLAB.st.done.run", 20)
+        trig, dt = ev(f"({CUR})(4, 'low')")
+        assert trig and abs(dt - 30e-9) < 1e-12, dt
+        r = ev("(() => { const r = T.rec('glitch'); return T.typeAll(r); })()")
+        assert r["ok"], r
+        w = r["vals"]["w"]
+        # modulo 12: the NAND's QB input moved to QD; the analyzer's D3 onto QD
+        ev("(() => { const B = WQLAB.B, la = WQLAB.ui.la; B.remove(B.wires.find(w => w.a === 'c6').id); B.wire('c8','g14');"
+           " B.clip('la3','d8'); Object.assign(la, { tdiv: 5e-3, src: 3, edge: 'rise', run: true, cur: null });"
+               " WQLOGIC.step(B, 0.12); })()")
+        L.until("WQLAB.st.done.m12", 20)
+        trig, dt = ev(f"({CUR})(3, 'period')")
+        assert trig and abs(dt - 12e-3) < 1e-6, dt
+        r = ev("(() => { const r = T.rec('p12'); return T.typeAll(r); })()")
+        assert r["ok"], r
+        p = r["vals"]["p"]
+        res = _results(ev, {"ones": 4, "w": w, "gates": round(w / 10, 2), "n12": round(p, 2)})
+        assert res["all"], res
+        _finish(L, ev, "J5-8", 12)

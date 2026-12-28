@@ -1,105 +1,119 @@
-# J5-8 指导书（第 207 轮新写）。
+# J5-8 指导书（第 215 轮重做：数字电路实验箱上接与非门三人表决器、74LS161 六进制和十二进制计数器，逻辑分析仪看异步清零的毛刺）。
 原理:
-- - 组合逻辑设计：由要求列真值表 → 写逻辑表达式 → 化简 → 画电路。三人表决（少数服从多数）：
-  - 'Combinational design: requirement → truth table → expression → simplify → circuit. Majority voting:'
-- 式: Y = AB + BC + CA
-- - 74LS161 是四位二进制同步计数器，带异步清零端。把状态 M 用与非门检测出来接到清零端，状态一到 M 就立刻回 0，于是计数 0 … M−1，成为 M 进制。
-  - 'The 74LS161 is a 4-bit synchronous counter with asynchronous clear. Decoding state M with a NAND gate into the clear input sends it straight back to 0, so it counts 0 … M−1: modulo M.'
+- - 组合逻辑设计：要求 → 真值表 → 表达式 → 化简 → 用现有芯片实现。三人表决 Y = AB + BC + CA，用与非门实现：Y = ((AB)′(BC)′(CA)′)′。
+  - 'Combinational design: requirement → truth table → expression → simplification → build it with the chips at hand. Majority vote Y = AB + BC + CA, in NAND form Y = ((AB)′(BC)′(CA)′)′.'
+- - 74LS161 是四位二进制同步计数器，CLR̄ 是异步清零。用与非门检出状态 N 接到 CLR̄，状态一到 N 立即清零，计数 0 … N−1，成为 N 进制。
+  - 'The 74LS161 is a 4-bit synchronous counter with an asynchronous clear. A NAND that decodes state N, wired to CLR̄, clears it the instant it reaches N, so it counts 0 … N−1: modulo N.'
+- - 异步清零的代价：状态 N 确实出现了几十纳秒（几级门延迟），CLR̄ 上是一个窄负脉冲——数码管和肉眼看不到，逻辑分析仪看得到。它可能让后级电路误动作。
+  - 'The price of an asynchronous clear: state N really does appear for some tens of nanoseconds (a few gate delays) and CLR̄ carries a narrow low pulse — invisible to the display and the eye, visible on
+    a logic analyzer. It can upset the circuits after it.'
 步骤:
-- - 选“三人表决器”，先在纸上列真值表；依次选四种接法，八种开关组合各测一次（或点“八种组合各测一次”），找出与真值表一致的那种。
-  - 'Voter: write the truth table on paper; for each circuit test all eight combinations and find the one that matches.'
-- - 选“电子骰子”，想清楚检测值 M 取几，调好，加时钟看它循环一圈。
-  - 'Die: decide M, set it, and clock it through a full cycle.'
-- - 选“装箱计数器”，接成十二进制，看满 12 个回零时的换箱信号。
-  - 'Packing counter: make it modulo 12 and watch the box-change signal at the return to zero.'
+- - 接三人表决器（74LS00 + 74LS20），开电源，拨 S1–S3 走遍八种组合，记 L1（表 1）。
+  - Wire the majority voter (74LS00 + 74LS20), switch on, step S1–S3 through all eight combinations and record L1 (Table 1).
+- - 接六进制计数器（161 + 00 + 48 + 数码管），按单脉冲记显示序列（表 2）；拔掉 48 的电源看数码管。
+  - Wire the modulo-6 counter (161 + 00 + 48 + display), press the single pulse and record the sequence (Table 2); pull the 48's supply and watch the display.
+- - CP 1 kHz，逻辑分析仪看 CLK、QA–QC、CLR̄；触发 CLR̄ 下降沿、10～20 ns/div，光标量负脉冲宽度（表 3）。
+  - CP at 1 kHz; on the analyzer watch CLK, QA–QC and CLR̄; trigger on CLR̄ falling at 10–20 ns/div and measure the low pulse with the cursors (Table 3).
+- - 改十二进制（QC·QD），5 ms/div 量 QD 的周期，算 N（表 3）。
+  - Change to modulo 12 (QC·QD), measure QD’s period at 5 ms/div and compute N (Table 3).
 数据表:
 - 标题:
-  - 表  表决器真值表（{{impl}}）
-  - Table  Voter truth table ({{impl}})
+  - 表 1  三人表决器真值表
+  - Table 1  Majority voter truth table
   表头:
   - A
   - B
   - C
-  - 应有 Y
-  - 测得 Y
+  - Y（L1）
   表头英文:
   - A
   - B
   - C
-  - Expected Y
-  - Measured Y
+  - Y (L1)
   行:
   - - '0'
     - '0'
     - '0'
-    - ''
-    - '{{y000}}'
+    - （填）
   - - '0'
     - '0'
     - '1'
-    - ''
-    - '{{y001}}'
+    - （填）
   - - '0'
     - '1'
     - '0'
-    - ''
-    - '{{y010}}'
+    - （填）
   - - '0'
     - '1'
     - '1'
-    - ''
-    - '{{y011}}'
+    - （填）
   - - '1'
     - '0'
     - '0'
-    - ''
-    - '{{y100}}'
+    - （填）
   - - '1'
     - '0'
     - '1'
-    - ''
-    - '{{y101}}'
+    - （填）
   - - '1'
     - '1'
     - '0'
-    - ''
-    - '{{y110}}'
+    - （填）
   - - '1'
     - '1'
     - '1'
-    - ''
-    - '{{y111}}'
+    - （填）
 - 标题:
-  - 表  计数器
-  - Table  Counter
+  - 表 2  六进制计数序列
+  - Table 2  Modulo-6 sequence
   表头:
-  - 用途
-  - 检测值 M
-  - 计数顺序
-  - 进制
+  - 脉冲
+  - 显示
   表头英文:
-  - Use
-  - Detect M
-  - Sequence
-  - Modulus
+  - Pulse
+  - Display
   行:
-  - - 电子骰子
-    - ''
-    - ''
-    - ''
-  - - 装箱计数器
-    - '{{M}}'
-    - '{{seq}}'
-    - ''
+  - - '1'
+    - （填）
+  - - '2'
+    - （填）
+  - - '3'
+    - （填）
+  - - '4'
+    - （填）
+  - - '5'
+    - （填）
+  - - '6'
+    - （填）
+  - - '7'
+    - （填）
+- 标题:
+  - 表 3  逻辑分析仪
+  - Table 3  Logic analyzer
+  表头:
+  - 项目
+  - 读数
+  - 计算
+  表头英文:
+  - Item
+  - Reading
+  - Computed
+  行:
+  - - CLR̄ 负脉冲 / ns
+    - （填）
+    - 门延迟级数：
+  - - QD 周期 / ms
+    - （填）
+    - 'N = '
 注意:
-- - 异步清零时 M 状态只存在很短时间，看不到，但会产生毛刺。
-  - With asynchronous clear the M state lasts only an instant (unseen) but causes a glitch.
-- - 骰子点数 = Q + 1。
-  - Die value = Q + 1.
+- - 芯片的门延迟（约 10 ns/级）和实验箱参数是示例值。
+  - Gate delays (about 10 ns each) and the trainer's parameters are example values.
+- - 芯片先接电源和地再接信号；两个输出不能接在一起，+5 V 不能碰地。
+  - Wire supply and ground before signals; never tie two outputs together or +5 V to ground.
+- - 逻辑分析仪的 GND 一定要夹在电路的地上。
+  - The analyzer's GND must be clipped to the circuit's ground.
 思考题:
-- - 同步置数法怎样接成六进制？
-  - How would synchronous loading make a modulo-6 counter?
-- - 要做六十进制（秒）要几片 74LS161，怎样级联？
-  - How many 74LS161s for modulo 60, and how are they cascaded?
-- - 表决器只用与非门要几个？
-  - How many NAND gates for the voter alone?
+- - 怎样用 LOAD̄（同步置数）做六进制，避免毛刺？
+  - How would you make modulo 6 with LOAD̄ (synchronous load) and avoid the glitch?
+- - 74LS48 显示 10、11 时为什么是怪符号？要显示两位数该怎么办？
+  - Why does the 74LS48 show odd glyphs for 10 and 11? What would you do to show two digits?

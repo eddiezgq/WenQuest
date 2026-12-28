@@ -159,9 +159,11 @@ function snapshot(B, ui, S) {
   sn.ph = a && a.trig ? s.phase() : null;
   sn.cur = ui.cur ? { ...s.cursors(ui.cur.src || 2, ui.cur.x1, ui.cur.x2, ui.cur.y1, ui.cur.y2), src: ui.cur.src || 2 } : null;
   for (const [k, v] of Object.entries(S.variants || {})) sn.match[k] = match(B, v).ok;
+  if (root.WQLOGIC && B.lg) sn.lg = root.WQLOGIC.state(B);                          // 第 215 轮: the logic trainer and analyzer
+  sn.la = ui.laRead ? { dt: ui.laRead.dt } : null;
   return sn;
 }
-const UNIT = { "%": 1, W: 1, V: 1, mV: 1e-3, A: 1, mA: 1e-3, "µA": 1e-6, "Ω": 1, "kΩ": 1e3, Hz: 1, kHz: 1e3, s: 1, ms: 1e-3, "µs": 1e-6, "°": 1, "": 1 };
+const UNIT = { "%": 1, ns: 1e-9, W: 1, V: 1, mV: 1e-3, A: 1, mA: 1e-3, "µA": 1e-6, "Ω": 1, "kΩ": 1e3, Hz: 1, kHz: 1e3, s: 1, ms: 1e-3, "µs": 1e-6, "°": 1, "": 1 };
 // what the student should have read for column `col` in snapshot `sn`, in SI units, with the tolerance
 function truthOf(col, sn, B) {
   const [inst, q] = col.src.split(".");
@@ -181,6 +183,8 @@ function truthOf(col, sn, B) {
   if (inst === "cur") { const c = sn.cur; if (!c) return null; const v = q === "dt" ? c.dt : q === "f" ? c.f : c.dv; return v == null ? null : { v, tol: Math.abs(v) * 0.01 + 1e-12 }; }
   if (inst === "ps1" || inst === "ps2") { const p = sn.ps[inst[2]]; return { v: q === "i" ? Math.abs(p.i) : p.v, tol: q === "i" ? 0.0015 : 0.015 }; }
   if (inst === "gen") return { v: q === "vpp" ? sn.gen.vpp : sn.gen.f, tol: 1e-9 + (q === "vpp" ? 0 : sn.gen.f * 1e-6) };
+  if (inst === "lg") { const g = sn.lg; if (!g) return null; if (q === "seg") return g.digit == null ? null : { v: g.digit, tol: 0.01, how: "数码管显示" }; const m = /^led(\d)$/.exec(q); return m ? { v: g.led[+m[1] - 1], tol: 0.01, how: "LED 亮 = 1" } : null; }
+  if (inst === "la") return sn.la ? { v: sn.la.dt, tol: sn.la.dt * 0.005 + 1e-12, how: "光标读数" } : null;
   void B; return null;
 }
 
@@ -257,6 +261,7 @@ function mount(o) {
     if (inst === "ps1" || inst === "ps2") return sn.ps[inst[2]].set.v.toFixed(2) + " V";
     if (inst === "vdiv") return sn[q] ? (sn[q].vdiv >= 1 ? sn[q].vdiv + " V" : sn[q].vdiv * 1000 + " mV") : "—";
     if (inst === "dmm") return sn.dmm.mode;
+    if (inst === "lg") return sn.lg ? sn.lg.sw.slice(0, 3).join(" ") : "—";
     return "";
   }
   $("lChk").onclick = () => {

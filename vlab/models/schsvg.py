@@ -120,6 +120,20 @@ class S:
             self.add(f'<text x="{(x1 + x2) / 2 + dx}" y="{(y1 + y2) / 2 + dy}" text-anchor="middle" font-size="12" '
                      f'stroke="none" fill="#c0392b">{t}</text>')
 
+    def nand(self, x, y, n=2, t=""):
+        """NAND gate: inputs on the left edge at x (n of them, 16 px apart, centred on y), output end returned"""
+        h = max(36, 16 * n + 4)
+        self.add(f'<path fill="#fff" d="M{x + 10} {y - h / 2} h20 a{h / 2} {h / 2} 0 0 1 0 {h} h-20 z"/>')
+        self.add(f'<circle cx="{x + 30 + h / 2 + 4}" cy="{y}" r="4" fill="#fff"/>')
+        ins = [(x, y + (i - (n - 1) / 2) * 16) for i in range(n)]
+        for px, py in ins:
+            self.wire((px, py), (x + 10, py))
+        out = (x + 30 + h / 2 + 18, y)
+        self.wire((x + 30 + h / 2 + 8, y), out)
+        if t:
+            self.text(x + 26, y + 4, t, "middle", 10)
+        return ins, out
+
     def opamp(self, x, y, t="741"):
         """inverting input (x, y−20), non-inverting (x, y+20), output (x+80, y)"""
         self.add(f'<polygon fill="#fff" points="{x + 10},{y - 40} {x + 10},{y + 40} {x + 70},{y}"/>')
@@ -575,6 +589,62 @@ def j5_7(d):
     d.term(670, 150, "输出", "start", 8)
     d.text(640, 175, "1 V = 1 kg", "start", 11)
     d.text(20, 362, "U1 的 1、5 脚之间接 10 kΩ 调零电位器，滑动端接 −12 V；两片 741：7 脚 +12 V、4 脚 −12 V", "start", 11)
+
+
+@sch("j5_8", "J5", 760, 480)
+def j5_8(d):
+    d.text(20, 20, "① 三人表决器 Y = AB + BC + CA（与非门实现）", "start", 12)
+    i1, o1 = d.nand(150, 60, 2, "&amp;")
+    i2, o2 = d.nand(150, 120, 2, "&amp;")
+    i3, o3 = d.nand(150, 180, 2, "&amp;")
+    for (lab, y) in (("A（S1）", 46), ("B（S2）", 82), ("C（S3）", 118)):
+        d.term(40, y, "", "end")
+        d.text(46, y - 6, lab, "start", 10)
+    d.wire((40, 46), (70, 46), (70, i1[0][1]), i1[0])
+    d.dot(70, 52)
+    d.wire((70, 52), (70, 188), i3[1])
+    d.wire((40, 82), (90, 82), (90, i1[1][1]), i1[1])
+    d.dot(90, 82)
+    d.wire((90, 82), (90, i2[0][1]), i2[0])
+    d.wire((40, 118), (110, 118), (110, i2[1][1]), i2[1])
+    d.dot(110, 128)
+    d.wire((110, 128), (110, i3[0][1]), i3[0])
+    i4, o4 = d.nand(330, 120, 4, "&amp;")
+    d.wire(o1, (300, 60), (300, i4[0][1]), i4[0])
+    d.wire(o2, (290, 120), (290, i4[1][1]), i4[1])
+    d.wire(o3, (300, 180), (300, i4[2][1]), i4[2])
+    d.wire(i4[3], (310, i4[3][1]), (310, 210))
+    d.text(310, 224, "+5 V", "middle", 11)
+    d.wire(o4, (450, 120))
+    d.term(450, 120, "Y → L1", "start", 8)
+    d.text(150, 214, "74LS00 三个门", "start", 11)
+    d.text(330, 168, "74LS20", "middle", 11)
+    d.text(20, 262, "② N 进制计数器：与非门检出状态 N → CLR̄（六进制检 QB·QC，十二进制检 QC·QD）", "start", 12)
+    d.rect(150, 280, 130, 100, "")
+    d.text(215, 300, "74LS161", "middle", 12)
+    d.text(156, 320, "CLK", "start", 10)
+    d.text(156, 360, "CLR̄", "start", 10)
+    for i, q in enumerate(("QA", "QB", "QC", "QD")):
+        d.text(274, 304 + 20 * i, q, "end", 10)
+        d.wire((280, 300 + 20 * i), (400, 300 + 20 * i))
+    d.term(60, 316, "CP", "end", -6, 4)
+    d.wire((60, 316), (150, 316))
+    d.rect(400, 280, 110, 100, "")
+    d.text(455, 334, "74LS48", "middle", 12)
+    d.wire((510, 330), (560, 330))
+    d.rect(560, 290, 60, 80, "")
+    d.text(590, 336, "8", "middle", 34)
+    d.text(590, 388, "共阴数码管", "middle", 10)
+    ia, oa = d.nand(330, 430, 2, "&amp;")
+    d.wire((300, 320), (300, ia[0][1]), ia[0])
+    d.dot(300, 320)
+    d.wire((315, 340), (315, ia[1][1]), ia[1])
+    d.dot(315, 340)
+    d.text(360, 466, "与非门（74LS00）", "middle", 10)
+    d.wire(oa, (440, 430), (440, 456), (130, 456), (130, 356), (150, 356))
+    d.text(480, 420, "ENP、ENT、LOAD̄ 接 +5 V", "start", 10)
+    d.text(480, 436, "QB、QC 接与非门 → 六进制", "start", 10)
+    d.text(480, 452, "QC、QD 接与非门 → 十二进制", "start", 10)
 
 
 def main():

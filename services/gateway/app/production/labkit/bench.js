@@ -138,9 +138,12 @@ function pinHoles(type, h) {
   const c = +m[2];
   if (n === 3) { if (c + 2 > COLS) throw new Error("右边放不下三只脚"); return [0, 1, 2].map((k) => m[1] + (c + k)); }
   if (P.kind === "LC") { if (c + 3 > COLS) throw new Error("右边放不下四根线"); return [0, 1, 2, 3].map((k) => m[1] + (c + k)); }
-  if (m[1] !== "f") throw new Error("运放要骑在中间的槽上：1 脚插在 f 行（缺口朝左）");
-  if (c + 3 > COLS) throw new Error("右边放不下");
-  return [0, 1, 2, 3].map((k) => "f" + (c + k)).concat([3, 2, 1, 0].map((k) => "e" + (c + k)));
+  // a DIP (the op-amp, 第 215 轮 the 74LS chips): pins 1 … n/2 along row f, the rest back along row e
+  const h2 = n / 2;
+  if (m[1] !== "f") throw new Error(P.kind === "U" ? "运放要骑在中间的槽上：1 脚插在 f 行（缺口朝左）" : "芯片要骑在中间的槽上：1 脚插在 f 行（缺口朝左）");
+  if (c + h2 - 1 > COLS) throw new Error("右边放不下");
+  const ks = [...Array(h2).keys()];
+  return ks.map((k) => "f" + (c + k)).concat(ks.reverse().map((k) => "e" + (c + k)));
 }
 // earth-referenced terminals: the generator's black clip and the scope's ground clips are earth; the meter floats
 const TERMS = {
