@@ -1,70 +1,75 @@
-# J5-1 指导书（第 207 轮新写）。
+# J5-1 指导书（第 215 轮重做：在电子仪器台上接机器人配电示教板，按参考方向测支路电流和元件电压，验证 KCL、KVL）。
 原理:
-- - 节点电流定律（KCL）：流入任一节点的电流代数和为零；回路电压定律（KVL）：沿任一闭合回路电压代数和为零。
-  - 'KCL: the algebraic sum of currents into any node is zero. KVL: the algebraic sum of voltages around any closed loop is zero.'
-- 式: 节点 A：I1 + I2 − I3 = 0；回路：E1 = U_R1 + U_R3，E2 = U_R2 + U_R3
-- - 先规定参考方向，再测量。测得值为负，表示实际方向与参考方向相反。
-  - Choose reference directions first, then measure; a negative reading means the actual direction is opposite.
-- - 节点电位法：V_A = (E1/R1 + E2/R2)/(1/R1 + 1/R2 + 1/R3)，可用来核对测量值。
-  - 'Node method: V_A = (E1/R1 + E2/R2)/(1/R1 + 1/R2 + 1/R3), useful to check the readings.'
+- - KCL：流入任一节点的电流代数和为零；KVL：沿任一闭合回路，各段电压的代数和为零。两条定律只看连接方式，与元件是什么无关。
+  - 'KCL: the algebraic sum of currents into any node is zero; KVL: the algebraic sum of voltages around any closed loop is zero. Both depend only on how things are connected, not on what the elements are.'
+- - 先定参考方向再测量：电流从红表笔流进电流表读正；电压红表笔接参考方向起点读正。读数为负，说明实际方向与参考方向相反——负号要一起代入定律。
+  - 'Fix the reference directions before measuring: a current entering the ammeter''s red lead reads positive; a voltage with the red lead at the reference start reads positive. A negative reading means
+    the actual direction is opposite — keep the sign when you apply the laws.'
+- - 节点电位法：V_A = (E1/R1 + E2/R2)/(1/R1 + 1/R2 + 1/R3)。主电源电压高于备用电池时，I2 为负：电流倒灌，备用电池被充电。
+  - 'Node method: V_A = (E1/R1 + E2/R2)/(1/R1 + 1/R2 + 1/R3). With the main supply above the backup battery, I2 is negative: current flows back and charges the battery.'
 步骤:
-- - 选“机器人配电示教板”，按图中的参考方向依次测 I1、I2、I3（或点“六个量各测一次”），检验 I1 + I2 − I3。
-  - 'Board: measure I1, I2, I3 in the reference directions shown (or press “Measure all six”) and check I1 + I2 − I3.'
-- - 测 U_R1、U_R2、U_R3，检验两个回路的电压关系；用节点电位法算理论值比较。
-  - Measure U_R1, U_R2, U_R3, check both loops and compare with the node-method values.
-- - 选“汽车发电机与蓄电池”，测蓄电池电流 I2，带符号提交，判断蓄电池在充电还是放电。
-  - 'Car: measure the battery current I2, submit it with its sign, and decide whether the battery is charging.'
+- - 接示教板：CH1 12 V 经 470 Ω、CH2 9 V 经 1 kΩ 到 A 点，2.2 kΩ 从 A 到地；限流 0.1 A。
+  - 'Wire the board: CH1 12 V through 470 Ω and CH2 9 V through 1 kΩ to node A, 2.2 kΩ from A to ground; limit 0.1 A.'
+- - 直流电压档按参考方向测 U_E1、U_E2、U_R1、U_R2、U_R3（表 1）。
+  - On the DC volts range measure U_E1, U_E2, U_R1, U_R2, U_R3 in the reference directions (Table 1).
+- - 每次拔开一条支路，把电流表（mA 孔）串进去测 I1、I2、I3，测完接回（表 1）。
+  - Open one branch at a time, put the ammeter (mA jack) in series and measure I1, I2, I3; reconnect afterwards (Table 1).
+- - 代入 KCL、KVL 核对；用节点电位法算 V_A，算备用电池吸收的功率（表 2）。
+  - Check KCL and KVL; compute V_A by the node method and the power absorbed by the backup battery (Table 2).
 数据表:
 - 标题:
-  - 表  支路电流与元件电压
-  - Table  Branch currents and element voltages
+  - 表 1  测量值（带正负号）
+  - Table 1  Readings (with sign)
   表头:
-  - ''
-  - I1
-  - I2
-  - I3
-  - U_R1 / V
-  - U_R2 / V
-  - U_R3 / V
+  - 量
+  - 读数
   表头英文:
-  - ''
-  - I1
-  - I2
-  - I3
-  - U_R1 / V
-  - U_R2 / V
-  - U_R3 / V
+  - Quantity
+  - Reading
   行:
-  - - 测量值
-    - '{{I1}}'
-    - '{{I2}}'
-    - '{{I3}}'
-    - '{{U_R1}}'
-    - '{{U_R2}}'
-    - '{{U_R3}}'
-  - - 理论值
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-  - - 相对误差
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
+  - - U_E1 / V
+    - （填）
+  - - U_E2 / V
+    - （填）
+  - - U_R1 / V
+    - （填）
+  - - U_R2 / V
+    - （填）
+  - - U_R3 / V
+    - （填）
+  - - I1 / mA
+    - （填）
+  - - I2 / mA
+    - （填）
+  - - I3 / mA
+    - （填）
+- 标题:
+  - 表 2  验证
+  - Table 2  Check
+  表头:
+  - 项目
+  - 结果
+  表头英文:
+  - Item
+  - Result
+  行:
+  - - I1 + I2 − I3 / mA
+    - （填）
+  - - U_E1 − U_R1 − U_R3 / V
+    - （填）
+  - - U_E2 − U_R2 − U_R3 / V
+    - （填）
+  - - V_A（节点法）/ V
+    - （填）
+  - - 备用电池吸收功率 / mW
+    - （填）
 注意:
-- - 示教板电流单位 mA，汽车电路电流单位 A。电流表读数带 ±0.5% 以内的误差，电压表 ±0.3%。
-  - Board currents in mA, car currents in A; ammeter error up to ±0.5%, voltmeter ±0.3%.
-- - 电流表要串联、电压表要并联，注意正负接线柱。
-  - Ammeters go in series, voltmeters in parallel; mind the polarity.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压、传感器灵敏度等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, sensor sensitivity, …) and instrument noise are example values.
+- - 电流表要串联：mA 孔里的表笔并到电源或电阻两端，保险丝立即熔断（250 mA）。
+  - 'The ammeter goes in series: with the lead in the mA jack across a source or resistor the 250 mA fuse blows at once.'
 思考题:
-- - 测得的电流为负说明什么？
-  - What does a negative current mean?
-- - 示教板上 E2 是在供电还是被充电？功率是多少？
-  - Is E2 on the board delivering or absorbing power, and how much?
-- - 断开 R3，三个电流怎样变？
-  - What happens to the currents if R3 is disconnected?
+- - 电流表内阻约 1 Ω，串进支路后电流变了多少？对 KCL 的核对有影响吗？
+  - The ammeter has about 1 Ω; how much does it change the branch current, and does that affect the KCL check?
+- - 如果备用电池是不能充电的一次电池，电路要怎么改？
+  - If the backup were a primary (non-rechargeable) cell, how would you change the circuit?

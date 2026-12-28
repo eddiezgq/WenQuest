@@ -1,63 +1,81 @@
-# J5-7 指导书（第 207 轮新写）。
+# J5-7 指导书（第 215 轮重做：称重平台的信号调理——应变电桥、差动放大、调零、标定、线性和超载）。
 原理:
-- - 理想运放：开环增益无穷大、输入电流为零。负反馈时两输入端电位相等（虚短）、不取电流（虚断）。
-  - 'Ideal op-amp: infinite gain, zero input current. With negative feedback the inputs sit at the same potential (virtual short) and draw no current (virtual open).'
-- 式: 反相放大 A_u = −Rf/R1；积分器 u_o = −(1/RC)∫u_i dt；差分放大 u_o = (Rf/R1)(u₊ − u₋)
-- - 方波 ±U 输入积分器，输出三角波峰峰值 = U·(T/2)/(RC)。输出最大不超过电源（约 ±11 V），超过就削波。
-  - A ±U square wave into the integrator gives a triangle of peak-to-peak U·(T/2)/(RC). The output cannot exceed the supply (about ±11 V); beyond that it clips.
+- - 全桥应变片传感器输出 U_bridge = U_exc·S·m/m_max（S 为灵敏度，单位 mV/V）。输出只有几十毫伏，而且两端都在激励电压的一半附近（共模）。
+  - A full-bridge strain-gauge cell gives U_bridge = U_exc·S·m/m_max (S, the sensitivity, in mV/V). The output is only tens of millivolts and both ends sit near half the excitation (common mode).
+- - 差动放大器只放大两输入之差：R1 = R2、R_F1 = R3 时 U_o1 = (R_F1/R1)(U_S− − U_S+)。电桥不平衡和运放失调电压让空盘输出不为零，用调零电位器补偿。
+  - 'A difference amplifier amplifies only the difference: with R1 = R2 and R_F1 = R3, U_o1 = (R_F1/R1)(U_S− − U_S+). Bridge imbalance and op-amp offset make the empty reading non-zero; the null pot trims
+    it out.'
+- - 反相标定级 A2 = −(R5 + R_W)/R4：放已知砝码，调 R_W 使示值正确，消除传感器灵敏度的个体差异。超过运放输出范围时输出削顶；超过传感器安全超载时零点永久漂移。
+  - 'The inverting calibration stage A2 = −(R5 + R_W)/R4: with a known weight on, adjust R_W until the reading is right, removing the sensor''s individual spread. Beyond the op-amp''s swing the output clips;
+    beyond the cell''s safe overload its zero shifts for good.'
 步骤:
-- - 选“反相放大器”，选 Rf 使 A_u = −10，开机，读输出峰值，记录；再加大 Rf 看削波。
-  - 'Inverting: choose Rf for A_u = −10, power on, read the output peak and record; raise Rf to see clipping.'
-- - 选“积分器”，算出使三角波峰峰值 2.0 V 的 C，调好记录。
-  - 'Integrator: compute C for a 2.0 V triangle, set it and record.'
-- - 选“应变电桥差分放大”，选 Rf 使输出 2.00 V，记录；看输出里有没有共模电压。
-  - 'Difference amp: choose Rf for 2.00 V and record; check for any common-mode voltage in the output.'
+- - 接传感器、两级 741 和 ±12 V；空盘量 U_exc、电桥输出；放 5 kg 再量电桥输出（表 1）。
+  - Wire the cell, the two 741 stages and ±12 V; with the tray empty measure U_exc and the bridge output; with 5 kg measure the bridge again (Table 1).
+- - 空盘调零到 ±10 mV；放 5 kg 量差动级输出 U_o1；转 R_W 标定到 5.000 V（表 1）。
+  - Zero the empty reading to within ±10 mV; with 5 kg measure U_o1; turn R_W to calibrate to 5.000 V (Table 1).
+- - 依次放 0.5、1、2 kg 记示值，算示值误差（表 2）。
+  - Put on 0.5, 1 and 2 kg, record the readings and the error (Table 2).
+- - 压上 20 kg 看输出削顶；拿掉后看零点漂移（表 2）。
+  - Load 20 kg and watch the output clip; take it off and note the zero shift (Table 2).
 数据表:
 - 标题:
-  - 表  运放电路
-  - Table  Op-amp circuits
+  - 表 1  电桥与两级放大
+  - Table 1  Bridge and stages
   表头:
-  - 电路
-  - 元件值
-  - 输出最大 / V
-  - 输出最小 / V
-  - 峰峰值 / V
-  - 理论值
+  - 项目
+  - 读数
   表头英文:
-  - Circuit
-  - Component
-  - Max / V
-  - Min / V
-  - Peak-to-peak / V
-  - Theory
+  - Item
+  - Reading
   行:
-  - - 反相放大
-    - Rf = {{Rf}} kΩ
-    - '{{vmax}}'
-    - '{{vmin}}'
-    - '{{vpp}}'
-    - ''
-  - - 积分器
-    - C =      nF
-    - ''
-    - ''
-    - ''
-    - ''
-  - - 差分放大
-    - Rf =      kΩ
-    - ''
-    - ''
-    - ''
-    - ''
+  - - U_exc / V
+    - （填）
+  - - 空盘电桥 / mV
+    - （填）
+  - - 5 kg 电桥 / mV
+    - （填）
+  - - 调零后空盘输出 / V
+    - （填）
+  - - 5 kg U_o1 / V
+    - （填）
+  - - 标定后 5 kg 输出 / V
+    - （填）
+- 标题:
+  - 表 2  示值
+  - Table 2  Readings
+  表头:
+  - 砝码 / kg
+  - 示值 / V
+  - 误差 / g
+  表头英文:
+  - Weight / kg
+  - Reading / V
+  - Error / g
+  行:
+  - - '0.5'
+    - （填）
+    - （填）
+  - - '1'
+    - （填）
+    - （填）
+  - - '2'
+    - （填）
+    - （填）
+  - - 20（超载）
+    - （填）
+    - —
+  - - 超载后空盘
+    - （填）
+    - （填）
 注意:
-- - 输入：反相放大 1 kHz、峰值 0.20 V；积分器 1 kHz、±1 V 方波；差分 2.501 V / 2.499 V。
-  - 'Inputs: inverting 1 kHz, 0.20 V peak; integrator 1 kHz ±1 V square; difference 2.501 V / 2.499 V.'
-- - 运放看作理想；实际积分器要在电容两端并大电阻防止漂移饱和。
-  - The op-amp is ideal; a real integrator needs a large resistor across C to stop drift.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压、传感器灵敏度等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, sensor sensitivity, …) and instrument noise are example values.
+- - 传感器四根线：红 E+、黑 E−、绿 S+、白 S−；接错激励和输出，电桥输出会大得离谱或没有。
+  - 'The cell''s four wires: red E+, black E−, green S+, white S−; swap excitation and signal and the output is absurdly large or absent.'
+- - 不要压超过额定的砝码——本实验最后一步故意超载，是为了看后果。
+  - Never load beyond rating — the last step overloads on purpose, to show what happens.
 思考题:
-- - 反相放大器的输入电阻是多少？
-  - What is the inverting amplifier's input resistance?
-- - 积分器为什么要并一个大电阻？
-  - Why the large resistor across the integrator's capacitor?
-- - 差分放大器四个电阻不匹配会怎样？为什么常用仪表放大器？
-  - What if the difference amplifier's resistors are mismatched? Why use an instrumentation amplifier?
+- - 为什么不用一个同相放大器直接放大 S+？
+  - Why not amplify S+ alone with a non-inverting amplifier?
+- - 激励电压从 12 V 降到 10 V，标定还准吗？实际秤怎么解决（比率测量）？
+  - If the excitation drops from 12 V to 10 V, is the calibration still right? How do real scales handle it (ratiometric measurement)?

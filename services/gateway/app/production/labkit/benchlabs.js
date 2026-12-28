@@ -411,5 +411,192 @@ L["E2-8"] = {
   explain: (ctx, w) => `设计核算：滤波后纹波 ${w.rip.v.toFixed(1)} V（7805 输入最低 ${(w.vin.v - w.rip.v / 2).toFixed(1)} V，要高于 7 V 才不掉压差），耗散 ${w.pd.v.toFixed(1)} W，装散热片结温约 ${w.tj.v.toFixed(0)} °C。`,
 };
 
+// ======================================================================== J5 电工电子基础（第 215 轮）
+// the meter's red lead on `red` and black on `black` of a matched variant — a reference direction, so the sign counts
+function pol(ctx, variant, red, black) {
+  const m = ctx.match(variant); if (!m.ok) return `电路不是这一步要求的接法：${m.why}`;
+  const N = ctx.B.nets(), c = ctx.B.clips; if (!c.dmmV || !c.dmmCom) return "万用表两支表笔都要接上";
+  if (N(c.dmmV) === m.map[red] && N(c.dmmCom) === m.map[black]) return null;
+  if (N(c.dmmV) === m.map[black] && N(c.dmmCom) === m.map[red]) return "表笔接反了：按参考方向，红表笔接起点";
+  return "表笔没有接在要测的两点上";
+}
+// the ammeter in series with current entering the red lead from net `from`
+function amFrom(ctx, variant, from) {
+  const m = ctx.match(variant); if (!m.ok) return `电路不是这一步要求的接法：${m.why}`;
+  if (ctx.B.dmm.mode !== "DCA" || ctx.B.dmm.jack !== "mA") return "测电流：打到直流电流档，红表笔插 mA 孔";
+  return ctx.B.nets()(ctx.B.clips.dmmV) === m.map[from] ? null : "电流表接反了：按参考方向，电流应从红表笔流进表";
+}
+const dcv = (sn) => (sn.dmm.mode === "DCV" ? null : "万用表打到直流电压档");
+const rowsOk = (ctx, ks) => ks.every((k) => ctx.val(k, "x") != null);
+
+// ------------------------------------------------------------------------ J5-1 基尔霍夫定律
+L["J5-1"] = {
+  conds: {
+    ue1: (ctx, sn) => noCC(ctx) || dcv(sn) || pol(ctx, "full", "e1", "gnd"),
+    ue2: (ctx, sn) => noCC(ctx) || dcv(sn) || pol(ctx, "full", "e2", "gnd"),
+    ur1: (ctx, sn) => noCC(ctx) || dcv(sn) || pol(ctx, "full", "e1", "a"),
+    ur2: (ctx, sn) => noCC(ctx) || dcv(sn) || pol(ctx, "full", "e2", "a"),
+    ur3: (ctx, sn) => noCC(ctx) || dcv(sn) || pol(ctx, "full", "a", "gnd"),
+    i1: (ctx) => noCC(ctx) || amFrom(ctx, "i1", "x"),
+    i2: (ctx) => noCC(ctx) || amFrom(ctx, "i2", "y"),
+    i3: (ctx) => noCC(ctx) || amFrom(ctx, "i3", "a"),
+  },
+  checks: {
+    psset: ({ B }) => B.ps.on && Math.abs(B.ps.ch[1].v - 12) < 0.051 && Math.abs(B.ps.ch[2].v - 9) < 0.051 && [1, 2].every((k) => B.ps.ch[k].i <= 0.2 && B.ps.ch[k].i >= 0.02),
+    kcl: (ctx) => rowsOk(ctx, ["i1", "i2", "i3"]) && Math.abs(ctx.val("i1", "x") + ctx.val("i2", "x") - ctx.val("i3", "x")) <= 0.05,
+    kvl: (ctx) => rowsOk(ctx, ["ue1", "ue2", "ur1", "ur2", "ur3"]) && Math.abs(ctx.val("ue1", "x") - ctx.val("ur1", "x") - ctx.val("ur3", "x")) <= 0.02 && Math.abs(ctx.val("ue2", "x") - ctx.val("ur2", "x") - ctx.val("ur3", "x")) <= 0.02,
+  },
+  results(ctx) {
+    const v = (k) => ctx.val(k, "x"), B = ctx.B, R1 = B.real.R470, R2 = B.real.R1k, R3 = B.real.R2k2;
+    const need = (ks, w) => (rowsOk(ctx, ks) ? null : { v: null, why: w });
+    const e1 = v("ue1") != null ? v("ue1") : B.ps.ch[1].v, e2 = v("ue2") != null ? v("ue2") : B.ps.ch[2].v;
+    const va = (e1 / R1 + e2 / R2) / (1 / R1 + 1 / R2 + 1 / R3);
+    return {
+      kcl: need(["i1", "i2", "i3"], "三条支路电流都要记") || { v: v("i1") + v("i2") - v("i3"), tol: 0.005, hint: "用你表里的三个电流，连正负号代入" },
+      kvl1: need(["ue1", "ur1", "ur3"], "先记 U_E1、U_R1、U_R3") || { v: v("ue1") - v("ur1") - v("ur3"), tol: 0.002 },
+      kvl2: need(["ue2", "ur2", "ur3"], "先记 U_E2、U_R2、U_R3") || { v: v("ue2") - v("ur2") - v("ur3"), tol: 0.002, hint: "U_R2 是负的，减去负数" },
+      va: { v: va, tol: 0.004 * va, hint: "V_A = (E1/R1 + E2/R2)/(1/R1 + 1/R2 + 1/R3)，用标称值算也可以（差不到 0.4%）" },
+      pb: need(["ue2", "i2"], "先记 U_E2 和 I2") || { v: -v("ue2") * v("i2"), tol: Math.abs(0.01 * v("ue2") * v("i2")) + 0.02, hint: "吸收功率 = −U_E2 · I2（关联参考方向下 I2 从 + 端流出）" },
+    };
+  },
+  explain(ctx, w) {
+    const i2 = ctx.val("i2", "x");
+    return `I2 = ${i2 != null ? i2.toFixed(3) : "—"} mA 为负：主电源把 A 点抬到 ${w.va.v.toFixed(2)} V，高于备用电池的 9 V，电流倒灌进电池，电池吸收 ${w.pb.v != null ? w.pb.v.toFixed(2) : "—"} mW。真的配电板要在备用电池支路串二极管或用充电管理，防止反充。`;
+  },
+};
+
+// ------------------------------------------------------------------------ J5-2 戴维南定理
+const j52 = (B) => { const R1 = B.real.R1k, R2 = B.real.R2k2, R3 = B.real.R470, E = B.ps.ch[1].v, uoc = E * R2 / (R1 + R2), req = R3 + par(R1, R2); return { uoc, req, isc: uoc / req }; };
+function extOk(ctx) {
+  const B = ctx.B; if (B.dmm.mode !== "DCA" || B.dmm.jack !== "mA") return "万用表打到直流电流档、红表笔插 mA 孔，串在端口和负载之间";
+  if (B.scope.ch[1].coup !== "DC") return "CH1 要用 DC 耦合才读得出直流电压";
+  const a = B.scope.last; if (!a) return "示波器还没有显示";
+  const m = B.scope.measure(1); if (m.clip || Math.abs(m.mean) / B.scope.ch[1].vdiv > 3.8) return "CH1 的线跑出屏幕了：伏/格调大一档";
+  return noCC(ctx);
+}
+L["J5-2"] = {
+  conds: {
+    voc: (ctx, sn) => noCC(ctx) || dcv(sn) || ctx.leads("open", "out", "gnd"),
+    isc: (ctx, sn) => noCC(ctx) || (sn.dmm.mode === "DCA" && ctx.B.dmm.jack === "mA" ? null : "测电流：打到直流电流档，红表笔插 mA 孔"),
+    req: (ctx, sn) => {
+      const B = ctx.B; if (B.ps.on && ["ps1p", "ps1n"].some((t) => B.clips[t])) return "量电阻要除源：关掉电源输出、拆下电源的夹子";
+      return ctx.leads("dead", "out", "gnd") || (sn.dmm.mode === "OHM" ? null : "万用表打到欧姆档");
+    },
+    ext: (ctx) => extOk(ctx),
+    half: (ctx) => {
+      const w = extOk(ctx); if (w) return w;
+      const u = ctx.V("load", "l"), uoc = j52(ctx.B).uoc;
+      return u != null && Math.abs(u - uoc / 2) <= 0.02 * uoc / 2 ? null : `负载电压应是 U_oc 的一半（约 ${(uoc / 2).toFixed(2)} V，±2%），再微调电位器`;
+    },
+  },
+  checks: {},
+  results(ctx) {
+    const t = j52(ctx.B), h = ctx.okRows("half").slice(-1)[0];
+    const rl = h && h.vals.im ? h.vals.u / (h.vals.im / 1000) : null;
+    return {
+      uoc: { v: t.uoc, tol: 0.01 * t.uoc, hint: "U_oc = E·R2/(R1+R2)" },
+      isc: { v: t.isc * 1000, tol: 0.015 * t.isc * 1000, hint: "I_sc（mA）" },
+      req: { v: t.req, tol: 0.015 * t.req, hint: "R_eq = U_oc/I_sc = R3 + R1∥R2" },
+      rl: rl == null ? { v: null, why: "先记半电压那一行" } : { v: rl, tol: 0.03 * rl, hint: "R_L = U / I（用半电压那一行）" },
+      pmax: { v: t.uoc * t.uoc / (4 * t.req) * 1000, tol: 0.03 * t.uoc * t.uoc / (4 * t.req) * 1000, hint: "P_max = U_oc²/(4R_eq)（mW）" },
+    };
+  },
+  plot(ctx, cv) {
+    const g = cv.getContext("2d"), t = j52(ctx.B), W = cv.width, H = cv.height, pad = 30;
+    g.clearRect(0, 0, W, H); g.font = "11px sans-serif"; g.strokeStyle = "#999"; g.strokeRect(pad, 8, W - pad - 8, H - pad - 8);
+    const X = (i) => pad + (i / (t.isc * 1100)) * (W - pad - 8), Y = (u) => H - pad - (u / (t.uoc * 1.1)) * (H - pad - 16);
+    g.strokeStyle = "#2a5fd0"; g.beginPath(); g.moveTo(X(0), Y(t.uoc)); g.lineTo(X(t.isc * 1000), Y(0)); g.stroke();
+    g.fillStyle = "#c0392b"; for (const r of ctx.rows.filter((r) => (r.cond === "ext" || r.cond === "half") && r.ok)) { g.beginPath(); g.arc(X(r.vals.im), Y(r.vals.u), 3.5, 0, 7); g.fill(); }
+    g.fillStyle = "#333"; g.fillText("U / V", 4, 18); g.fillText("I / mA", W - 46, H - 10); g.fillText("理论外特性：U = U_oc − R_eq·I（蓝线）", pad + 8, 24);
+  },
+  explain: (ctx, w) => `等效电路：U_oc = ${w.uoc.v.toFixed(3)} V 串 R_eq = ${w.req.v.toFixed(0)} Ω（元件实际值，示例值）。半电压时负载 ${w.rl.v.toFixed(0)} Ω ≈ R_eq，负载拿到最大功率 ${w.pmax.v.toFixed(2)} mW，此时一半功率耗在板子内部——给电机这类负载供电时要远离这一点。`,
+};
+
+// ------------------------------------------------------------------------ J5-6 单管放大电路（工作点与失真）
+const dcAt = (ctx, variant, n) => { const m = ctx.match(variant); if (!m.ok || m.map[n] === "E") return null; return ctx.B.dcVolts([ctx.holeOn(m.map[n])])[0]; };
+const thdOf = (ctx) => { if (!ctx.ui.fft) return "打开 FFT 读 THD"; const t = ctx.B.scope.thd(2, ctx.B.gen.freq); return t ? t.thd * 100 : "FFT 读不出 THD：时基调慢，让屏幕上至少有 3 个周期"; };
+L["J5-6"] = {
+  conds: {
+    vb: (ctx, sn) => dcv(sn) || L["J5-6"].ic2(ctx) || ctx.leads("base", "b", "gnd"),
+    ve: (ctx, sn) => dcv(sn) || L["J5-6"].ic2(ctx) || ctx.leads("base", "e", "gnd"),
+    vc: (ctx, sn) => dcv(sn) || L["J5-6"].ic2(ctx) || ctx.leads("base", "c", "gnd"),
+    sig: (ctx) => { if (!genSine(ctx, 1000)) return "信号源应是 1 kHz 正弦、无偏置"; const e = dcAt(ctx, "amp", "e") ?? dcAt(ctx, "open", "e"); if (e == null || Math.abs(e - 2.2) > 0.11) return "工作点不在 I_C ≈ 2 mA（U_E ≈ 2.2 V）"; return both(ctx); },
+    sat: (ctx) => { const e = dcAt(ctx, "amp", "e"), t = thdOf(ctx); if (typeof t === "string") return t; if (!(e > 3.0)) return "R_W 再调小：要让 I_C 大到管子进饱和区"; return t > 5 ? both(ctx) : "THD 还不到 5%：失真不明显，输入再加大或 R_W 再调小"; },
+    cut: (ctx) => { const e = dcAt(ctx, "amp", "e"), t = thdOf(ctx); if (typeof t === "string") return t; if (!(e < 1.0)) return "R_W 再调大：要让 I_C 小到管子在负半周截止"; return t > 5 ? both(ctx) : "THD 还不到 5%：输入再加大一些"; },
+    max: (ctx) => { const e = dcAt(ctx, "amp", "e"), t = thdOf(ctx); if (typeof t === "string") return t; if (!(e > 1.6 && e < 3.0)) return "工作点调回 I_C ≈ 2 mA 附近"; return t >= 0.8 && t <= 3.5 ? both(ctx) : t < 0.8 ? "输出还没开始削顶（THD < 1%）：输入再加大" : "已经明显削顶（THD > 3%）：输入减小一点"; },
+  },
+  ic2: (ctx) => { const e = dcAt(ctx, "base", "e"); return e != null && Math.abs(e - 2.2) <= 0.05 ? null : "先调 R_W 使 U_E = 2.20 V（±0.05 V）"; },
+  checks: {
+    psset: (ctx) => supplyOn(ctx, 12),
+    ic2: (ctx) => supplyOn(ctx, 12) && !L["J5-6"].ic2(ctx),
+    gen: (ctx) => genSine(ctx, 1000, 0.1) && ctx.match("amp").ok && !both(ctx),
+  },
+  truth(ctx, k) {
+    const f = ctx.B.gen.freq;
+    if (k === "amp") return { g: gain(ctx, "amp", "i", "o", f) };
+    if (k === "open") return { g: gain(ctx, "open", "i", "o", f) };
+    return null;
+  },
+  results(ctx) {
+    const v = (k, c) => ctx.val(k, c || "x"), B = ctx.B, ta = ctx.truth("amp"), to = ctx.truth("open"), re = B.real.R1k + B.real.R100;
+    const need = (x, w) => (x == null ? { v: null, why: w } : null);
+    return {
+      ic: need(v("ve"), "先记 U_E") || { v: v("ve") / re * 1000, tol: 0.02 * v("ve") / re * 1000, hint: "I_C ≈ I_E = U_E / (R_F + R_E)" },
+      uce: need(v("vc") != null && v("ve") != null ? 1 : null, "先记 U_C、U_E") || { v: v("vc") - v("ve"), tol: 0.02, hint: "U_CE = U_C − U_E" },
+      av: need(ta && ta.g, "先记带负载的一行") || { v: ta.g, tol: 0.08 * ta.g, hint: "|A_u| = U_o / U_i" },
+      avo: need(to && to.g, "先记空载的一行") || { v: to.g, tol: 0.08 * to.g },
+      ro: need(ta && to && ta.g && to.g ? 1 : null, "要有带载和空载两行") || { v: B.real.R2k2 * (to.g / ta.g - 1), tol: 0.12 * B.real.R2k2 * (to.g / ta.g - 1), hint: "R_o = R_L (U_o空载/U_o带载 − 1)" },
+      uom: need(v("max", "vo"), "先记最大不失真输出那一行") || { v: v("max", "vo"), tol: 0.03 * v("max", "vo"), hint: "就是你记下的那一行的输出峰峰值" },
+    };
+  },
+  explain(ctx, w) {
+    const ic = w.ic.v / 1000, rl = par(ctx.B.real.R2k2, ctx.B.real.R2k2), re = 0.02585 / ic;
+    return `I_C = ${(ic * 1000).toFixed(2)} mA：r_e = V_T/I_C ≈ ${re.toFixed(1)} Ω，|A_u| ≈ (R_C∥R_L)/(r_e + R_F) ≈ ${(rl / (re + ctx.B.real.R100)).toFixed(1)}，实测 ${w.av.v.toFixed(1)}。输出往下最多摆到 U_CE 只剩约 0.3 V（饱和），往上最多摆 I_C·(R_C∥R_L) ≈ ${(ic * rl).toFixed(2)} V（截止）——两边一样大时不失真输出最大。`;
+  },
+};
+
+// ------------------------------------------------------------------------ J5-7 称重平台
+const lcOf = (ctx) => ctx.part("full", "LC");
+function kgIs(ctx, kg, opt = {}) {
+  const p = lcOf(ctx); if (!p) return `电路不是原理图的接法：${ctx.match("full").why}`;
+  if (!pm12(ctx)) return "±12 V 电源没打开（或进了 CC）";
+  if (p.kg !== kg) return kg ? `传感器上应放 ${kg} kg` : "传感器上要空盘";
+  if (opt.fresh && p.bent) return "传感器已经被超载压坏，零点变了：这一行只能在超载之前记";
+  return null;
+}
+const outIs = (ctx, lo, hi, why) => { const m = ctx.match("full"); const v = m.ok ? ctx.B.dcVolts([ctx.holeOn(m.map.out)])[0] : null; return v != null && v >= lo && v <= hi ? null : why; };
+L["J5-7"] = {
+  conds: {
+    exc: (ctx, sn) => dcv(sn) || (lcOf(ctx) && pm12(ctx) ? null : "电路接好、电源打开再量") || ctx.leads("full", "vcc", "gnd"),
+    b0: (ctx, sn) => dcv(sn) || kgIs(ctx, 0, { fresh: true }) || ctx.leads("full", "sp", "sn"),
+    b5: (ctx, sn) => dcv(sn) || kgIs(ctx, 5, { fresh: true }) || ctx.leads("full", "sp", "sn"),
+    zero: (ctx, sn) => dcv(sn) || kgIs(ctx, 0, { fresh: true }) || ctx.leads("full", "out", "gnd") || outIs(ctx, -0.010, 0.010, "输出还没调到 ±10 mV 以内：继续转调零电位器"),
+    o1: (ctx, sn) => dcv(sn) || kgIs(ctx, 5, { fresh: true }) || (ctx.okRows("zero").length ? null : "先调零并记下调零那一行") || ctx.leads("full", "o1", "gnd"),
+    cal: (ctx, sn) => dcv(sn) || kgIs(ctx, 5, { fresh: true }) || ctx.leads("full", "out", "gnd") || outIs(ctx, 4.990, 5.010, "5 kg 时输出要调到 5.000 V（±10 mV）：转 R_W"),
+    l05: (ctx, sn) => dcv(sn) || kgIs(ctx, 0.5, { fresh: true }) || (ctx.okRows("cal").length ? null : "先标定") || ctx.leads("full", "out", "gnd"),
+    l1: (ctx, sn) => dcv(sn) || kgIs(ctx, 1, { fresh: true }) || (ctx.okRows("cal").length ? null : "先标定") || ctx.leads("full", "out", "gnd"),
+    l2: (ctx, sn) => dcv(sn) || kgIs(ctx, 2, { fresh: true }) || (ctx.okRows("cal").length ? null : "先标定") || ctx.leads("full", "out", "gnd"),
+    over: (ctx, sn) => dcv(sn) || kgIs(ctx, 20) || ctx.leads("full", "out", "gnd"),
+    after: (ctx, sn) => dcv(sn) || kgIs(ctx, 0) || (lcOf(ctx).bent ? null : "这一行在超载之后记") || ctx.leads("full", "out", "gnd"),
+  },
+  checks: { pm12: pm12 },
+  results(ctx) {
+    const v = (k) => ctx.val(k, "x"), need = (ks, w) => (ks.every((k) => v(k) != null) ? null : { v: null, why: w });
+    const sens = v("b5") != null && v("b0") != null && v("exc") ? (v("b5") - v("b0")) / v("exc") : null;
+    const lin = ["l05", "l1", "l2"].every((k) => v(k) != null) ? Math.max(...[["l05", 0.5], ["l1", 1], ["l2", 2]].map(([k, kg]) => Math.abs(v(k) - kg) * 1000)) : null;
+    return {
+      sens: need(["exc", "b0", "b5"], "先记 U_exc 和两次电桥输出") || { v: sens, tol: 0.01 * Math.abs(sens) + 0.002, hint: "(U_b5 − U_b0)/U_exc，单位 mV/V" },
+      ad: need(["b0", "b5", "o1"], "先记电桥输出和 U_o1") || { v: Math.abs(v("o1")) / (Math.abs(v("b5") - v("b0")) / 1000), tol: 0.02 * Math.abs(v("o1")) / (Math.abs(v("b5") - v("b0")) / 1000), hint: "U_o1 用 V、电桥输出用 mV，单位要统一" },
+      a2: need(["cal", "o1"], "先记 U_o1 和标定那一行") || { v: v("cal") / Math.abs(v("o1")), tol: 0.01 * v("cal") / Math.abs(v("o1")) + 0.005, hint: "A2 = 5.000 V / |U_o1|" },
+      lin: lin == null ? { v: null, why: "先记 0.5、1、2 kg 三行" } : { v: lin, tol: 1.5, hint: "示值 1 mV = 1 g，取三点里差得最多的（克）" },
+      shift: need(["after"], "先记超载后空盘那一行") || { v: Math.abs(v("after")) * 1000, tol: 0.01 * Math.abs(v("after")) * 1000 + 1.5, hint: "超载后空盘示值（克）" },
+    };
+  },
+  explain(ctx, w) {
+    const B = ctx.B;
+    return `你的传感器实际灵敏度 ${(B.real.LC5 * 1000).toFixed(3)} mV/V（出厂散布 ±10%，示例值），实测 ${w.sens.v.toFixed(3)}；差动级 R_F/R_1 = ${(B.real.R100k / B.real.R1k).toFixed(1)}。标定把每只传感器的灵敏度差别吃掉了，调零把电桥不平衡和运放失调吃掉了；超载压坏的零点 ${w.shift.v.toFixed(0)} g 却要重新调零、标定，漂得多了只能换传感器——所以秤都标“最大称量”。`;
+  },
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

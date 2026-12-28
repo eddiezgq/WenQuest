@@ -33,7 +33,7 @@ function roleOptions(type, spec) {
     return polar ? [[[0, n1], [1, n2]]] : [[[0, n1], [1, n2]], [[0, n2], [1, n1]]];
   }
   const base = Object.entries(spec).map(([k, n]) => [pinIndex(type, k), n]);
-  if (T.kind === "POT" && spec["1"] !== undefined && spec["3"] !== undefined) {   // the ends of a pot are alike
+  if (T.kind === "POT" && (spec["1"] !== undefined || spec["3"] !== undefined)) {   // the ends of a pot are alike (a rheostat uses either end)
     return [base, Object.entries(spec).map(([k, n]) => [pinIndex(type, k === "1" ? "3" : k === "3" ? "1" : k), n])];
   }
   return [base];
@@ -115,7 +115,7 @@ function match(B, sch) {
       for (const o of ro.opts) {
         const trail = [];
         if (bind(o.map(([i, s]) => [s, net(pins[i])]), trail)) {
-          used.add(p.id); ro.part = p;
+          used.add(p.id); ro.part = p; ro.listed = new Set(o.map(([i]) => i));     // the pins this orientation uses
           if (go(k + 1)) return true;
           used.delete(p.id);
         }
@@ -276,7 +276,7 @@ function mount(o) {
   $("lRep").onclick = () => {
     if (!res.checked) return msg("先核对结果", true);
     const need = (R.require || []).filter((k) => !ctx.okRows(k).length);
-    const dmg = B.events.filter((e) => ["burn", "bulge", "dead", "fuse"].includes(e.kind));
+    const dmg = B.events.filter((e) => ["burn", "bulge", "dead", "fuse", "bent"].includes(e.kind));
     const vals = Object.fromEntries((S.results || []).map((r) => [r.label, parseFloat(box.querySelector(`[data-r="${r.k}"]`).value)]));
     res.report = { "实验": S.title, "记录行数": rows.length, "读数核对通过": rows.filter((r) => r.ok).length, ...vals,
       "缺少的测量": need.map((k) => conds.find((c) => c.k === k).label).join("、") || "无",

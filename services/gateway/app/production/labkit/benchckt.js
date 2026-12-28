@@ -63,7 +63,7 @@ P.genWave = function (t) {
 // ---------------------------------------------------------------- netlist → WQSIM circuit
 P.topoKey = function () {
   _init(this);
-  const parts = this.parts.map((p) => `${p.id}:${p.type}:${(p.pins || []).join(",")}:${p.on ? 1 : 0}:${p.pos != null ? p.pos.toFixed(3) : ""}:${p.dmg || ""}`).join(";");
+  const parts = this.parts.map((p) => `${p.id}:${p.type}:${(p.pins || []).join(",")}:${p.on ? 1 : 0}:${p.pos != null ? p.pos.toFixed(3) : ""}:${p.kg != null ? p.kg + "/" + p.over : ""}:${p.dmg || ""}`).join(";");
   const wires = this.wires.filter((w) => w.id !== this.faults.loose).map((w) => w.a + "-" + w.b).join(";");
   const clips = Object.entries(this.clips).sort().map(([k, v]) => k + "=" + v).join(";");
   return [parts, wires, clips, this.gen.on ? 1 : 0, this.ps.on ? 1 : 0, this.ac.on ? 1 : 0, this.dmm.mode, this.dmm.jack, this.dmm.fuse ? 1 : 0,
@@ -90,6 +90,11 @@ P.buildCircuit = function () {
       case "L": { const m = nid(p.id + ":m"); els.push({ t: "L", a: nh(p.a), b: m, l: v, key: p.id }); G(m, nh(p.b), 1 / this.dcr[p.type], p.id + "r"); break; }
       case "POT": { const [a, w, c] = pins.map(nh); G(a, w, 1 / (v * p.pos + 0.5), p.id + "a"); G(w, c, 1 / (v * (1 - p.pos) + 0.5), p.id + "b"); break; }
       case "SW": if (p.on) G(nh(p.a), nh(p.b), 1e3, p.id); break;
+      case "LC": {                              // full bridge: S+ − S− = U_exc·ε, ε = sensitivity·load/capacity + zero imbalance
+        const [ep, en, sp, sn] = pins.map(nh), it = instOf(b, p), e = v * p.kg / T.cap + it.vos * 0.1 + p.over, r0 = T.r0;
+        G(ep, sp, 1 / (r0 * (1 - e)), p.id + "a"); G(sp, en, 1 / (r0 * (1 + e)), p.id + "b");
+        G(ep, sn, 1 / (r0 * (1 + e)), p.id + "c"); G(sn, en, 1 / (r0 * (1 - e)), p.id + "d"); break;
+      }
       case "D": {
         const it = instOf(b, p), e = Object.assign(S.diode(v * it.isk, T.n * S.VT, 0.05, T.vz), { nodes: [nh(p.a), nh(p.b)], key: p.id });
         els.push(e); stress.push({ p, e, kind: "D" }); break;
@@ -276,6 +281,16 @@ P.slow = function (realDt) {
   return out;
 };
 
+// a weight on the load cell (kg). Past 150 % of capacity the spring element yields: the zero shifts for good (示例值)
+P.load = function (id, kg) {
+  _init(this);
+  const p = this.parts.find((q) => q.id === id), T = p && PARTS[p.type]; if (!T || T.kind !== "LC") return;
+  p.kg = kg;
+  if (kg > 1.5 * T.cap && !p.bent) {
+    p.bent = true; p.over += 1.2e-3 * (kg / T.cap - 1.5);
+    this.events.push({ t: Date.now(), kind: "bent", part: p.id, text: `称重传感器超载（${kg} kg，额定 ${T.cap} kg）：弹性体屈服，零点永久漂移，要重新调零、标定` });
+  }
+};
 P.replaceFuse = function () { _init(this); this.dmm.fuse = true; this.dmm.fuseHeat = 0; this.dmm.fusesUsed++; this.events.push({ t: Date.now(), kind: "fuse-new", text: "换上了新保险丝" }); };
 
 // ---------------------------------------------------------------- oscilloscope: time-domain acquisition
@@ -346,8 +361,10 @@ M.read = function () {
 const Sc = Object.getPrototypeOf(new Bench({ seed: 1 }).scope);
 Sc.fft = function (c) {
   const a = this.last || this.acquire(), v = a.ch[c].v, n = v.length;
-  const N = 1 << Math.floor(Math.log2(n)), re = new Float64Array(N), im = new Float64Array(N);
-  for (let i = 0; i < N; i++) re[i] = v[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)));
+  // the whole screen, Hann-windowed and zero-padded to a power of two (第 215 轮: it used only the first 1024 of 2000 points,
+  // so with a few periods on screen the fundamental's bins overlapped the 2nd harmonic's and a clean sine read 74 % THD)
+  const N = 1 << Math.ceil(Math.log2(n)), re = new Float64Array(N), im = new Float64Array(N);
+  for (let i = 0; i < n; i++) re[i] = v[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)));
   for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
   for (let len = 2; len <= N; len <<= 1) {
     const ang = -2 * Math.PI / len;
@@ -357,14 +374,15 @@ Sc.fft = function (c) {
     }
   }
   const df = 1 / (N * a.dt), mag = new Float64Array(N / 2);
-  for (let k = 0; k < N / 2; k++) mag[k] = 2 * Math.hypot(re[k], im[k]) / (N * 0.5) / Math.SQRT2;   // V rms per bin (Hann)
+  for (let k = 0; k < N / 2; k++) mag[k] = 2 * Math.hypot(re[k], im[k]) / (n * 0.5) / Math.SQRT2;   // V rms per bin (Hann)
   return { df, mag };
 };
 // total harmonic distortion of channel c with fundamental f0 (default: the generator's frequency), harmonics 2–9
 Sc.thd = function (c, f0) {
   const F = this.fft(c); f0 = f0 || this.b.gen.freq;
-  const peak = (f) => { const k = Math.round(f / F.df); if (k < 3 || k + 2 >= F.mag.length) return null; /* needs a few periods on screen */ let s = 0; for (let j = k - 2; j <= k + 2; j++) s += F.mag[j] ** 2; return Math.sqrt(s / 1.5); };
-  const a1 = peak(f0); if (!a1) return null;
+  // ±2 bins around each line: the fundamental needs k ≥ 5 so its bins stay clear of the 2nd harmonic's (a few periods on screen)
+  const peak = (f, k0) => { const k = Math.round(f / F.df); if (k < (k0 || 0) || k + 2 >= F.mag.length) return null; let s = 0; for (let j = k - 2; j <= k + 2; j++) s += F.mag[j] ** 2; return Math.sqrt(s / 1.5); };
+  const a1 = peak(f0, 5); if (!a1) return null;
   let h = 0; for (let k = 2; k <= 9; k++) { const a = peak(f0 * k); if (a) h += a * a; }
   return { fund: a1, thd: Math.sqrt(h) / a1 };
 };

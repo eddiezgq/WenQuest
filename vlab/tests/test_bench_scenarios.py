@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def _bench():
-    for lab in ("E1", "E2"):
+    for lab in ("E1", "E2", "J5"):
         d = yaml.safe_load((ROOT / "labs/vlab" / lab / "machine_labs.yaml").read_text(encoding="utf-8"))
         for k, s in d["scenarios"].items():
             if s.get("record"):
@@ -37,4 +37,4 @@ def test_bench_scenarios_consistent():
         assert len(s["tasks"]) >= 10, (k, "fewer than 10 steps")
         assert (ROOT / "labs/vlab" / lab / "sch" / f"{s['schematic']}.svg").exists(), k
         assert (ROOT / "labs/vlab" / lab / f"{k}.yaml").exists(), (k, "guide")
-    assert n == 12
+    assert n == 16

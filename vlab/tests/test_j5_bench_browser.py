@@ -1,0 +1,265 @@
+"""J5 电工电子基础 on the electronics bench in a real browser (第 215 轮): each lab wired on the breadboard as its schematic,
+instruments set, readings taken off the instruments and typed in, results checked, report saved — plus the consequence
+each lab is built around (a supply driven into CC, an ohmmeter on a live circuit, distortion, an overloaded load cell)."""
+from test_bench_browser import JS, PM12, U741, _finish, _results, _row
+from test_robot_lab_browser import _Lab
+
+# turn a pot until fn() reaches the target, whichever way the knob works
+SEEK = """(() => { window.T.seek = (p, fn, want) => { p.pos = 0; const a = fn() - want; let lo = 0, hi = 1;
+  for (let k = 0; k < 28; k++) { p.pos = (lo + hi) / 2; if ((fn() - want > 0) === (a > 0)) lo = p.pos; else hi = p.pos;
+            } return fn(); }; })()"""
+
+
+# how flat each side of CH2 is: the share of samples within 4 % of the swing from the top and from the bottom
+FLAT = """(() => { const v = WQLAB.B.scope.last.ch[2].v, mx = Math.max(...v), mn = Math.min(...v), e = 0.04 * (mx - mn);
+  return [v.filter(x => x > mx - e).length / v.length, v.filter(x => x < mn + e).length / v.length]; })()"""
+
+
+def _settle_row(ev, cond):
+    ev("T.settle(6)")
+    return _row(ev, cond)
+
+
+def test_j5_1_kirchhoff(tmp_path):
+    with _Lab(tmp_path, "J5-1") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev("""(() => { const B = WQLAB.B;
+          B.place('R470','a5','a10'); B.place('R1k','b10','b15'); B.place('R2k2','c10','TN10');
+          B.clip('ps1p','e5'); B.clip('ps1n','TN3'); B.clip('ps2p','e15'); B.clip('ps2n','TN17');
+          B.ps.ch[1].v = 12; B.ps.ch[2].v = 9; B.ps.ch[1].i = 0.1; B.ps.ch[2].i = 0.1; B.ps.on = true;
+          B.dmm.mode = 'DCV'; B.clip('dmmV','d5'); B.clip('dmmCom','TN12'); })()""")
+        L.until("WQLAB.st.done.wire && WQLAB.st.done.psset", 30)
+        vals = {}
+        legs = (("ue1", "d5", "TN12"), ("ue2", "d15", "TN12"), ("ur1", "d5", "d10"), ("ur2", "d15", "d10"), ("ur3", "d10", "TN12"))
+        for cond, red, black in legs:
+            ev(f"(() => {{ WQLAB.B.clip('dmmV','{red}'); WQLAB.B.clip('dmmCom','{black}'); }})()")
+            r = _settle_row(ev, cond)
+            assert r["ok"], (cond, r)
+            vals[cond] = r["vals"]["x"]
+        assert vals["ur2"] < 0                         # A sits above the 9 V battery
+        # leads reversed on U_R3: the reading is negative and the row says the reference direction is wrong
+        ev("(() => { WQLAB.B.clip('dmmV','TN12'); WQLAB.B.clip('dmmCom','d10'); })()")
+        r = _settle_row(ev, "ur3")
+        assert not r["ok"] and "反" in r["why"], r
+        # the mistake: the meter switched to current and put straight across E1 — the supply drops into CC, the row is refused
+        ev("(() => { const B = WQLAB.B; B.dmm.jack = 'mA'; B.dmm.mode = 'DCA'; B.clip('dmmV','d5'); B.clip('dmmCom','TN12'); })()")
+        r = _settle_row(ev, "i1")
+        assert not r["ok"], r
+        assert ev("WQLAB.B.ps.read[1].cc") is True and abs(r["vals"]["x"] - 100) < 10      # the meter shows the limit current
+        # I1: open R1 at A and put the meter in the gap, red lead on the R1 side
+        ev("""(() => { const B = WQLAB.B; B.remove(B.parts.find(p => p.type === 'R470').id); B.place('R470','a5','a8');
+          B.clip('dmmV','d8'); B.clip('dmmCom','d10'); })()""")
+        r = _settle_row(ev, "i1")
+        assert r["ok"], r
+        vals["i1"] = r["vals"]["x"]
+        ev("""(() => { const B = WQLAB.B; B.remove(B.parts.find(p => p.type === 'R470').id); B.place('R470','a5','a10');
+          B.remove(B.parts.find(p => p.type === 'R1k').id); B.place('R1k','b15','b18'); B.clip('dmmV','c18');
+            B.clip('dmmCom','e10'); })()""")
+        r = _settle_row(ev, "i2")
+        assert r["ok"], r
+        vals["i2"] = r["vals"]["x"]
+        assert vals["i2"] < 0                          # current flows back into the backup battery
+        ev("""(() => { const B = WQLAB.B; B.remove(B.parts.find(p => p.type === 'R1k').id); B.place('R1k','b10','b15');
+          B.remove(B.parts.find(p => p.type === 'R2k2').id); B.place('R2k2','c20','TN20'); B.clip('dmmV','e10');
+            B.clip('dmmCom','d20'); })()""")
+        r = _settle_row(ev, "i3")
+        assert r["ok"], r
+        vals["i3"] = r["vals"]["x"]
+        L.until("WQLAB.st.done.kcl && WQLAB.st.done.kvl", 20)
+        R1, R2, R3 = 470, 1000, 2200
+        va = (vals["ue1"] / R1 + vals["ue2"] / R2) / (1 / R1 + 1 / R2 + 1 / R3)
+        res = _results(ev, {"kcl": round(vals["i1"] + vals["i2"] - vals["i3"], 4),
+                            "kvl1": round(vals["ue1"] - vals["ur1"] - vals["ur3"], 4),
+                            "kvl2": round(vals["ue2"] - vals["ur2"] - vals["ur3"], 4),
+                            "va": round(va, 3), "pb": round(-vals["ue2"] * vals["i2"], 3)})
+        assert res["all"], res
+        _finish(L, ev, "J5-1", 11)
+
+
+def test_j5_2_thevenin(tmp_path):
+    with _Lab(tmp_path, "J5-2") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev("""(() => { const B = WQLAB.B;
+          B.place('R1k','a5','a10'); B.place('R2k2','b10','TN10'); B.place('R470','c10','c15');
+          B.clip('ps1p','e5'); B.clip('ps1n','TN3'); B.clip('psG','TN2');
+          B.ps.ch[1].v = 12; B.ps.ch[1].i = 0.1; B.ps.on = true;
+          B.dmm.mode = 'DCV'; B.clip('dmmV','d15'); B.clip('dmmCom','TN16'); })()""")
+        L.until("WQLAB.st.done.wire && WQLAB.st.done.psset", 30)
+        r = _settle_row(ev, "voc")
+        assert r["ok"], r
+        uoc = r["vals"]["x"]
+        ev("(() => { const B = WQLAB.B; B.dmm.jack = 'mA'; B.dmm.mode = 'DCA'; })()")
+        r = _settle_row(ev, "isc")
+        assert r["ok"], r
+        isc = r["vals"]["x"]
+        # the ohmmeter on the live circuit: refused (the meter shows ----); then the source removed and shorted
+        ev("(() => { const B = WQLAB.B; B.dmm.jack = 'V'; B.dmm.mode = 'OHM'; B.clip('dmmV','e15'); })()")
+        r = _settle_row(ev, "req")
+        assert not r["ok"] and "除源" in r["why"], r
+        ev("(() => { const B = WQLAB.B; B.ps.on = false; B.clip('ps1p', null); B.clip('ps1n', null); B.wire('d5','TN5'); })()")
+        r = _settle_row(ev, "req")
+        assert r["ok"], r
+        # the load: a 10 kΩ pot as a rheostat, the meter in series, CH1 on the load on DC coupling
+        ev("""(() => { const B = WQLAB.B, s = B.scope; B.remove(B.wires.find(w => w.a === 'd5').id); B.clip('ps1p','e5');
+            B.clip('ps1n','TN3');
+          B.ps.on = true; B.place('POT10k','f20'); B.wire('g21','TN21');
+          B.dmm.jack = 'mA'; B.dmm.mode = 'DCA'; B.clip('dmmV','e15'); B.clip('dmmCom','g20');
+          B.clip('ch1','h20'); B.clip('ch1g','TN22'); s.ch[1].coup = 'DC'; s.ch[1].vdiv = 2; s.tdiv = 1e-3; })()""")
+        L.until("WQLAB.st.done.load", 30)
+        for pos in (0.05, 0.12, 0.25, 0.45, 0.8):
+            ev(f"(() => {{ WQLAB.B.parts.find(p => p.type === 'POT10k').pos = {pos}; T.frames(3); }})()")
+            r = _settle_row(ev, "ext")
+            assert r["ok"], (pos, r)
+        # half voltage: the pot turned until the load voltage is U_oc / 2
+        ev("""(() => { const B = WQLAB.B, p = B.parts.find(q => q.type === 'POT10k'), C = WQLAB.GEN.ctx, want = %f / 2;
+          let lo = 0, hi = 1; for (let k = 0; k < 24; k++) { p.pos = (lo + hi) / 2; const m = C.match('load');
+            if (B.dcVolts([C.holeOn(m.map.l)])[0] > want) hi = p.pos; else lo = p.pos; }
+          T.frames(3); })()""" % uoc)
+        r = _settle_row(ev, "half")
+        assert r["ok"], r
+        u, i = r["vals"]["u"], r["vals"]["im"]
+        req = uoc / isc * 1000
+        res = _results(ev, {"uoc": uoc, "isc": isc, "req": round(req, 1), "rl": round(u / (i / 1000), 1),
+                            "pmax": round(uoc * uoc / (4 * req) * 1000, 3)})
+        assert res["all"], res
+        assert ev("document.querySelector('#lPlot') !== null")
+        _finish(L, ev, "J5-2", 10)
+
+
+J56_WIRE = ("(() => { const B = WQLAB.B; B.clip('ps1p','TP1'); B.clip('ps1n','TN1'); B.clip('psG','TN2');"
+            " B.ps.ch[1].v = 12; B.ps.ch[1].i = 0.1; B.ps.on = true;"
+            " B.place('Q9013','a14'); B.place('R10k','TP12','a12'); B.place('POT100k','f11'); B.wire('b12','g11'); B.wire('h12','b15');"
+            " B.place('R10k','c15','TN15'); B.place('R2k2','b16','TP16'); B.place('R100','c14','a20'); B.place('R1k','b20','TN20');"
+            " B.place('C100u','c20','TN19'); B.place('C10u','d15','d19'); B.place('C10u','d16','d22'); B.place('R2k2','e22','TN22');"
+            " B.dmm.mode = 'DCV'; B.clip('dmmCom','TN25'); B.clip('dmmV','e14'); })()")
+
+
+def test_j5_6_bias_and_distortion(tmp_path):
+    with _Lab(tmp_path, "J5-6") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev(SEEK)
+        ev(J56_WIRE)
+        L.until("WQLAB.st.done.wire && WQLAB.st.done.psset", 30)
+        # turn R_W until U_E = 2.00 V
+        ev("""(() => { const B = WQLAB.B, p = B.parts.find(q => q.type === 'POT100k'), C = WQLAB.GEN.ctx;
+          const ue = () => { const m = C.match('base'); return B.dcVolts([C.holeOn(m.map.e)])[0]; };
+          let lo = 0, hi = 1; for (let k = 0; k < 22; k++) { p.pos = (lo + hi) / 2; if (ue() > 2.2) lo = p.pos; else hi = p.pos;
+            } T.frames(4); })()""")
+        L.until("WQLAB.st.done.ic2", 30)
+        v = {}
+        for cond, hole in (("vb", "e15"), ("ve", "e14"), ("vc", "e16")):
+            ev(f"(() => {{ WQLAB.B.clip('dmmV', '{hole}'); }})()")
+            r = _settle_row(ev, cond)
+            assert r["ok"], (cond, r)
+            v[cond] = r["vals"]["x"]
+        ev("""(() => { const B = WQLAB.B, s = B.scope; B.clip('genOut','e19'); B.clip('genGnd','TN21'); B.clip('ch1','a19');
+            B.clip('ch1g','TN23');
+          B.clip('ch2','c22'); B.clip('ch2g','TN24'); Object.assign(B.gen, { on: true, wave: 'sine', freq: 1000, vpp: 0.1, offset: 0 });
+          s.tdiv = 2e-4; s.ch[1].vdiv = 0.02; s.ch[2].vdiv = 0.5; s.ch[1].coup = s.ch[2].coup = 'AC';
+          s.trig = { src: 1, level: 0, slope: 'rise', mode: 'AUTO' }; T.frames(10); T.fit(2); })()""")
+        L.until("WQLAB.st.done.gen", 30)
+        r = _row(ev, "amp")
+        assert r["ok"], r
+        av = r["vals"]["vo"] / r["vals"]["vi"]
+        ev("(() => { const B = WQLAB.B; B.remove(B.parts.find(p => p.pins.includes('e22')).id); T.frames(8); T.fit(2); })()")
+        r = _row(ev, "open")
+        assert r["ok"], r
+        avo = r["vals"]["vo"] / r["vals"]["vi"]
+        ev("(() => { WQLAB.B.place('R2k2','e22','TN22'); T.frames(6); })()")
+        # saturation: R_W turned down, 100 mVpp in, FFT on
+        ev("""(() => { const B = WQLAB.B, s = B.scope; WQLAB.ui.fft = true; s.tdiv = 5e-4; B.gen.vpp = 0.4; s.ch[1].vdiv = 0.1;
+          const C = WQLAB.GEN.ctx, ue = () => { const m = C.match('amp'); return B.dcVolts([C.holeOn(m.map.e)])[0]; };
+          T.seek(B.parts.find(q => q.type === 'POT100k'), ue, 3.65); T.frames(16, 0.3); T.fit(2); })()""")
+        r = _row(ev, "sat")
+        assert r["ok"], r
+        # which side is flattened: saturation clips the bottom of the (inverted) output
+        bot = ev(FLAT)
+        assert bot[1] > bot[0], bot
+        ev("""(() => { const B = WQLAB.B, s = B.scope; B.gen.vpp = 0.4; s.ch[1].vdiv = 0.1;
+          B.parts.find(q => q.type === 'POT100k').pos = 1; T.frames(16, 0.3); T.fit(2); })()""")
+        r = _row(ev, "cut")
+        assert r["ok"], r
+        top = ev(FLAT)
+        assert top[0] > top[1], top
+        # back to the middle and raise the input until THD sits between 1 % and 3 %
+        ev("""(() => { const B = WQLAB.B, p = B.parts.find(q => q.type === 'POT100k'), C = WQLAB.GEN.ctx;
+          const ue = () => { const m = C.match('amp'); return B.dcVolts([C.holeOn(m.map.e)])[0]; };
+          let lo = 0, hi = 1; for (let k = 0; k < 22; k++) { p.pos = (lo + hi) / 2; if (ue() > 2.4) lo = p.pos; else hi = p.pos; }
+          T.frames(16, 0.3); })()""")
+        vom = ev("""(() => { const B = WQLAB.B, s = B.scope; const thd = () => { T.frames(4); T.fit(2); const t = s.thd(2, 1000);
+            return t ? t.thd * 100 : 0; };
+          let lo = 0.1, hi = 2; for (let k = 0; k < 14; k++) { B.gen.vpp = +((lo + hi) / 2).toFixed(4);
+            s.ch[1].vdiv = WQBENCH.VDIVS.find(x => x * 5 >= B.gen.vpp);
+            const t = thd(); if (t < 2) lo = B.gen.vpp; else hi = B.gen.vpp; }
+          B.gen.vpp = lo; s.ch[1].vdiv = WQBENCH.VDIVS.find(x => x * 5 >= B.gen.vpp); return [thd(), lo]; })()""")
+        vom, amp = vom
+        assert 0.8 <= vom <= 3.5, (vom, amp)
+        r = _row(ev, "max")
+        assert r["ok"], r
+        uom = r["vals"]["vo"]
+        res = _results(ev, {"ic": round(v["ve"] / 1100 * 1000, 3), "uce": round(v["vc"] - v["ve"], 3), "av": round(av, 1),
+                            "avo": round(avo, 1), "ro": round(2200 * (avo / av - 1)), "uom": uom})
+        assert res["all"], res
+        _finish(L, ev, "J5-6", 12)
+
+
+# load cell at a3 (E+ a3, E− a4, S+ a5, S− a6); U1 at f10, U2 at f20 (each: 2 = g?1, 3 = g?2, 6 = d?2, 7 = d?1, 4 = j?3)
+J57_WIRE = ("(() => { const B = WQLAB.B; " + PM12 + U741 + " B.place('U741','f20'); B.wire('j23','BN23'); B.wire('a21','TP21');"
+            " B.place('LC5','a3'); B.wire('b3','TP3'); B.wire('b4','TN4');"
+            " B.place('R1k','c5','g11'); B.place('R100k','h11','c12');"
+            " B.place('R1k','c6','g12'); B.place('R100k','h12','TN12');"
+            " B.place('POT10k','a26'); B.wire('h10','c26'); B.wire('b13','b28'); B.wire('d27','BN27');"
+            " B.place('R4k7','d12','g21'); B.place('R4k7','h21','b18'); B.place('POT10k','c16'); B.wire('d17','b22');"
+            " B.wire('i22','TN22');"
+            " B.dmm.mode = 'DCV'; })()")
+
+
+def test_j5_7_weighing_platform(tmp_path):
+    with _Lab(tmp_path, "J5-7") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev(SEEK)
+        ev(J57_WIRE)
+        L.until("WQLAB.st.done.wire && WQLAB.st.done.pm12", 30)
+        lc = "WQLAB.B.parts.find(p => p.type === 'LC5')"
+        rows = {}
+
+        def take(cond, red, black, kg):
+            ev(f"(() => {{ const B = WQLAB.B; B.load({lc}.id, {kg}); B.clip('dmmV','{red}'); B.clip('dmmCom','{black}'); }})()")
+            r = _settle_row(ev, cond)
+            assert r["ok"], (cond, r)
+            rows[cond] = r["vals"]["x"]
+        take("exc", "c3", "c4", 0)
+        take("b0", "d5", "d6", 0)
+        take("b5", "d5", "d6", 5)
+        # zero: the null pot turned until the empty output is within ±10 mV
+        ev(f"""(() => {{ const B = WQLAB.B, C = WQLAB.GEN.ctx; B.load({lc}.id, 0);
+          const out = () => {{ const m = C.match('full'); return B.dcVolts([C.holeOn(m.map.out)])[0]; }};
+          return T.seek(B.parts.find(p => p.type === 'POT10k' && p.pins.includes('a26')), out, 0); }})()""")
+        take("zero", "c22", "TN24", 0)
+        take("o1", "b12", "TN24", 5)
+        # calibration: R_W turned until 5 kg reads 5.000 V
+        ev(f"""(() => {{ const B = WQLAB.B, C = WQLAB.GEN.ctx; B.load({lc}.id, 5);
+          const out = () => {{ const m = C.match('full'); return B.dcVolts([C.holeOn(m.map.out)])[0]; }};
+          return T.seek(B.parts.find(p => p.type === 'POT10k' && p.pins.includes('c16')), out, 5); }})()""")
+        for c, kg in (("cal", 5), ("l05", 0.5), ("l1", 1), ("l2", 2)):
+            take(c, "c22", "TN24", kg)
+        take("over", "c22", "TN24", 20)
+        assert rows["over"] > 9.5                       # the output is stuck near the rail
+        assert ev("WQLAB.B.events.some(e => e.kind === 'bent')")
+        # a row "before overload" can no longer be taken
+        ev(f"(() => {{ WQLAB.B.load({lc}.id, 0); }})()")
+        r = _settle_row(ev, "zero")
+        assert not r["ok"] and "超载" in r["why"], r
+        take("after", "c22", "TN24", 0)
+        assert abs(rows["after"]) > 0.05
+        sens = (rows["b5"] - rows["b0"]) / rows["exc"]
+        lin = max(abs(rows[k] - kg) * 1000 for k, kg in (("l05", 0.5), ("l1", 1), ("l2", 2)))
+        res = _results(ev, {"sens": round(sens, 4), "ad": round(abs(rows["o1"]) / (abs(rows["b5"] - rows["b0"]) / 1000), 2),
+                            "a2": round(rows["cal"] / abs(rows["o1"]), 4), "lin": round(lin, 1),
+                            "shift": round(abs(rows["after"]) * 1000, 1)})
+        assert res["all"], res
+        _finish(L, ev, "J5-7", 13)

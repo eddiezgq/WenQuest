@@ -1,0 +1,271 @@
+# 电工电子基础实验室（第 215 轮重做）的场景数据。由 vlab/wqlab/machine_labs.py 读。
+# J5-1、J5-2、J5-6、J5-7 在电子仪器台上做（与 E1 / E2 同一套面包板、仪器和求解器）；题材取自我们自己的产品。
+# 器件参数、实际值散布、称重传感器的灵敏度与零点均为示例值。
+docs: |
+  <h2>电工电子基础实验台 · 实验资料</h2>
+  <p>仪器：WQ-PS3005D 双路直流稳压电源（两路浮地，GND 接大地）、WQ-FG20 函数发生器（50 Ω）、WQ-DS2 双通道示波器、WQ-M45 万用表（mA 孔 250 mA 保险丝）。</p>
+  <p>万用表只有一块：测电压红表笔插 V Ω 孔、并在两点之间；测电流红表笔插 mA 孔、<b>串</b>进支路。mA 孔里的表笔去并在电源或电阻两端，就是把它短路，保险丝会熔断。</p>
+scenarios:
+  J5-1:
+    id: J5-1
+    item: J5-1
+    kind: bench
+    title: J5-1 基尔霍夫定律（电子仪器台 · 机器人配电示教板）
+    instruments: [ps, dmm]
+    parts: [R470, R1k, R2k2]
+    schematic: j5_1
+    variants:
+      full:
+        nets: {gnd: "@ps1n|@ps2n", e1: "@ps1p", e2: "@ps2p"}
+        parts: &j51 {R1: [R470, e1, a], R2: [R1k, e2, a], R3: [R2k2, a, gnd]}
+      i1:
+        nets: {gnd: "@ps1n|@ps2n", e1: "@ps1p", e2: "@ps2p"}
+        parts: {R1: [R470, e1, x], A: ["@AM", x, a], R2: [R1k, e2, a], R3: [R2k2, a, gnd]}
+      i2:
+        nets: {gnd: "@ps1n|@ps2n", e1: "@ps1p", e2: "@ps2p"}
+        parts: {R1: [R470, e1, a], R2: [R1k, e2, y], A: ["@AM", y, a], R3: [R2k2, a, gnd]}
+      i3:
+        nets: {gnd: "@ps1n|@ps2n", e1: "@ps1p", e2: "@ps2p"}
+        parts: {R1: [R470, e1, a], R2: [R1k, e2, a], A: ["@AM", a, z], R3: [R2k2, z, gnd]}
+    record:
+      title: 数据表 · 支路电流与元件电压（按参考方向）
+      note: "按“记录”时自动记下表此刻的显示；读数连正负号一起填。参考方向：I1 从 E1 流向 A，I2 从 E2 流向 A，I3 从 A 流向地；电压红表笔接参考方向的起点。"
+      conds:
+      - {k: ue1, label: "U_E1（红 E1 +，黑 地）", unit: V, variant: full, lab: ue1}
+      - {k: ue2, label: "U_E2（红 E2 +，黑 地）", unit: V, variant: full, lab: ue2}
+      - {k: ur1, label: "U_R1（红 E1 端，黑 A）", unit: V, variant: full, lab: ur1}
+      - {k: ur2, label: "U_R2（红 E2 端，黑 A）", unit: V, variant: full, lab: ur2}
+      - {k: ur3, label: "U_R3（红 A，黑 地）", unit: V, variant: full, lab: ur3}
+      - {k: i1, label: "I1（表串在 R1 与 A 之间）", unit: mA, variant: i1, lab: i1}
+      - {k: i2, label: "I2（表串在 R2 与 A 之间）", unit: mA, variant: i2, lab: i2}
+      - {k: i3, label: "I3（表串在 A 与 R3 之间）", unit: mA, variant: i3, lab: i3}
+      cols:
+      - {k: x, label: 表上读数, src: dmm}
+      require: [ue1, ue2, ur1, ur2, ur3, i1, i2, i3]
+    results:
+    - {k: kcl, label: "节点 A：I1 + I2 − I3", unit: mA}
+    - {k: kvl1, label: "回路 1：U_E1 − U_R1 − U_R3", unit: V}
+    - {k: kvl2, label: "回路 2：U_E2 − U_R2 − U_R3", unit: V}
+    - {k: va, label: "节点电位法算 V_A", unit: V}
+    - {k: pb, label: "备用电源吸收的功率", unit: mW}
+    docs: |
+      <h2>J5-1 基尔霍夫定律 · 实验资料</h2>
+      {{sch:j5_1}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>示教板</td><td>机器人控制柜的配电示意：主电源 E1 = 12 V（电源 CH1）经 R1 = 470 Ω、备用电池 E2 = 9 V（电源 CH2）经 R2 = 1 kΩ，一起给负载 R3 = 2.2 kΩ 供电。两路电源 − 端都接地轨</td></tr>
+      <tr><td>参考方向</td><td>I1：E1 → A；I2：E2 → A；I3：A → 地。测电流时电流从红表笔流进表读正，反之读负；测电压时红表笔接参考方向起点</td></tr>
+      <tr><td>测电流</td><td>拔开支路的一头，把万用表（A⎓ 档，红表笔插 mA 孔）串进缺口。测完把表拿走、把支路接回，再测下一条</td></tr>
+      <tr><td>定律</td><td>KCL：I1 + I2 − I3 = 0；KVL：U_E1 = U_R1 + U_R3，U_E2 = U_R2 + U_R3。节点电位法：V_A = (E1/R1 + E2/R2)/(1/R1 + 1/R2 + 1/R3)</td></tr>
+      <tr><td>看点</td><td>I2 是负的：主电源电压高，电流反向流进备用电池——备用电池在被充电（吸收功率）。真车里要串二极管或用充电管理芯片，防止反充</td></tr>
+      </table><p>元件实际值在 1% 公差内，每个人盒里的不一样（示例值）。</p>
+    tasks:
+    - {id: wire, check: "match:full", text: 按原理图接好示教板电路，两路电源 − 端都接地轨, hint: "R1、R2 的一头分别接 CH1 +、CH2 +，另一头和 R3 的一头接在同一列（A 点）；R3 另一头接 − 轨。"}
+    - {id: psset, check: "lab:psset", text: 电源：CH1 12 V、CH2 9 V，限流都设 0.1 A，打开输出, hint: ""}
+    - {id: ue, check: "row:ue1:ue2", text: 万用表直流电压档测两路电源的端电压 U_E1、U_E2, hint: "红表笔 + 端，黑表笔地轨。"}
+    - {id: ur, check: "row:ur1:ur2:ur3", text: 按参考方向测 U_R1、U_R2、U_R3（连正负号记录）, hint: "U_R2 的红表笔接 E2 那头：读数是负的，说明 A 点电位比 E2 高。"}
+    - {id: i1, check: "row:i1", text: 拔开 R1 接 A 点的那头，把电流表串进去，测 I1, hint: "A⎓ 档，红表笔换到 mA 孔；红表笔接 R1 这边、黑表笔接 A 点。"}
+    - {id: i2, check: "row:i2", text: 接回 R1，同样测 I2, hint: "红表笔接 R2 这边。读数是负的——不是接错了，是电流真的反着流。"}
+    - {id: i3, check: "row:i3", text: 接回 R2，测 I3, hint: "红表笔接 A 点、黑表笔接 R3。"}
+    - {id: kcl, check: "lab:kcl", text: 核对 KCL：I1 + I2 − I3 不超过 0.05 mA, hint: 三条电流都要有核对通过的一行。}
+    - {id: kvl, check: "lab:kvl", text: 核对 KVL：两个回路的电压代数和都不超过 0.02 V, hint: ""}
+    - {id: results, check: "results", text: 算出 KCL、KVL 的代数和、节点电位法的 V_A 和备用电源吸收的功率并核对, hint: "备用电源吸收功率 = −U_E2·I2（mW）。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: 八个读数都要有核对通过的一行。}
+  J5-2:
+    id: J5-2
+    item: J5-2
+    kind: bench
+    title: J5-2 戴维南定理（电子仪器台 · 编码器接口板电源）
+    instruments: [ps, scope, dmm]
+    parts: [R470, R1k, R2k2, POT10k]
+    schematic: j5_2
+    variants:
+      open:
+        nets: {gnd: "@ps1n|@E", e: "@ps1p"}
+        parts: &j52 {R1: [R1k, e, a], R2: [R2k2, a, gnd], R3: [R470, a, out]}
+      short:
+        nets: {gnd: "@ps1n|@E", e: "@ps1p"}
+        parts: {<<: *j52, A: ["@AM", out, gnd]}
+      dead:
+        parts: {R1: [R1k, a, gnd], R2: [R2k2, a, gnd], R3: [R470, a, out]}
+      load:
+        nets: {gnd: "@ps1n|@E", e: "@ps1p"}
+        parts: {<<: *j52, A: ["@AM", out, l], RL: [POT10k, {"1": l, "2": gnd}], P1: ["@CH1", l]}
+    record:
+      title: 数据表 · 端口测量与外特性
+      note: "外特性：万用表当电流表串在端口和负载之间，示波器 CH1（DC 耦合）当电压表读负载两端的平均值。每转一次电位器记一行。"
+      conds:
+      - {k: voc, label: "端口开路 · U_oc（万用表）", unit: V, variant: open, lab: voc, cols: [x]}
+      - {k: isc, label: "端口短路 · I_sc（万用表）", unit: mA, variant: short, lab: isc, cols: [x]}
+      - {k: req, label: "除源 · 欧姆表量 R_eq", unit: "Ω", variant: dead, lab: req, cols: [x]}
+      - {k: ext, label: "接负载 · I（万用表）、U（CH1 平均值）", variant: load, lab: ext, cols: [im, u]}
+      - {k: half, label: "负载电压 = U_oc/2 时 · I、U", variant: load, lab: half, cols: [im, u]}
+      cols:
+      - {k: x, label: 万用表, src: dmm}
+      - {k: im, label: "I / mA", src: dmm, unit: mA}
+      - {k: u, label: "U / V（CH1 平均）", src: ch1.mean, unit: V}
+      require: [voc, isc, req, ext, half]
+      plot: true
+    results:
+    - {k: uoc, label: "U_oc", unit: V}
+    - {k: isc, label: "I_sc", unit: mA}
+    - {k: req, label: "R_eq = U_oc / I_sc", unit: "Ω"}
+    - {k: rl, label: "U = U_oc/2 时的负载电阻", unit: "Ω"}
+    - {k: pmax, label: "最大输出功率", unit: mW}
+    docs: |
+      <h2>J5-2 戴维南定理 · 实验资料</h2>
+      {{sch:j5_2}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电路</td><td>编码器接口板供电部分的直流模型：E = 12 V（电源 CH1）经 R1 = 1 kΩ、R2 = 2.2 kΩ 分压，再经 R3 = 470 Ω 送到端口 out。对端口外面的负载来说，整块板子等效成一个电压源 U_oc 串一个电阻 R_eq</td></tr>
+      <tr><td>三种测法</td><td>开路电压 U_oc：电压表直接量端口；短路电流 I_sc：电流表（mA 孔）直接接在端口两端；R_eq：① U_oc / I_sc，② 除源（关电源、拆夹子、把 E 点短接到地）后欧姆表量，③ 半电压法：调负载使端口电压降到 U_oc/2，此时 R_L = R_eq</td></tr>
+      <tr><td>外特性</td><td>负载用 10 kΩ 电位器当可变电阻（一端和滑动端）。万用表串在端口和负载之间测电流，示波器 CH1 夹负载上端、地夹夹地，DC 耦合读平均值当电压表——一块表不够用时的实用办法</td></tr>
+      <tr><td>最大功率</td><td>R_L = R_eq 时负载得到的功率最大：P_max = U_oc² / (4 R_eq)，这时效率只有 50%。电源设计要避开这一点，信号传输（阻抗匹配）却正要它</td></tr>
+      <tr><td>错了会怎样</td><td>带电用欧姆档，表显示 ----；表笔插在 mA 孔去量电压，保险丝熔断</td></tr>
+      </table><p>元件实际值在公差内（电阻 1%、电位器 10%），每个人的不一样（示例值）。</p>
+    tasks:
+    - {id: wire, check: "match:open", text: 按原理图接好电路（端口 out 先开路），电源 − 端接地轨、GND 也接地轨, hint: ""}
+    - {id: psset, check: "ps:1:12", text: 电源 CH1 设 12 V、限流 0.1 A，打开输出, hint: ""}
+    - {id: voc, check: "row:voc", text: 万用表直流电压档测端口开路电压 U_oc, hint: ""}
+    - {id: isc, check: "row:isc", text: 万用表电流档（mA 孔）直接接在端口两端，测短路电流 I_sc, hint: "这时表本身就是那根短路线。测完红表笔插回 V Ω 孔。"}
+    - {id: req, check: "row:req", text: 除源后用欧姆档量端口的 R_eq, hint: "关电源输出、拆下 CH1 的两个夹子，再用跳线把 R1 原来接 + 的那头短接到地。"}
+    - {id: load, check: "match:load", text: 恢复电源，端口接电位器负载，万用表串在端口与负载之间，CH1 夹负载上端, hint: "电位器用 1、2 脚（一端和滑动端）当可变电阻。"}
+    - {id: ext, check: "rows:ext:5", text: 从小到大转电位器，记录至少 5 组 I、U（外特性）, hint: "旋钮从 5% 起每次加 10%～20%。CH1 伏/格调到波形在屏幕中上部。"}
+    - {id: half, check: "row:half", text: 调电位器使负载电压正好是 U_oc 的一半（±2%），记录 I、U, hint: "用微调。"}
+    - {id: results, check: "results", text: 算出 U_oc、I_sc、R_eq、半电压时的负载电阻和最大输出功率并核对, hint: "P_max = U·I（半电压那一行），也等于 U_oc²/(4R_eq)。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J5-6:
+    id: J5-6
+    item: J5-6
+    kind: bench
+    title: J5-6 单管放大电路（电子仪器台 · 工作点与失真）
+    instruments: [ps, gen, scope, dmm]
+    parts: [R100, R1k, R2k2, R10k, POT100k, C10u, C100u, Q9013]
+    schematic: j5_6
+    variants:
+      base:
+        nets: {gnd: "@E|@ps1n", vcc: "@ps1p"}
+        parts: &j56 {Q1: [Q9013, {E: e, B: b, C: c}], RB1: [R10k, vcc, w], RW: [POT100k, {"1": w, "2": b}], RB2: [R10k, b, gnd], RC: [R2k2, vcc, c], RF: [R100, e, e2], RE: [R1k, e2, gnd], CE: [C100u, e2, gnd], C1: [C10u, b, i], C2: [C10u, c, o], RL: [R2k2, o, gnd]}
+      amp:
+        nets: {gnd: "@E|@ps1n", vcc: "@ps1p"}
+        parts: {<<: *j56, G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", o]}
+      open:
+        nets: {gnd: "@E|@ps1n", vcc: "@ps1p"}
+        parts: {Q1: [Q9013, {E: e, B: b, C: c}], RB1: [R10k, vcc, w], RW: [POT100k, {"1": w, "2": b}], RB2: [R10k, b, gnd], RC: [R2k2, vcc, c], RF: [R100, e, e2], RE: [R1k, e2, gnd], CE: [C100u, e2, gnd], C1: [C10u, b, i], C2: [C10u, c, o], G: ["@GEN", i], P1: ["@CH1", i], P2: ["@CH2", o]}
+    record:
+      title: 数据表 · 工作点、放大倍数与失真
+      conds:
+      - {k: vb, label: "I_C = 2 mA 时 · U_B", unit: V, variant: base, lab: vb, cols: [x]}
+      - {k: ve, label: "I_C = 2 mA 时 · U_E", unit: V, variant: base, lab: ve, cols: [x]}
+      - {k: vc, label: "I_C = 2 mA 时 · U_C", unit: V, variant: base, lab: vc, cols: [x]}
+      - {k: amp, label: "带 2.2 kΩ 负载 · U_i、U_o", variant: amp, lab: sig, cols: [vi, vo]}
+      - {k: open, label: "空载 · U_i、U_o", variant: open, lab: sig, cols: [vi, vo]}
+      - {k: sat, label: "R_W 调小 · 饱和失真（U_o、THD）", variant: amp, lab: sat, cols: [vo, thd]}
+      - {k: cut, label: "R_W 调大 · 截止失真（U_o、THD）", variant: amp, lab: cut, cols: [vo, thd]}
+      - {k: max, label: "最大不失真输出 · U_om（峰峰值）、THD", variant: amp, lab: max, cols: [vo, thd]}
+      cols:
+      - {k: x, label: 万用表, src: dmm}
+      - {k: vi, label: "CH1 Vpp / V", src: ch1.vpp, unit: V}
+      - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
+      - {k: thd, label: "THD / %", src: ch2.thd, unit: "%"}
+      require: [vb, ve, vc, amp, open, sat, cut, max]
+    results:
+    - {k: ic, label: "I_C", unit: mA}
+    - {k: uce, label: "U_CE", unit: V}
+    - {k: av, label: "|A_u|（带载）"}
+    - {k: avo, label: "|A_u|（空载）"}
+    - {k: ro, label: "R_o", unit: "Ω"}
+    - {k: uom, label: "最大不失真输出 U_om（峰峰值）", unit: V}
+    docs: |
+      <h2>J5-6 单管放大电路 · 实验资料</h2>
+      {{sch:j5_6}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>电路</td><td>V_CC = 12 V；上偏置 R_B1 = 10 kΩ 串 100 kΩ 电位器 R_W，下偏置 R_B2 = 10 kΩ；R_C = 2.2 kΩ；发射极 R_F = 100 Ω（不旁路）串 R_E = 1 kΩ（并 100 µF）；两只 10 µF 耦合电容；负载 R_L = 2.2 kΩ</td></tr>
+      <tr><td>为什么留 100 Ω 不旁路</td><td>晶体管的 i_C 随 u_BE 按指数变化，发射极全旁路时 10 mV 的输入就有约 10% 的二次谐波。串 100 Ω 引入电流负反馈：放大倍数降到 R_C∥R_L/(r_e + R_F) ≈ 10 倍，失真降到 1% 左右，这才谈得上“不失真”</td></tr>
+      <tr><td>调工作点</td><td>转 R_W 改变基极电位：R_W 小 → U_B 高 → I_C 大，管子趋向饱和；R_W 大 → I_C 小，趋向截止。本实验先调到 I_C = 2 mA（U_E = I_C·(R_F + R_E) = 2.20 V ± 0.05 V）</td></tr>
+      <tr><td>两种失真</td><td>NPN 共射放大器输出与输入反相。饱和失真：U_CE 太小，集电极电位下不去，输出波形<b>底部</b>被削平；截止失真：I_C 太小，管子在输入负半周关断，输出波形<b>顶部</b>被削平。打开示波器 FFT 可读 THD</td></tr>
+      <tr><td>最大不失真输出</td><td>工作点调到负载线中间，再加大输入，直到输出刚要削顶（THD 在 1%～3%），这时的输出峰峰值就是 U_om</td></tr>
+      <tr><td>测量</td><td>静态：万用表 V⎓ 量各极对地。动态：1 kHz 正弦 100 mVpp，CH1 测输入、CH2 测输出（AC 耦合）。R_o = R_L(U_o空载/U_o带载 − 1)</td></tr>
+      </table><p>9013 平面朝自己 E B C；电解电容 + 接直流电位高的一边。每个人的 9013 β 不一样（120–280，示例值）。</p>
+    tasks:
+    - {id: wire, check: "match:base", text: 按原理图接好电路，接 12 V 电源（− 端和 GND 都接地轨）, hint: "R_W 用 1、2 脚（一端和滑动端）串在 R_B1 和基极之间。"}
+    - {id: psset, check: "lab:psset", text: 电源 CH1 12 V、限流 0.1 A，打开输出, hint: ""}
+    - {id: ic2, check: "lab:ic2", text: 万用表量 U_E，转 R_W 使 U_E = 2.20 V（I_C = 2 mA）, hint: "U_E = I_E·(R_F + R_E)，R_F + R_E = 1.1 kΩ。"}
+    - {id: q, check: "row:vb:ve:vc", text: 记录这时的 U_B、U_E、U_C, hint: ""}
+    - {id: gen, check: "lab:gen", text: 信号源 1 kHz、100 mVpp 接输入，CH1 测输入、CH2 测输出，波形稳定不削顶, hint: "CH2 用 AC 耦合。"}
+    - {id: amp, check: "row:amp", text: 记录带负载的 U_i、U_o, hint: ""}
+    - {id: open, check: "row:open", text: 拔掉负载，记录空载的 U_i、U_o；然后插回负载, hint: ""}
+    - {id: sat, check: "row:sat", text: 输入加到 0.4 Vpp，把 R_W 往小转，看到输出底部削平（饱和失真），打开 FFT 记录, hint: "I_C 大到 U_CE 只剩一两伏时出现；FFT 要时基慢一些，屏幕上至少 3 个周期。"}
+    - {id: cut, check: "row:cut", text: 把 R_W 往大转，看到输出顶部削平（截止失真），记录, hint: "I_C 小到零点几毫安时出现。"}
+    - {id: max, check: "row:max", text: 调回 I_C ≈ 2 mA，逐步加大输入，输出刚开始削顶（THD 1%～3%）时记录 U_om, hint: "两边都快削顶时，工作点就在负载线中间；可以边看 THD 边微调 R_W。"}
+    - {id: results, check: "results", text: 算出 I_C、U_CE、|A_u|、R_o、U_om 并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J5-7:
+    id: J5-7
+    item: J5-7
+    kind: bench
+    title: J5-7 运放应用：称重平台的信号调理（电子仪器台）
+    instruments: [ps, dmm]
+    parts: [LC5, R1k, R4k7, R100k, POT10k, U741]
+    schematic: j5_7
+    variants:
+      full:
+        nets: {vcc: "@ps1p", gnd: "@ps1n|@ps2p", vee: "@ps2n"}
+        parts: &j57
+          LC: [LC5, {"1": vcc, "2": gnd, "3": sp, "4": sn}]
+          U1: [U741, {"1": z1, "2": n1, "3": p1, "4": vee, "5": z5, "6": o1, "7": vcc}]
+          RN: [POT10k, {"1": z1, "2": vee, "3": z5}]
+          R1: [R1k, sp, n1]
+          RF1: [R100k, n1, o1]
+          R2: [R1k, sn, p1]
+          R3: [R100k, p1, gnd]
+          U2: [U741, {"2": n2, "3": gnd, "4": vee, "6": out, "7": vcc}]
+          R4: [R4k7, o1, n2]
+          R5: [R4k7, n2, f]
+          RW: [POT10k, {"1": f, "2": out}]
+    record:
+      title: 数据表 · 称重平台
+      note: "砝码在称重传感器上选（点传感器，下面出现砝码按钮）。显示 = 万用表直流电压档接在输出端，标定后 1.000 V 对应 1 kg。"
+      conds:
+      - {k: exc, label: "激励电压 U_exc（E+ 对 E−）", unit: V, variant: full, lab: exc}
+      - {k: b0, label: "空盘 · 电桥输出（S+ 对 S−）", unit: mV, variant: full, lab: b0}
+      - {k: b5, label: "5 kg · 电桥输出（S+ 对 S−）", unit: mV, variant: full, lab: b5}
+      - {k: zero, label: "调零后 · 空盘 输出", unit: V, variant: full, lab: zero}
+      - {k: o1, label: "调零后 · 5 kg 差动级输出 U_o1", unit: V, variant: full, lab: o1}
+      - {k: cal, label: "标定后 · 5 kg 输出", unit: V, variant: full, lab: cal}
+      - {k: l05, label: "0.5 kg · 输出", unit: V, variant: full, lab: l05}
+      - {k: l1, label: "1 kg · 输出", unit: V, variant: full, lab: l1}
+      - {k: l2, label: "2 kg · 输出", unit: V, variant: full, lab: l2}
+      - {k: over, label: "20 kg（超载）· 输出", unit: V, variant: full, lab: over}
+      - {k: after, label: "超载拿掉后 · 空盘 输出", unit: V, variant: full, lab: after}
+      cols:
+      - {k: x, label: 表上读数, src: dmm}
+      require: [exc, b0, b5, zero, o1, cal, l05, l1, l2, over, after]
+    results:
+    - {k: sens, label: "传感器灵敏度", unit: "mV/V"}
+    - {k: ad, label: "差动级放大倍数 |U_o1| / (U_b5 − U_b0)"}
+    - {k: a2, label: "标定后第二级放大倍数"}
+    - {k: lin, label: "0.5、1、2 kg 的最大示值误差", unit: g}
+    - {k: shift, label: "超载后的零点漂移", unit: g}
+    docs: |
+      <h2>J5-7 运放应用：称重平台的信号调理 · 实验资料</h2>
+      {{sch:j5_7}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>传感器</td><td>5 kg 铝合金称重传感器，四片应变片接成全桥（各 350 Ω）。红 E+、黑 E− 接激励；绿 S+、白 S− 是输出。额定灵敏度 2 mV/V：激励 12 V、满载 5 kg 时输出约 24 mV。每只的灵敏度在 ±10% 内不一样，空盘时也有一点不平衡（示例值），所以要调零、要标定</td></tr>
+      <tr><td>差动级 U1</td><td>R1 = R2 = 1 kΩ，R_F1 = R3 = 100 kΩ：U_o1 = (R_F1/R1)(U_S− − U_S+) = −100·U_bridge。电桥两端都在 6 V 左右（共模），差动放大只放大两者之差。调零用 1、5 脚之间的 10 kΩ 电位器（滑动端接 −12 V）</td></tr>
+      <tr><td>标定级 U2</td><td>反相放大：R4 = 4.7 kΩ，反馈 R5 = 4.7 kΩ 串 10 kΩ 电位器 R_W：A2 = −(R5 + R_W)/R4。放 5 kg 砝码，转 R_W 使输出 = 5.000 V，此后 1 V 对应 1 kg</td></tr>
+      <tr><td>超载</td><td>放 20 kg：电桥输出约 96 mV，差动级要输出 −9.6 V、标定级要输出 20 V，超过 741 的输出范围（约 ±10.5 V），输出削在电源轨附近——显示卡住不动。更糟的是传感器额定 5 kg、安全超载 150%，压上 20 kg 弹性体屈服，零点永久漂移，只能重新调零、标定，严重的要换传感器</td></tr>
+      <tr><td>电源</td><td>±12 V：CH1 + 接 +12 V 轨，CH1 − 与 CH2 + 接地轨，CH2 − 接 −12 V 轨。741 的 7 脚接 +12 V、4 脚接 −12 V</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "match:full", text: 按原理图接好称重平台：传感器、差动级（带调零电位器）、标定级、±12 V, hint: "两片 741 都骑在中间槽上；R_W 用 1、2 脚当可变电阻。"}
+    - {id: pm12, check: "lab:pm12", text: ±12 V 电源打开（两路限流 0.1 A）, hint: ""}
+    - {id: exc, check: "row:exc", text: 空盘，量激励电压 U_exc, hint: "红表笔 E+（红线），黑表笔 E−（黑线）。"}
+    - {id: b0, check: "row:b0", text: 空盘，量电桥输出 S+ 对 S−（mV）, hint: "200 mV 档会自动换上去：读数很小，注意单位是 mV。"}
+    - {id: b5, check: "row:b5", text: 放 5 kg 砝码，再量电桥输出, hint: ""}
+    - {id: zero, check: "row:zero", text: 拿掉砝码，万用表接到输出端，转调零电位器使输出在 ±10 mV 以内，记录, hint: "先粗调，再用“微调”。"}
+    - {id: o1, check: "row:o1", text: 放 5 kg，量差动级输出 U_o1（741 第一片的 6 脚对地）, hint: ""}
+    - {id: cal, check: "row:cal", text: 表接回输出端，转 R_W 使 5 kg 时输出 5.000 V（±10 mV），记录, hint: ""}
+    - {id: lin, check: "row:l05:l1:l2", text: 依次放 0.5、1、2 kg，记录输出, hint: "看看示值和砝码差多少克。"}
+    - {id: over, check: "row:over", text: 压上 20 kg（超载），记录输出, hint: "输出卡在电源轨附近：电路已经量不出来了。"}
+    - {id: after, check: "row:after", text: 拿掉 20 kg，空盘再看输出并记录, hint: "回不到 0 了——传感器被压坏了。"}
+    - {id: results, check: "results", text: 算出灵敏度、两级放大倍数、示值误差和零点漂移并核对, hint: "灵敏度 = (U_b5 − U_b0)/U_exc（mV/V）；1 g 对应 1 mV。"}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

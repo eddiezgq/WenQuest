@@ -17,7 +17,8 @@ STATUSES = ("done", "adapt", "new", "planned")
 # items that are a machine to operate (第 210 轮; scenarios in labs/vlab/M7/machine_labs.yaml, pages by machine_labs.py)
 MACHINE_ITEMS = ("M7-2", "M7-6", "R16-1", "R16-2", "R16-3",
                  "E1-1", "E1-2", "E1-3", "E1-4", "E1-5",
-                 "E2-1", "E2-2", "E2-3", "E2-4", "E2-5", "E2-6", "E2-7", "E2-8")
+                 "E2-1", "E2-2", "E2-3", "E2-4", "E2-5", "E2-6", "E2-7", "E2-8",
+                 "J5-1", "J5-2", "J5-6", "J5-7")
 
 
 @dataclass

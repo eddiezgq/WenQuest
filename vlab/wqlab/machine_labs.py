@@ -35,7 +35,7 @@ KINDS = {
               "boot": "WQBENCHUI.boot", "three": False},
 }
 DATAS = [Path("labs/vlab/M7/machine_labs.yaml"), Path("labs/vlab/R16/machine_labs.yaml"), Path("labs/vlab/E1/machine_labs.yaml"),
-         Path("labs/vlab/E2/machine_labs.yaml")]
+         Path("labs/vlab/E2/machine_labs.yaml"), Path("labs/vlab/J5/machine_labs.yaml")]
 _REPO = Path(__file__).resolve().parents[2]
 _RAW = {d: yaml.safe_load((_REPO / d).read_text(encoding="utf-8")) for d in DATAS}
 SCENARIOS, _SRC = {}, {}

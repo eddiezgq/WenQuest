@@ -1,79 +1,104 @@
-# J5-2 指导书（第 207 轮新写）。
+# J5-2 指导书（第 215 轮重做：编码器接口板电源的戴维南等效——开路电压、短路电流、除源电阻、外特性与最大功率）。
 原理:
-- - 任何线性有源二端网络，对外电路都可以等效为一个电压源 Uoc 与电阻 Req 串联（戴维南定理）。
-  - Any linear active two-terminal network is equivalent to a source Uoc in series with Req (Thévenin).
-- 式: Req = Uoc / Isc，U = Uoc − I·Req
-- - 负载电阻 RL = Req 时负载功率最大，Pmax = Uoc²/(4Req)，此时效率只有 50%。
-  - The load power is greatest when RL = Req, Pmax = Uoc²/(4Req), at only 50% efficiency.
-- - 不能短路的网络（如电池、充电宝），用两个负载各测一次：r = (U1 − U2)/(I2 − I1)。
-  - 'For networks that must not be shorted (batteries, power banks) use two loads: r = (U1 − U2)/(I2 − I1).'
+- - 任何线性有源二端网络，对外电路等效为电压源 U_oc 串电阻 R_eq。R_eq 三种测法：U_oc/I_sc；除源后欧姆表直接量；半电压法（调负载使端电压为 U_oc/2，此时 R_L = R_eq）。
+  - 'Any linear active two-terminal network looks, from outside, like a source U_oc in series with R_eq. Three ways to get R_eq: U_oc/I_sc; ohmmeter after removing the sources; half-voltage method (adjust
+    the load until the terminal voltage is U_oc/2, then R_L = R_eq).'
+- - 外特性 U = U_oc − R_eq·I 是一条直线；R_L = R_eq 时负载功率最大，P_max = U_oc²/(4R_eq)，效率 50%。
+  - The load line U = U_oc − R_eq·I is straight; the load power peaks at R_L = R_eq, P_max = U_oc²/(4R_eq), at 50 % efficiency.
+- - 只有一块万用表时：表串在回路里测电流，示波器 DC 耦合读平均值当电压表。
+  - 'With only one meter: put it in series for the current and use the oscilloscope on DC coupling, reading the mean, as the voltmeter.'
 步骤:
-- - 选“编码器接口板”，接法 0 测开路电压，接法 2 测短路电流，算 Req 提交。
-  - 'Board: connection 0 for the open-circuit voltage, 2 for the short-circuit current; compute and submit Req.'
-- - 接法 1，RL 取一组值（或点“RL 取一组值测外特性”），记录 U、I，算功率，作 P–RL 曲线，把 RL 调到功率最大处记录。
-  - 'Connection 1: take readings for a set of RL, compute power, plot P against RL, set RL at the maximum and record.'
-- - 选“充电宝”，接两个不同负载各记一组，算内阻提交。
-  - 'Power bank: record two different loads and submit the internal resistance.'
+- - 接电路（R1 1 kΩ、R2 2.2 kΩ、R3 470 Ω），12 V；量端口开路电压 U_oc。
+  - Wire the circuit (R1 1 kΩ, R2 2.2 kΩ, R3 470 Ω), 12 V; measure the open-circuit voltage U_oc.
+- - 万用表电流档直接接在端口两端测 I_sc；除源后欧姆表量 R_eq（表 1）。
+  - Put the meter on mA straight across the port for I_sc; remove the source and measure R_eq with the ohmmeter (Table 1).
+- - 端口接 10 kΩ 电位器，表串入、CH1 量负载电压，转电位器记 5 组以上 I、U（表 2）。
+  - Load the port with the 10 kΩ pot, meter in series and CH1 on the load; record at least 5 pairs of I, U (Table 2).
+- - 调到负载电压 = U_oc/2，记录 I、U，算 R_L 和 P_max（表 3）。
+  - Adjust until the load voltage is U_oc/2; record I, U and compute R_L and P_max (Table 3).
 数据表:
 - 标题:
-  - 表  外特性
-  - Table  Load line
+  - 表 1  端口测量
+  - Table 1  Port measurements
   表头:
-  - RL / Ω
-  - U / V
-  - I
-  - P
+  - 项目
+  - 读数
   表头英文:
-  - RL / Ω
-  - U / V
-  - I
-  - P
+  - Item
+  - Reading
   行:
-  - - '{{R1}}'
-    - '{{U1}}'
-    - '{{I1}}'
-    - ''
-  - - '{{R2}}'
-    - '{{U2}}'
-    - '{{I2}}'
-    - ''
-  - - '{{R3}}'
-    - '{{U3}}'
-    - '{{I3}}'
-    - ''
-  - - '{{R4}}'
-    - '{{U4}}'
-    - '{{I4}}'
-    - ''
-  - - '{{R5}}'
-    - '{{U5}}'
-    - '{{I5}}'
-    - ''
-  - - '{{R6}}'
-    - '{{U6}}'
-    - '{{I6}}'
-    - ''
-  - - '{{R7}}'
-    - '{{U7}}'
-    - '{{I7}}'
-    - ''
-  - - '{{R8}}'
-    - '{{U8}}'
-    - '{{I8}}'
-    - ''
-  - - '{{R9}}'
-    - '{{U9}}'
-    - '{{I9}}'
-    - ''
+  - - U_oc / V
+    - （填）
+  - - I_sc / mA
+    - （填）
+  - - R_eq（欧姆表）/ Ω
+    - （填）
+- 标题:
+  - 表 2  外特性
+  - Table 2  Load line
+  表头:
+  - 序号
+  - I / mA
+  - U / V
+  - P = UI / mW
+  表头英文:
+  - No.
+  - I / mA
+  - U / V
+  - P = UI / mW
+  行:
+  - - '1'
+    - （填）
+    - （填）
+    - （填）
+  - - '2'
+    - （填）
+    - （填）
+    - （填）
+  - - '3'
+    - （填）
+    - （填）
+    - （填）
+  - - '4'
+    - （填）
+    - （填）
+    - （填）
+  - - '5'
+    - （填）
+    - （填）
+    - （填）
+  - - '6'
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 3  结果
+  - Table 3  Results
+  表头:
+  - 项目
+  - 实测
+  - 理论
+  表头英文:
+  - Item
+  - Measured
+  - Theory
+  行:
+  - - R_eq = U_oc/I_sc / Ω
+    - （填）
+    - （填）
+  - - 半电压时 R_L / Ω
+    - （填）
+    - （填）
+  - - P_max / mW
+    - （填）
+    - （填）
 注意:
-- - 电流表内阻 1.0 Ω，短路电流因此略小，想想它带来多大误差。
-  - The ammeter has 1.0 Ω, so the short-circuit current reads slightly low; estimate the error.
-- - 充电宝绝对不能短路。
-  - Never short a power bank.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压、传感器灵敏度等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, sensor sensitivity, …) and instrument noise are example values.
+- - 欧姆档只能在除源后用：带电量电阻表显示 ----，读数没有意义。
+  - 'Use the ohms range only after removing the source: live, the meter shows ---- and the reading means nothing.'
 思考题:
-- - 为什么最大功率出现在 RL = Req？
-  - Why is the maximum at RL = Req?
-- - 实际电源为什么不工作在最大功率点？
-  - Why do real supplies not run at the maximum-power point?
-- - 接口板接 1 kΩ 负载时电压多少？用等效电路算，再测量对照。
-  - What voltage does the board give into 1 kΩ? Predict with the equivalent, then measure.
+- - 给电机供电的电源为什么不能工作在最大功率点？
+  - Why must a supply feeding a motor stay away from its maximum-power point?
+- - 用外特性直线的斜率和截距求 R_eq、U_oc，和表 1 比较。
+  - Get R_eq and U_oc from the slope and intercept of the load line and compare with Table 1.

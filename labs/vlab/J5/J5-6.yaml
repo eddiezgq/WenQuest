@@ -1,87 +1,97 @@
-# J5-6 指导书（第 207 轮新写）。
+# J5-6 指导书（第 215 轮重做：分压偏置共射放大电路，用电位器调工作点，观察饱和与截止失真，测最大不失真输出）。
 原理:
-- - 分压式偏置共射放大电路，静态工作点：
-  - 'Voltage-divider-biased common emitter, operating point:'
-- 式: U_B ≈ VCC·Rb2/(Rb1 + Rb2)，I_C ≈ (U_B − 0.7)/Re，U_CE = VCC − I_C·Rc − I_E·Re
-- - 电压放大倍数（发射极电阻有旁路电容）：
-  - 'Voltage gain (emitter resistor bypassed):'
-- 式: A_u = −β(Rc ∥ RL)/r_be，r_be = 300 Ω + (β + 1)·26 mV/I_E
-- - 工作点太高（I_C 大、U_CE 小）输出下半周先削平：饱和失真；太低输出上半周先削平：截止失真。最大不失真输出峰值 = min(U_CE − U_CES，I_C·R′L)。
-  - 'Too high a point (large I_C, small U_CE) flattens the lower half first: saturation; too low flattens the upper half: cut-off. The largest undistorted peak = min(U_CE − U_CES, I_C·R′L).'
+- - 静态工作点由偏置决定：调上偏置电位器 R_W 改变 U_B，从而改变 I_C ≈ (U_B − 0.65 V)/R_E。中频电压放大倍数 |A_u| ≈ g_m(R_C∥R_L)，g_m = I_C/V_T。
+  - 'The quiescent point is set by the bias: turning the upper bias pot R_W changes U_B and hence I_C ≈ (U_B − 0.65 V)/R_E. Mid-band gain |A_u| ≈ g_m(R_C∥R_L), g_m = I_C/V_T.'
+- - 工作点太高（I_C 大、U_CE 小）→ 饱和失真，输出波形底部削平；太低（I_C 小）→ 截止失真，顶部削平（共射输出与输入反相）。
+  - Too high a Q-point (large I_C, small U_CE) → saturation distortion, the output's bottom is flattened; too low (small I_C) → cut-off distortion, the top is flattened (the CE output is inverted).
+- - 工作点在交流负载线中间时，两边同时开始削顶，不失真输出最大；用示波器 FFT 读 THD 判断失真开始。
+  - With the Q-point mid-way on the AC load line both sides clip together and the undistorted output is largest; read THD on the scope's FFT to tell when distortion starts.
 步骤:
-- - 选“耳机放大器”，调 Rb1 使 U_CE 在 5.5–6.5 V，测 U_B、U_E、U_C，记录。
-  - 'Headphone amp: set Rb1 for U_CE 5.5–6.5 V, measure U_B, U_E, U_C and record.'
-- - 点“加信号”，u_i = 10 mV，分别在 RL = ∞、2.4 kΩ 时读输出峰值，算 A_u；提交 RL = 2.4 kΩ 的值。
-  - Apply the signal, u_i = 10 mV; read the output peak with RL = ∞ and 2.4 kΩ, compute A_u and submit the 2.4 kΩ value.
-- - 选“力传感器信号放大”，加大输入直到削波，读最大不失真输出峰值提交；再把 Rb1 调小、调大，看两种失真。
-  - 'Force sensor: raise the input until clipping, submit the largest undistorted peak; then lower and raise Rb1 to see both distortions.'
+- - 接电路，12 V；量 U_E，转 R_W 使 U_E = 2.00 V（I_C = 2 mA），记 U_B、U_E、U_C（表 1）。
+  - Wire the circuit, 12 V; watch U_E and turn R_W until U_E = 2.00 V (I_C = 2 mA); record U_B, U_E, U_C (Table 1).
+- - 1 kHz、20 mVpp 输入，测带负载、空载的 U_i、U_o（表 2）。
+  - 1 kHz, 20 mVpp in; measure U_i, U_o with and without the load (Table 2).
+- - 输入 100 mVpp，R_W 调小看饱和失真、调大看截止失真，打开 FFT 记 THD（表 3）。
+  - At 100 mVpp turn R_W down for saturation and up for cut-off distortion; open the FFT and record THD (Table 3).
+- - 调回中间，加大输入到刚削顶（THD 1%～3%），记 U_om（表 3）。
+  - Return to the middle and raise the input until clipping just starts (THD 1–3 %); record U_om (Table 3).
 数据表:
 - 标题:
-  - 表  静态工作点
-  - Table  Operating point
+  - 表 1  静态工作点
+  - Table 1  Quiescent point
   表头:
-  - Rb1 / kΩ
   - U_B / V
   - U_E / V
   - U_C / V
+  - I_C / mA
   - U_CE / V
   表头英文:
-  - Rb1 / kΩ
   - U_B / V
   - U_E / V
   - U_C / V
+  - I_C / mA
   - U_CE / V
   行:
-  - - '{{Rb1}}'
-    - '{{VB1}}'
-    - '{{VE1}}'
-    - '{{VC1}}'
-    - '{{VCE1}}'
-  - - '{{Rb2}}'
-    - '{{VB2}}'
-    - '{{VE2}}'
-    - '{{VC2}}'
-    - '{{VCE2}}'
-  - - '{{Rb3}}'
-    - '{{VB3}}'
-    - '{{VE3}}'
-    - '{{VC3}}'
-    - '{{VCE3}}'
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 - 标题:
-  - 表  放大倍数
-  - Table  Gain
+  - 表 2  放大倍数
+  - Table 2  Gain
   表头:
-  - RL
-  - u_i / mV
-  - u_o 峰值 / V
-  - '|A_u| 测量'
-  - '|A_u| 计算'
+  - 条件
+  - U_i / mV
+  - U_o / V
+  - '|A_u|'
   表头英文:
-  - RL
-  - u_i / mV
-  - u_o peak / V
-  - '|A_u| measured'
-  - '|A_u| computed'
+  - Condition
+  - U_i / mV
+  - U_o / V
+  - '|A_u|'
   行:
-  - - ∞
-    - '10'
-    - ''
-    - ''
-    - ''
-  - - 2.4 kΩ
-    - '10'
-    - ''
-    - ''
-    - ''
+  - - 带 2.2 kΩ
+    - （填）
+    - （填）
+    - （填）
+  - - 空载
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 3  失真
+  - Table 3  Distortion
+  表头:
+  - 情况
+  - U_o / V
+  - THD / %
+  - 削平的一边
+  表头英文:
+  - Case
+  - U_o / V
+  - THD / %
+  - Flattened side
+  行:
+  - - 饱和
+    - （填）
+    - （填）
+    - （填）
+  - - 截止
+    - （填）
+    - （填）
+    - （填）
+  - - 最大不失真
+    - （填）
+    - （填）
+    - —
 注意:
-- - β 实验里不显示，可由 I_C 和 I_B 求，也可由 A_u 反算。
-  - β is not shown; get it from I_C and I_B or back out from A_u.
-- - 测放大倍数时输出不能失真。
-  - Measure the gain only with an undistorted output.
+- - 元件实际值在公差内散布（每个人盒里的元件不同），器件参数（β、失调电压、传感器灵敏度等）和仪器噪声都是示例值。
+  - Real component values spread within tolerance (each student's box differs); device parameters (β, offset voltage, sensor sensitivity, …) and instrument noise are example values.
+- - 9013 平面朝自己 E B C；电解电容 + 接直流电位高的一边，接反了反向电压超过 1.5 V 会鼓包。
+  - '9013 flat side facing you: E B C; an electrolytic''s + goes to the higher DC potential — reversed beyond 1.5 V it bulges.'
 思考题:
-- - 输出上半周被削平是什么失真？
-  - A flattened upper half is which distortion?
-- - 接负载后放大倍数为什么下降？
-  - Why does the gain drop with a load?
-- - 去掉旁路电容，放大倍数变成多少？
-  - What gain without the bypass capacitor?
+- - 负载电阻变小，最大不失真输出怎样变？为什么？
+  - How does the maximum undistorted output change with a smaller load, and why?
+- - 为什么 PNP 管做的共射放大器，饱和失真削的是顶部？
+  - Why does a PNP common-emitter stage flatten the top when it saturates?

@@ -19,7 +19,8 @@ const LEADS = {                                     // lead colours on the bench
 };
 const INST_TERMS = { gen: ["genOut", "genGnd"], scope: ["ch1", "ch1g", "ch2", "ch2g"], dmm: ["dmmV", "dmmCom"], ps: ["ps1p", "ps1n", "ps2p", "ps2n", "psG"], ac: ["acA", "acB"] };
 const LEGACY_PARTS = ["R10", "R47", "R100", "R1k", "L10m", "L33m", "C10n", "C47n", "C100n", "C1u"];
-const KIND_CN = { R: "电阻", L: "电感", C: "电容", POT: "", SW: "", D: "", Q: "", U: "", REG: "" };
+const KIND_CN = { R: "电阻", L: "电感", C: "电容", POT: "", SW: "", D: "", Q: "", U: "", REG: "", LC: "" };
+const WEIGHTS = [0, 0.5, 1, 2, 5, 20];          // 称重传感器上放的砝码（kg）；20 kg 是超载
 const fmtI = (i) => (Math.abs(i) >= 1 ? i.toFixed(3) + " A" : (i * 1000).toFixed(1) + " mA");
 
 function seedOf(sc) {
@@ -199,7 +200,17 @@ function boot(D) {
         txt(gp, cx, cy + 3, "μA741", 9, "#ddd");
         pins.forEach((h, i) => txt(gp, pos[h][0], pos[h][1] + (i < 4 ? 12 : -7), String(i + 1), 7, "#555"));
       } else {
-        const lab = P.kind === "Q" ? P.pinout.split("") : P.kind === "REG" ? (P.pinout === "IGO" ? ["IN", "GND", "OUT"] : ["ADJ", "OUT", "IN"]) : ["1", "2", "3"];
+        const lab = P.kind === "Q" ? P.pinout.split("") : P.kind === "REG" ? (P.pinout === "IGO" ? ["IN", "GND", "OUT"] : ["ADJ", "OUT", "IN"]) : P.kind === "LC" ? ["E+", "E−", "S+", "S−"] : ["1", "2", "3"];
+        if (P.kind === "LC") {                  // aluminium bar with a tray; the four wires red / black / green / white
+          gp.appendChild(sv("rect", { x: cx - 46, y: cy - 40, width: 92, height: 16, rx: 2, fill: "#c9ced4", stroke: "#7d858e" }));
+          gp.appendChild(sv("circle", { cx: cx - 10, cy: cy - 32, r: 5, fill: "#9aa2ab" })); gp.appendChild(sv("circle", { cx: cx + 10, cy: cy - 32, r: 5, fill: "#9aa2ab" }));
+          gp.appendChild(sv("rect", { x: cx - 40, y: cy - 50, width: 80, height: 6, rx: 1, fill: "#5a6470" }));
+          if (p.kg) { const h = Math.min(26, 6 + 4 * Math.sqrt(p.kg)); gp.appendChild(sv("rect", { x: cx - 14, y: cy - 50 - h, width: 28, height: h, rx: 2, fill: "#8b7c55", stroke: "#4d4428" })); txt(gp, cx, cy - 52 - h / 2 + 3, p.kg + " kg", 7.5, "#fff"); }
+          txt(gp, cx, cy - 28, P.label.split(" ")[0] + (p.bent ? " ⚠" : ""), 7.5, p.bent ? "#a00" : "#333");
+          ["#d22", "#222", "#1a8a3a", "#eee"].forEach((cl, i) => gp.appendChild(sv("line", { x1: pos[pins[i]][0], y1: cy - 24, x2: pos[pins[i]][0], y2: pos[pins[i]][1], stroke: cl, "stroke-width": 2.4 })));
+          pins.forEach((h, i) => txt(gp, pos[h][0], pos[h][1] + 13, lab[i], 7, "#444"));
+          svg.appendChild(gp); return;
+        }
         if (P.kind === "POT") {
           gp.appendChild(sv("rect", { x: cx - 32, y: cy - 34, width: 64, height: 26, rx: 3, fill: "#2a5fae", stroke: "#123" }));
           const ang = -135 + 270 * p.pos;
@@ -240,7 +251,7 @@ function boot(D) {
     desk.querySelectorAll(".pbtn,.lbtn").forEach((b) => b.classList.toggle("on", (kind === "part" && b.dataset.p === type) || (kind === "clip" && b.dataset.t === type) || (kind === "wire" && b === wb)));
     const multi = kind === "part" && type && (W.PARTS[type].pins || ["Q", "REG"].includes(W.PARTS[type].kind));
     hint(kind === "clip" ? `点面包板上的孔，把“${W.TERMS[type]}”夹上去` : kind === "wire" ? "点跳线的第一头，再点第二头"
-      : !type ? "选一个元件或夹子，再点面包板上的孔" : multi ? (W.PARTS[type].kind === "U" ? "点 f 行的孔放 1 脚（芯片骑在中间槽上，缺口朝左）" : `点最左边那只脚的孔（${W.PARTS[type].pinout || "1 2 3"} 依次往右）`) : `点 ${W.PARTS[type].label} 的第一只脚要插的孔`);
+      : !type ? "选一个元件或夹子，再点面包板上的孔" : multi ? (W.PARTS[type].kind === "U" ? "点 f 行的孔放 1 脚（芯片骑在中间槽上，缺口朝左）" : `点最左边那只脚的孔（${W.PARTS[type].kind === "LC" ? "E+ E− S+ S−" : W.PARTS[type].pinout || "1 2 3"} 依次往右）`) : `点 ${W.PARTS[type].label} 的第一只脚要插的孔`);
     drawBoard();
   }
   svg.addEventListener("click", (e) => {
@@ -265,7 +276,7 @@ function boot(D) {
       Object.assign(sel, { kind: null, first: null, item: it });
       const pp = B.parts.find((q) => q.id === it), P = pp && W.PARTS[pp.type];
       if (P && P.kind === "SW") { pp.on = !pp.on; act("switch", pp.id, pp.on); hint(`开关 ${pp.on ? "合上" : "断开"}（再点一下切换）`); }
-      else hint(P && P.kind === "POT" ? "选中电位器：用下面的 ◀ ▶ 转旋钮" : P && (P.kind === "REG" || P.power) ? "选中：可以装 / 拆散热片" : "选中了：按“拔掉选中的”取下来");
+      else hint(P && P.kind === "LC" ? "选中称重传感器：用下面的按钮放砝码" : P && P.kind === "POT" ? "选中电位器：用下面的 ◀ ▶ 转旋钮" : P && (P.kind === "REG" || P.power) ? "选中：可以装 / 拆散热片" : "选中了：按“拔掉选中的”取下来");
       drawBoard(); drawSelTools();
     }
   });
@@ -280,6 +291,7 @@ function boot(D) {
       btn("微调 −", () => { pp.pos = Math.max(0, +(pp.pos - 0.001).toFixed(4)); act("pot", pp.id, pp.pos); }); btn("微调 +", () => { pp.pos = Math.min(1, +(pp.pos + 0.001).toFixed(4)); act("pot", pp.id, pp.pos); });
       box.appendChild(el("span", "dim", `旋钮 ${(pp.pos * 100).toFixed(1)}%`)); }
     if (P.kind === "REG" || P.power) btn(pp.hs ? "拆散热片" : "装散热片", () => { pp.hs = !pp.hs; act("heatsink", pp.id, pp.hs); });
+    if (P.kind === "LC") { box.appendChild(el("span", "dim", "砝码：")); for (const kg of WEIGHTS) btn((kg === pp.kg ? "● " : "") + (kg ? kg + " kg" : "空盘") + (kg > P.cap ? "（超载）" : ""), () => { B.load(pp.id, kg); act("load", pp.id, kg); }); }
     if (pp.dmg) box.appendChild(el("span", "bad", { open: "已损坏（断路）", bulged: "已鼓包", dead: "已烧坏" }[pp.dmg] + "：拔掉换新的"));
   }
   drawBoard();

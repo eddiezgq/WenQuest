@@ -74,7 +74,7 @@ scenarios:
     - {id: rs, check: "row:rs", text: 输入端串 4.7 kΩ，CH1 测 U_s、CH2 测 U_i, hint: "信号源接 4.7 kΩ 的一头，另一头接 C1。"}
     - {id: noce, check: "row:noce", text: 恢复原电路，拔掉 C_E，记录 U_i、U_o, hint: "R_E 不旁路时放大倍数大幅下降——电流串联负反馈。"}
     - {id: fh, check: "row:fh", text: 插回 C_E，升高频率找上限频率 f_H（输出降到 0.707）并记录, hint: "先在 1 kHz 记下输出，再往上调频率。"}
-    - {id: clip, check: "lab:clip", text: 加大输入看到输出削顶，用 FFT 看 THD 超过 5%, hint: "幅度加到 100 mVpp 以上。"}
+    - {id: clip, check: "lab:clip", text: 加大输入看到输出削顶，用 FFT 看 THD 超过 5%, hint: "幅度加到 100 mVpp 以上；时基放慢到 0.5 ms/格，屏幕上至少 5 个周期，FFT 才分得清基波和谐波。"}
     - {id: results, check: "results", text: 算出 I_C、|A_u|、R_o、R_i、无 C_E 的 |A_u|、f_H 并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   E2-2:

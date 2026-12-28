@@ -351,7 +351,7 @@ def test_e2_1_common_emitter(tmp_path):
         ev("(() => { const s = WQLAB.B.scope; s.ch[1].vdiv = 0.001; s.ch[2].vdiv = 0.2; T.frames(4); })()")
         r = _row(ev, "fh")
         assert r["ok"], r
-        ev("(() => { const B = WQLAB.B, s = B.scope; B.gen.freq = 1000; B.gen.vpp = 0.15; s.tdiv = 2e-4; s.ch[1].vdiv = 0.05; "
+        ev("(() => { const B = WQLAB.B, s = B.scope; B.gen.freq = 1000; B.gen.vpp = 0.15; s.tdiv = 5e-4; s.ch[1].vdiv = 0.05; "
            "s.ch[2].vdiv = 5; T.frames(8); })()")
         L.until("WQLAB.st.done.clip", 30)
         ic = ev("WQLAB.GEN.ctx.val('ve', 'x')") / ev("WQLAB.B.real.R470") * 1000

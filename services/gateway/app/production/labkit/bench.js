@@ -121,6 +121,11 @@ const PARTS = {                                // the parts box (nominal values;
   U741: { kind: "U", nom: 2e5, tol: 0.5, label: "μA741 运放", pins: 8 },
   U7805: { kind: "REG", nom: 5, tol: 0.02, label: "7805 稳压器", pinout: "IGO", drop: 2, iref: 5e-3 },
   U317: { kind: "REG", nom: 1.25, tol: 0.02, label: "LM317 可调稳压器", pinout: "AOI", drop: 1.8, iref: 5e-5 },
+  // 第 215 轮：J5 的元件。实际值另用一个随机序列取（rng2），E1 / E2 已有元件的实际值和电感直流电阻不变
+  R330: { kind: "R", nom: 330, tol: 0.01, label: "330 Ω", rng2: true }, R3k3: { kind: "R", nom: 3300, tol: 0.01, label: "3.3 kΩ", rng2: true },
+  POT100k: { kind: "POT", nom: 1e5, tol: 0.1, label: "100 kΩ 电位器", pins: 3, rng2: true },
+  // 称重传感器（全桥应变片，350 Ω，额定 5 kg 时 2 mV/V，灵敏度散布 ±10%，示例值）：1 E+、2 E−、3 S+、4 S−
+  LC5: { kind: "LC", nom: 2e-3, tol: 0.1, label: "5 kg 称重传感器", pins: 4, r0: 350, cap: 5, rng2: true },
 };
 const NONLINEAR = new Set(["D", "Q", "U", "REG"]);
 // pins of a part, in order: 2-pin parts (a, b) — a diode's a is the anode; 3-pin parts in three neighbouring columns of
@@ -132,6 +137,7 @@ function pinHoles(type, h) {
   if (!m) throw new Error("多脚元件要插在面包板中间区域的孔里");
   const c = +m[2];
   if (n === 3) { if (c + 2 > COLS) throw new Error("右边放不下三只脚"); return [0, 1, 2].map((k) => m[1] + (c + k)); }
+  if (P.kind === "LC") { if (c + 3 > COLS) throw new Error("右边放不下四根线"); return [0, 1, 2, 3].map((k) => m[1] + (c + k)); }
   if (m[1] !== "f") throw new Error("运放要骑在中间的槽上：1 脚插在 f 行（缺口朝左）");
   if (c + 3 > COLS) throw new Error("右边放不下");
   return [0, 1, 2, 3].map((k) => "f" + (c + k)).concat([3, 2, 1, 0].map((k) => "e" + (c + k)));
@@ -150,8 +156,10 @@ class Bench {
     this.seed = (opt.seed >>> 0) || 1;
     const r = mulberry32(this.seed ^ 0x5bd1e995);
     this.real = {};                           // each part type's real value in this student's box
-    for (const [k, p] of Object.entries(PARTS)) this.real[k] = p.nom * (1 + p.tol * (2 * r() - 1)) ;
+    for (const [k, p] of Object.entries(PARTS)) if (!p.rng2) this.real[k] = p.nom * (1 + p.tol * (2 * r() - 1)) ;
     this.dcr = {}; for (const [k, p] of Object.entries(PARTS)) if (p.dcr) this.dcr[k] = p.dcr * (0.9 + 0.2 * r());
+    const r2 = mulberry32(this.seed ^ 0x27d4eb2f);
+    for (const [k, p] of Object.entries(PARTS)) if (p.rng2) this.real[k] = p.nom * (1 + p.tol * (2 * r2() - 1));
     this.parts = [];                          // {id, type, a, b}
     this.wires = [];                          // {id, a, b}
     this.clips = {};                          // term → hole
@@ -170,6 +178,7 @@ class Bench {
       const nodes = multi.map(holeNode);
       if (PARTS[type].kind !== "U" && new Set(nodes).size < nodes.length) throw new Error("几只脚插进了同一条连通的孔");
       const p = { id: "P" + this.nextId++, type, pins: multi, a: multi[0], b: multi[multi.length - 1], pos: 0.5, hs: false };
+      if (PARTS[type].kind === "LC") { delete p.pos; p.kg = 0; p.over = 0; }
       this.parts.push(p); return p;
     }
     if (!holeNode(a) || !holeNode(b)) throw new Error("插不进：不是面包板上的孔");
