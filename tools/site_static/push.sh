@@ -5,8 +5,8 @@ set -euo pipefail
 PATHS="download/index.html download/versions.json help/wqeda"
 SEE="download/ download/versions.json help/wqeda/zh/ help/wqeda/en/ help/wqeda/media/tutorial-zh.mp4 help/wqeda/media/tutorial-en.mp4 help/wqeda/media/demo-zh.mp4 help/wqeda/media/demo-en.mp4"
 if [ "${SITE:-us}" = cn ]; then   # 国内站：页面在 cn/，图和教程从 help/wqeda/ 取；国际版的视频不传过去
-  PATHS="download/versions.json cn/download/index.html cn/help/wqeda help/wqeda/zh/img help/wqeda/media/tutorial-cn-zh.mp4 help/wqeda/media/tutorial-cn-zh.jpg"
-  SEE="download/ download/versions.json help/wqeda/zh/ help/wqeda/zh/img/zh-%E8%AE%BE%E8%AE%A1.jpg help/wqeda/media/tutorial-cn-zh.mp4"
+  PATHS="download/versions.json cn/download/index.html cn/help/wqeda help/wqeda/zh/img help/wqeda/media/tutorial-cn-zh.mp4 help/wqeda/media/tutorial-cn-zh.jpg help/wqeda/media/demo-cn-zh.mp4 help/wqeda/media/demo-cn-zh.jpg"
+  SEE="download/ download/versions.json help/wqeda/zh/ help/wqeda/zh/img/zh-%E8%AE%BE%E8%AE%A1.jpg help/wqeda/media/tutorial-cn-zh.mp4 help/wqeda/media/demo-cn-zh.mp4"
 fi
 test -n "$HOST" || { echo "::error::没有服务器地址"; exit 1; }
 install -d -m 700 ~/.ssh
