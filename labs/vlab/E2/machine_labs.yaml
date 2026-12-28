@@ -101,7 +101,7 @@ scenarios:
     record:
       title: 数据表 · 差分放大
       conds:
-      - {k: off, label: "输入接地 · 调零后 U_od（直流）", unit: V, variant: rt, lab: off, cols: [x]}
+      - {k: "off", label: "输入接地 · 调零后 U_od（直流）", unit: V, variant: rt, lab: off, cols: [x]}
       - {k: ad, label: "差模 · U_i（CH1）、U_od 有效值（万用表交流档）", variant: ad, lab: ad, cols: [vi, x]}
       - {k: ac, label: "共模（电阻尾）· U_ic（CH1）、U_c1（CH2）", variant: acr, lab: ac, cols: [vi, vo]}
       - {k: accc, label: "共模（恒流源尾）· U_ic、U_c1", variant: accc, lab: ac, cols: [vi, vo]}
@@ -109,7 +109,7 @@ scenarios:
       - {k: vi, label: "CH1 Vpp / V", src: ch1.vpp, unit: V}
       - {k: vo, label: "CH2 Vpp / V", src: ch2.vpp, unit: V}
       - {k: x, label: "万用表 / V", src: dmm, unit: V}
-      require: [off, ad, ac, accc]
+      require: ["off", ad, ac, accc]
     results:
     - {k: ad, label: "A_d（双端输出）"}
     - {k: acr, label: "A_c1（电阻尾）"}
@@ -133,7 +133,7 @@ scenarios:
     - {id: ad, check: "row:ad", text: 信号源 1 kHz 正弦 20 mVpp 加到 Q1 基极，测差模输出, hint: "万用表换交流电压档；CH1 看输入。"}
     - {id: ac, check: "row:ac", text: 两个基极连起来加 1 Vpp 共模信号，CH2 测 U_c1, hint: "共模输出很小，伏/格调小。"}
     - {id: ccwire, check: "match:accc", text: 把尾电阻换成 9013 恒流源, hint: "Q3 集电极接电位器滑动端，基极两只 10 kΩ 分压（地、−12 V），发射极 4.7 kΩ 到 −12 V。"}
-    - {id: accc, check: "row:accc", text: 恒流源尾巴下再测共模输出, hint: ""}
+    - {id: accc, check: "row:accc", text: 恒流源尾巴下再测共模输出, hint: "共模输出只剩几 mV：共模信号加到 5 Vpp，CH2 伏/格放到 1 mV。"}
     - {id: results, check: "results", text: 算出 A_d、A_c1、两种 K_CMR 并核对, hint: "K_CMR = 20 lg(A_d1/A_c1)，A_d1 = A_d/2。"}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   E2-3:
@@ -316,7 +316,7 @@ scenarios:
     kind: bench
     title: E2-6 波形发生电路（电子仪器台）
     instruments: [ps, scope, dmm]
-    parts: [R4k7, R10k, R22k, POT10k, C10n, D4148, U741]
+    parts: [R4k7, R10k, R22k, POT10k, C10n, C100n, D4148, U741]
     schematic: e2_6
     variants:
       wien:
@@ -327,7 +327,7 @@ scenarios:
         parts: {<<: *e26, D1: [D4148, n, x], D2: [D4148, x, n]}
       sq:
         nets: {vcc: "@ps1p", gnd: "@E|@ps1n|@ps2p", vee: "@ps2n"}
-        parts: {U1: [U741, {"2": gnd, "3": p, "4": vee, "6": sq, "7": vcc}], R1: [R10k, tri, p], R2: [R22k, p, sq], U2: [U741, {"2": n2, "3": gnd, "4": vee, "6": tri, "7": vcc}], RI: [R10k, sq, n2], CI: [C10n, n2, tri], P1: ["@CH1", sq], P2: ["@CH2", tri]}
+        parts: {U1: [U741, {"2": gnd, "3": p, "4": vee, "6": sq, "7": vcc}], R1: [R10k, tri, p], R2: [R22k, p, sq], U2: [U741, {"2": n2, "3": gnd, "4": vee, "6": tri, "7": vcc}], RI: [R10k, sq, n2], CI: [C100n, n2, tri], P1: ["@CH1", sq], P2: ["@CH2", tri]}
     record:
       title: 数据表 · 振荡器
       conds:
@@ -351,7 +351,7 @@ scenarios:
       <table><tr><th>项</th><th>内容</th></tr>
       <tr><td>文氏桥</td><td>RC 串并联选频网络（R = 10 kΩ、C = 10 nF）接 741 同相端，f0 = 1/(2πRC)。同相放大倍数 1 + R_F/R_G 要略大于 3 才起振：R_G = 10 kΩ，R_F = 10 kΩ + 4.7 kΩ + 电位器（1–2 脚）</td></tr>
       <tr><td>稳幅</td><td>两只 1N4148 反向并联在 R_F 的 10 kΩ 上：幅度大时二极管导通、R_F 变小，放大倍数自动回到 3，波形不削顶</td></tr>
-      <tr><td>方波–三角波</td><td>U1 接成迟滞比较器（R1 = 10 kΩ、R2 = 22 kΩ），U2 接成积分器（10 kΩ、10 nF），首尾相接。f = R2/(4R1RC)，三角波峰峰值 = 2U_om·R1/R2</td></tr>
+      <tr><td>方波–三角波</td><td>U1 接成迟滞比较器（R1 = 10 kΩ、R2 = 22 kΩ），U2 接成积分器（10 kΩ、100 nF），首尾相接。f = R2/(4R1RC) ≈ 550 Hz（频率高了 741 的压摆率跟不上，方波边沿变斜、频率偏低），三角波峰峰值 = 2U_om·R1/R2</td></tr>
       <tr><td>读数</td><td>频率看测量栏；失真按 FFT 键看 THD</td></tr>
       </table>
     tasks:
@@ -360,7 +360,7 @@ scenarios:
     - {id: nostart, check: "lab:nostart", text: 电位器调小：放大倍数不到 3，不起振, hint: "输出只有噪声。"}
     - {id: clip, check: "row:clip", text: 电位器调大：起振后削顶，记录频率、幅度、THD, hint: "按 FFT 读 THD。"}
     - {id: diodes, check: "match:wiend", text: 在 R_F 的 10 kΩ 两端反向并联两只 1N4148, hint: ""}
-    - {id: wien, check: "row:wien", text: 稳幅后记录频率、幅度、THD, hint: "THD 应明显变小。"}
+    - {id: wien, check: "row:wien", text: 电位器调回到刚好能起振，稳幅后记录频率、幅度、THD, hint: "放大倍数略大于 3 就够；THD 应明显变小。"}
     - {id: sq, check: "match:sq", text: 另接方波–三角波发生器（两片 741）, hint: ""}
     - {id: sqr, check: "row:sq", text: 记录方波频率和三角波峰峰值, hint: ""}
     - {id: results, check: "results", text: 算出 f0、稳幅放大倍数、方波频率、三角波幅度的理论值并核对, hint: ""}

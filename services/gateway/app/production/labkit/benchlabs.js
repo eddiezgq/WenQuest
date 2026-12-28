@@ -191,7 +191,7 @@ L["E2-1"] = {
       ro: need(ta && to, "要有负载和空载两行") || { v: B.real.R10k * (to.g / ta.g - 1), tol: 0.12 * B.real.R10k * (to.g / ta.g - 1), hint: "R_o = R_L (U_o空载 / U_o带载 − 1)" },
       ri: need(tr, "先记串 4.7 kΩ 的一行") || { v: tr.ri / 1000, tol: 0.1 * tr.ri / 1000, hint: "R_i = R_s · U_i / (U_s − U_i)（kΩ）" },
       avn: need(tn, "先记拔掉 C_E 的一行") || { v: tn.g, tol: 0.08 * tn.g, hint: "R_E 不旁路：A_u ≈ R_C∥R_L / (r_e + R_E)" },
-      fh: need(tf, "先记上限频率那一行") || { v: tf.fh / 1000, tol: 0.12 * tf.fh / 1000, hint: "输出降到中频的 0.707 时的频率（kHz）" },
+      fh: need(tf, "先记上限频率那一行") || { v: tf.fh / 1000, tol: 0.2 * tf.fh / 1000, hint: "输出降到中频的 0.707 时的频率（kHz）" },
     };
   },
   explain(ctx, w) {
@@ -273,7 +273,7 @@ L["E2-4"] = {
   checks: {
     pm12: pm12,
     dead: (ctx) => ctx.match("inv").ok && !ctx.B.ps.on && ctx.B.gen.on && ctx.B.scope.last && ctx.B.clips.ch2 && ctx.B.scope.measure(2).vpp < 0.6 * ctx.B.scope.measure(1).vpp,
-    drift: (ctx) => ctx.match("integnr").ok && ctx.B.scope.last && Math.abs(ctx.B.dcVolts([ctx.holeOn(ctx.match("integnr").map.out)])[0]) > 9,
+    drift: (ctx) => ctx.match("integnr").ok && ctx.B.scope.last && Math.abs(ctx.B.voltsAt(ctx.holeOn(ctx.match("integnr").map.out))) > 9,
   },
   results(ctx) {
     const B = ctx.B, r = (k) => B.real[k];
@@ -347,11 +347,11 @@ L["E2-6"] = {
     sq: (ctx) => ctx.match("sq").ok && ctx.B.scope.last && ctx.B.scope.last.trig,
   },
   results(ctx) {
-    const B = ctx.B, f0 = 1 / (2 * Math.PI * B.real.R10k * B.real.C10n), R1 = B.real.R10k, R2 = B.real.R22k, fsq = R2 / (4 * R1 * B.real.R10k * B.real.C10n);
+    const B = ctx.B, f0 = 1 / (2 * Math.PI * B.real.R10k * B.real.C10n), R1 = B.real.R10k, R2 = B.real.R22k, fsq = R2 / (4 * R1 * B.real.R10k * B.real.C100n);
     return {
       f0: { v: f0, tol: 0.04 * f0, hint: "文氏桥 f0 = 1/(2πRC)（Hz）" },
       gain: { v: 3, tol: 0.15, hint: "起振条件：同相放大倍数刚好大于 3" },
-      fsq: { v: fsq, tol: 0.06 * fsq, hint: "方波–三角波：f = R2/(4 R1 R C)（Hz）" },
+      fsq: { v: fsq, tol: 0.12 * fsq, hint: "方波–三角波：f = R2/(4 R1 R C)（Hz）；741 压摆率有限，实测会低 5–10%" },
       tri: { v: 2 * 10.5 * R1 / R2, tol: 0.1 * 2 * 10.5 * R1 / R2, hint: "三角波峰峰值 = 2·U_om·R1/R2（U_om ≈ 10.5 V）" },
     };
   },

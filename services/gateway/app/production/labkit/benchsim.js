@@ -238,6 +238,7 @@ function opamp(p = {}) {
       const on = vcc - vee > 4 && !e.dead, mid = (vcc + vee) / 2;
       const out = new Array(m).fill(0);
       out[0] = (vp - vn) / rin; out[1] = -out[0];                // input resistance
+      if (vcc - vee > 4) { out[0] += 80e-9; out[1] += 80e-9; }    // input bias current (741 ≈ 80 nA): what walks an integrator to the rail
       let trim = 0;
       if (m >= 8) {
         const ref = vee + 0.5, i1 = (v[6] - ref) / 1e3, i5 = (v[7] - ref) / 1e3;
@@ -245,16 +246,18 @@ function opamp(p = {}) {
         trim = 33 * (i5 - i1);
       }
       const vd = vp - vn + vos + trim + (e.nz || 0);
-      if (!on) { out[5] = (x - mid) / rx; out[2] = (vo - mid) / 1e6; out[3] += -out[2]; return out; }
+      if (!on) { out[5] = (x - mid) / rx; out[2] = (vo - mid) / 1e4; out[3] += -out[2]; return out; }   // unpowered: the output stage's junctions, ~10 kΩ
       const ixx = imax * Math.tanh(gm * vd / imax);
       let ic = 0;
       if (mode === "tran") { const g = 2 * e.cx / dt; ic = g * (x - e.vx) - e.ix; }
       out[5] = (x - mid) / rx - ixx + ic;                        // internal node: gain stage + dominant pole
+      if (x > vcc) out[5] += (x - vcc) * 1e-3; else if (x < vee) out[5] += (x - vee) * 1e-3;   // it saturates at the rails, no wind-up
       const hi = vcc - hd, lo = vee + hd, span = (hi - lo) / 2, c = (hi + lo) / 2;
       const vt = c + span * Math.tanh((x - c) / span);           // output can only swing to within the headroom of the rails
       const io = (vo - vt) / ro;                                 // current leaving the output node into the device
       out[2] = io; e.io = io;
-      const iq = 1.7e-3;                                         // quiescent current rail to rail
+      const iq = Math.max(0, vcc - vee) / 14e3;                  // quiescent current rail to rail (≈1.7 mA at ±12 V), as a load: a
+                                                                 // floating rail then settles instead of being driven to megavolts
       out[3] += iq + Math.max(0, -io); out[4] += -iq - Math.max(0, io);  // the output current comes from one of the rails
       return out;
     },

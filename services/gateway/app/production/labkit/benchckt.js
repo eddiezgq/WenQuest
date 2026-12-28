@@ -133,7 +133,9 @@ P.buildCircuit = function () {
   // dual supply: each channel floating between its + and − terminals
   for (const ch of [1, 2]) {
     const hp = c["ps" + ch + "p"], hn = c["ps" + ch + "n"];
-    if (!this.ps.on || (!hp && !hn)) continue;
+    if (!hp && !hn) continue;
+    // switched off, a bench supply's output is its bleeder resistor and output capacitor (≈1 kΩ), not an open circuit
+    if (!this.ps.on) { if (hp && hn) G(nh(hp), nh(hn), 1e-3, "ps" + ch + "off"); continue; }
     const st = this.ps.ch[ch];
     // CV: EMF behind 10 mΩ. When the current would pass the limit it switches to CC (a current source at the limit) and
     // back to CV once the load lets the voltage reach the setting — the supply's own control loop, one step behind

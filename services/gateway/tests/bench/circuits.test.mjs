@@ -135,3 +135,17 @@ test("half-wave rectifier from the 12 V AC output: peak ≈ 17 V − diode drop,
   const m = b.scope.measure(1);
   assert.ok(m.mean > 14.5 && m.mean < 16.5, `Vdc ${m.mean}`);
 });
+
+test("switching the supply off under a working op-amp settles (was red: rails driven to megavolts, the page hung)", () => {
+  const b = new W.Bench({ seed: 10 });
+  b.clip("ps1p", "TP1"); b.clip("ps1n", "TN1"); b.clip("ps2p", "TN3"); b.clip("ps2n", "BN1"); b.clip("psG", "TN2");
+  b.ps.on = true; b.ps.ch[1].v = 12; b.ps.ch[2].v = 12; b.ps.ch[1].i = b.ps.ch[2].i = 0.1;
+  b.place("U741", "f10"); b.wire("j13", "BN13"); b.wire("a11", "TP11"); b.wire("j12", "TN12");
+  b.place("R10k", "g11", "g6"); b.place("R100k", "h11", "a5"); b.wire("b5", "b12");
+  b.clip("genOut", "h6"); b.clip("genGnd", "TN20"); b.gen.on = true; b.gen.freq = 1000; b.gen.vpp = 1;
+  b.scope.tdiv = 2e-4; run(b, 3);
+  b.ps.on = false;
+  const t = Date.now(); run(b, 3);
+  assert.ok(Date.now() - t < 5000, `took ${Date.now() - t} ms`);
+  assert.ok(Math.abs(b.voltsAt("a11")) < 20, "rail stays physical");
+});

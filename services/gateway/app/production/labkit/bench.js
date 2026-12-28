@@ -15,7 +15,7 @@
 const SCOPE = { bw_hz: 5e7, bits: 8, points: 2000, noise_div: 0.02, divs_x: 10, divs_y: 8, gain_pct: 2 };
 const DMM = { counts: 20000, ranges_v: [0.2, 2, 20, 200], dcv_pct: 0.05, dcv_dig: 2, acv_pct: 0.8, acv_dig: 5, noise_dig: 0.6, ranges_ohm: [200, 2e3, 2e4, 2e5, 2e6] };
 const GEN = { rs: 50, maxF: 2e7, maxVpp: 20 };
-const VDIVS = [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
+const VDIVS = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10];
 const TDIVS = [1e-7, 2e-7, 5e-7, 1e-6, 2e-6, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2, 2e-2, 5e-2, 0.1, 0.2, 0.5, 1];
 
 function mulberry32(a) {
