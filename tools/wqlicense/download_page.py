@@ -114,7 +114,7 @@ EDA_TUT = f"""<h2 id="tut-eda">{T("安装教程 · 问渠电子（Windows）", "
 <ol>
 <li>{T("下载 <b>WenQuestEDA-…-Setup.exe</b>（约 230 MB），双击。Windows 会拦一下，照上面“<a href=\"#unblock\">Windows 不让装怎么办</a>”做。", "Download <b>WenQuestEDA-…-Setup.exe</b> (about 230 MB) and double-click it. Windows will stop it once; follow “<a href=\"#unblock\">Windows won't let me install</a>” above.")}</li>
 <li>{T("选语言，同意许可，一路“下一步”，一两分钟装完。", "Pick a language, accept the terms and keep pressing Next. It takes a minute or two.")}</li>
-<li>{T("打开<b>问渠电子</b>，再打开电路板编辑器。会问元件符号库、封装库用哪个，选推荐的那项。", "Open <b>WenQuest Electronics</b>, then the board editor. When asked which symbol and footprint libraries to use, choose the recommended option.")}</li>
+<li>{T("打开<b>问渠电子</b>，点启动页最上面的 <b>WenQuest Electronics</b>，直接进电路板编辑器，不用先建工程。", "Open <b>WenQuest Electronics</b> and press the <b>WenQuest Electronics</b> entry at the top of the start page. The board editor opens; you do not need to set up a project first.")}</li>
 <li>{T("在本页“领取一年测试授权”里复制授权码，粘贴到右边的问渠面板。不填码也能画图，只是面板用不了。", "Copy your code from “Get a one-year beta licence” on this page and paste it into the WenQuest panel on the right. Without a code you can still draw; only the panel is locked.")}</li>
 <li>{T("在“设计”页选一个例子，点“放一遍”，再点“出板子”。不用密钥，也不用联网。", "On the Design tab choose an example, press Play, then “Make the board”. It needs no key and no internet.")}</li>
 </ol>
