@@ -36,15 +36,15 @@
   "pyc": 26
  },
  "wqcad": {
-  "version": "0.20.0-beta",
-  "url": "https://github.com/eddiezgq/wenquest-cad/releases/download/v0.20.0-beta/WenQuestCAD-0.20.0-beta-Setup.exe",
-  "size": 1633400499,
-  "sha256": "eb821b8dc5e663707c101eb1e0379ee6226471be8f9e3e680d4423a9dce4c635",
+  "version": "0.22.0-beta",
+  "url": "https://github.com/eddiezgq/wenquest-cad/releases/download/v0.22.0-beta/WenQuestCAD-0.22.0-beta-Setup.exe",
+  "size": 1665648067,
+  "sha256": "3c17379043c7e50c27cb6f727de2bedecea9b0819dc4f03f01d696abf9a595d9",
   "name": [
    "问渠 CAD",
    "WenQuest CAD"
   ],
-  "date": "2026-12-16",
+  "date": "2026-12-30",
   "cn": {
    "version": "0.3.8-beta",
    "size": 1439110670,

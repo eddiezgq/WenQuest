@@ -197,8 +197,8 @@ def tutorials(region: str) -> str:
 <div class="tut">
 <p><b>{T("测试授权收费吗？", "Is the beta licence free?")}</b> {T("不收费。注册用户每人一个，一年有效，到期可以续。", "Yes: one per registered user, valid one year, renewable.")}</p>
 <p><b>{T("换电脑了怎么办？", "New computer?")}</b> {T("在本页再点一次“领取”，会显示同一个授权码，粘贴到新电脑即可。", "Click “Get” again here: it shows the same code; paste it on the new computer.")}</p>
-<p><b>{T("问渠 CAD 和 FreeCAD 什么关系？", "WenQuest CAD and FreeCAD?")}</b> {T("问渠 CAD 基于开源的 FreeCAD 1.1.4，带上 41 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。",
-   "WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 41 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.")}</p>
+<p><b>{T("问渠 CAD 和 FreeCAD 什么关系？", "WenQuest CAD and FreeCAD?")}</b> {T("问渠 CAD 基于开源的 FreeCAD 1.1.4，带上 42 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。",
+   "WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 42 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.")}</p>
 {"" if cn else OPS_FAQ}</div>
 """
 
@@ -245,8 +245,8 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
 <h2>{T("下载", "Downloads")}</h2>
 <div class="cards">
 <div class="card" data-key="wqcad"><h3>{T("问渠 CAD", "WenQuest CAD")} <span class="tag">{T("Windows 10/11 64 位", "Windows 10/11, 64-bit")}</span></h3>
-<p>{T("基于 FreeCAD 1.1.4 + 41 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。",
-      "FreeCAD 1.1.4 + 41 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.")}</p>
+<p>{T("基于 FreeCAD 1.1.4 + 42 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。",
+      "FreeCAD 1.1.4 + 42 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.")}</p>
 <div class="meta" data-meta>{T("安装包准备中", "Installer being built")} {cad_note}</div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-cad">{T("安装教程", "Install guide")}</a>{course_btn}</div></div>
 {EDA_CARD.replace("/help/wqeda/en/", "/help/wqeda/zh/") if cn else EDA_CARD}{"" if cn else OPS_CARDS}<div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
