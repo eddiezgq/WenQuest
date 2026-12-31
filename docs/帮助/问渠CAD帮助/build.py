@@ -45,10 +45,10 @@ LESSONS = [
     ("五 装配", 15, "装配工作台：插入零件、固定、关节、自由度", "针杆机构（曲柄滑块）", "l15"),
     ("五 装配", 16, "运动与检查：驱动关节、测距离、干涉、爆炸视图", "针杆机构转一圈、量行程", "l16"),
     ("六 工程图", 17, "TechDraw：图框、投影、剖视、局部放大、尺寸", "针杆零件图", "l17"),
-    ("六 工程图", 18, "公差与技术要求、物料清单、导出 PDF / DXF", "针杆零件图加公差；针杆机构装配图", "l18"),
+    ("六 工程图", 18, "公差与技术要求、自动标公差、物料清单、导出 PDF / DXF", "针杆零件图加公差；针杆机构装配图", "l18"),
     ("七 进阶", 19, "有限元：问渠有限元（FEM 工作台手建分析 + 计算并核查 + 报告）", "针杆曲柄 5000 r/min 下的应力", "l19"),
-    ("七 进阶", 20, "问渠 CAD 的不同：29 个补丁修了什么", "官方 FreeCAD 与问渠 CAD 对照", "l20"),
-    ("八 AI", 21, "AI 工作台：零件选型与校验、企业零件库、AI 设计零件", "关节选型与校验；示范企业库；上轴设计回放", "l21"),
+    ("七 进阶", 20, "问渠 CAD 的不同：51 个补丁修了什么；对标 SolidWorks", "官方 FreeCAD 与问渠 CAD 对照", "l20"),
+    ("八 AI", 21, "AI 工作台：零件选型与校验、订货图、企业库、AI 设计六种零件", "关节选型与校验；示范企业库；上轴设计回放", "l21"),
     # 第九模块（2026-12 第二版，wenquest-cad《细则-帮助更新-第二版》）：跟着做先用对标实测核过的练习件
     ("九 专业模块", 22, "钣金：法兰、斜接法兰、转折、实体转钣金；K 因子、折弯表、展开；平板型式图与 DXF；成形工具", "L 形支架展开；斜接法兰盒", "l22"),
     ("九 专业模块", 23, "焊件：结构构件、斜接 / 对接、剪裁延伸、焊缝、切割清单", "RHS 方管框架与下料单", "l23"),
@@ -56,10 +56,13 @@ LESSONS = [
     ("九 专业模块", 25, "PDM：库、检入检出、版本、审批、修订版、数据卡", "针杆进库走一遍审批", "l25"),
     ("九 专业模块", 26, "电气：连接点、线束路径、接线表自动布线、弯曲与干涉检查、展平图", "三个接插件的分支线束", "l26"),
     ("九 专业模块", 27, "管路：硬管（弯头、三通、法兰）、弯管 YBC、切管表、管段图", "L 形管段下料", "l27"),
-    ("九 专业模块", 28, "模具：收缩、分型、型芯型腔、侧抽；填充分析（预览）", "方块的型芯型腔（体积守恒）", "l28"),
+    ("九 专业模块", 28, "模具：收缩、分型、型芯型腔、侧抽；填充、保压、冷却、翘曲", "方块的型芯型腔（体积守恒）", "l28"),
     ("九 专业模块", 29, "问渠工具：电子、贴片、轴承、凸轮（本机运行）", "深沟球轴承建模；圆柱凸轮建模；CTRL-LS 资料包检查", "l29"),
     ("十 质量", 30, "检验特性：检验气泡、特性清单（JSON / QIF / PDF）、推送质量服务器、取回首件结果", "定位销图编气泡、改图、推送、看结果", "l30"),
     ("十 质量", 31, "问渠 CAM 推送质量服务器：放行程序、工序表与特性对应、换刀开首件、在机测量结果进 SPC；刀补提议（寄存器用上没有、方向、质量批准）", "测头检测块（例子 08）推送、换刀、读测头结果；阶梯轴（例子 01）刀补提议", "l31"),
+    # 第十一模块（2026-12 第三版，wenquest-cad《细则-帮助更新-第三版》）
+    ("十一 加工与综合实战", 32, "加工：车削、铣削作业，规则起草，逐道确认，计算并检查，程序与工艺卡", "带螺纹的阶梯轴（车）；法兰盘（铣孔）", "l32"),
+    ("十一 加工与综合实战", 33, "综合实战：机器人关节模组，从载荷、选型、设计、装配、校核、出图、加工到交付", "示范机械臂肘关节 J3", "l33"),
 ]
 
 # 英文课表（美国版中英双语，11-19 Eddie 定；顺序、录屏同 LESSONS）
@@ -81,26 +84,28 @@ LESSONS_EN = [
     ("5 Assembly", "Assembly workbench: insert parts, ground, joints, degrees of freedom", "Needle-bar mechanism (slider-crank)"),
     ("5 Assembly", "Motion and checks: drive joints, measure, interference, exploded views", "Needle-bar mechanism through one turn; stroke"),
     ("6 Drawings", "TechDraw: templates, projections, sections, details, dimensions", "Needle-bar part drawing"),
-    ("6 Drawings", "Tolerances and notes, bill of materials, PDF / DXF export", "Tolerances on the needle-bar drawing; needle-bar mechanism assembly drawing"),
+    ("6 Drawings", "Tolerances and notes, Auto Tolerance, bill of materials, PDF / DXF export", "Tolerances on the needle-bar drawing; needle-bar mechanism assembly drawing"),
     ("7 Advanced", "FEA with WenQuest FEA (hand-built FEM analysis, compute and check, report)", "Needle-bar crank stress at 5000 rpm"),
-    ("7 Advanced", "What is different in WenQuest CAD: the 29 patches", "Official FreeCAD versus WenQuest CAD"),
-    ("8 AI", "AI workbench: part selection and checks, company parts library, AI part design", "Joint selection and checks; demo company library; replay the upper-shaft design"),
+    ("7 Advanced", "What is different in WenQuest CAD: the 51 patches; the SolidWorks benchmark", "Official FreeCAD versus WenQuest CAD"),
+    ("8 AI", "AI workbench: part selection and checks, order drawings, company library, AI design of six part types", "Joint selection and checks; demo company library; replay the upper-shaft design"),
     ("9 Specialist modules", "Sheet metal: flanges, miter flange, jog, convert a solid; K-factor, bend table, flat pattern; flat-pattern drawing and DXF; forming tools", "Unfold an L bracket; a miter-flange box"),
     ("9 Specialist modules", "Weldments: structural members, miter / butt corners, trim and extend, weld beads, cut lists", "An RHS frame and its cut list"),
     ("9 Specialist modules", "Rendering: appearances, scenes, photo-real images, turntables", "A product shot of the WQ-LS machine"),
     ("9 Specialist modules", "PDM: vaults, check-out / check-in, versions, approval, revisions, data cards", "Put the needle bar through approval"),
     ("9 Specialist modules", "Electrical: connection points, harness routes, auto-routing from a wire list, bend and clash checks, flattened drawings", "A branched harness between three connectors"),
     ("9 Specialist modules", "Piping: rigid pipe (elbows, tees, flanges), bent tube YBC, cut lists, spool drawings", "Cut lengths for an L-shaped spool"),
-    ("9 Specialist modules", "Mold tools: shrinkage, parting, core and cavity, side cores; fill analysis (preview)", "Core and cavity of a block (volume conservation)"),
+    ("9 Specialist modules", "Mold tools: shrinkage, parting, core and cavity, side cores; filling, packing, cooling and warpage", "Core and cavity of a block (volume conservation)"),
     ("9 Specialist modules", "WenQuest Tools: Electronics, PCBA, Bearing, Cam (running on this computer)", "Model a deep-groove ball bearing; a barrel cam; check the CTRL-LS board pack"),
     ("10 Quality", "Inspection characteristics: inspection balloons, characteristic lists (JSON / QIF / PDF), sending to the quality server, first article results", "Balloon the locating-pin drawing, change it, send it, read the results"),
     ("10 Quality", "WenQuest CAM to the quality server: released programs, the operations table and characteristic ties, first pieces after a tool change, on-machine probe results into SPC; offset proposals (register used, direction, quality approval)", "Probe block (example 08): send, change a tool, read probe results; stepped shaft (example 01): an offset proposal"),
+    ("11 Machining and capstone", "Machining: turning and milling jobs, rule draft, confirming operations, calculate and check, programs and process cards", "A threaded stepped shaft (turning); a flange (holes)"),
+    ("11 Machining and capstone", "Capstone: a robot joint module from loads and selection through design, assembly, checks, drawings and machining to delivery", "Elbow joint J3 of a demo arm"),
 ]
 
-FILES = ["00-course"] + [f"l{n:02d}" for n in range(1, 32)] + ["appA-install"]
+FILES = ["00-course"] + [f"l{n:02d}" for n in range(1, 34)] + ["appA-install"]
 FILES_EN = FILES   # 第 21 课英文版 11-23 录好（AI 工作台 59aa749）；第 22–29 课中英同一批写（第二版）
-EDITION = dict(title="问渠 CAD · 帮助与培训课程", short="帮助与培训课程（第二版：第 1–31 课）", other=("English", "en/"), files=FILES)
-EDITION_EN = dict(title="WenQuest CAD · Help and training course", short="Help and training course (2nd edition: lessons 1–31)",
+EDITION = dict(title="问渠 CAD · 帮助与培训课程", short="帮助与培训课程（第三版：第 1–33 课）", other=("English", "en/"), files=FILES)
+EDITION_EN = dict(title="WenQuest CAD · Help and training course", short="Help and training course (3rd edition: lessons 1–33)",
                   other=("中文", "../"), files=FILES_EN)
 
 
@@ -171,14 +176,25 @@ RB_CSS = ("<style>.rb{font-size:.94em;background:var(--soft);border:1px solid va
           "padding:0 5px;white-space:nowrap;display:inline-block;margin:1px 0}</style>")
 
 
+def have_video(name):
+    """录屏在不在：文件在，或者仓库里有（没把大文件取下来的时候）。"""
+    import subprocess
+    rel = (OUT / "media" / (name + ".mp4")).relative_to(ROOT).as_posix()
+    return (ROOT / rel).exists() or bool(subprocess.run(["git", "ls-files", "--", rel], cwd=ROOT, capture_output=True, text=True).stdout.strip())
+
+
 def staged(src):
-    """把课文抄到临时目录，〔…〕换成标签。"""
+    """把课文抄到临时目录，〔…〕换成标签；录屏还没录的那一行先不出，免得网页上是个放不了的空框。"""
     import re
     import tempfile
     tmp = Path(tempfile.mkdtemp())
     (tmp / "sections").mkdir()
     for f in src.glob("*.md"):
         t = f.read_text(encoding="utf-8")
+        for m in re.finditer(r"^::video\{src=([\w-]+).*$\n?", t, re.M):
+            if not have_video(m.group(1)):
+                print("还没有录屏，先略过：", f.name, m.group(1))
+                t = t.replace(m.group(0), "", 1)
         t = t.replace("〕〔", "〕 〔")  # 连着写的几个标签之间留空，窄屏能换行
         t = re.sub(r"〔([^〕]+)〕", lambda m: '<span class="rb">' + " › ".join(x.strip() for x in m.group(1).split("→")) + "</span>", t)
         (tmp / "sections" / f.name).write_text(t, encoding="utf-8")

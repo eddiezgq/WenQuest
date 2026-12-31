@@ -245,6 +245,23 @@
      ]
     },
     {
+     "label": "设计库",
+     "items": [
+      {
+       "cmd": "WQ_ShaftWizard",
+       "label": "设计库「轴」"
+      },
+      {
+       "cmd": "PartDesign_InvoluteGear",
+       "label": "设计库「齿轮」"
+      },
+      {
+       "cmd": "PartDesign_Sprocket",
+       "label": "设计库「链轮」"
+      }
+     ]
+    },
+    {
      "cmd": "PartDesign_Body",
      "label": "新建实体"
     },
@@ -500,6 +517,19 @@
     {
      "cmd": "WQ_Sketch3D",
      "label": "3D 草图"
+    },
+    {
+     "label": "草图图片",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "草图图片"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "图片定比例"
+      }
+     ]
     },
     {
      "label": "选择过滤器",
@@ -833,12 +863,28 @@
      "label": "出气口"
     },
     {
+     "cmd": "WQ_FillPack",
+     "label": "保压冷却"
+    },
+    {
      "cmd": "WQ_FillRun",
      "label": "计算"
     },
     {
      "cmd": "WQ_FillStop",
      "label": "停止"
+    },
+    {
+     "cmd": "WQ_FillChannels",
+     "label": "水路"
+    },
+    {
+     "cmd": "WQ_FillCool",
+     "label": "模具冷却"
+    },
+    {
+     "cmd": "WQ_FillWarp",
+     "label": "翘曲"
     },
     {
      "cmd": "WQ_FillResults",
@@ -871,8 +917,16 @@
      "label": "固定边界条件"
     },
     {
+     "cmd": "WQ_BearingSupport",
+     "label": "轴承支承"
+    },
+    {
      "cmd": "FEM_ConstraintForce",
      "label": "力载荷"
+    },
+    {
+     "cmd": "WQ_Torque",
+     "label": "扭矩"
     },
     {
      "cmd": "FEM_ConstraintPressure",
@@ -888,7 +942,11 @@
     },
     {
      "cmd": "FEM_SolverCalculiX",
-     "label": "求解器 CalculiX"
+     "label": "Solver CalculiX"
+    },
+    {
+     "cmd": "WQ_LoadCheck",
+     "label": "载荷核对"
     },
     {
      "cmd": "FEM_SolverRun",
@@ -897,6 +955,284 @@
     {
      "cmd": "FEM_ResultShow",
      "label": "显示结果"
+    },
+    {
+     "cmd": "FAP_Mbd",
+     "label": "多体动力学"
+    },
+    {
+     "cmd": "FAP_MbdAssembly",
+     "label": "装配体多体动力学"
+    }
+   ]
+  },
+  {
+   "key": "machining",
+   "label": "加工",
+   "buttons": [
+    {
+     "cmd": "FAP_CamNewTurnJob",
+     "label": "新建车削作业"
+    },
+    {
+     "cmd": "FAP_CamNewMillJob",
+     "label": "新建铣削作业"
+    },
+    {
+     "cmd": "FAP_CamJob",
+     "label": "作业设置与计算…"
+    },
+    {
+     "label": "车削工序",
+     "items": [
+      {
+       "cmd": "FAP_CamAddTurn_rough",
+       "label": "粗车外圆"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_finish",
+       "label": "精车外圆"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_groove",
+       "label": "切槽"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_thread",
+       "label": "车螺纹"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_drill",
+       "label": "钻孔"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_bore",
+       "label": "镗孔"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_face_groove",
+       "label": "端面槽"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_part",
+       "label": "切断"
+      }
+     ]
+    },
+    {
+     "label": "铣削工序",
+     "items": [
+      {
+       "cmd": "FAP_CamAddMill_face",
+       "label": "面铣"
+      },
+      {
+       "cmd": "FAP_CamAddMill_pocket",
+       "label": "铣型腔"
+      },
+      {
+       "cmd": "FAP_CamAddMill_adaptive",
+       "label": "自适应开粗"
+      },
+      {
+       "cmd": "FAP_CamAddMill_rest",
+       "label": "残料清角"
+      },
+      {
+       "cmd": "FAP_CamAddMill_profile",
+       "label": "铣外轮廓"
+      },
+      {
+       "cmd": "FAP_CamAddMill_chain",
+       "label": "按链铣轮廓"
+      },
+      {
+       "cmd": "FAP_CamAddMill_drill",
+       "label": "钻孔"
+      },
+      {
+       "cmd": "FAP_CamAddMill_spot",
+       "label": "点钻"
+      },
+      {
+       "cmd": "FAP_CamAddMill_cbore",
+       "label": "铣沉孔"
+      },
+      {
+       "cmd": "FAP_CamAddMill_csink",
+       "label": "锪孔口"
+      },
+      {
+       "cmd": "FAP_CamAddMill_ream",
+       "label": "铰孔"
+      },
+      {
+       "cmd": "FAP_CamAddMill_fine_bore",
+       "label": "精镗孔"
+      },
+      {
+       "cmd": "FAP_CamAddMill_back_bore",
+       "label": "背镗"
+      },
+      {
+       "cmd": "FAP_CamAddMill_tap",
+       "label": "攻丝"
+      },
+      {
+       "cmd": "FAP_CamAddMill_helix",
+       "label": "螺旋铣孔"
+      },
+      {
+       "cmd": "FAP_CamAddMill_thread_mill",
+       "label": "铣螺纹"
+      },
+      {
+       "cmd": "FAP_CamAddMill_thread_ext",
+       "label": "铣外螺纹"
+      },
+      {
+       "cmd": "FAP_CamAddMill_chamfer",
+       "label": "倒角"
+      },
+      {
+       "cmd": "FAP_CamAddMill_engrave",
+       "label": "刻字 / 刻线"
+      },
+      {
+       "cmd": "FAP_CamAddMill_probe",
+       "label": "测头测量"
+      },
+      {
+       "cmd": "FAP_CamAddMill_rough3d",
+       "label": "三维开粗"
+      },
+      {
+       "cmd": "FAP_CamAddMill_rest3d",
+       "label": "三维残料开粗"
+      },
+      {
+       "cmd": "FAP_CamAddMill_rest_finish",
+       "label": "三维残料精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_steep_shallow",
+       "label": "陡缓分区精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_scallop",
+       "label": "等残高精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_parallel",
+       "label": "平行精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_zlevel",
+       "label": "等高精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_project",
+       "label": "投影精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_surface",
+       "label": "曲面平行精铣"
+      },
+      {
+       "cmd": "FAP_CamAddMill_waterline",
+       "label": "曲面等高精铣"
+      },
+      {
+       "cmd": "FAP_CamAddMill_flat",
+       "label": "平坦区精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_spiral",
+       "label": "螺旋精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_radial",
+       "label": "放射精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_pencil",
+       "label": "清根"
+      }
+     ]
+    },
+    {
+     "label": "动力刀工序",
+     "items": [
+      {
+       "cmd": "FAP_CamLive_live_flat",
+       "label": "圆柱面平底槽（Y 轴）"
+      },
+      {
+       "cmd": "FAP_CamLive_live_keyway",
+       "label": "圆柱面键槽（动力刀）"
+      },
+      {
+       "cmd": "FAP_CamLive_live_face",
+       "label": "端面铣（动力刀）"
+      },
+      {
+       "cmd": "FAP_CamLive_live_incl_hole",
+       "label": "斜孔（B 轴）"
+      }
+     ]
+    },
+    {
+     "label": "多面装夹",
+     "items": [
+      {
+       "cmd": "FAP_CamHoleSetups",
+       "label": "按孔方向建装夹"
+      },
+      {
+       "cmd": "FAP_CamTiltSetup",
+       "label": "新建倾斜面装夹"
+      },
+      {
+       "cmd": "FAP_CamRestSetups",
+       "label": "按残料建装夹"
+      }
+     ]
+    },
+    {
+     "cmd": "FAP_CamOpRegen",
+     "label": "重算刀路"
+    },
+    {
+     "cmd": "FAP_CamOpConfirm",
+     "label": "确认工序"
+    },
+    {
+     "cmd": "FAP_CamOpUp",
+     "label": "上移"
+    },
+    {
+     "cmd": "FAP_CamOpDown",
+     "label": "下移"
+    },
+    {
+     "cmd": "FAP_CamReplay",
+     "label": "回放与程序…"
+    },
+    {
+     "cmd": "FAP_CamTools",
+     "label": "刀具库…"
+    },
+    {
+     "cmd": "FAP_CamMachines",
+     "label": "机床…"
+    },
+    {
+     "cmd": "FAP_CamPosts",
+     "label": "后处理配置…"
+    },
+    {
+     "cmd": "FAP_CamCheck",
+     "label": "检查 G 代码…"
     }
    ]
   },
@@ -907,6 +1243,10 @@
     {
      "cmd": "WQ_Appearance",
      "label": "外观"
+    },
+    {
+     "cmd": "WQ_Decal",
+     "label": "贴图"
     },
     {
      "cmd": "WQ_Render",
@@ -1079,13 +1419,94 @@
     {
      "cmd": "WQ_CamModel",
      "label": "凸轮建模"
+    },
+    {
+     "cmd": "WQ_SelfCheck",
+     "label": "软件自检"
     }
    ]
   },
   {
    "key": "ai",
    "label": "问渠 AI",
-   "buttons": []
+   "buttons": [
+    {
+     "cmd": "FAP_ChatPanel",
+     "label": "AI 对话面板"
+    },
+    {
+     "cmd": "FAP_Selection",
+     "label": "选型"
+    },
+    {
+     "cmd": "FAP_Browser",
+     "label": "零件库"
+    },
+    {
+     "cmd": "FAP_Connect",
+     "label": "连接接口"
+    },
+    {
+     "cmd": "FAP_Joints",
+     "label": "关节"
+    },
+    {
+     "cmd": "FAP_Checks",
+     "label": "校验"
+    },
+    {
+     "cmd": "FAP_Bom",
+     "label": "BOM"
+    },
+    {
+     "cmd": "FAP_AiDesign",
+     "label": "AI 设计零件…"
+    },
+    {
+     "cmd": "FAP_RobotDesign",
+     "label": "AI 设计整机…"
+    },
+    {
+     "cmd": "FAP_NewPart",
+     "label": "新建零件"
+    },
+    {
+     "cmd": "FAP_Enterprise",
+     "label": "企业库"
+    },
+    {
+     "cmd": "FAP_Analyses",
+     "label": "分析模块"
+    },
+    {
+     "cmd": "FAP_Fea",
+     "label": "热分析 · 疲劳"
+    },
+    {
+     "cmd": "FAP_Optimize",
+     "label": "设计优化"
+    },
+    {
+     "cmd": "FAP_Topo",
+     "label": "拓扑优化"
+    },
+    {
+     "cmd": "FAP_Twin",
+     "label": "数字孪生"
+    },
+    {
+     "cmd": "FAP_Cam",
+     "label": "数控编程"
+    },
+    {
+     "cmd": "FAP_Cfd",
+     "label": "流体分析"
+    },
+    {
+     "cmd": "FAP_Help",
+     "label": "帮助与培训"
+    }
+   ]
   }
  ],
  "assembly": [
@@ -1175,6 +1596,10 @@
       {
        "cmd": "Assembly_CreateJointBelt",
        "label": "皮带"
+      },
+      {
+       "cmd": "WQ_LockMate",
+       "label": "锁定配合"
       }
      ]
     },
@@ -1192,6 +1617,10 @@
       {
        "cmd": "WQ_SlotMate",
        "label": "槽口配合"
+      },
+      {
+       "cmd": "WQ_AngleDrive",
+       "label": "转角驱动"
       }
      ]
     },
@@ -1318,6 +1747,10 @@
     {
      "cmd": "WQ_CustomProperties",
      "label": "自定义属性"
+    },
+    {
+     "cmd": "WQ_AutoDrawing",
+     "label": "自动生成工程图"
     },
     {
      "cmd": "Assembly_CreateSimulation",
@@ -1528,6 +1961,19 @@
      "label": "3D 草图"
     },
     {
+     "label": "草图图片",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "草图图片"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "图片定比例"
+      }
+     ]
+    },
+    {
      "label": "选择过滤器",
      "items": [
       {
@@ -1638,8 +2084,16 @@
      "label": "固定边界条件"
     },
     {
+     "cmd": "WQ_BearingSupport",
+     "label": "轴承支承"
+    },
+    {
      "cmd": "FEM_ConstraintForce",
      "label": "力载荷"
+    },
+    {
+     "cmd": "WQ_Torque",
+     "label": "扭矩"
     },
     {
      "cmd": "FEM_ConstraintPressure",
@@ -1655,7 +2109,11 @@
     },
     {
      "cmd": "FEM_SolverCalculiX",
-     "label": "求解器 CalculiX"
+     "label": "Solver CalculiX"
+    },
+    {
+     "cmd": "WQ_LoadCheck",
+     "label": "载荷核对"
     },
     {
      "cmd": "FEM_SolverRun",
@@ -1664,6 +2122,14 @@
     {
      "cmd": "FEM_ResultShow",
      "label": "显示结果"
+    },
+    {
+     "cmd": "FAP_Mbd",
+     "label": "多体动力学"
+    },
+    {
+     "cmd": "FAP_MbdAssembly",
+     "label": "装配体多体动力学"
     }
    ]
   },
@@ -1674,6 +2140,10 @@
     {
      "cmd": "WQ_Appearance",
      "label": "外观"
+    },
+    {
+     "cmd": "WQ_Decal",
+     "label": "贴图"
     },
     {
      "cmd": "WQ_Render",
@@ -1846,13 +2316,94 @@
     {
      "cmd": "WQ_CamModel",
      "label": "凸轮建模"
+    },
+    {
+     "cmd": "WQ_SelfCheck",
+     "label": "软件自检"
     }
    ]
   },
   {
    "key": "ai",
    "label": "问渠 AI",
-   "buttons": []
+   "buttons": [
+    {
+     "cmd": "FAP_ChatPanel",
+     "label": "AI 对话面板"
+    },
+    {
+     "cmd": "FAP_Selection",
+     "label": "选型"
+    },
+    {
+     "cmd": "FAP_Browser",
+     "label": "零件库"
+    },
+    {
+     "cmd": "FAP_Connect",
+     "label": "连接接口"
+    },
+    {
+     "cmd": "FAP_Joints",
+     "label": "关节"
+    },
+    {
+     "cmd": "FAP_Checks",
+     "label": "校验"
+    },
+    {
+     "cmd": "FAP_Bom",
+     "label": "BOM"
+    },
+    {
+     "cmd": "FAP_AiDesign",
+     "label": "AI 设计零件…"
+    },
+    {
+     "cmd": "FAP_RobotDesign",
+     "label": "AI 设计整机…"
+    },
+    {
+     "cmd": "FAP_NewPart",
+     "label": "新建零件"
+    },
+    {
+     "cmd": "FAP_Enterprise",
+     "label": "企业库"
+    },
+    {
+     "cmd": "FAP_Analyses",
+     "label": "分析模块"
+    },
+    {
+     "cmd": "FAP_Fea",
+     "label": "热分析 · 疲劳"
+    },
+    {
+     "cmd": "FAP_Optimize",
+     "label": "设计优化"
+    },
+    {
+     "cmd": "FAP_Topo",
+     "label": "拓扑优化"
+    },
+    {
+     "cmd": "FAP_Twin",
+     "label": "数字孪生"
+    },
+    {
+     "cmd": "FAP_Cam",
+     "label": "数控编程"
+    },
+    {
+     "cmd": "FAP_Cfd",
+     "label": "流体分析"
+    },
+    {
+     "cmd": "FAP_Help",
+     "label": "帮助与培训"
+    }
+   ]
   }
  ],
  "drawing": [
@@ -1905,6 +2456,14 @@
      "label": "断开的剖视图"
     },
     {
+     "cmd": "WQ_RemovedSection",
+     "label": "移出断面"
+    },
+    {
+     "cmd": "WQ_AsmSection",
+     "label": "装配剖视"
+    },
+    {
      "cmd": "TechDraw_DetailView",
      "label": "局部视图"
     },
@@ -1917,8 +2476,17 @@
      "label": "插入当前 3D 视图"
     },
     {
-     "cmd": "TechDraw_ExportPageDXF",
-     "label": "另存为 DXF"
+     "label": "导出 DXF",
+     "items": [
+      {
+       "cmd": "WQ_ExportDXF",
+       "label": "导出 DXF（带偏差）"
+      },
+      {
+       "cmd": "TechDraw_ExportPageDXF",
+       "label": "另存为 DXF"
+      }
+     ]
     },
     {
      "cmd": "TechDraw_ExportPageSVG",
@@ -1981,6 +2549,14 @@
      "label": "异型孔标注"
     },
     {
+     "cmd": "WQ_AutoTolerance",
+     "label": "自动标公差"
+    },
+    {
+     "cmd": "WQ_FitTolerance",
+     "label": "配合公差"
+    },
+    {
      "cmd": "TechDraw_HoleShaftFit",
      "label": "孔轴配合公差"
     },
@@ -1991,6 +2567,22 @@
     {
      "cmd": "WQ_Datum",
      "label": "基准特征"
+    },
+    {
+     "cmd": "WQ_Roughness",
+     "label": "表面粗糙度"
+    },
+    {
+     "cmd": "WQ_ArrangeDims",
+     "label": "自动排尺寸"
+    },
+    {
+     "cmd": "WQ_DrawCheck",
+     "label": "图纸检查"
+    },
+    {
+     "cmd": "WQ_TechReq",
+     "label": "技术要求"
     },
     {
      "cmd": "TechDraw_Annotation",
@@ -2069,6 +2661,10 @@
     {
      "cmd": "TechDraw_Hatch",
      "label": "区域剖面线/填充"
+    },
+    {
+     "cmd": "WQ_AxisLines",
+     "label": "轴线"
     },
     {
      "cmd": "TechDraw_FaceCenterLine",
@@ -2301,6 +2897,19 @@
     {
      "cmd": "WQ_Sketch3D",
      "label": "3D 草图"
+    },
+    {
+     "label": "草图图片",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "草图图片"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "图片定比例"
+      }
+     ]
     },
     {
      "label": "选择过滤器",

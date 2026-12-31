@@ -52,12 +52,36 @@ def problems(lang):
     return n, bad
 
 
+def missing(lang):
+    """反过来查（《细则-帮助更新-第三版》）：命令区上有、课文里一次也没写位置的命令。下拉里的命令，写到下拉按钮那一级
+    （〔注解 → 表格〕）而且课文别处出现过它的名字也算写了。加了按钮没写帮助，这里就报出来。"""
+    data = json.loads((HERE / f"ribbon-{lang}.json").read_text(encoding="utf-8"))
+    src = HERE / ("sections" if lang == "zh" else "sections_en")
+    text = "\n".join(f.read_text(encoding="utf-8") for f in sorted(src.glob("*.md")))
+    refs = [tuple(x.strip() for x in m.group(1).split("→")) for m in REF.finditer(text)]
+    plain = REF.sub("", text)
+    tails = {r[1:] for r in refs if len(r) > 1}
+    out = {}
+    for pages in data.values():
+        for p in pages:
+            for b in p["buttons"]:
+                for it in b.get("items") or [b]:
+                    path = (b["label"], it["label"]) if b.get("items") else (b["label"],)
+                    if path in tails or ((b["label"],) in tails and it["label"] in plain):
+                        continue
+                    out[it["cmd"]] = " → ".join((p["label"],) + path)
+    return out
+
+
 def main():
     all_bad = []
     for lang in ("zh", "en"):
         n, bad = problems(lang)
         print(f"命令区位置（{lang}）：{n} 处，对不上 {len(bad)} 处")
         all_bad += bad
+        no = missing(lang)
+        print(f"命令区有、帮助没写的命令（{lang}）：{len(no)} 个")
+        all_bad += [f"没写帮助（{lang}）：{v}（{k}）" for k, v in no.items()]
     for b in all_bad:
         print("  " + b)
     return 1 if all_bad else 0

@@ -245,6 +245,23 @@
      ]
     },
     {
+     "label": "Design Library",
+     "items": [
+      {
+       "cmd": "WQ_ShaftWizard",
+       "label": "Shaft (Design Library)"
+      },
+      {
+       "cmd": "PartDesign_InvoluteGear",
+       "label": "Gear (Design Library)"
+      },
+      {
+       "cmd": "PartDesign_Sprocket",
+       "label": "Sprocket (Design Library)"
+      }
+     ]
+    },
+    {
      "cmd": "PartDesign_Body",
      "label": "New Body"
     },
@@ -500,6 +517,19 @@
     {
      "cmd": "WQ_Sketch3D",
      "label": "3D Sketch"
+    },
+    {
+     "label": "Sketch Picture",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "Sketch Picture"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "Scale Picture"
+      }
+     ]
     },
     {
      "label": "Selection Filter",
@@ -833,12 +863,28 @@
      "label": "Vent"
     },
     {
+     "cmd": "WQ_FillPack",
+     "label": "Pack / Cool"
+    },
+    {
      "cmd": "WQ_FillRun",
      "label": "Run"
     },
     {
      "cmd": "WQ_FillStop",
      "label": "Stop"
+    },
+    {
+     "cmd": "WQ_FillChannels",
+     "label": "Cooling Channels"
+    },
+    {
+     "cmd": "WQ_FillCool",
+     "label": "Mold Cooling"
+    },
+    {
+     "cmd": "WQ_FillWarp",
+     "label": "Warpage"
     },
     {
      "cmd": "WQ_FillResults",
@@ -871,8 +917,16 @@
      "label": "Fixed Boundary Condition"
     },
     {
+     "cmd": "WQ_BearingSupport",
+     "label": "Bearing Support"
+    },
+    {
      "cmd": "FEM_ConstraintForce",
      "label": "Force Load"
+    },
+    {
+     "cmd": "WQ_Torque",
+     "label": "Torque"
     },
     {
      "cmd": "FEM_ConstraintPressure",
@@ -891,12 +945,294 @@
      "label": "Solver CalculiX"
     },
     {
+     "cmd": "WQ_LoadCheck",
+     "label": "Load Check"
+    },
+    {
      "cmd": "FEM_SolverRun",
      "label": "Run Solver"
     },
     {
      "cmd": "FEM_ResultShow",
      "label": "Show Result"
+    },
+    {
+     "cmd": "FAP_Mbd",
+     "label": "Multibody dynamics"
+    },
+    {
+     "cmd": "FAP_MbdAssembly",
+     "label": "Assembly multibody dynamics"
+    }
+   ]
+  },
+  {
+   "key": "machining",
+   "label": "Machining",
+   "buttons": [
+    {
+     "cmd": "FAP_CamNewTurnJob",
+     "label": "New turning job"
+    },
+    {
+     "cmd": "FAP_CamNewMillJob",
+     "label": "New milling job"
+    },
+    {
+     "cmd": "FAP_CamJob",
+     "label": "Job settings and calculation…"
+    },
+    {
+     "label": "Turning Operation",
+     "items": [
+      {
+       "cmd": "FAP_CamAddTurn_rough",
+       "label": "Rough turning"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_finish",
+       "label": "Finish turning"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_groove",
+       "label": "Grooving"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_thread",
+       "label": "Threading"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_drill",
+       "label": "Drilling"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_bore",
+       "label": "Boring"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_face_groove",
+       "label": "Face groove"
+      },
+      {
+       "cmd": "FAP_CamAddTurn_part",
+       "label": "Parting off"
+      }
+     ]
+    },
+    {
+     "label": "Milling Operation",
+     "items": [
+      {
+       "cmd": "FAP_CamAddMill_face",
+       "label": "Face milling"
+      },
+      {
+       "cmd": "FAP_CamAddMill_pocket",
+       "label": "Pocket milling"
+      },
+      {
+       "cmd": "FAP_CamAddMill_adaptive",
+       "label": "Adaptive roughing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_rest",
+       "label": "Rest machining"
+      },
+      {
+       "cmd": "FAP_CamAddMill_profile",
+       "label": "Contour milling"
+      },
+      {
+       "cmd": "FAP_CamAddMill_chain",
+       "label": "Chain contour"
+      },
+      {
+       "cmd": "FAP_CamAddMill_drill",
+       "label": "Drilling"
+      },
+      {
+       "cmd": "FAP_CamAddMill_spot",
+       "label": "Spot drill"
+      },
+      {
+       "cmd": "FAP_CamAddMill_cbore",
+       "label": "Counterbore"
+      },
+      {
+       "cmd": "FAP_CamAddMill_csink",
+       "label": "Countersink"
+      },
+      {
+       "cmd": "FAP_CamAddMill_ream",
+       "label": "Ream"
+      },
+      {
+       "cmd": "FAP_CamAddMill_fine_bore",
+       "label": "Fine boring"
+      },
+      {
+       "cmd": "FAP_CamAddMill_back_bore",
+       "label": "Back boring"
+      },
+      {
+       "cmd": "FAP_CamAddMill_tap",
+       "label": "Tapping"
+      },
+      {
+       "cmd": "FAP_CamAddMill_helix",
+       "label": "Helical hole milling"
+      },
+      {
+       "cmd": "FAP_CamAddMill_thread_mill",
+       "label": "Thread milling"
+      },
+      {
+       "cmd": "FAP_CamAddMill_thread_ext",
+       "label": "External thread milling"
+      },
+      {
+       "cmd": "FAP_CamAddMill_chamfer",
+       "label": "Chamfer"
+      },
+      {
+       "cmd": "FAP_CamAddMill_engrave",
+       "label": "Engrave / trace"
+      },
+      {
+       "cmd": "FAP_CamAddMill_probe",
+       "label": "Probing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_rough3d",
+       "label": "3D roughing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_rest3d",
+       "label": "3D rest roughing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_rest_finish",
+       "label": "3D rest finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_steep_shallow",
+       "label": "Steep and shallow finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_scallop",
+       "label": "Scallop finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_parallel",
+       "label": "Parallel finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_zlevel",
+       "label": "Contour finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_project",
+       "label": "Projection finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_surface",
+       "label": "Surface finishing (parallel)"
+      },
+      {
+       "cmd": "FAP_CamAddMill_waterline",
+       "label": "Surface finishing (waterline)"
+      },
+      {
+       "cmd": "FAP_CamAddMill_flat",
+       "label": "Flat-area finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_spiral",
+       "label": "Spiral finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_radial",
+       "label": "Radial finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_pencil",
+       "label": "Pencil"
+      }
+     ]
+    },
+    {
+     "label": "Live-Tool Operation",
+     "items": [
+      {
+       "cmd": "FAP_CamLive_live_flat",
+       "label": "Flat slot on cylinder (Y axis)"
+      },
+      {
+       "cmd": "FAP_CamLive_live_keyway",
+       "label": "Cylinder keyway (live tool)"
+      },
+      {
+       "cmd": "FAP_CamLive_live_face",
+       "label": "Face milling (live tool)"
+      },
+      {
+       "cmd": "FAP_CamLive_live_incl_hole",
+       "label": "Inclined hole (B axis)"
+      }
+     ]
+    },
+    {
+     "label": "More Setups",
+     "items": [
+      {
+       "cmd": "FAP_CamHoleSetups",
+       "label": "Setups by Hole Direction"
+      },
+      {
+       "cmd": "FAP_CamTiltSetup",
+       "label": "New tilted-plane setup"
+      },
+      {
+       "cmd": "FAP_CamRestSetups",
+       "label": "Setups by Rest Material"
+      }
+     ]
+    },
+    {
+     "cmd": "FAP_CamOpRegen",
+     "label": "Regenerate toolpath"
+    },
+    {
+     "cmd": "FAP_CamOpConfirm",
+     "label": "Confirm operation"
+    },
+    {
+     "cmd": "FAP_CamOpUp",
+     "label": "Move up"
+    },
+    {
+     "cmd": "FAP_CamOpDown",
+     "label": "Move down"
+    },
+    {
+     "cmd": "FAP_CamReplay",
+     "label": "Replay and program…"
+    },
+    {
+     "cmd": "FAP_CamTools",
+     "label": "Tool library…"
+    },
+    {
+     "cmd": "FAP_CamMachines",
+     "label": "Machines…"
+    },
+    {
+     "cmd": "FAP_CamPosts",
+     "label": "Post configurations…"
+    },
+    {
+     "cmd": "FAP_CamCheck",
+     "label": "Check G-code…"
     }
    ]
   },
@@ -907,6 +1243,10 @@
     {
      "cmd": "WQ_Appearance",
      "label": "Appearances"
+    },
+    {
+     "cmd": "WQ_Decal",
+     "label": "Decal"
     },
     {
      "cmd": "WQ_Render",
@@ -1079,13 +1419,94 @@
     {
      "cmd": "WQ_CamModel",
      "label": "Cam Model"
+    },
+    {
+     "cmd": "WQ_SelfCheck",
+     "label": "Self-Check"
     }
    ]
   },
   {
    "key": "ai",
    "label": "WenQuest AI",
-   "buttons": []
+   "buttons": [
+    {
+     "cmd": "FAP_ChatPanel",
+     "label": "AI chat panel"
+    },
+    {
+     "cmd": "FAP_Selection",
+     "label": "Selection"
+    },
+    {
+     "cmd": "FAP_Browser",
+     "label": "Parts library"
+    },
+    {
+     "cmd": "FAP_Connect",
+     "label": "Connect ports"
+    },
+    {
+     "cmd": "FAP_Joints",
+     "label": "Joint"
+    },
+    {
+     "cmd": "FAP_Checks",
+     "label": "Checks"
+    },
+    {
+     "cmd": "FAP_Bom",
+     "label": "BOM"
+    },
+    {
+     "cmd": "FAP_AiDesign",
+     "label": "AI part design…"
+    },
+    {
+     "cmd": "FAP_RobotDesign",
+     "label": "AI Robot Design…"
+    },
+    {
+     "cmd": "FAP_NewPart",
+     "label": "New part"
+    },
+    {
+     "cmd": "FAP_Enterprise",
+     "label": "Company library"
+    },
+    {
+     "cmd": "FAP_Analyses",
+     "label": "Analysis module"
+    },
+    {
+     "cmd": "FAP_Fea",
+     "label": "Thermal · fatigue"
+    },
+    {
+     "cmd": "FAP_Optimize",
+     "label": "Design optimization"
+    },
+    {
+     "cmd": "FAP_Topo",
+     "label": "Topology optimization"
+    },
+    {
+     "cmd": "FAP_Twin",
+     "label": "Digital twin"
+    },
+    {
+     "cmd": "FAP_Cam",
+     "label": "CNC programming"
+    },
+    {
+     "cmd": "FAP_Cfd",
+     "label": "Flow analysis"
+    },
+    {
+     "cmd": "FAP_Help",
+     "label": "Help and training"
+    }
+   ]
   }
  ],
  "assembly": [
@@ -1175,6 +1596,10 @@
       {
        "cmd": "Assembly_CreateJointBelt",
        "label": "Belt"
+      },
+      {
+       "cmd": "WQ_LockMate",
+       "label": "Lock Mate"
       }
      ]
     },
@@ -1192,6 +1617,10 @@
       {
        "cmd": "WQ_SlotMate",
        "label": "Slot Mate"
+      },
+      {
+       "cmd": "WQ_AngleDrive",
+       "label": "Angle Drive"
       }
      ]
     },
@@ -1318,6 +1747,10 @@
     {
      "cmd": "WQ_CustomProperties",
      "label": "Custom Properties"
+    },
+    {
+     "cmd": "WQ_AutoDrawing",
+     "label": "Auto-Generate Drawing"
     },
     {
      "cmd": "Assembly_CreateSimulation",
@@ -1528,6 +1961,19 @@
      "label": "3D Sketch"
     },
     {
+     "label": "Sketch Picture",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "Sketch Picture"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "Scale Picture"
+      }
+     ]
+    },
+    {
      "label": "Selection Filter",
      "items": [
       {
@@ -1638,8 +2084,16 @@
      "label": "Fixed Boundary Condition"
     },
     {
+     "cmd": "WQ_BearingSupport",
+     "label": "Bearing Support"
+    },
+    {
      "cmd": "FEM_ConstraintForce",
      "label": "Force Load"
+    },
+    {
+     "cmd": "WQ_Torque",
+     "label": "Torque"
     },
     {
      "cmd": "FEM_ConstraintPressure",
@@ -1658,12 +2112,24 @@
      "label": "Solver CalculiX"
     },
     {
+     "cmd": "WQ_LoadCheck",
+     "label": "Load Check"
+    },
+    {
      "cmd": "FEM_SolverRun",
      "label": "Run Solver"
     },
     {
      "cmd": "FEM_ResultShow",
      "label": "Show Result"
+    },
+    {
+     "cmd": "FAP_Mbd",
+     "label": "Multibody dynamics"
+    },
+    {
+     "cmd": "FAP_MbdAssembly",
+     "label": "Assembly multibody dynamics"
     }
    ]
   },
@@ -1674,6 +2140,10 @@
     {
      "cmd": "WQ_Appearance",
      "label": "Appearances"
+    },
+    {
+     "cmd": "WQ_Decal",
+     "label": "Decal"
     },
     {
      "cmd": "WQ_Render",
@@ -1846,13 +2316,94 @@
     {
      "cmd": "WQ_CamModel",
      "label": "Cam Model"
+    },
+    {
+     "cmd": "WQ_SelfCheck",
+     "label": "Self-Check"
     }
    ]
   },
   {
    "key": "ai",
    "label": "WenQuest AI",
-   "buttons": []
+   "buttons": [
+    {
+     "cmd": "FAP_ChatPanel",
+     "label": "AI chat panel"
+    },
+    {
+     "cmd": "FAP_Selection",
+     "label": "Selection"
+    },
+    {
+     "cmd": "FAP_Browser",
+     "label": "Parts library"
+    },
+    {
+     "cmd": "FAP_Connect",
+     "label": "Connect ports"
+    },
+    {
+     "cmd": "FAP_Joints",
+     "label": "Joint"
+    },
+    {
+     "cmd": "FAP_Checks",
+     "label": "Checks"
+    },
+    {
+     "cmd": "FAP_Bom",
+     "label": "BOM"
+    },
+    {
+     "cmd": "FAP_AiDesign",
+     "label": "AI part design…"
+    },
+    {
+     "cmd": "FAP_RobotDesign",
+     "label": "AI Robot Design…"
+    },
+    {
+     "cmd": "FAP_NewPart",
+     "label": "New part"
+    },
+    {
+     "cmd": "FAP_Enterprise",
+     "label": "Company library"
+    },
+    {
+     "cmd": "FAP_Analyses",
+     "label": "Analysis module"
+    },
+    {
+     "cmd": "FAP_Fea",
+     "label": "Thermal · fatigue"
+    },
+    {
+     "cmd": "FAP_Optimize",
+     "label": "Design optimization"
+    },
+    {
+     "cmd": "FAP_Topo",
+     "label": "Topology optimization"
+    },
+    {
+     "cmd": "FAP_Twin",
+     "label": "Digital twin"
+    },
+    {
+     "cmd": "FAP_Cam",
+     "label": "CNC programming"
+    },
+    {
+     "cmd": "FAP_Cfd",
+     "label": "Flow analysis"
+    },
+    {
+     "cmd": "FAP_Help",
+     "label": "Help and training"
+    }
+   ]
   }
  ],
  "drawing": [
@@ -1905,6 +2456,14 @@
      "label": "Broken-out Section"
     },
     {
+     "cmd": "WQ_RemovedSection",
+     "label": "Removed Section"
+    },
+    {
+     "cmd": "WQ_AsmSection",
+     "label": "Assembly Section"
+    },
+    {
      "cmd": "TechDraw_DetailView",
      "label": "Detail View"
     },
@@ -1917,8 +2476,17 @@
      "label": "Insert Active 3D View"
     },
     {
-     "cmd": "TechDraw_ExportPageDXF",
-     "label": "Save as DXF"
+     "label": "Export DXF",
+     "items": [
+      {
+       "cmd": "WQ_ExportDXF",
+       "label": "Export DXF with Tolerances"
+      },
+      {
+       "cmd": "TechDraw_ExportPageDXF",
+       "label": "Save as DXF"
+      }
+     ]
     },
     {
      "cmd": "TechDraw_ExportPageSVG",
@@ -1981,6 +2549,14 @@
      "label": "Hole Callout"
     },
     {
+     "cmd": "WQ_AutoTolerance",
+     "label": "Auto Tolerance"
+    },
+    {
+     "cmd": "WQ_FitTolerance",
+     "label": "Fit Tolerance"
+    },
+    {
      "cmd": "TechDraw_HoleShaftFit",
      "label": "Hole/Shaft Fit"
     },
@@ -1991,6 +2567,22 @@
     {
      "cmd": "WQ_Datum",
      "label": "Datum Feature"
+    },
+    {
+     "cmd": "WQ_Roughness",
+     "label": "Surface Roughness"
+    },
+    {
+     "cmd": "WQ_ArrangeDims",
+     "label": "Arrange Dimensions"
+    },
+    {
+     "cmd": "WQ_DrawCheck",
+     "label": "Drawing Check"
+    },
+    {
+     "cmd": "WQ_TechReq",
+     "label": "Technical Requirements"
     },
     {
      "cmd": "TechDraw_Annotation",
@@ -2069,6 +2661,10 @@
     {
      "cmd": "TechDraw_Hatch",
      "label": "Area Hatch/Fill"
+    },
+    {
+     "cmd": "WQ_AxisLines",
+     "label": "Axis Lines"
     },
     {
      "cmd": "TechDraw_FaceCenterLine",
@@ -2301,6 +2897,19 @@
     {
      "cmd": "WQ_Sketch3D",
      "label": "3D Sketch"
+    },
+    {
+     "label": "Sketch Picture",
+     "items": [
+      {
+       "cmd": "WQ_SketchPicture",
+       "label": "Sketch Picture"
+      },
+      {
+       "cmd": "WQ_ScalePicture",
+       "label": "Scale Picture"
+      }
+     ]
     },
     {
      "label": "Selection Filter",
