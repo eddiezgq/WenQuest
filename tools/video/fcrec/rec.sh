@@ -10,15 +10,16 @@ rm -f $WQ_REC/ready.flag $WQ_REC/end.flag $WQ_REC/clicks.txt $WQ_REC/subs.txt
 pkill -f "$FC/bin/FreeCAD|squashfs-root/usr/bin/freecad|wqlaunch.py"; sleep 1
 # $FC：官方 AppImage 解开的目录（有 AppRun），或 linux-env.yml 编的问渠 CAD 环境（bin/FreeCAD，库路径要自己设）
 # FC=wq：本机问渠 CAD（命令区；WQCAD_MOD、WQ_ADDONS、FCOV 指向 wenquest-cad/mod、插件目录、内核补丁库），见 wqlaunch.py
-if [ "$FC" = wq ]; then RUN=(env PYTHONPATH="$FCOV/lib" WQCAD_MOD="$WQCAD_MOD" WQ_ADDONS="$WQ_ADDONS" "${WQPY:-python}" "$H/wqlaunch.py");
+if [ "$FC" = wq ]; then RUN=(env LD_LIBRARY_PATH="${WQLD:-$LD_LIBRARY_PATH}" PYTHONPATH="$FCOV/lib" WQCAD_MOD="$WQCAD_MOD" WQ_ADDONS="$WQ_ADDONS" "${WQPY:-python}" "$H/wqlaunch.py");
 elif [ -x "$FC/AppRun" ]; then RUN=("$FC/AppRun"); else RUN=(env LD_LIBRARY_PATH="$FC/lib" PYTHONHOME="$FC" FONTCONFIG_PATH=/etc/fonts FONTCONFIG_FILE=/etc/fonts/fonts.conf "$FC/bin/FreeCAD"); fi
 cd "$WQ_REC" && "${RUN[@]}" "$1" > $WQ_REC/run.log 2>&1 &
 FCPID=$!
 for i in $(seq 1 300); do [ -f $WQ_REC/ready.flag ] && break; sleep 0.2; done
+[ -f $WQ_REC/ready.flag ] || { echo "FreeCAD 没起来"; tail -20 $WQ_REC/run.log; kill -9 $FCPID; exit 1; }
 date +%s.%N > $WQ_REC/t0.txt
 ffmpeg -loglevel error -y -f x11grab -draw_mouse 1 -framerate 25 -video_size 1600x900 -i $DISPLAY -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p "${2%.mp4}_raw.mp4" &
 FF=$!
-for i in $(seq 1 4500); do [ -f $WQ_REC/end.flag ] && break; sleep 0.2; done
+for i in $(seq 1 4500); do [ -f $WQ_REC/end.flag ] && break; kill -0 $FCPID 2>/dev/null || break; sleep 0.2; done
 sleep 1.2; kill -INT $FF; wait $FF; kill -9 $FCPID 2>/dev/null; pkill -9 -f "$FC/bin/FreeCAD|squashfs-root/usr/bin/freecad|wqlaunch.py"
 cat $WQ_REC/director.log
 python3 "$H/rings.py" "${2%.mp4}_raw.mp4" "$2"

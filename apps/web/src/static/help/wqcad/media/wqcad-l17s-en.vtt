@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00:00.688 --> 00:00:05.802
+This shaft has six steps, Ø25 to Ø50, 185 mm long, with two keyways
+
+00:00:05.802 --> 00:00:09.300
+Select the part and click Auto-Generate Drawing on the Features tab
+
+00:00:09.300 --> 00:00:16.417
+The drawing is done, and a tolerance table appears. Lesson 18 covers it; click Cancel for now
+
+00:00:16.417 --> 00:00:23.741
+Without tolerances the software lists what the drawing still lacks before it can go to the shop
+
+00:00:23.741 --> 00:00:31.742
+A shaft needs only one main view. The software saw that this is a shaft, so there is no top or side view
+
+00:00:31.742 --> 00:00:43.742
+Every diameter is on the main view. Lengths are given section by section plus the total, 185. The longest section is left out, otherwise the chain would be closed
+
+00:00:44.067 --> 00:00:52.667
+Each keyway has its own removed section, with the width and the distance from the groove floor to the far side
+
+00:00:52.667 --> 00:01:00.200
+Change the part and the drawing follows. Next, lesson 18 adds the tolerances

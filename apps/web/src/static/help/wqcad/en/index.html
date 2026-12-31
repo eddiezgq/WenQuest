@@ -2786,6 +2786,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ul>
 <p>Two more: <span class="rb">Assembly › Advanced Mates › Limit Angle</span> keeps an angle within a range; <span class="rb">Assembly › Large Assembly › Set to Resolved</span> fully loads all lightweight parts again.</p>
 <h3 id="l15-ent">New: the company parts folder — your own parts</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l15e-en.jpg"><source src="../media/wqcad-l15e-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l15e-en.vtt"></video><figcaption>▶ Recording: the company parts folder — choose Enterprise library in Standard Parts, insert the demo cup with lid and the demo mold (fictional demo files)</figcaption></figure>
 <p>Your own products, molds and parts that come in a table of sizes can live in a folder on your computer; in <span class="rb">Assembly › Standard Parts</span> choose the type “Enterprise library” to insert them. <strong>The data stays on your computer</strong>; nothing is uploaded.</p>
 <p>The folder is <code>user data folder/WenQuest/企业零件库</code> by default; the environment variable <code>WQ_ENTERPRISE_LIB</code> can point it elsewhere. One subfolder per family, of two kinds:</p>
 <table>
@@ -3145,6 +3146,7 @@ items:
 <p><strong>Model items</strong> <span class="rb">Annotation › Model Items</span>: the dimensions that define the part's sketches (40, 20, Φ8, pad depth 10…) are placed on the view where each is seen best, each only once, with the part's values; those that cannot be placed (hidden) are listed for you.</p>
 <p><strong>Auto-generate drawing</strong> <span class="rb">View Layout › Auto-Generate Drawing</span> (also <span class="rb">Features › Auto-Generate Drawing</span> in a part): one click gives the views, dimensions, hole callouts and a title block filled from the custom properties. The views depend on the type of part, see the next section. Benchmark: a 100 × 60 × 20 plate with two Φ10 through holes → 4 views, dimensions 100, 60, 20, callout “2× ⌀10 THRU”. You can edit the result as usual — a far faster start than an empty sheet.</p>
 <h3 id="l17-kind">New: automatic drawings choose views by part type</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l17s-en.jpg"><source src="../media/wqcad-l17s-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l17s-en.vtt"></video><figcaption>▶ Recording: automatic drawing of a shaft — a shaft with two keyways gets its main view, two removed sections and all dimensions in one go</figcaption></figure>
 <p><span class="rb">View Layout › Auto-Generate Drawing</span> first works out what kind of part it is, then decides what to draw:</p>
 <table>
 <thead>
@@ -3350,6 +3352,7 @@ items:
 <li><span class="rb">Annotation › Tables › Cut List Table</span>: a weldment cut list (lesson 23).</li>
 </ul>
 <h3 id="l18-auto">New: Auto Tolerance</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l18t-en.jpg"><source src="../media/wqcad-l18t-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l18t-en.vtt"></video><figcaption>▶ Recording: Auto Tolerance — after the automatic drawing of a mounting seat, review the table, click Place All once, and tolerances, datums and roughness are all placed and arranged</figcaption></figure>
 <p>A drawing with only shape dimensions cannot be made or inspected. <span class="rb">Annotation › Auto Tolerance</span> reads the 3D model, works out what each dimension and face is for, and lists a table where <strong>every value states its basis</strong>:</p>
 <table>
 <thead>
@@ -3405,9 +3408,9 @@ items:
 <p><strong>Follow along</strong>: the mounting seat of the joint module (the part from lesson 33), a Φ156 × 10 disc with a locating ring.</p>
 <ol class="steps">
 <li>Open the <a href="../media/wqcad-l18-seat.FCStd" download>mounting seat (wqcad-l18-seat.FCStd)</a>, select the part and click <span class="rb">Features › Auto-Generate Drawing</span>: section A–A and the round view, then the tolerance table.</li>
-<li>Go down the rows: the rim Φ156 is h8 and datum B; 8 × M5 are 6H; 6 × Φ6.6 are H13 with position Φ0.3; the 8 × M5 have position Φ0.25, all to A and B. Check one: (5.5 − 5) ÷ 2 = 0.25.</li>
+<li>Go down the rows: the rim Φ156 is h8 and datum B; 6 × Φ6.6 are H13 with position Φ0.3; the 8 × M5 have position Φ0.25 (their 6H is already in the hole callout, not in the table), all to A and B. Check one: (5.5 − 5) ÷ 2 = 0.25.</li>
 <li>Change values in place, untick what you do not want. Tick “save as company defaults” and your values are used from then on.</li>
-<li>Click OK once: everything is placed and arranged. One undo removes it all; running it again does not add duplicates.</li>
+<li>Click “Place All” once: everything is placed and arranged. One undo removes it all; running it again does not add duplicates.</li>
 <li><span class="rb">Annotation › Drawing Check</span> lists whatever is missing among material, dimension tolerances, geometric tolerances, roughness and general tolerances.</li>
 </ol>
 
@@ -4134,6 +4137,7 @@ items:
 <p><strong>Follow along</strong> (fill in the form directly, no AI): 30 N·m continuous, 36 N·m peak, 16 r/min, 20 °C, 220 V three-phase, then “Find designs”. The first choice is motor SGM7J-02A-6 + reducer CSF-25-100-2UH + drive SGD7S-1R6A, verdict “pass, flange made to drawing”. Check the order drawing: 4 × Φ5.5, bolt circle 70, pilot 50.</p>
 <p>Checks while you assemble: connect a Ø14 motor shaft to a Ø8 bore in the layout and it fails at once, stating 14 ≠ 8, with the port marker red. “Swap” explains why it suggests a part, and when there is none, which check is in the way.</p>
 <h3 id="l21-four">New: AI design of flanges, brackets, bearing housings and gearbox housings</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l21f-en.jpg"><source src="../media/wqcad-l21f-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l21f-en.vtt"></video><figcaption>▶ Recording: AI design of a flange — load the example “cobot J2 flange”, look at the conditions, the checks and the weight of every round, then make the 3D model and drawing (AI replies are recordings of a real model)</figcaption></figure>
 <p><span class="rb">WenQuest AI › AI part design…</span> now does six types: stepped shaft, hollow joint shaft, flange, motor bracket, bearing housing and gearbox housing. The last four split the work like shafts: AI decides structure and sizes, code takes mating holes, pilots and bearing bores from the library, and code decides whether it works.</p>
 <table>
 <thead>
@@ -5285,6 +5289,7 @@ SIZE D20.0000  ACTUAL 20.0330  TOL 0.0500  DEV 0.0330</pre>
 </table>
 <p>You do not add operations one by one: start with the rule draft and add what is missing from the drop-downs.</p>
 <h3 id="l32-turn">Follow along 1: turn a threaded stepped shaft</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l32a-en.jpg"><source src="../media/wqcad-l32a-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l32a-en.vtt"></video><figcaption>▶ Recording: turning the stepped shaft — new turning job, thread and fixture, rule draft with 8 operations, confirm, calculate and check, read the unknown items (example machine and tools are fictional)</figcaption></figure>
 <p>The part: <a href="../media/wqcad-l32-shaft.step" download>stepped shaft (wqcad-l32-shaft.step)</a>, outside diameters Ø30, Ø40, Ø35 and Ø24, a relief groove at the root of Ø24 and a stepped bore at the right end; axis along Z, right end up. Turned parts must lie along Z; if yours is drawn along X, turn it first with Edit → Placement.</p>
 <ol class="steps">
 <li>New file, import the STEP, select the part and click <span class="rb">Machining › New turning job</span>. The software reads the outside, the groove and the bore and creates two setups, right end and left end.</li>
@@ -5390,6 +5395,7 @@ SIZE D20.0000  ACTUAL 20.0330  TOL 0.0500  DEV 0.0330</pre>
 </tr>
 </tbody>
 </table>
+<figure class="vid"><video controls preload="none" playsinline poster="../media/wqcad-l33a-en.jpg"><source src="../media/wqcad-l33a-en.mp4" type="video/mp4"><track kind="subtitles" srclang="en" label="English" default src="../media/wqcad-l33a-en.vtt"></video><figcaption>▶ Recording: overview of the joint module — one turn of the assembly, the output flange, the mounting seat and the assembly drawing (narrated; for selection and programming see the recordings in lessons 21 and 32)</figcaption></figure>
 <p>The finished models can be downloaded: <a href="../media/wqcad-l33-joint.zip" download>joint module (wqcad-l33-joint.zip)</a> with the mounting seat, the output flange and the module's assembly drawing.</p>
 <h3 id="l33-rb">In the WenQuest ribbon</h3>
 <table>
@@ -5529,7 +5535,7 @@ SIZE D20.0000  ACTUAL 20.0330  TOL 0.0500  DEV 0.0330</pre>
 <p>Now see how soft the whole joint is: at continuous torque it twists 2.588 arcmin, of which the reducer alone is 2.553. <strong>The reducer decides almost all of the stiffness</strong>; the two parts you made add about 1.4 %. The seat could be thinner, and making it thicker would not help.</p>
 <h4>7 Drawings</h4>
 <ul>
-<li>Mounting seat: <span class="rb">Features › Auto-Generate Drawing</span>, review the tolerance table, OK. 17 clicks.</li>
+<li>Mounting seat: <span class="rb">Features › Auto-Generate Drawing</span>, review the tolerance table, Place All. 17 clicks in all.</li>
 <li>Assembly drawing: end view plus a full <span class="rb">View Layout › Assembly Section</span>; select the section, then <span class="rb">Annotation › Bill of Materials</span> so the balloons sit on the section; add assembly notes.</li>
 <li>Run <span class="rb">Annotation › Drawing Check</span> once before sending any drawing.</li>
 </ul>

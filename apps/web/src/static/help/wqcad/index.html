@@ -2786,6 +2786,7 @@ figure.shot img{width:100%;border-radius:10px;border:1px solid var(--line);displ
 </ul>
 <p>另外两样：<span class="rb">装配体 › 高级配合 › 角度（限制）</span> 把转角限在一个范围；<span class="rb">装配体 › 大装配 › 设定为还原</span> 把轻化的零件全部读回来。</p>
 <h3 id="l15-ent">新功能：企业零件库——放自己的零件</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l15e.jpg"><source src="media/wqcad-l15e.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l15e.vtt"></video><figcaption>▶ 录屏：企业零件库——标准件库里选“企业零件库”，插入演示带盖杯和演示模具（文件是虚构的演示件）</figcaption></figure>
 <p>企业自己的产品、模具、按尺寸表变化的系列件，可以放进自己电脑上的一个文件夹，<span class="rb">装配体 › 标准件库</span> 里的类型选“企业零件库”就能插。<strong>数据只在你的电脑上</strong>，不上传。</p>
 <p>文件夹默认在 <code>用户数据目录/WenQuest/企业零件库</code>，也可以用环境变量 <code>WQ_ENTERPRISE_LIB</code> 指到别处。一个系列一个子文件夹，有两种：</p>
 <table>
@@ -3145,6 +3146,7 @@ items:
 <p><strong>模型项目</strong> <span class="rb">注解 › 模型项目</span>：零件草图里定下的尺寸（40、20、Φ8、拉伸深度 10……）自动放到最能看清它的视图上，每个只放一次，数值和零件一致；放不上的（被挡住了）列出来告诉你。</p>
 <p><strong>自动生成工程图</strong> <span class="rb">视图布局 › 自动生成工程图</span>（零件里也有 <span class="rb">特征 › 自动生成工程图</span>）：一键出视图，标上尺寸、孔标注，标题栏从自定义属性填好。视图按零件类型选，见下一节。实测：100 × 60 × 20 的板 + 两个 Φ10 通孔 → 4 个视图，尺寸 100、60、20，孔标注“2× ⌀10 THRU”。出来以后照样能改——当个起点，比从空图纸开始快得多。</p>
 <h3 id="l17-kind">新功能：自动出图按零件类型选视图</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l17s.jpg"><source src="media/wqcad-l17s.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l17s.vtt"></video><figcaption>▶ 录屏：轴类零件自动出图——带两条键槽的轴，一次出主视图、两个移出断面和全部尺寸</figcaption></figure>
 <p><span class="rb">视图布局 › 自动生成工程图</span> 先认零件是哪一类，再决定画什么：</p>
 <table>
 <thead>
@@ -3349,6 +3351,7 @@ items:
 <li><span class="rb">注解 › 表格 › 切割清单表</span>：焊件的切割清单（第 23 课）。</li>
 </ul>
 <h3 id="l18-auto">新功能：自动标公差</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l18t.jpg"><source src="media/wqcad-l18t.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l18t.vtt"></video><figcaption>▶ 录屏：自动标公差——安装座自动出图后，看公差表、点一次“全部标上”，公差、基准、粗糙度全部标上并排开</figcaption></figure>
 <p>只有形状尺寸的图不能拿去加工和检验。<span class="rb">注解 › 自动标公差</span> 读三维模型，认出每个尺寸、每个面起什么作用，列一张表，<strong>每个值后面写着依据</strong>：</p>
 <table>
 <thead>
@@ -3404,9 +3407,9 @@ items:
 <p><strong>跟着做</strong>：关节模组的安装座（第 33 课的零件），Φ156 × 10 的圆盘带定位凸圈。</p>
 <ol class="steps">
 <li>打开 <a href="media/wqcad-l18-seat.FCStd" download>安装座（wqcad-l18-seat.FCStd）</a>，选零件，<span class="rb">特征 › 自动生成工程图</span>：出 A—A 剖视和圆视图，接着弹出公差表。</li>
-<li>逐行看：外圆 Φ156 是 h8、作基准 B；8 × M5 是 6H；6 × Φ6.6 是 H13，位置度 Φ0.3；8 × M5 位置度 Φ0.25，都对 A、B。验算一个：（5.5 − 5）÷ 2 = 0.25。</li>
+<li>逐行看：外圆 Φ156 是 h8、作基准 B；6 × Φ6.6 是 H13，位置度 Φ0.3；8 × M5 位置度 Φ0.25（6H 已经写在孔标注里，不在表里），都对 A、B。验算一个：（5.5 − 5）÷ 2 = 0.25。</li>
 <li>取值能直接改，不要的去掉勾。勾“存成公司缺省”，以后就按你改过的来。</li>
-<li>点一次“确定”：全部标上、排开。撤销一次全退回；重复点不会标两遍。</li>
+<li>点一次“全部标上”：标好、排开。撤销一次全退回；重复点不会标两遍。</li>
 <li><span class="rb">注解 › 图纸检查</span>：材料、尺寸公差、几何公差、粗糙度、未注公差，缺哪样列哪样。</li>
 </ol>
 
@@ -4133,6 +4136,7 @@ items:
 <p><strong>跟着做</strong>（表格直接填，不用 AI）：连续 30 N·m、峰值 36 N·m、16 r/min、20 °C、220 V 三相，点“查找方案”。首选是电机 SGM7J-02A-6 + 减速器 CSF-25-100-2UH + 驱动器 SGD7S-1R6A，结论“通过，法兰按图订货”。出订货图核对：4 × Φ5.5、分度圆 70、止口 50。</p>
 <p>边拼边校验：在布局里把一个 Ø14 的电机轴接到 Ø8 的孔上，当场判不通过，写明 14 ≠ 8，接口标记变红；“换件”会说明为什么建议这一个，没有可换的也写明卡在哪一条。</p>
 <h3 id="l21-four">新功能：AI 设计法兰盘、支架、轴承座、减速箱箱体</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l21f.jpg"><source src="media/wqcad-l21f.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l21f.vtt"></video><figcaption>▶ 录屏：AI 设计法兰盘——载入示例“协作机器人 J2 连接法兰”，看条件、每一轮的校核和减重，生成三维和工程图（AI 应答是真实模型的录制回放）</figcaption></figure>
 <p><span class="rb">问渠 AI › AI 设计零件…</span> 现在能做六种：阶梯轴、关节空心轴、法兰盘、电机安装支架、轴承座、减速箱箱体。后四种和轴同样分工：AI 定结构和尺寸，对接的孔、止口、轴承孔由程序照零件库取，能不能用由代码判。</p>
 <table>
 <thead>
@@ -5284,6 +5288,7 @@ SIZE D20.0000  ACTUAL 20.0330  TOL 0.0500  DEV 0.0330</pre>
 </table>
 <p>工序不用一条条自己加：先“规则起草”，不够的再从下拉里补。</p>
 <h3 id="l32-turn">跟着做 1：车一根带螺纹的阶梯轴</h3>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l32a.jpg"><source src="media/wqcad-l32a.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l32a.vtt"></video><figcaption>▶ 录屏：阶梯轴车削——新建车削作业、填螺纹和夹具、规则起草 8 道工序、确认、计算并检查、看未知项（示例机床和刀具是虚构的）</figcaption></figure>
 <p>零件：<a href="media/wqcad-l32-shaft.step" download>阶梯轴（wqcad-l32-shaft.step）</a>。外圆 Ø30、Ø40、Ø35、Ø24 四段，Ø24 根部有退刀槽，右端有台阶孔；轴线沿 Z、右端朝上。车削件的轴线要沿 Z；你自己画的轴要是沿 X，先用“编辑 → 位置”转过来。</p>
 <ol class="steps">
 <li>新建文件，导入 STEP，选中零件，点 <span class="rb">加工 › 新建车削作业</span>。软件读出外圆、槽、内孔，建好右端、左端两次装夹。</li>
@@ -5389,6 +5394,7 @@ SIZE D20.0000  ACTUAL 20.0330  TOL 0.0500  DEV 0.0330</pre>
 </tr>
 </tbody>
 </table>
+<figure class="vid"><video controls preload="none" playsinline poster="media/wqcad-l33a.jpg"><source src="media/wqcad-l33a.mp4" type="video/mp4"><track kind="subtitles" srclang="zh" label="中文" default src="media/wqcad-l33a.vtt"></video><figcaption>▶ 录屏：关节模组总览——装配体转一圈、输出法兰、安装座、装配图（带旁白；选型和编程的操作看第 21、32 课的录屏）</figcaption></figure>
 <p>做好的模型可以下载对照：<a href="media/wqcad-l33-joint.zip" download>关节模组（wqcad-l33-joint.zip）</a>，里面是安装座、输出法兰和整个模组的装配图。</p>
 <h3 id="l33-rb">在问渠命令区里</h3>
 <table>
@@ -5528,7 +5534,7 @@ SIZE D20.0000  ACTUAL 20.0330  TOL 0.0500  DEV 0.0330</pre>
 <p>再看整个关节有多软：连续扭矩下总转角 2.588 角分，其中减速器自己占 2.553。<strong>关节软不软几乎全由减速器决定</strong>，两个自制件加起来只占约 1.4 %。所以安装座还能减薄，加厚它没有用。</p>
 <h4>7 出图</h4>
 <ul>
-<li>安装座：<span class="rb">特征 › 自动生成工程图</span>，看公差表，确定。17 次点击。</li>
+<li>安装座：<span class="rb">特征 › 自动生成工程图</span>，看公差表，点“全部标上”。一共 17 次点击。</li>
 <li>装配图：端视图加 <span class="rb">视图布局 › 装配剖视</span> 全剖，选中剖视图再点 <span class="rb">注解 › 材料明细表</span>，序号标在剖视图上；写装配要求。</li>
 <li>每张图发出去前点一次 <span class="rb">注解 › 图纸检查</span>。</li>
 </ul>

@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:01.598 --> 00:00:07.024
+Let the AI design a flange. Click AI part design on the WenQuest AI tab
+
+00:00:07.024 --> 00:00:10.568
+Set the part type to Flange plate
+
+00:00:10.568 --> 00:00:19.120
+Load the example, the connecting flange of a cobot's second joint. The request is ordinary text, here in Chinese
+
+00:00:19.120 --> 00:00:22.475
+Click Start design. This replays a recording of a real model, so no key is needed
+
+00:00:22.475 --> 00:00:34.475
+The design passes. The AI sets the shape and sizes; whether they work is decided by calculation
+
+00:00:39.508 --> 00:00:49.541
+Conditions: the loads and holes the AI read from the text, each checked against your words
+
+00:00:49.541 --> 00:00:58.214
+Rounds: do the bolts slip, are they strong enough, do the holes on the two faces collide; every item has a number
+
+00:00:58.214 --> 00:01:08.964
+After passing it goes back to lose weight, from 0.631 to 0.275 kg. The slip safety factor in an emergency stop is 2.09, against 1.5 required
+
+00:01:08.964 --> 00:01:15.090
+The 3D model is ready and its sizes were read back and checked. A person fills in the drawing number and confirms before it enters the library
+
+00:01:15.090 --> 00:01:22.080
+The drawing comes with it. Check its tolerances the way lesson 18 shows

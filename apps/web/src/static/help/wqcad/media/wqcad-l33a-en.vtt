@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.658 --> 00:00:10.024
+This is what lesson 33 builds: the elbow joint module of a robot arm, with motor, reducer, output flange and mounting seat
+
+00:00:10.024 --> 00:00:19.597
+First the loads: 31.64 N·m peak. Then choose the motor and reducer to match, with a ratio of 100
+
+00:00:19.597 --> 00:00:27.683
+The AI designs the output flange and the program checks it: four rounds, from 0.501 down to 0.271 kg
+
+00:00:27.683 --> 00:00:37.196
+The mounting seat you draw yourself. Its highest stress is only 5.9 MPa; the stiffness of the joint depends almost entirely on the reducer
+
+00:00:37.196 --> 00:00:47.889
+Last comes the assembly drawing: a full section, balloons, a parts list and assembly notes
+
+00:00:47.889 --> 00:00:58.720
+The machining program for the flange uses the method of lesson 32. Data we could not find is marked as open, not guessed

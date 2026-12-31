@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.741 --> 00:00:06.798
+This is the mounting seat of the joint module: a Ø156 disc with a locating ring
+
+00:00:06.798 --> 00:00:10.591
+Select it and click Auto-Generate Drawing
+
+00:00:10.591 --> 00:00:16.865
+Once the drawing is ready this table appears: where, what value, and on what basis
+
+00:00:16.865 --> 00:00:27.790
+The Ø156 outside is a datum, h8. Clearance holes get H13, with the standard named. The 6H of the threaded holes is already in the hole callout
+
+00:00:27.790 --> 00:00:34.790
+Position tolerances are calculated: for the M5 holes, 5.5 minus 5, divided by 2, gives 0.25
+
+00:00:34.790 --> 00:00:42.760
+You can edit any value or untick a row. When you are happy, click Place All
+
+00:00:42.760 --> 00:00:51.740
+The software checks once more. Only one thing is missing: a note saying which standard covers untoleranced dimensions
+
+00:00:51.740 --> 00:01:03.202
+Tolerances, datums, position and roughness are all placed at once and arranged clear of each other
+
+00:01:03.202 --> 00:01:11.680
+Rows marked as design choices are suggestions; have the designer check them before release

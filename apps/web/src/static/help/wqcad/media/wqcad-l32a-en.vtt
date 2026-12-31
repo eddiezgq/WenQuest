@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00:00.784 --> 00:00:07.605
+This stepped shaft goes on a CNC lathe. The machine and tools here are fictional examples
+
+00:00:07.605 --> 00:00:15.728
+Select the part, open the Machining tab, click New Turning Job
+
+00:00:15.728 --> 00:00:23.930
+The software found the diameters, the groove and the bore, and set up two chuckings, right end and left end
+
+00:00:23.930 --> 00:00:30.281
+The thread is not modelled, so type it in: 26 mm from the right face, M24, pitch 1.5
+
+00:00:30.281 --> 00:00:36.071
+Enter the jaw grip length and diameter, and choose C45E for the material
+
+00:00:36.071 --> 00:00:39.290
+Click Rule draft
+
+00:00:39.290 --> 00:00:47.731
+Eight operations: rough, finish, groove, thread, drill and bore on the right end; rough and finish on the left
+
+00:00:47.731 --> 00:00:59.280
+The software only drafts; a person confirms. Double-click an operation to see its tool and data. When all are checked, select the job and click Confirm
+
+00:00:59.280 --> 00:01:05.002
+Go back to the job panel and click Calculate and check
+
+00:01:05.002 --> 00:01:10.275
+Two programs, 2.8 minutes in all. The toolpaths are drawn on the part
+
+00:01:10.275 --> 00:01:21.525
+Read the check list carefully: the grip is short, and after turning round the jaws sit on the thread and would damage it. Both really need fixing
+
+00:01:21.525 --> 00:01:30.899
+What the machine file does not say is listed as unknown, not guessed. Confirm each one before the final program is released
+
+00:01:30.899 --> 00:01:40.440
+The program has not been proven on your machine: dry-run it and cut the first part in single-block mode

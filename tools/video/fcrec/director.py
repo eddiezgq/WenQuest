@@ -353,7 +353,7 @@ class Director:
         text = subtitle(text)
         now = time.time()
         wait = max(0.0, getattr(self, "_say_until", 0.0) - now)
-        self._say_until = now + wait + max(2.5, len(text) / (15.0 if EN else 4.5))
+        self._say_until = now + wait + max(2.5, len(text) / ((13.0 if EN else 4.0) if os.environ.get("WQ_NARR") else (15.0 if EN else 4.5)))   # 有配音（第三版）：读得比看得慢一点
         self._say_text = text
 
         def put():
