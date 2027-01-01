@@ -85,6 +85,10 @@ tiers:
       name: 铁磁材料磁滞回线
       hours: 2
       kind: verify
+    - id: J2-9
+      name: 核磁共振
+      hours: 2
+      kind: verify
   - id: J3
     name: 大学物理实验室·光学与近代物理
     benchmark: 分光计、迈克尔逊干涉仪、光电效应仪、夫兰克-赫兹仪

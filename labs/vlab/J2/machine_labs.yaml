@@ -284,3 +284,216 @@ scenarios:
     - {id: tp, check: "rows:tp:5", text: 换尖端导电纸，描 5 V 等势线（至少五个点）, hint: "看尖端附近等势线多密。"}
     - {id: results, check: "results", text: 算出 6 V 等势线平均半径（带不确定度）和与理论值的偏差并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J2-5:
+    id: J2-5
+    item: J2-5
+    kind: bench
+    board: panel
+    title: J2-5 霍尔效应（物理电学仪器台 · 电磁铁）
+    instruments: [phys]
+    parts: []
+    schematic: j2_5
+    panel:
+    - {id: HS, type: hallsrc, x: 20, y: 20}
+    - {id: R1, type: rev, x: 300, y: 20, name: "K1 换向（I_s）"}
+    - {id: R2, type: rev, x: 460, y: 20, name: "K2 换向（I_M）"}
+    - {id: H, type: hallmag, x: 20, y: 180}
+    - {id: D, type: dvm, x: 360, y: 180}
+    - {id: LI, type: lockin, x: 570, y: 180}
+    record:
+      title: 数据表 · 霍尔效应
+      note: "按“记录”时自动记下 I_s、I_M 和元件位置；电压自己读、自己填（带正负号）。"
+      conds:
+      - {k: v1, label: "V1：+I_s、+B", lab: v1, cols: [v]}
+      - {k: v2, label: "V2：+I_s、−B", lab: v2, cols: [v]}
+      - {k: v3, label: "V3：−I_s、−B", lab: v3, cols: [v]}
+      - {k: v4, label: "V4：−I_s、+B", lab: v4, cols: [v]}
+      - {k: x, label: "气隙磁场分布 · 元件位置改变", lab: x, cols: [v]}
+      - {k: im, label: "V_H–I_M · 励磁电流改变", lab: im, cols: [v]}
+      - {k: l1, label: "弱场 · 锁相 +B", lab: l1, cols: [li]}
+      - {k: l2, label: "弱场 · 锁相 −B", lab: l2, cols: [li]}
+      auto: [{label: I_s, src: ph.is}, {label: I_M, src: ph.im}, {label: 位置, src: ph.x}]
+      cols:
+      - {k: v, label: "V / mV", src: ph.dvm, unit: mV}
+      - {k: li, label: "锁相 X / µV", src: ph.li, unit: "µV"}
+      require: [v1, v2, v3, v4, l1, l2]
+    results:
+    - {k: vh, label: "霍尔电压 V_H（I_s = 5 mA、I_M = 500 mA）", unit: "mV", u: true}
+    - {k: rh, label: "霍尔系数 R_H", unit: "10⁻³ m³/C"}
+    - {k: n, label: "载流子浓度 n", unit: "10²¹ m⁻³"}
+    - {k: vw, label: "弱场霍尔电压（峰值）", unit: "µV"}
+    docs: |
+      <h2>J2-5 霍尔效应 · 实验资料</h2>
+      {{sch:j2_5}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>电流 I_s 流过薄片，垂直方向加磁场 B，载流子受洛伦兹力偏到一侧，两侧出现霍尔电压 V_H = R_H·I_s·B / d。R_H = 1/(nq)，正负号判断导电类型（负为电子，n 型）</td></tr>
+      <tr><td>仪器</td><td>霍尔效应实验仪：I_s 恒流 0–20 mA（直流，或交流 1 kHz 供锁相放大器作参考），I_M 恒流 0–1 A；电磁铁气隙中放 GaAs 霍尔元件（厚 d = 0.20 mm，示例值），铭牌标电磁铁常数 k（B = k·I_M，线性段）；元件可沿气隙移动 ±30 mm；两个换向开关；4½ 位万用表；锁相放大器（时间常数 0.1 / 1 / 3 s）</td></tr>
+      <tr><td>副效应</td><td>不等位电势 V_0（两电极不在同一等势面，跟 I_s 走）、爱廷豪森效应（跟 I_s 和 B 都走）、能斯特和里纪–勒杜克效应（只跟 B 走）。四次换向测 V1～V4，V_H = (V1 − V2 + V3 − V4)/4，除爱廷豪森效应外都消掉</td></tr>
+      <tr><td>步骤</td><td>① I_s 经 K1 接元件 I+、I−，I_M 经 K2 接电磁铁 M+、M−，万用表 V 档接 H+、H−；② I_s = 5 mA、I_M = 500 mA，元件在气隙中心，四种换向各记一行；③ 元件从一端移到另一端，至少 5 个位置测磁场分布；④ 元件回中心，I_M 改 5 个以上的值（到 800 mA 以上），看饱和；⑤ 弱场：I_s 切交流 1 kHz，I_M 调到 5 mA 以下，锁相放大器 A、B 接 H+、H−，等输出稳定（5 个时间常数），K2 正反向各记一行</td></tr>
+      <tr><td>错了会怎样</td><td>I_s 超过 10 mA：元件发热、读数漂移，到 15 mA 烧毁；只测一个方向：不等位电势比 V_H 还大，结果完全不对；弱场下用万用表：霍尔电压淹没在噪声里</td></tr>
+      </table><p>元件参数、电磁铁常数为示例值。</p>
+    tasks:
+    - {id: wire, check: "lab:wire", text: 接线：I_s 经 K1 接元件 I+、I−；I_M 经 K2 接电磁铁 M+、M−；万用表 V 档接 H+、H−, hint: "换向开关：电源接 a、b，负载接 c、d。"}
+    - {id: v1, check: "row:v1", text: I_s = 5 mA、I_M = 500 mA，两个开关都正向，记 V1, hint: "I_s 不要超过 10 mA。"}
+    - {id: v2, check: "row:v2", text: K2 反向，记 V2, hint: ""}
+    - {id: v3, check: "row:v3", text: K1、K2 都反向，记 V3, hint: ""}
+    - {id: v4, check: "row:v4", text: K1 反向、K2 正向，记 V4, hint: "看看 V1～V4 差多少——不等位电势有多大。"}
+    - {id: prof, check: "lab:prof", text: 元件沿气隙移动，至少 5 个位置（跨度 40 mm 以上）测磁场分布, hint: "中间平、两边掉。"}
+    - {id: sat, check: "lab:sat", text: 元件放回中心，I_M 改 5 个以上的值（最大到 800 mA 以上），看磁场饱和, hint: ""}
+    - {id: l1, check: "row:l1", text: 弱场：I_s 切交流 1 kHz、5 mA，I_M ≤ 5 mA，锁相放大器接 H+、H−，K2 正向，稳定后记一行, hint: "时间常数 1 s 时要等 5 秒以上。"}
+    - {id: l2, check: "row:l2", text: K2 反向，稳定后再记一行, hint: ""}
+    - {id: results, check: "results", text: 算出 V_H（带不确定度）、R_H、载流子浓度和弱场霍尔电压并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J2-6:
+    id: J2-6
+    item: J2-6
+    kind: bench
+    board: panel
+    title: J2-6 地磁场的测量（亥姆霍兹线圈 · 正切电流计）
+    instruments: [phys]
+    parts: []
+    schematic: j2_6
+    panel:
+    - {id: E, type: ps, x: 20, y: 20, name: "电源 E"}
+    - {id: RH, type: rheo, x: 210, y: 20, r: 1000, name: "滑线变阻器 1 kΩ（限流）"}
+    - {id: D, type: dvm, x: 430, y: 20}
+    - {id: RV, type: rev, x: 630, y: 20, name: "换向开关"}
+    - {id: C, type: helm, x: 20, y: 190}
+    - {id: DP, type: dip, x: 320, y: 190}
+    record:
+      title: 数据表 · 地磁场
+      note: "按“记录”时自动记下地点；电流和偏转角自己读、自己填（角度带正负号，东偏为正）。"
+      conds:
+      - {k: c, label: "正切法 · 线圈电流与罗盘偏角", lab: c, cols: [i, th]}
+      - {k: dip, label: "磁倾角", lab: dip, cols: [d]}
+      auto: [{label: 地点, src: ph.loc}]
+      cols:
+      - {k: i, label: "I / mA", src: ph.dvm, unit: mA}
+      - {k: th, label: "θ / °", src: ph.cmp, unit: "°"}
+      - {k: d, label: "倾角 / °", src: ph.dip, unit: "°"}
+      require: [c, dip]
+    results:
+    - {k: bh, label: "上海地磁水平分量 B_h", unit: "µT", u: true}
+    - {k: incl, label: "磁倾角 I", unit: "°"}
+    - {k: bt, label: "地磁场总强度 B", unit: "µT"}
+    - {k: bgv, label: "盖恩斯维尔地磁水平分量", unit: "µT"}
+    docs: |
+      <h2>J2-6 地磁场的测量 · 实验资料</h2>
+      {{sch:j2_6}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>罗盘放在亥姆霍兹线圈中心，线圈轴线沿东西方向。线圈磁场 B_c = 0.7155 μ0·N·I / R 指向东（或西），地磁水平分量 B_h 指北，罗盘偏转 θ 满足 tan θ = B_c / B_h，于是 B_h = B_c / tan θ。磁倾针测出倾角 I，总磁场 B = B_h / cos I</td></tr>
+      <tr><td>仪器</td><td>亥姆霍兹线圈（每个 N = 200 匝、半径 R = 0.100 m，示例值）可绕竖直轴转动，中间放罗盘（分度 1°）；直流电源、1 kΩ 滑线变阻器、换向开关、万用表 mA 档串在回路里；磁倾针（竖直框架可绕竖直轴转动）；地点可选上海、盖恩斯维尔</td></tr>
+      <tr><td>步骤</td><td>① 先不通电，转动线圈使轴线与罗盘指针垂直（轴线沿东西）；② 接线，调电流使偏转在 30°～60°，正向、反向各记一行，tan θ 取平均；换三个以上电流重复；③ 磁倾针：转动框架找到磁子午面（偏角 0°），读倾角；④ 换到盖恩斯维尔，再测一对</td></tr>
+      <tr><td>错了会怎样</td><td>线圈轴线没对准东西：线圈磁场有南北分量，正反向偏角不相等，只测一个方向结果偏差很大；手机、钥匙放在旁边：罗盘被带偏；偏角太小或太大（接近 0° 或 90°）：tan θ 对读数误差非常敏感</td></tr>
+      </table><p>线圈参数为示例值；两地地磁数值取常见量级。</p>
+    tasks:
+    - {id: align, check: "lab:align", text: 不通电，转动线圈使轴线沿东西方向（与罗盘指针垂直）, hint: "线圈轴线调到 90°。"}
+    - {id: wire, check: "lab:wire", text: 接线：电源 → 变阻器 → 万用表（mA 档）→ 换向开关 → 线圈, hint: ""}
+    - {id: phone, check: "lab:phone", text: 通电后把手机放到旁边，看罗盘被带偏多少，再拿走, hint: ""}
+    - {id: first, check: "rows:c:2", text: 先调一个电流（偏角 30°～60°），正向、反向各记一行，看两个偏角差多少, hint: "差得多说明线圈轴线没对准东西。"}
+    - {id: pairs, check: "lab:pairs", text: 至少三个电流，每个正向、反向各记一行（偏角 30°～60°）, hint: "换向后电流大小不变，只是方向反过来。"}
+    - {id: dipalign, check: "lab:dipalign", text: 磁倾针：转动框架到磁子午面（偏角 0°）, hint: ""}
+    - {id: dip, check: "row:dip", text: 读磁倾角，记一行, hint: ""}
+    - {id: gv, check: "lab:gv", text: 地点换成盖恩斯维尔，正反向各测一次, hint: "纬度高，磁场更“立”。"}
+    - {id: results, check: "results", text: 算出上海的 B_h（带不确定度）、磁倾角、总磁场和盖恩斯维尔的 B_h 并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J2-8:
+    id: J2-8
+    item: J2-8
+    kind: bench
+    board: panel
+    title: J2-8 磁滞回线（磁滞回线实验仪 + 示波器）
+    instruments: [phys]
+    parts: []
+    schematic: j2_8
+    panel:
+    - {id: HY, type: hyst, x: 20, y: 20}
+    - {id: SC, type: scope, x: 300, y: 20, mode: yt, vx: 0.1, vy: 0.02}
+    record:
+      title: 数据表 · 磁滞回线
+      note: "按“记录”时自动记下样品和励磁；光标读数 U_x、U_y 自己填（带正负号）。"
+      conds:
+      - {k: tip, label: "硅钢片 · 回线顶点（H_m、B_m）", lab: tip, cols: [sx, sy]}
+      - {k: hc, label: "硅钢片 · 与 H 轴交点（矫顽力）", lab: hc, cols: [sx, sy]}
+      - {k: br, label: "硅钢片 · 与 B 轴交点（剩磁）", lab: br, cols: [sx, sy]}
+      - {k: mc, label: "硅钢片 · 基本磁化曲线（不同励磁的顶点）", lab: mc, cols: [sx, sy]}
+      - {k: ftip, label: "铁氧体 · 回线顶点", lab: ftip, cols: [sx, sy]}
+      - {k: fhc, label: "铁氧体 · 与 H 轴交点", lab: fhc, cols: [sx, sy]}
+      - {k: fbr, label: "铁氧体 · 与 B 轴交点", lab: fbr, cols: [sx, sy]}
+      auto: [{label: 样品 · 励磁, src: ph.u}]
+      cols:
+      - {k: sx, label: "U_x / V", src: ph.sx, unit: V}
+      - {k: sy, label: "U_y / V", src: ph.sy, unit: V}
+      require: [tip, hc, br, fhc]
+    results:
+    - {k: hm, label: "硅钢片 H_m", unit: "A/m"}
+    - {k: bm, label: "硅钢片 B_m", unit: "T"}
+    - {k: hc, label: "硅钢片矫顽力 H_c", unit: "A/m", u: true}
+    - {k: br, label: "硅钢片剩磁 B_r", unit: "T"}
+    - {k: hcf, label: "铁氧体矫顽力 H_c", unit: "A/m"}
+    docs: |
+      <h2>J2-8 磁滞回线 · 实验资料</h2>
+      {{sch:j2_8}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>环形样品上绕励磁线圈 N1（串采样电阻 R1）和测量线圈 N2（接 R2、C 积分电路）。U_x = i·R1，H = N1·i / L = N1·U_x / (R1·L)；测量线圈感应电动势经 R2C 积分，U_y = N2·S·B / (R2·C)，B = R2·C·U_y / (N2·S)。X 接 U_x、Y 接 U_y，示波器 X–Y 方式显示 B–H 回线</td></tr>
+      <tr><td>参数</td><td>N1 = 100、N2 = 150、平均磁路长 L = 75 mm、截面 S = 120 mm²、R1 = 2 Ω、R2 = 50 kΩ、C = 10 µF（可切 0.1 µF）、50 Hz 励磁（示例值）；样品：硅钢片、锰锌铁氧体</td></tr>
+      <tr><td>步骤</td><td>① 接线，示波器切 X–Y，看到回线；② 退磁：励磁调到最大再慢慢降到零（按“退磁”前要先调到最大）；③ 励磁调到最大，移动光标读回线顶点、与 H 轴的交点（矫顽力）、与 B 轴的交点（剩磁）；④ 励磁从小到大取 5 个以上，读各回线顶点，连成基本磁化曲线；⑤ 换铁氧体，重新退磁，读同样三点</td></tr>
+      <tr><td>错了会怎样</td><td>不退磁：回线不对称，偏向一边；积分电容太小（0.1 µF）：R2C 和励磁周期差不多，积分不准，回线变形、顶点不尖</td></tr>
+      </table><p>样品参数为示例值。</p>
+    tasks:
+    - {id: wire, check: "lab:wire", text: 示波器 X、Y、地接实验仪的 X、Y、G, hint: ""}
+    - {id: xy, check: "lab:xy", text: 示波器切到 X–Y，加励磁，看到回线, hint: "伏/格调到回线占大半个屏幕。"}
+    - {id: small, check: "lab:small", text: 积分电容切到 0.1 µF 看看回线怎么变形，再切回 10 µF, hint: ""}
+    - {id: demag, check: "lab:demag", text: 退磁：励磁调到最大，按“退磁”, hint: ""}
+    - {id: tip, check: "row:tip", text: 励磁最大，光标压在回线顶点，记一行, hint: ""}
+    - {id: hc, check: "row:hc", text: 光标压在回线与 H 轴（y = 0）的交点，记一行, hint: ""}
+    - {id: br, check: "row:br", text: 光标压在回线与 B 轴（x = 0）的交点，记一行, hint: ""}
+    - {id: mc, check: "lab:mc5", text: 基本磁化曲线：5 个以上不同励磁，各记回线顶点, hint: "励磁要从小到大。"}
+    - {id: fe, check: "row:fhc", text: 换铁氧体，重新退磁，记它的矫顽力那一点（顶点、剩磁也可以记）, hint: ""}
+    - {id: results, check: "results", text: 算出硅钢片的 H_m、B_m、H_c（带不确定度）、B_r 和铁氧体的 H_c 并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J2-9:
+    id: J2-9
+    item: J2-9
+    kind: bench
+    board: panel
+    title: J2-9 核磁共振（扫场法）
+    instruments: [phys]
+    parts: []
+    schematic: j2_9
+    panel:
+    - {id: NM, type: nmr, x: 20, y: 20}
+    - {id: SC, type: scope, x: 340, y: 20, mode: xy, vx: 1, vy: 0.5}
+    record:
+      title: 数据表 · 核磁共振
+      note: "按“记录”时自动记下样品；频率计读数自己填（MHz）。"
+      conds:
+      - {k: fp, label: "质子（水 + CuSO₄）· 峰等间距时的频率", lab: fp, cols: [f]}
+      - {k: ff, label: "氟核（聚四氟乙烯）· 峰等间距时的频率", lab: ff, cols: [f]}
+      auto: [{label: 样品, src: ph.smp}]
+      cols:
+      - {k: f, label: "f / MHz", src: ph.nf, unit: MHz}
+      require: [fp, ff]
+    results:
+    - {k: b0, label: "磁场 B0", unit: "T", u: true}
+    - {k: gf, label: "氟核旋磁比 γ_F/2π", unit: "MHz/T"}
+    docs: |
+      <h2>J2-9 核磁共振 · 实验资料</h2>
+      {{sch:j2_9}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>自旋 1/2 的原子核在磁场 B 中能级分裂，射频频率满足 f = (γ/2π)·B 时吸收能量，发生共振。永磁铁给 B0，扫场线圈叠加 50 Hz 小磁场，B 在 B0 附近来回扫；边限振荡器的线圈兼作射频源和检测器，共振时振荡幅度下降，检波后在示波器上出现吸收峰</td></tr>
+      <tr><td>仪器</td><td>永磁铁（约 0.47 T，每台略有不同）、扫场线圈（幅度 1～10 档）、边限振荡器（频率 15～25 MHz，射频幅度 1～10 档，频率计显示到 1 kHz）；样品：水 + CuSO₄、纯水、聚四氟乙烯（含 ¹⁹F）；质子 γ_p/2π = 42.577 MHz/T</td></tr>
+      <tr><td>步骤</td><td>① 示波器 X、Y、地接仪器 X（扫场）、Y（信号）、G，用 Y–T 方式；② 放水 + CuSO₄ 样品，扫场幅度 5 左右，慢慢调频率，直到屏上出现共振峰；③ 把扫场幅度调小（≤ 6），细调频率使峰等间距——共振点正好在扫场零点，这时 B = B0，记下频率；④ 换聚四氟乙烯，同样找到等间距时的频率；⑤ 算 B0 = f_p / (γ_p/2π)，γ_F/2π = f_F / B0</td></tr>
+      <tr><td>错了会怎样</td><td>扫场幅度太大：峰挤成一条线，等间距判断不准；射频幅度太大：信号饱和、变小；纯水不加顺磁离子：弛豫慢，要把射频调小才看得到</td></tr>
+      </table><p>磁铁场强为示例值。</p>
+    tasks:
+    - {id: wire, check: "lab:wire", text: 示波器 X、Y、地接核磁共振仪的 X、Y、G, hint: ""}
+    - {id: yt, check: "lab:yt", text: 示波器切到 Y–T 方式, hint: ""}
+    - {id: seen, check: "lab:seen", text: 调频率，直到屏上出现共振峰, hint: "质子峰在 20 MHz 附近；用 ▲1k / ▼1k 细调。"}
+    - {id: bigamp, check: "lab:bigamp", text: 把扫场幅度调到 9 以上看看峰怎样挤在一起，再调回来, hint: ""}
+    - {id: sat, check: "lab:sat", text: 把射频幅度调到 8 以上看看信号怎样饱和变小，再调回来, hint: ""}
+    - {id: fp, check: "row:fp", text: 扫场幅度 ≤ 6，细调频率使峰等间距，记质子共振频率, hint: ""}
+    - {id: pure, check: "lab:pure", text: 换纯水，把射频调到 3 以下，看到共振峰（弛豫慢、容易饱和）, hint: ""}
+    - {id: ff, check: "row:ff", text: 换聚四氟乙烯，找到氟核共振峰，调到等间距，记频率, hint: "氟的 γ 比质子小约 6%。"}
+    - {id: results, check: "results", text: 算出 B0（带不确定度）和氟核旋磁比并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

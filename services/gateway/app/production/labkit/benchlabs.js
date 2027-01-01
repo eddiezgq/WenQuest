@@ -1061,5 +1061,190 @@ L["J2-7"] = {
   explain: (ctx, w) => `6 V 等势线半径 ${w.r6.v.toFixed(1)} ± ${w.r6.U.toFixed(1)} mm，比理论偏 ${w.dev.v.toFixed(1)}%。导电纸里的电流场和真空里的静电场满足同一个拉普拉斯方程、同样的边界条件，所以可以用“稳恒电流场”模拟“静电场”——测电流场方便得多。同轴电极的电位随 ln r 变化，靠近内电极最密；尖端附近电场线挤在一起，这就是避雷针和电容式接近传感器感应面的原理。`,
 };
 
+// ------------------------------------------------------------------------ 物理仪器台 · 磁学附件（J2-5、J2-6、J2-8、J2-9）
+const HM = (ctx) => PHv(ctx).ofType("hallmag")[0];
+const HSs = (ctx) => PHv(ctx).ofType("hallsrc")[0].st;
+const hallSet = (ctx, isA, imA, ac) => { const s = HSs(ctx); if (!!s.ac !== !!ac) return ac ? "I_s 要切到交流 1 kHz（锁相）" : "I_s 要用直流"; if (Math.abs(s.is - isA) > 1e-6) return `I_s 要设 ${isA * 1000} mA`; if (imA != null && Math.abs(s.im - imA) > 1e-6) return `I_M 要设 ${imA * 1000} mA`; return null; };
+const hallWired = (P) => { const h = P.ofType("hallmag")[0], N = pNet(P); return N("D.V") === N(h.id + ".H+") && N("D.COM") === N(h.id + ".H-") && P.mod("D").st.mode === "V"; };
+const revs = (P, a, b) => P.mod("R1").st.s === a && P.mod("R2").st.s === b;
+const four = (a, b) => (ctx) => {
+  const P = PHv(ctx), h = HM(ctx); if (!hallWired(P)) return "万用表 V 档接霍尔电压 H+、H−";
+  const w = hallSet(ctx, 5e-3, 0.5, false); if (w) return w;
+  if (Math.abs(h.st.x) > 1) return "霍尔元件放在气隙中心（x = 0）";
+  if (!revs(P, a, b)) return `换向开关：K1 ${a > 0 ? "正向" : "反向"}，K2 ${b > 0 ? "正向" : "反向"}`;
+  const c = P.hallCurrents(h); return c.is && c.im ? null : "I_s 或 I_M 回路没接通（经换向开关接到元件和电磁铁）";
+};
+L["J2-5"] = {
+  conds: {
+    v1: four(1, 1), v2: four(1, -1), v3: four(-1, -1), v4: four(-1, 1),
+    x: (ctx) => { const P = PHv(ctx); if (!hallWired(P)) return "万用表 V 档接 H+、H−"; return hallSet(ctx, 5e-3, 0.5, false) || (revs(P, 1, 1) ? null : "两个换向开关都放正向"); },
+    im: (ctx) => { const P = PHv(ctx), h = HM(ctx); if (!hallWired(P)) return "万用表 V 档接 H+、H−"; return hallSet(ctx, 5e-3, null, false) || (Math.abs(h.st.x) <= 1 ? null : "元件放回气隙中心") || (revs(P, 1, 1) ? null : "两个换向开关都放正向"); },
+    l1: (ctx) => lockRow(ctx, 1), l2: (ctx) => lockRow(ctx, -1),
+  },
+  checks: {
+    wire: (ctx) => { const P = PHv(ctx), h = HM(ctx), c1 = P.loopI(["HS.Is+", "HS.Is-"], h.id + ".I+", h.id + ".I-", 1), c2 = P.loopI(["HS.IM+", "HS.IM-"], h.id + ".M+", h.id + ".M-", 1); return hallWired(P) && c1 !== 0 && c2 !== 0; },
+    prof: (ctx) => { const xs = ctx.okRows("x").map((r) => r.sn.truth.x); return new Set(xs).size >= 5 && Math.max(...xs) - Math.min(...xs) >= 40; },
+    sat: (ctx) => { const ims = ctx.okRows("im").map((r) => r.sn.truth.im); return new Set(ims).size >= 5 && Math.max(...ims) >= 0.8; },
+  },
+  truth(ctx) { const h = HM(ctx); return { x: h.st.x, im: HSs(ctx).im, is: HSs(ctx).is }; },
+  results(ctx) {
+    const h = HM(ctx), v = (k) => ctx.val(k, "v"), H = PHK().K.HALL, e = PHK().K.E;
+    const out = {};
+    if (["v1", "v2", "v3", "v4"].every((k) => v(k) != null)) {
+      const vs = ["v1", "v2", "v3", "v4"].map((k) => v(k) / 1000), vh = (vs[0] - vs[1] + vs[2] - vs[3]) / 4;
+      const u1 = (x) => Math.hypot((0.0005 * Math.abs(x) + 2e-5) / Math.sqrt(3), H.NOISE);
+      const U = 2 * Math.sqrt(vs.reduce((a, x) => a + u1(x) ** 2, 0)) / 4;
+      const B = h.st.kb * 0.5, rh = vh * H.D / (5e-3 * B);
+      out.vh = { v: vh * 1000, tol: 0.001, U: U * 1000, hint: "V_H = (V1 − V2 + V3 − V4) / 4（mV，带正负号）", uhint: "U 由万用表准确度（0.05% + 2 字）和读数跳动（约 25 µV）合成，四次测量平均" };
+      out.rh = { v: rh * 1000, tol: 0.01 * Math.abs(rh * 1000), hint: "R_H = V_H·d / (I_s·B)，B = k·I_M（铭牌 k），单位 10⁻³ m³/C，负号表示电子导电" };
+      out.n = { v: 1 / (e * Math.abs(rh)) / 1e21, tol: 0.01 / (e * Math.abs(rh)) / 1e21, hint: "n = 1 / (e·|R_H|)，单位 10²¹ m⁻³" };
+    } else { out.vh = { v: null, why: "四次换向测量都要记" }; out.rh = { v: null, why: "先得到 V_H" }; out.n = { v: null, why: "先得到 V_H" }; }
+    const a = ctx.val("l1", "li"), b = ctx.val("l2", "li");
+    out.vw = a != null && b != null ? { v: (a - b) / 2 * Math.SQRT2, tol: 0.05, hint: "弱场 V_H（峰值）= (X₊ − X₋)/2 × √2：B 换向消掉不等位电势；锁相显示的是有效值（µV）" } : { v: null, why: "锁相放大器两行都要记" };
+    return out;
+  },
+  explain: (ctx, w) => `V_H = ${w.vh.v.toFixed(3)} ± ${w.vh.U.toFixed(3)} mV，R_H = ${w.rh.v.toFixed(3)} × 10⁻³ m³/C（负：电子导电，n 型），载流子浓度 ${w.n.v.toFixed(2)} × 10²¹ m⁻³。不等位电势比霍尔电压还大，不换向根本测不准；四次换向把它和热磁副效应消掉。磁场只有零点几毫特时霍尔电压比噪声还小，锁相放大器只认工作电流那个频率，把 ${w.vw.v.toFixed(1)} µV 的信号从噪声里捞出来。机器人关节的无刷电机靠霍尔传感器判断转子位置，电流传感器也是霍尔元件。`,
+};
+function lockRow(ctx, sgn) {
+  const P = PHv(ctx), h = HM(ctx), li = P.ofType("lockin")[0], N = pNet(P);
+  if (!(N(li.id + ".A") === N(h.id + ".H+") && N(li.id + ".B") === N(h.id + ".H-"))) return "锁相放大器 A、B 接霍尔电压 H+、H−";
+  const s = HSs(ctx); if (!s.ac) return "I_s 要切到交流 1 kHz（锁相放大器靠它作参考）";
+  if (Math.abs(s.is - 5e-3) > 1e-6) return "I_s 要设 5 mA"; if (s.im > 0.005 + 1e-9 || s.im <= 0) return "弱场：I_M 调到 5 mA 以下（不为 0）";
+  if (Math.abs(h.st.x) > 1) return "元件放在气隙中心";
+  if (P.mod("R1").st.s !== 1 || P.mod("R2").st.s !== sgn) return `K1 正向、K2 ${sgn > 0 ? "正向" : "反向"}`;
+  const want = P.hall(h).ac / Math.SQRT2; return Math.abs(li.st.x - want) <= 0.3e-6 ? null : "锁相输出还没稳定：等 5 个时间常数以上";
+}
+
+// J2-6 地磁场：亥姆霍兹线圈 + 罗盘、磁倾针
+const helmM = (ctx) => PHv(ctx).ofType("helm")[0];
+const aligned = (a) => Math.abs(((a % 180) + 180) % 180 - 90) <= 1;
+const coilI = (P) => { const h = P.ofType("helm")[0]; return P.iOf(h.id); };
+L["J2-6"] = {
+  conds: {
+    c: (ctx) => {
+      const P = PHv(ctx), h = helmM(ctx), d = P.mod("D");
+      if (d.st.mode !== "mA" || Math.abs(Math.abs(P.dvm(d).v) - Math.abs(coilI(P))) > 0.0002 || Math.abs(coilI(P)) < 1e-4) return "万用表 mA 档要串在线圈回路里";
+      if (!aligned(h.st.alpha)) return "线圈轴线要沿东西方向";
+      if (h.st.phone) return "手机、钥匙这些铁件拿走";
+      if (Math.abs(h.st.om) > 0.3) return "罗盘指针还在摆，等它停稳";
+      return Math.abs(h.st.th) >= 30 && Math.abs(h.st.th) <= 60 ? null : "调电流让偏转在 30°～60° 之间（这时 tan 法最灵敏）";
+    },
+    dip: (ctx) => { const P = PHv(ctx), dp = P.ofType("dip")[0]; if (Math.abs(((dp.st.beta % 180) + 180) % 180) > 1 && Math.abs(((dp.st.beta % 180) + 180) % 180 - 180) > 1) return "磁倾针的竖直框架要转到磁子午面里（偏角 0°）"; return Math.abs(dp.st.om) > 0.3 ? "磁针还在摆" : null; },
+  },
+  checks: {
+    wire: (ctx) => { const P = PHv(ctx); return Math.abs(coilI(P)) > 1e-4 || (P.mod("E").st.on === false && P.wires.length >= 5); },
+    align: (ctx) => aligned(helmM(ctx).st.alpha),
+    pairs: (ctx) => { const by = {}; for (const r of ctx.okRows("c")) if (r.sn.truth.loc === "sh") { const k = Math.round(Math.abs(r.sn.truth.i) * 1e4); (by[k] = by[k] || new Set()).add(Math.sign(r.sn.truth.i)); } return Object.values(by).filter((s) => s.size === 2).length >= 3; },
+    phone: (ctx) => { const h = helmM(ctx); if (h.st.phone && Math.abs(coilI(PHv(ctx))) > 1e-4) h.st.sawPhone = true; return !!h.st.sawPhone && !h.st.phone; },
+    dipalign: (ctx) => { const b = ((PHv(ctx).ofType("dip")[0].st.beta % 180) + 180) % 180; return b <= 1 || b >= 179; },
+    gv: (ctx) => { const s = new Set(ctx.okRows("c").filter((r) => r.sn.truth.loc === "gv").map((r) => Math.sign(r.sn.truth.i))); return s.size === 2; },
+  },
+  truth(ctx) { const P = PHv(ctx), h = helmM(ctx); return { i: P.mod("D").st.mode === "mA" ? P.dvm(P.mod("D")).v * (P.mod("RV").st.s || 1) : 0, th: h.st.th, loc: h.st.loc }; },
+  results(ctx) {
+    const K = PHK().K, out = {}, Bc = (i) => 0.7155 * K.MU0 * K.HELM.N * Math.abs(i) / K.HELM.R;
+    const pair = (loc) => { const by = {}; for (const r of ctx.okRows("c")) if (r.sn.truth.loc === loc) { const k = Math.round(Math.abs(r.vals.i) * 10); (by[k] = by[k] || []).push(r); }
+      return Object.values(by).filter((rs) => new Set(rs.map((r) => Math.sign(r.sn.truth.i))).size === 2).map((rs) => { const p = rs.find((r) => r.sn.truth.i > 0), m = rs.find((r) => r.sn.truth.i < 0);
+        const I = (Math.abs(p.vals.i) + Math.abs(m.vals.i)) / 2 / 1000, t = (Math.abs(Math.tan(p.vals.th * Math.PI / 180)) + Math.abs(Math.tan(m.vals.th * Math.PI / 180))) / 2; return { bh: Bc(I) / t, th: Math.atan(t) }; }); };
+    const sh = pair("sh"), gv = pair("gv");
+    if (sh.length >= 3) {
+      const bh = sh.reduce((a, x) => a + x.bh, 0) / sh.length, th = sh.reduce((a, x) => a + x.th, 0) / sh.length;
+      const rel = Math.hypot((0.5 * Math.PI / 180 / Math.sqrt(3)) / (Math.sin(th) * Math.cos(th)) / Math.SQRT2, 0.002) / Math.sqrt(sh.length);
+      out.bh = { v: bh * 1e6, tol: 0.003 * bh * 1e6, U: 2 * rel * bh * 1e6, hint: "每个电流：B_c = 0.7155 μ0 N I / R，tan θ 取正反向平均，B_h = B_c / tan θ，再对各电流取平均（µT）", uhint: "U 由罗盘读数 ±0.5°（在 θ 处的灵敏度 1/(sin θ cos θ)）和电流 0.2% 合成，按测量次数平均" };
+    } else out.bh = { v: null, why: "至少三个电流，每个正反向各记一行（上海）" };
+    const d = ctx.val("dip", "d");
+    out.incl = d != null ? { v: d, tol: 0.05 } : { v: null, why: "先记磁倾角" };
+    out.bt = out.bh.v != null && d != null ? { v: out.bh.v / Math.cos(d * Math.PI / 180), tol: 0.005 * out.bh.v / Math.cos(d * Math.PI / 180), hint: "B = B_h / cos I（µT）" } : { v: null, why: "先得到 B_h 和磁倾角" };
+    out.bgv = gv.length ? { v: gv[0].bh * 1e6, tol: 0.005 * gv[0].bh * 1e6, hint: "盖恩斯维尔那一对的 B_h（µT）" } : { v: null, why: "换到盖恩斯维尔测一对" };
+    return out;
+  },
+  explain: (ctx, w) => `上海的地磁水平分量 ${w.bh.v.toFixed(1)} ± ${w.bh.U.toFixed(1)} µT、磁倾角 ${w.incl.v.toFixed(0)}°、总磁场 ${w.bt.v.toFixed(1)} µT；盖恩斯维尔水平分量只有 ${w.bgv.v.toFixed(1)} µT——纬度越高，磁场越“立”起来。电流正反向各测一次，消掉了线圈轴线没对准、罗盘零点的偏差。机器人和无人机的电子罗盘（磁力计）就是测这个水平分量定航向，旁边的电机、钢结构都会把它带偏，所以要先做现场标定。`,
+};
+
+// J2-8 磁滞回线：实验仪 + 示波器 X–Y
+const hy = (ctx) => PHv(ctx).ofType("hyst")[0];
+const sc = (ctx) => PHv(ctx).ofType("scope")[0];
+const hyWired = (P) => { const N = pNet(P); return N("SC.X") === N("HY.X") && N("SC.Y") === N("HY.Y") && N("SC.G") === N("HY.G"); };
+function loopPts(P) {                  // the loop's tip, where it crosses y = 0 (H_c) and x = 0 (B_r), in volts on the scope
+  const w = P.hystWave(hy({ B: { ph: P } })), n = w.x.length; const xm = Math.max(...w.x), ym = w.y[w.x.indexOf(xm)];
+  const hc = [], br = [];
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n;
+    if ((w.y[i] < 0) !== (w.y[j] < 0)) hc.push(w.x[i] + (w.x[j] - w.x[i]) * (0 - w.y[i]) / (w.y[j] - w.y[i]));
+    if ((w.x[i] < 0) !== (w.x[j] < 0)) br.push(w.y[i] + (w.y[j] - w.y[i]) * (0 - w.x[i]) / (w.x[j] - w.x[i])); }
+  return { xm, ym, hc, br, ymax: Math.max(...w.y) };
+}
+const cursorAt = (ctx, what, mat) => {
+  const P = PHv(ctx), h = hy(ctx).st, s = sc(ctx).st;
+  if (!hyWired(P)) return "示波器 X、Y、地接实验仪的 X、Y、G";
+  if (s.mode !== "xy") return "示波器切到 X–Y";
+  if (h.mat !== mat) return `样品要是${PHK().K.HYST.MAT[mat].name}`;
+  if (!h.demag) return "先退磁";
+  if (h.c < 1e-6) return "积分电容用 10 µF（0.1 µF 时回线变形）";
+  const L = loopPts(P), x = s.cx * s.vx, y = s.cy * s.vy;
+  if (what !== "mc" && h.u < 9.9) return "励磁调到最大（U = 10）";
+  if (what === "tip" || what === "mc") return Math.abs(x - L.xm) <= 0.03 * L.xm && Math.abs(y - L.ym) <= 0.04 * Math.abs(L.ym) ? null : "光标要压在回线顶点上";
+  if (what === "hc") return Math.abs(y) <= 0.03 * L.ymax && L.hc.some((c) => Math.abs(x - c) <= 0.1 * Math.abs(c) + 0.02 * s.vx) ? null : "光标要压在回线与 H 轴（y = 0）的交点上";
+  return Math.abs(x) <= 0.02 * L.xm && L.br.some((c) => Math.abs(y - c) <= 0.05 * Math.abs(c) + 0.02 * s.vy) ? null : "光标要压在回线与 B 轴（x = 0）的交点上";
+};
+L["J2-8"] = {
+  conds: { tip: (ctx) => cursorAt(ctx, "tip", "si"), hc: (ctx) => cursorAt(ctx, "hc", "si"), br: (ctx) => cursorAt(ctx, "br", "si"), mc: (ctx) => cursorAt(ctx, "mc", "si"),
+    ftip: (ctx) => cursorAt(ctx, "tip", "fe"), fhc: (ctx) => cursorAt(ctx, "hc", "fe"), fbr: (ctx) => cursorAt(ctx, "br", "fe") },
+  checks: {
+    wire: (ctx) => hyWired(PHv(ctx)),
+    xy: (ctx) => hyWired(PHv(ctx)) && sc(ctx).st.mode === "xy" && hy(ctx).st.u > 0,
+    demag: (ctx) => hy(ctx).st.demag,
+    mc5: (ctx) => new Set(ctx.okRows("mc").map((r) => r.sn.truth.u)).size >= 5,
+    small: (ctx) => { const h = hy(ctx).st; if (h.c < 1e-6 && hyWired(PHv(ctx)) && sc(ctx).st.mode === "xy" && h.u > 5) h.sawC = true; return !!h.sawC && h.c >= 1e-6; },
+  },
+  truth(ctx) { return { u: hy(ctx).st.u, mat: hy(ctx).st.mat }; },
+  results(ctx) {
+    const K = PHK().K.HYST, toH = (x) => K.N1 * x / (K.R1 * K.L), toB = (y) => K.R2 * 10e-6 * y / (K.N2 * K.S), v = (k, c) => ctx.val(k, c), s = sc(ctx).st;
+    const out = {};
+    out.hm = v("tip", "sx") != null ? { v: toH(v("tip", "sx")), tol: 0.005 * toH(v("tip", "sx")), hint: "H_m = N1·U_x / (R1·L)（A/m）" } : { v: null, why: "先记回线顶点" };
+    out.bm = v("tip", "sy") != null ? { v: toB(v("tip", "sy")), tol: 0.005 * toB(v("tip", "sy")), hint: "B_m = R2·C·U_y / (N2·S)（T）" } : { v: null, why: "先记回线顶点" };
+    const hc = v("hc", "sx");
+    out.hc = hc != null ? { v: Math.abs(toH(hc)), tol: 0.01 * Math.abs(toH(hc)) + 0.2, U: 2 * Math.hypot(toH(0.02 * s.vx) / Math.sqrt(3), 0.03 * Math.abs(toH(hc))), hint: "H_c = N1·|U_x| / (R1·L)（A/m），U_x 取回线过 H 轴那一点", uhint: "U 由光标最小步进（0.02 格）和积分器滞后（约 3%）合成，k = 2" } : { v: null, why: "先记矫顽力那一点" };
+    out.br = v("br", "sy") != null ? { v: Math.abs(toB(v("br", "sy"))), tol: 0.01 * Math.abs(toB(v("br", "sy"))), hint: "B_r = R2·C·|U_y| / (N2·S)（T）" } : { v: null, why: "先记剩磁那一点" };
+    out.hcf = v("fhc", "sx") != null ? { v: Math.abs(toH(v("fhc", "sx"))), tol: 0.01 * Math.abs(toH(v("fhc", "sx"))) + 0.2, hint: "铁氧体的 H_c（A/m）" } : { v: null, why: "先记铁氧体的矫顽力" };
+    return out;
+  },
+  explain: (ctx, w) => `硅钢片 H_c = ${w.hc.v.toFixed(0)} ± ${w.hc.U.toFixed(0)} A/m、B_r = ${w.br.v.toFixed(2)} T、B_m = ${w.bm.v.toFixed(2)} T；铁氧体 H_c 只有 ${w.hcf.v.toFixed(0)} A/m。回线面积就是每个周期每立方米的磁滞损耗：电机、变压器铁芯用又窄又高的硅钢片；高频开关电源的磁芯用铁氧体，电阻率高、涡流小。`,
+};
+
+// J2-9 核磁共振：边限振荡器扫场法
+const nm = (ctx) => PHv(ctx).ofType("nmr")[0];
+const nmWired = (P) => { const N = pNet(P); return N("SC.X") === N("NM.X") && N("SC.Y") === N("NM.Y") && N("SC.G") === N("NM.G"); };
+const gOf = (s) => (s.sample === "f" ? PHK().K.NMR.GF : PHK().K.NMR.GP);
+const inSweep = (m) => { const N = PHK().K.NMR, s = m.st; return Math.abs(s.f / gOf(s) - s.b0) < N.SWEEP * s.amp / 5; };
+const equalSpaced = (m) => Math.abs(m.st.f - gOf(m.st) * m.st.b0) <= 0.0015;
+const nmRow = (sample) => (ctx) => {
+  const P = PHv(ctx), m = nm(ctx);
+  if (!nmWired(P)) return "示波器 X、Y、地接核磁共振仪的 X（扫场）、Y（信号）、G";
+  if (sc(ctx).st.mode !== "yt") return "示波器用 Y–T 方式看共振峰的位置";
+  if (m.st.sample !== sample) return `样品要换成${{ cu: "水 + CuSO₄", f: "聚四氟乙烯" }[sample]}`;
+  if (m.st.amp > 6) return "扫场幅度调小一点（≤ 6），峰才分得开、位置读得准";
+  if (!inSweep(m)) return "示波器上还没有共振峰：调频率找";
+  return equalSpaced(m) ? null : "共振峰还没有等间距：共振点要正好落在扫场零点";
+};
+L["J2-9"] = {
+  conds: { fp: nmRow("cu"), ff: nmRow("f") },
+  checks: {
+    wire: (ctx) => nmWired(PHv(ctx)),
+    yt: (ctx) => nmWired(PHv(ctx)) && sc(ctx).st.mode === "yt",
+    seen: (ctx) => nmWired(PHv(ctx)) && inSweep(nm(ctx)),
+    bigamp: (ctx) => { const m = nm(ctx); if (m.st.amp >= 9 && inSweep(m) && nmWired(PHv(ctx))) m.st.sawAmp = true; return !!m.st.sawAmp; },
+    sat: (ctx) => { const m = nm(ctx); if (m.st.rf >= 8 && m.st.sample === "cu" && inSweep(m) && nmWired(PHv(ctx))) m.st.sawSat = true; return !!m.st.sawSat; },
+    pure: (ctx) => { const m = nm(ctx); return m.st.sample === "pure" && m.st.rf <= 3 && inSweep(m) && nmWired(PHv(ctx)); },
+  },
+  truth(ctx) { return { sample: nm(ctx).st.sample }; },
+  results(ctx) {
+    const N = PHK().K.NMR, fp = ctx.val("fp", "f"), ff = ctx.val("ff", "f"), out = {};
+    if (fp != null) { const b0 = fp / N.GP; out.b0 = { v: b0, tol: 1e-5, U: 2 * 0.0015 / Math.sqrt(3) / N.GP, hint: "B0 = f_p / (γ_p/2π)，γ_p/2π = 42.577 MHz/T（T）", uhint: "U 来自判断“等间距”的频率范围 ±1.5 kHz（均匀分布，k = 2）" }; }
+    else out.b0 = { v: null, why: "先记质子共振频率" };
+    out.gf = fp != null && ff != null ? { v: ff / (fp / N.GP), tol: 0.002 * ff / (fp / N.GP), hint: "γ_F/2π = f_F / B0（MHz/T），B0 用上面测出的" } : { v: null, why: "两个频率都要记" };
+    return out;
+  },
+  explain: (ctx, w) => `永磁铁磁场 B0 = ${w.b0.v.toFixed(4)} ± ${w.b0.U.toFixed(4)} T，氟核 γ_F/2π = ${w.gf.v.toFixed(2)} MHz/T（公认值 40.08）。共振峰等间距说明共振点正好在扫场零点，这时 hf = gμ_N B0 完全由 B0 决定——测频率比测磁场准得多，所以核磁共振也是最准的测磁场方法。水里加顺磁离子 Cu²⁺ 让弛豫变快，信号变强、不容易饱和；医院的核磁共振成像用的就是人体里氢核的这个共振。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

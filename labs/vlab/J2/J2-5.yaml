@@ -1,83 +1,106 @@
-# J2-5 指导书（第 207 轮新写）。
+# J2-5 指导书（第 217 轮重做：电磁铁气隙中的霍尔元件，四次换向消副效应，磁场分布与饱和，弱场用锁相放大器）。
 原理:
-- - 电流 I_s 流过置于磁场 B 中的半导体薄片，载流子受洛伦兹力偏向一侧，两侧出现霍尔电压：
-  - 'Current I_s through a semiconductor plate in a field B deflects the carriers sideways and a Hall voltage appears:'
-- 式: U_H = K_H·I_s·B，B = U_H/(K_H·I_s)
-- - 实际读数还含不等位电压（两电极不在同一等势面，随 I_s 换向）和温差电压（不随换向）。I_s、B 各正反一次，四个读数：
-  - 'Readings also include a misalignment voltage (follows I_s) and a thermoelectric voltage (does not reverse). Reverse I_s and B to get four readings:'
-- 式: U_H = (U1 − U2 + U3 − U4)/4
+- - 电流 I_s 流过置于磁场 B 中的薄片，载流子受洛伦兹力偏向一侧，两侧出现霍尔电压 V_H = R_H·I_s·B/d；R_H = 1/(nq)，负号表示电子导电。
+  - A current I_s through a thin plate in a field B pushes the carriers sideways and a Hall voltage V_H = R_H·I_s·B/d appears; R_H = 1/(nq), negative for electrons.
+- - 读数里还有不等位电势（随 I_s）、爱廷豪森效应（随 I_s 和 B）、能斯特和里纪–勒杜克效应（只随 B）。四次换向 V_H = (V1 − V2 + V3 − V4)/4，除爱廷豪森效应外都消掉。
+  - The reading also holds the misalignment voltage (follows I_s), the Ettingshausen effect (follows I_s and B) and the Nernst and Righi–Leduc effects (follow B only). Four reversals, V_H = (V1 − V2 + V3
+    − V4)/4, cancel all but the Ettingshausen effect.
+- - 弱场时霍尔电压比噪声小。I_s 用 1 kHz 交流，锁相放大器只放大与参考同频同相的分量，时间常数越长噪声越小、等得越久。
+  - In a weak field the Hall voltage is below the noise. With I_s at 1 kHz the lock-in amplifies only what is at the reference frequency and phase; a longer time constant means less noise and a longer wait.
+- - 不确定度：万用表准确度 0.05% + 2 字和读数跳动按均匀分布合成，四次平均，扩展不确定度 U = 2u。
+  - 'Uncertainty: the meter''s 0.05% + 2 digits and the reading jitter, taken as rectangular, combined over the four readings; expanded U = 2u.'
 步骤:
-- - 选“关节电机的磁场”，I_s = 5.0 mA、I_M = 0.50 A，按 (+I_s,+B)、(+I_s,−B)、(−I_s,−B)、(−I_s,+B) 依次记录 U1—U4（或点“四种方向各测一次”）。
-  - '“Joint motor field”: I_s = 5.0 mA, I_M = 0.50 A; record U1–U4 for (+,+), (+,−), (−,−), (−,+) (or press “All four directions”).'
-- - 算 U_H 和 B 提交；再只用 U1 算一次 B，比较误差。
-  - Compute U_H and B and submit; compute B from U1 alone and compare.
-- - 选“B 与励磁电流的关系”，I_M 取 0.1—0.5 A，各测四次，作 B–I_M 图求斜率提交。
-  - '“B against magnet current”: four readings at I_M = 0.1–0.5 A, plot B against I_M and submit the slope.'
+- - I_s 经 K1 接元件 I+、I−，I_M 经 K2 接电磁铁 M+、M−，万用表 V 档接 H+、H−。
+  - I_s through K1 to I+ and I−, I_M through K2 to M+ and M−, the multimeter on volts across H+ and H−.
+- - I_s = 5 mA、I_M = 500 mA，元件在气隙中心，四种换向各记一行。
+  - 'I_s = 5 mA, I_M = 500 mA, element at the centre of the gap: record all four reversals.'
+- - 元件沿气隙移动，至少 5 个位置测磁场分布；回到中心，I_M 改 5 个以上的值看饱和。
+  - Move the element along the gap, at least five positions; back at the centre, change I_M to five or more values to see saturation.
+- - 弱场：I_s 切交流 1 kHz、I_M ≤ 5 mA，锁相放大器接 H+、H−，稳定后 K2 正反向各记一行。
+  - 'Weak field: I_s on 1 kHz AC, I_M ≤ 5 mA, the lock-in across H+ and H−; once settled, record with K2 forward and reversed.'
 数据表:
 - 标题:
-  - 表  换向法读数（I_s = 5.0 mA）
-  - Table  Reversal readings (I_s = 5.0 mA)
+  - 表 1  四次换向（I_s = 5 mA，I_M = 500 mA）
+  - Table 1  Four reversals (I_s = 5 mA, I_M = 500 mA)
   表头:
-  - I_M / A
-  - U1 / mV
-  - U2 / mV
-  - U3 / mV
-  - U4 / mV
-  - U_H / mV
-  - B / T
+  - V1 / mV
+  - V2 / mV
+  - V3 / mV
+  - V4 / mV
+  - V_H / mV
   表头英文:
-  - I_M / A
-  - U1 / mV
-  - U2 / mV
-  - U3 / mV
-  - U4 / mV
-  - U_H / mV
-  - B / T
+  - V1 / mV
+  - V2 / mV
+  - V3 / mV
+  - V4 / mV
+  - V_H / mV
   行:
-  - - '{{IM1}}'
-    - '{{U1_1}}'
-    - '{{U1_2}}'
-    - '{{U1_3}}'
-    - '{{U1_4}}'
-    - ''
-    - ''
-  - - '{{IM2}}'
-    - '{{U2_1}}'
-    - '{{U2_2}}'
-    - '{{U2_3}}'
-    - '{{U2_4}}'
-    - ''
-    - ''
-  - - '{{IM3}}'
-    - '{{U3_1}}'
-    - '{{U3_2}}'
-    - '{{U3_3}}'
-    - '{{U3_4}}'
-    - ''
-    - ''
-  - - '{{IM4}}'
-    - '{{U4_1}}'
-    - '{{U4_2}}'
-    - '{{U4_3}}'
-    - '{{U4_4}}'
-    - ''
-    - ''
-  - - '{{IM5}}'
-    - '{{U5_1}}'
-    - '{{U5_2}}'
-    - '{{U5_3}}'
-    - '{{U5_4}}'
-    - ''
-    - ''
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  气隙磁场分布
+  - Table 2  Field along the gap
+  表头:
+  - x / mm
+  - V / mV
+  - B / mT
+  表头英文:
+  - x / mm
+  - V / mV
+  - B / mT
+  行:
+  - - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 3  V_H–I_M
+  - Table 3  V_H vs I_M
+  表头:
+  - I_M / mA
+  - V / mV
+  - B / mT
+  表头英文:
+  - I_M / mA
+  - V / mV
+  - B / mT
+  行:
+  - - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
 注意:
-- - K_H = 180 mV/(mA·T)（铭牌值）；I_s 不要超过 10 mA。
-  - K_H = 180 mV/(mA·T) (nameplate); keep I_s ≤ 10 mA.
-- - 单位：mV、mA、T 代入时注意换算。
-  - Mind the units mV, mA and T.
+- - 元件厚度、电磁铁常数为示例值。
+  - The element's thickness and the magnet constant are example values.
+- - I_s 不要超过 10 mA，15 mA 元件烧毁。
+  - Keep I_s under 10 mA; the element burns at 15 mA.
 思考题:
-- - 不等位电压为什么随 I_s 换向、不随 B 换向？
-  - Why does the misalignment voltage follow I_s but not B?
-- - 由 U_H 的正负怎样判断载流子是电子还是空穴？
-  - How does the sign of U_H tell electrons from holes?
-- - I_M 继续加大，B 还会成正比吗？
-  - Will B stay proportional if I_M keeps rising?
+- - 为什么只测一个方向的霍尔电压不准？哪种副效应四次换向也消不掉？
+  - Why is a Hall voltage measured in one direction wrong? Which side effect survives the four reversals?
+- - 机器人关节的无刷电机为什么用霍尔传感器？霍尔电流传感器的原理是什么？
+  - Why do brushless motors in robot joints use Hall sensors? How does a Hall current sensor work?

@@ -1,86 +1,102 @@
-# J2-8 指导书（第 207 轮新写）。
+# J2-8 指导书（第 217 轮重做：磁滞回线实验仪 + 示波器 X–Y，光标读矫顽力、剩磁、饱和磁感应强度，硅钢片与铁氧体对比）。
 原理:
-- - 铁磁材料的 B 随 H 变化不是单值的：H 从正最大减到零时 B 剩下 Br（剩磁），要加反向磁场 Hc（矫顽力）才能使 B 回到零。H 在 ±Hm 间循环一周，B–H 曲线围成磁滞回线。
-  - 'In a ferromagnet B is not a single-valued function of H: reducing H from its maximum to zero leaves Br (remanence), and a reverse field Hc (coercivity) is needed to bring B to zero. Cycling H between
-    ±Hm traces the hysteresis loop.'
-- 式: H = N1·i/L，B = R2·C2·u_C/(N2·S)
-- - Hm 由小到大，各回线顶点连成基本磁化曲线；Hm 足够大时回线不再变大，为饱和回线。回线面积等于每周期单位体积的磁滞损耗。
-  - 'Joining the tips of loops for increasing Hm gives the normal magnetization curve; when Hm is large enough the loop stops growing: the saturated loop. Its area is the hysteresis loss per cycle per unit
-    volume.'
+- - 励磁线圈 N1 串采样电阻 R1：U_x = i·R1，H = N1·U_x/(R1·L)。
+  - 'The magnetising winding N1 with sense resistor R1: U_x = i·R1, H = N1·U_x/(R1·L).'
+- - 测量线圈 N2 的感应电动势经 R2C 积分：B = R2·C·U_y/(N2·S)。要求 R2C 远大于励磁周期，否则积分不准、回线变形。
+  - 'The pick-up winding N2 is integrated by R2C: B = R2·C·U_y/(N2·S). R2C must be much longer than the period, or the integral is off and the loop distorts.'
+- - 回线与 H 轴交点是矫顽力 H_c，与 B 轴交点是剩磁 B_r；回线面积是每周期单位体积的磁滞损耗。
+  - Where the loop crosses the H axis is the coercivity H_c, the B axis the remanence B_r; the loop's area is the hysteresis loss per cycle per unit volume.
+- - 不确定度：光标最小步进 0.02 格和积分器滞后约 3% 合成，U = 2u。
+  - 'Uncertainty: the cursor''s 0.02-division step and the integrator''s lag of about 3%, combined; U = 2u.'
 步骤:
-- - 选“电机硅钢片”，Hm 从小往大调，看回线变大、顶部变平（饱和）。在饱和回线上移动光标，找下降支 B = 0 处的 H（即 −Hc）和 H = 0 处下降支的 B（即 Br），提交。
-  - '“Motor lamination steel”: raise Hm and watch the loop grow and flatten (saturation). On the saturated loop move the cursor to where the falling branch has B = 0 (H = −Hc) and read B at H = 0 on the
-    falling branch (Br); submit.'
-- - 选“充电器里的铁氧体”，Hm 从小到大记录回线顶点（或点“Hm 从小到大测一组顶点”），作基本磁化曲线；读出饱和回线的 Hc 提交。
-  - '“Ferrite in a charger”: record the loop tips for increasing Hm (or press the button), plot the normal magnetization curve, and submit the saturated loop''s Hc.'
+- - 示波器 X、Y、地接实验仪 X、Y、G，切 X–Y，看到回线。
+  - Scope X, Y and ground to the tester's X, Y and G; switch to X–Y and find the loop.
+- - 退磁：励磁调到最大，按“退磁”（从最大缓慢降到零）。
+  - 'Demagnetise: turn the excitation to maximum and press Demagnetise (slowly down to zero).'
+- - 励磁最大，光标读回线顶点、与 H 轴交点、与 B 轴交点。
+  - At maximum excitation read the loop's tip and where it crosses the H and B axes.
+- - 励磁从小到大 5 个以上，读各顶点，连成基本磁化曲线；换铁氧体，重新退磁，同样读。
+  - 'Five or more excitations from small to large: read each tip for the initial magnetisation curve; change to ferrite, demagnetise again and repeat.'
 数据表:
 - 标题:
-  - 表  基本磁化曲线
-  - Table  Normal magnetization curve
+  - 表 1  硅钢片回线特征点
+  - Table 1  Silicon steel, loop points
   表头:
-  - Hm / (A/m)
+  - 点
+  - U_x / V
+  - U_y / V
+  - H / (A/m)
   - B / T
-  - μr = B/(μ0H)
   表头英文:
-  - Hm / (A/m)
+  - Point
+  - U_x / V
+  - U_y / V
+  - H / (A/m)
   - B / T
-  - μr = B/(μ0H)
   行:
-  - - '{{H1}}'
-    - '{{B1}}'
-    - ''
-  - - '{{H2}}'
-    - '{{B2}}'
-    - ''
-  - - '{{H3}}'
-    - '{{B3}}'
-    - ''
-  - - '{{H4}}'
-    - '{{B4}}'
-    - ''
-  - - '{{H5}}'
-    - '{{B5}}'
-    - ''
-  - - '{{H6}}'
-    - '{{B6}}'
-    - ''
-  - - '{{H7}}'
-    - '{{B7}}'
-    - ''
-  - - '{{H8}}'
-    - '{{B8}}'
-    - ''
+  - - 顶点
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - H_c
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - B_r
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 - 标题:
-  - 表  饱和回线参数
-  - Table  Saturated loop
+  - 表 2  基本磁化曲线
+  - Table 2  Initial magnetisation curve
   表头:
-  - 材料
-  - Hc / (A/m)
-  - Br / T
-  - Bs / T
+  - 励磁 U
+  - U_x / V
+  - U_y / V
+  - H / (A/m)
+  - B / T
   表头英文:
-  - Material
-  - Hc / (A/m)
-  - Br / T
-  - Bs / T
+  - Excitation U
+  - U_x / V
+  - U_y / V
+  - H / (A/m)
+  - B / T
   行:
-  - - 硅钢片
-    - ''
-    - ''
-    - ''
-  - - 铁氧体
-    - ''
-    - ''
-    - ''
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - 示波器刻度已按 H、B 标定；光标读两支的 B 到 0.001 T。
-  - The scope axes are calibrated in H and B; the cursor reads both branches to 0.001 T.
-- - 读 Hc、Br 前确认回线已经饱和。
-  - Make sure the loop is saturated before reading Hc and Br.
+- - 样品参数为示例值。
+  - The sample data are example values.
+- - 换样品后要重新退磁。
+  - Demagnetise again after changing the sample.
 思考题:
-- - 回线面积代表什么？
-  - What does the loop area represent?
-- - 电机、变压器为什么用矫顽力小的材料，永磁体为什么相反？
-  - Why do motors and transformers use low-coercivity materials, and magnets the opposite?
-- - 怎样给一块磁化了的铁退磁？
-  - How do you demagnetise a piece of iron?
+- - 不退磁时回线为什么不对称？
+  - Why is the loop lopsided without demagnetising?
+- - 电机铁芯和开关电源磁芯为什么一个用硅钢片、一个用铁氧体？
+  - Why do motor cores use silicon steel and switching-supply cores ferrite?

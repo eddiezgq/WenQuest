@@ -164,7 +164,7 @@ function snapshot(B, ui, S) {
   sn.la = ui.laRead ? { dt: ui.laRead.dt } : null;
   return sn;
 }
-const UNIT = { "%": 1, ns: 1e-9, W: 1, V: 1, mV: 1e-3, A: 1, mA: 1e-3, "µA": 1e-6, "Ω": 1, "kΩ": 1e3, Hz: 1, kHz: 1e3, s: 1, ms: 1e-3, "µs": 1e-6, "°": 1, "": 1 };
+const UNIT = { "%": 1, ns: 1e-9, W: 1, V: 1, mV: 1e-3, A: 1, mA: 1e-3, "µA": 1e-6, "µV": 1e-6, "Ω": 1, "kΩ": 1e3, Hz: 1, kHz: 1e3, s: 1, ms: 1e-3, "µs": 1e-6, "°": 1, "": 1 };
 // what the student should have read for column `col` in snapshot `sn`, in SI units, with the tolerance
 function truthOf(col, sn, B) {
   if (sn.inst) { const r = sn.inst[col.src]; return r && r.v != null ? r : null; }

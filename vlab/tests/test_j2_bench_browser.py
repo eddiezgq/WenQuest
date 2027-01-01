@@ -312,3 +312,201 @@ def test_j2_4_rc_rlc_transients(tmp_path):
         res = _results(ev, {"cx": round(cx, 2), "lx": round(lx, 2), "rcrit": round(real["rc"], 0)}, {"cx": round(2 * cx * math.hypot(0.01, 0.01) / math.sqrt(3), 3)})
         assert res["all"], res
         _finish(L, ev, "J2-4", 11)
+
+
+def test_j2_5_hall_effect(tmp_path):
+    with _Lab(tmp_path, "J2-5") as L:
+        ev = _lab(L)
+        ev("""T.wires([['HS.Is+','R1.a'], ['HS.Is-','R1.b'], ['R1.c','H.I+'], ['R1.d','H.I-'],
+          ['HS.IM+','R2.a'], ['HS.IM-','R2.b'], ['R2.c','H.M+'], ['R2.d','H.M-'], ['D.V','H.H+'], ['D.COM','H.H-']])""")
+        ev("(() => { const P = WQLAB.B.ph; P.mod('D').st.mode = 'V'; Object.assign(P.mod('HS').st, { is: 0.005, im: 0.5, ac: false }); P.mod('R1').st.s = 1; P.mod('R2').st.s = 1; P.res = null; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.wire)", 20)
+        v = {}
+        for k, a, b in (("v1", 1, 1), ("v2", 1, -1), ("v3", -1, -1), ("v4", -1, 1)):
+            ev(f"(() => {{ const P = WQLAB.B.ph; P.mod('R1').st.s = {a}; P.mod('R2').st.s = {b}; P.res = null; }})()")
+            r = ev(f"T.prow('{k}', 1)")
+            assert r["ok"], (k, r)
+            v[k] = r["vals"]["v"]
+        # the misalignment voltage is bigger than the Hall voltage: one direction alone is far off
+        vh = (v["v1"] - v["v2"] + v["v3"] - v["v4"]) / 4
+        assert abs(v["v1"] - vh) > 0.3 * abs(vh), v
+        ev("(() => { const P = WQLAB.B.ph; P.mod('R1').st.s = 1; P.mod('R2').st.s = 1; P.res = null; })()")
+        for x in (-25, -15, 0, 15, 25):
+            ev(f"(() => {{ WQLAB.B.ph.mod('H').st.x = {x}; WQLAB.B.ph.res = null; }})()")
+            assert ev("T.prow('x', 1)")["ok"], x
+        L.until("WQLAB.st.done.prof", 20)
+        ev("(() => { WQLAB.B.ph.mod('H').st.x = 0; })()")
+        ims = {}
+        for im in (0.1, 0.3, 0.5, 0.7, 0.9):
+            ev(f"(() => {{ WQLAB.B.ph.mod('HS').st.im = {im}; WQLAB.B.ph.res = null; }})()")
+            r = ev("T.prow('im', 1)")
+            assert r["ok"], im
+            ims[im] = r["vals"]["v"]
+        L.until("WQLAB.st.done.sat", 20)
+        # the iron starts to saturate: each further 200 mA adds less field than the one before
+        steps = [abs(ims[b] - ims[a]) for a, b in ((0.1, 0.3), (0.3, 0.5), (0.5, 0.7), (0.7, 0.9))]
+        assert all(x > y for x, y in zip(steps, steps[1:], strict=False)), ims
+        # weak field on the lock-in; a reading before it has settled is refused
+        ev("""(() => { const P = WQLAB.B.ph; T.wires([['LI.A','H.H+'], ['LI.B','H.H-']]); Object.assign(P.mod('HS').st, { ac: true, im: 0.004 }); P.mod('LI').st.tau = 1; P.mod('LI').st.x = 0; P.res = null; })()""")
+        assert not ev("T.prow('l1', 0.5)")["ok"]
+        li = {}
+        for k, s in (("l1", 1), ("l2", -1)):
+            ev(f"(() => {{ WQLAB.B.ph.mod('R2').st.s = {s}; WQLAB.B.ph.res = null; }})()")
+            r = ev(f"T.prow('{k}', 12)")
+            assert r["ok"], (k, r)
+            li[k] = r["vals"]["li"]
+        kb = ev("WQLAB.B.ph.mod('H').st.kb")
+        vs = [v[k] / 1000 for k in ("v1", "v2", "v3", "v4")]
+        vh = (vs[0] - vs[1] + vs[2] - vs[3]) / 4
+        U = 2 * math.sqrt(sum(((0.0005 * abs(x) + 2e-5) / math.sqrt(3)) ** 2 + 0.000025 ** 2 for x in vs)) / 4
+        rh = vh * 0.0002 / (0.005 * kb * 0.5)
+        n = 1 / (1.602176634e-19 * abs(rh)) / 1e21
+        assert rh < 0 and abs(abs(rh) / (1 / (6.2e21 * 1.602176634e-19)) - 1) < 0.05, rh
+        res = _results(ev, {"vh": round(vh * 1000, 4), "rh": round(rh * 1000, 4), "n": round(n, 3), "vw": round((li["l1"] - li["l2"]) / 2 * math.sqrt(2), 2)},
+                       {"vh": round(U * 1000, 4)})
+        assert res["all"], res
+        _finish(L, ev, "J2-5", 11)
+
+
+def test_j2_5_hall_element_burns_above_15_ma(tmp_path):
+    with _Lab(tmp_path, "J2-5") as L:
+        ev = _lab(L)
+        ev("""T.wires([['HS.Is+','R1.a'], ['HS.Is-','R1.b'], ['R1.c','H.I+'], ['R1.d','H.I-']])""")
+        ev("(() => { const P = WQLAB.B.ph; P.mod('R1').st.s = 1; P.mod('HS').st.is = 0.018; P.res = null; })()")
+        assert ev("(T.ph(30), WQLAB.B.ph.mod('H').st.burnt)")
+
+
+def test_j2_6_earth_field(tmp_path):
+    with _Lab(tmp_path, "J2-6") as L:
+        ev = _lab(L)
+        ev("(() => { WQLAB.B.ph.mod('C').st.alpha = 90; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.align)", 20)
+        ev("T.wires([['E.+','RH.A'], ['RH.C','D.mA'], ['D.COM','RV.a'], ['E.-','RV.b'], ['RV.c','C.I+'], ['RV.d','C.I-']])")
+        ev("(() => { const P = WQLAB.B.ph; P.mod('D').st.mode = 'mA'; Object.assign(P.mod('E').st, { v: 10, on: true }); P.mod('RH').st.pos = 0.55; P.mod('RV').st.s = 1; P.res = null; })()")
+        L.until("(T.ph(0.5), WQLAB.st.done.wire)", 20)
+        # a phone beside the compass drags the needle
+        th0 = ev("(T.ph(8), WQLAB.B.ph.mod('C').st.th)")
+        th1 = ev("(() => { WQLAB.B.ph.mod('C').st.phone = true; return (T.ph(8), WQLAB.B.ph.mod('C').st.th); })()")
+        assert abs(th1 - th0) > 3, (th0, th1)
+        L.until("(T.ph(0.2), !!WQLAB.B.ph.mod('C').st.sawPhone)", 20)
+        ev("(() => { WQLAB.B.ph.mod('C').st.phone = false; })()")
+        L.until("(T.ph(0.5), WQLAB.st.done.phone)", 20)
+        rows = []
+        for pos in (0.4, 0.55, 0.75):
+            for s in (1, -1):
+                ev(f"(() => {{ const P = WQLAB.B.ph; P.mod('RH').st.pos = {pos}; P.mod('RV').st.s = {s}; P.res = null; }})()")
+                r = ev("T.prow('c', 10)")
+                assert r["ok"], (pos, s, r)
+                rows.append((s, r["vals"]))
+        L.until("WQLAB.st.done.pairs && WQLAB.st.done.first", 20)
+        ev("(() => { WQLAB.B.ph.mod('DP').st.beta = 0; })()")
+        L.until("(T.ph(0.5), WQLAB.st.done.dipalign)", 20)
+        r = ev("T.prow('dip', 10)")
+        assert r["ok"], r
+        incl = r["vals"]["d"]
+        ev("(() => { WQLAB.B.ph.mod('C').st.loc = 'gv'; })()")
+        gv = []
+        for s in (1, -1):
+            ev(f"(() => {{ const P = WQLAB.B.ph; P.mod('RH').st.pos = 0.55; P.mod('RV').st.s = {s}; P.res = null; }})()")
+            r = ev("T.prow('c', 10)")
+            assert r["ok"], ("gv", s, r)
+            gv.append(r["vals"])
+        L.until("WQLAB.st.done.gv", 20)
+        bc = lambda i: 0.7155 * 4e-7 * math.pi * 200 * abs(i) / 1000 / 0.1  # noqa: E731
+        def pair(p, m):
+            i = (abs(p["i"]) + abs(m["i"])) / 2
+            t = (abs(math.tan(math.radians(p["th"]))) + abs(math.tan(math.radians(m["th"])))) / 2
+            return bc(i) / t, math.atan(t)
+        prs = [pair(rows[k][1], rows[k + 1][1]) for k in (0, 2, 4)]
+        bh = sum(p[0] for p in prs) / 3
+        th = sum(p[1] for p in prs) / 3
+        rel = math.hypot((0.5 * math.pi / 180 / math.sqrt(3)) / (math.sin(th) * math.cos(th)) / math.sqrt(2), 0.002) / math.sqrt(3)
+        assert abs(bh / 33.5e-6 - 1) < 0.02, bh
+        bgv = pair(gv[0], gv[1])[0]
+        res = _results(ev, {"bh": round(bh * 1e6, 3), "incl": round(incl, 2), "bt": round(bh * 1e6 / math.cos(math.radians(incl)), 2), "bgv": round(bgv * 1e6, 3)},
+                       {"bh": round(2 * rel * bh * 1e6, 3)})
+        assert res["all"], res
+        _finish(L, ev, "J2-6", 10)
+
+
+def test_j2_8_hysteresis_loop(tmp_path):
+    with _Lab(tmp_path, "J2-8") as L:
+        ev = _lab(L)
+        ev("T.wires([['SC.X','HY.X'], ['SC.Y','HY.Y'], ['SC.G','HY.G']])")
+        L.until("(T.ph(0.2), WQLAB.st.done.wire)", 20)
+        ev("(() => { const P = WQLAB.B.ph; Object.assign(P.mod('SC').st, { mode: 'xy', vx: 0.1, vy: 0.01 }); P.mod('HY').st.u = 10; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.xy)", 20)
+        ev("(() => { WQLAB.B.ph.mod('HY').st.c = 0.1e-6; })()")
+        L.until("(T.ph(0.2), !!WQLAB.B.ph.mod('HY').st.sawC)", 20)
+        ev("(() => { WQLAB.B.ph.mod('HY').st.c = 10e-6; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.small)", 20)
+        # not demagnetised yet: the row is refused
+        assert not ev("T.prow('tip', 0.1)")["ok"]
+        ev("(() => { WQLAB.B.ph.mod('HY').st.demag = true; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.demag)", 20)
+        PTS = """((what) => { const P = WQLAB.B.ph, s = P.mod('SC').st, w = P.hystWave(P.mod('HY')), n = w.x.length, xm = Math.max(...w.x), ym = w.y[w.x.indexOf(xm)];
+          let x = xm, y = ym; for (let i = 0; i < n; i++) { const j = (i + 1) % n;
+            if (what === 'hc' && w.y[i] < 0 !== w.y[j] < 0 && w.x[i] > 0) { x = w.x[i] + (w.x[j] - w.x[i]) * (0 - w.y[i]) / (w.y[j] - w.y[i]); y = 0; }
+            if (what === 'br' && w.x[i] < 0 !== w.x[j] < 0 && w.y[i] > 0) { y = w.y[i] + (w.y[j] - w.y[i]) * (0 - w.x[i]) / (w.x[j] - w.x[i]); x = 0; } }
+          s.cx = Math.round(x / s.vx * 100) / 100; s.cy = Math.round(y / s.vy * 100) / 100; return { x, y }; })"""
+        vals = {}
+        for k in ("tip", "hc", "br"):
+            ev(f"{PTS}('{'tip' if k == 'tip' else k}')")
+            r = ev(f"T.prow('{k}', 0.1)")
+            assert r["ok"], (k, r)
+            vals[k] = r["vals"]
+        for u in (2, 4, 6, 8, 10):
+            ev(f"(() => {{ WQLAB.B.ph.mod('HY').st.u = {u}; }})()")
+            ev(f"{PTS}('tip')")
+            assert ev("T.prow('mc', 0.1)")["ok"], u
+        L.until("WQLAB.st.done.mc", 20)
+        ev("(() => { const h = WQLAB.B.ph.mod('HY').st; h.mat = 'fe'; h.demag = false; h.u = 10; WQLAB.B.ph.mod('SC').st.vy = 0.005; })()")
+        ev(f"{PTS}('hc')")
+        assert not ev("T.prow('fhc', 0.1)")["ok"]          # ferrite not demagnetised
+        ev("(() => { WQLAB.B.ph.mod('HY').st.demag = true; })()")
+        ev(f"{PTS}('hc')")
+        r = ev("T.prow('fhc', 0.1)")
+        assert r["ok"], r
+        fhc = r["vals"]
+        toH = lambda x: 100 * x / (2 * 0.075)  # noqa: E731
+        toB = lambda y: 50000 * 10e-6 * y / (150 * 0.00012)  # noqa: E731
+        hc = abs(toH(vals["hc"]["sx"]))
+        assert 30 < hc < 60, hc
+        assert toH(abs(fhc["sx"])) < hc
+        res = _results(ev, {"hm": round(toH(vals["tip"]["sx"]), 2), "bm": round(toB(vals["tip"]["sy"]), 4), "hc": round(hc, 2),
+                            "br": round(abs(toB(vals["br"]["sy"])), 4), "hcf": round(toH(abs(fhc["sx"])), 2)},
+                       {"hc": round(2 * math.hypot(toH(0.02 * 0.1) / math.sqrt(3), 0.03 * hc), 2)})
+        assert res["all"], res
+        _finish(L, ev, "J2-8", 11)
+
+
+def test_j2_9_nuclear_magnetic_resonance(tmp_path):
+    with _Lab(tmp_path, "J2-9") as L:
+        ev = _lab(L)
+        ev("T.wires([['SC.X','NM.X'], ['SC.Y','NM.Y'], ['SC.G','NM.G']])")
+        L.until("(T.ph(0.2), WQLAB.st.done.wire)", 20)
+        ev("(() => { WQLAB.B.ph.mod('SC').st.mode = 'yt'; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.yt)", 20)
+        b0 = ev("WQLAB.B.ph.mod('NM').st.b0")
+        fp = round(42.577478 * b0, 3)
+        ev(f"(() => {{ WQLAB.B.ph.mod('NM').st.f = {round(fp + 0.01, 3)}; }})()")
+        L.until("(T.ph(0.2), WQLAB.st.done.seen)", 20)
+        assert not ev("T.prow('fp', 0.1)")["ok"]             # a peak, but not evenly spaced yet
+        ev("(() => { WQLAB.B.ph.mod('NM').st.amp = 9; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.bigamp)", 20)
+        ev("(() => { const s = WQLAB.B.ph.mod('NM').st; s.amp = 5; s.rf = 9; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.sat)", 20)
+        ev(f"(() => {{ const s = WQLAB.B.ph.mod('NM').st; s.rf = 4; s.f = {fp}; }})()")
+        r = ev("T.prow('fp', 0.1)")
+        assert r["ok"], r
+        ev("(() => { const s = WQLAB.B.ph.mod('NM').st; s.sample = 'pure'; s.rf = 2; })()")
+        L.until("(T.ph(0.2), WQLAB.st.done.pure)", 20)
+        ff = round(40.078 * b0, 3)
+        ev(f"(() => {{ const s = WQLAB.B.ph.mod('NM').st; s.sample = 'f'; s.rf = 4; s.f = {ff}; }})()")
+        r2 = ev("T.prow('ff', 0.1)")
+        assert r2["ok"], r2
+        B0 = r["vals"]["f"] / 42.577478
+        assert abs(B0 / b0 - 1) < 1e-4
+        res = _results(ev, {"b0": round(B0, 5), "gf": round(r2["vals"]["f"] / B0, 3)}, {"b0": round(2 * 0.0015 / math.sqrt(3) / 42.577478, 6)})
+        assert res["all"], res
+        _finish(L, ev, "J2-9", 10)

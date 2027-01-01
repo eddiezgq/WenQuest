@@ -1,68 +1,83 @@
-# J2-6 指导书（第 207 轮新写）。
+# J2-6 指导书（第 217 轮重做：亥姆霍兹线圈 + 罗盘的正切法测地磁水平分量，磁倾针测倾角，上海与盖恩斯维尔对比）。
 原理:
-- - 亥姆霍兹线圈（两个相同线圈相距一个半径）中心附近磁场均匀：
-  - 'A Helmholtz pair (two equal coils one radius apart) has a uniform field near its centre:'
-- 式: Bc = (4/5)^{3/2}·μ0·N·I/R
-- - 线圈轴沿东西方向，Bc 与地磁水平分量 Bh 垂直，罗盘指向合磁场方向：
-  - 'With the coil axis east–west, Bc is perpendicular to the Earth''s horizontal component Bh and the compass points along the resultant:'
-- 式: tan θ = Bc/Bh，Bh = Bc / tan θ
-- - 电流正反各测一次取平均，消去附近铁件的附加磁场。磁倾针在磁子午面内读磁倾角 I，总磁场 B = Bh / cos I。
-  - Average both current directions to cancel stray fields from nearby iron. A dip needle in the magnetic meridian reads the dip I; the total field B = Bh / cos I.
+- - 亥姆霍兹线圈中心磁场 B_c = 0.7155 μ0·N·I/R，轴线沿东西时与地磁水平分量 B_h 垂直，罗盘偏转 tan θ = B_c/B_h。
+  - At the centre of a Helmholtz pair B_c = 0.7155 μ0·N·I/R; with the axis east–west it is perpendicular to the horizontal field B_h and the compass turns by tan θ = B_c/B_h.
+- - 电流正反向各测一次、tan θ 取平均，消掉线圈没完全对准、罗盘零点的偏差。θ 在 45° 附近最灵敏。
+  - Measuring with the current both ways and averaging tan θ cancels a small misalignment and the compass zero. θ near 45° is most sensitive.
+- - 磁倾针在磁子午面内测出倾角 I，总磁场 B = B_h/cos I。
+  - The dip needle in the magnetic meridian gives the inclination I; the total field is B = B_h/cos I.
+- - 不确定度：罗盘读数 ±0.5°（在 θ 处灵敏度 1/(sin θ cos θ)）和电流 0.2% 按均匀分布合成，多次平均，U = 2u。
+  - 'Uncertainty: the compass read to ±0.5° (sensitivity 1/(sin θ cos θ) at θ) and the current to 0.2%, rectangular, combined and averaged; U = 2u.'
 步骤:
-- - 选“电子罗盘校准（上海）”，罗盘为 0°（电流为零）时线圈轴沿东西。调电流使偏角约 45°，点“正反电流各测一次”，记下 I、θ。
-  - '“Compass calibration (Shanghai)”: with no current the compass reads 0° and the coil axis is east–west. Set about 45°, press “Both directions” and record I and θ.'
-- - 算 Bc（N = 50，R = 0.150 m）和 Bh 提交；再换几个电流重复，看结果是否一致。
-  - Compute Bc (N = 50, R = 0.150 m) and Bh and submit; repeat at other currents and check consistency.
-- - 把“用”设为 1（磁倾针），读磁倾角，算总磁场提交。
-  - Set “Use” to 1 (dip needle), read the dip and submit the total field.
-- - 选“盖恩斯维尔的地磁场”重做 Bh。
-  - Repeat Bh in Gainesville.
+- - 不通电，转动线圈使轴线与罗盘指针垂直（沿东西）。
+  - With no current, turn the coils until the axis is at right angles to the needle (east–west).
+- - 电源 → 变阻器 → 万用表 mA 档 → 换向开关 → 线圈；调电流使偏转在 30°～60°，正反向各记一行，三个以上电流。
+  - Supply → rheostat → multimeter on mA → reversing switch → coils; set the current for 30°–60°, record forward and reversed, at three or more currents.
+- - 磁倾针框架转到磁子午面（偏角 0°），读倾角。
+  - Turn the dip needle's frame into the magnetic meridian (0°) and read the inclination.
+- - 换到盖恩斯维尔，再测一对。
+  - Switch to Gainesville and measure one pair.
 数据表:
 - 标题:
-  - 表  亥姆霍兹线圈法
-  - Table  Helmholtz method
+  - 表 1  正切法（上海）
+  - Table 1  Tangent method (Shanghai)
   表头:
   - I / mA
-  - 方向
-  - θ / °
-  - Bc / μT
-  - Bh / μT
+  - θ+ / °
+  - θ− / °
+  - tan θ 平均
+  - B_h / µT
   表头英文:
   - I / mA
-  - Direction
-  - θ / °
-  - Bc / μT
-  - Bh / μT
+  - θ+ / °
+  - θ− / °
+  - mean tan θ
+  - B_h / µT
   行:
-  - - '{{I1}}'
-    - '{{d1}}'
-    - '{{th1}}'
-    - ''
-    - ''
-  - - '{{I2}}'
-    - '{{d2}}'
-    - '{{th2}}'
-    - ''
-    - ''
-  - - '{{I3}}'
-    - '{{d3}}'
-    - '{{th3}}'
-    - ''
-    - ''
-  - - '{{I4}}'
-    - '{{d4}}'
-    - '{{th4}}'
-    - ''
-    - ''
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  倾角与总磁场
+  - Table 2  Inclination and total field
+  表头:
+  - 地点
+  - B_h / µT
+  - I / °
+  - B / µT
+  表头英文:
+  - Place
+  - B_h / µT
+  - I / °
+  - B / µT
+  行:
+  - - 上海
+    - （填）
+    - （填）
+    - （填）
+  - - 盖恩斯维尔
+    - （填）
+    - —
+    - —
 注意:
-- - 罗盘读到 0.5°；附近铁件有约 0.6 μT 的附加磁场，单方向测量会带进误差。
-  - The compass reads to 0.5°; nearby iron adds about 0.6 μT, so one direction alone carries an error.
-- - μ0 = 4π × 10⁻⁷ T·m/A。
-  - μ0 = 4π × 10⁻⁷ T·m/A.
+- - 线圈参数为示例值；两地地磁数值取常见量级。
+  - The coil data are example values; the two places' fields are typical magnitudes.
+- - 手机、钥匙等铁件远离罗盘。
+  - Keep phones, keys and other iron away from the compass.
 思考题:
-- - 为什么偏角取 45° 附近误差最小？
-  - Why is the error smallest near 45°?
-- - 线圈轴放成南北方向会怎样？
-  - What if the coil axis were north–south?
-- - 上海和盖恩斯维尔的磁倾角为什么不同？
-  - Why do Shanghai and Gainesville have different dips?
+- - 线圈轴线偏离东西 10°，只测正向和正反向平均，结果各偏多少？
+  - With the axis 10° off east–west, how far off are a forward-only result and the forward–reverse average?
+- - 机器人的电子罗盘为什么要做现场标定？
+  - Why must a robot's electronic compass be calibrated on site?

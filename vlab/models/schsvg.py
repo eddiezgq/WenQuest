@@ -1000,6 +1000,103 @@ def j2_4(d):
     d.text(300, 222, "R总 = R + 50 Ω + 电感直流电阻；R总 = 2√(L/C) 时临界", "start", 10)
 
 
+@sch("j2_5", "J2", 640, 280)
+def j2_5(d):
+    # the Hall element: a square, I_s left→right, V_H top/bottom; the magnet's field into the page
+    d.add('<rect x="270" y="90" width="100" height="100" fill="#eef3fb"/>')
+    for x in (290, 320, 350):
+        for y in (110, 140, 170):
+            d.add(f'<circle cx="{x}" cy="{y}" r="4" fill="none" stroke="#2a5fd0" stroke-width="1"/>')
+            d.add(f'<circle cx="{x}" cy="{y}" r="1.2" fill="#2a5fd0" stroke="none"/>')
+    d.text(320, 82, "B（垂直纸面，由电磁铁 I_M 产生）", "middle", 10)
+    d.rect(40, 115, 90, 50, "I_s 恒流")
+    d.wire((130, 130), (170, 130))
+    d.rect(170, 115, 60, 50, "K1")
+    d.wire((230, 140), (270, 140))
+    d.wire((370, 140), (400, 140), (400, 240), (150, 240), (150, 150), (130, 150))
+    d.arrow(240, 128, 262, 128, "I_s", 0, -6)
+    d.wire((320, 90), (320, 60), (480, 60))
+    d.wire((320, 190), (320, 220), (480, 220))
+    d.rect(480, 110, 80, 60, "mV / 锁相")
+    d.wire((480, 60), (520, 60), (520, 110))
+    d.wire((480, 220), (520, 220), (520, 170))
+    d.text(330, 56, "H+", "start", 10)
+    d.text(330, 232, "H−", "start", 10)
+    d.text(560, 250, "K2：电磁铁电流 I_M 换向", "end", 10)
+    d.text(320, 272, "V_H = R_H·I_s·B / d；四次换向 V_H = (V1 − V2 + V3 − V4) / 4", "middle", 10)
+
+
+@sch("j2_6", "J2", 600, 270)
+def j2_6(d):
+    # two coils seen edge-on, a compass between them, the circuit below
+    d.add('<ellipse cx="200" cy="110" rx="14" ry="70" fill="#f5efe0"/><ellipse cx="300" cy="110" rx="14" ry="70" fill="#f5efe0"/>')
+    d.add('<circle cx="250" cy="110" r="24" fill="#fff"/><path d="M250 92 L256 110 L250 128 L244 110 Z" fill="#c62828" stroke="none"/>')
+    d.wire((150, 110), (350, 110))
+    d.text(360, 114, "线圈轴线（东西向）", "start", 10)
+    d.text(250, 26, "N 匝、半径 R，间距 = R", "middle", 10)
+    d.arrow(250, 200, 250, 160, "北（B_h）", 8, 0)
+    d.wire((200, 180), (200, 230), (420, 230))
+    d.wire((300, 180), (300, 210), (420, 210))
+    d.rect(420, 195, 60, 50, "换向")
+    d.wire((480, 210), (520, 210), (520, 150))
+    d.rect(490, 110, 60, 40, "mA")
+    d.wire((520, 110), (520, 60), (560, 60))
+    d.bat(560, 60, 130, "E")
+    d.wire((560, 130), (560, 160))
+    d.R(560, 160, 560, 245, "R", 1, arrow=True)
+    d.wire((560, 245), (560, 255), (480, 255), (480, 230))
+    d.text(20, 262, "B_c = 0.7155 μ0·N·I / R；tan θ = B_c / B_h", "start", 10)
+
+
+@sch("j2_8", "J2", 680, 260)
+def j2_8(d):
+    # the ring sample with primary N1 and secondary N2
+    d.add('<circle cx="300" cy="120" r="70" fill="none" stroke="#888" stroke-width="16"/>')
+    for i in range(5):
+        d.add(f'<path d="M{222 + i * 6} {95 + i * 10} h18" stroke="#c62828"/>')
+        d.add(f'<path d="M{360 + i * 0} {95 + i * 10} h18" stroke="#2a5fd0"/>')
+    d.text(300, 124, "样品", "middle", 11)
+    d.text(210, 80, "N1", "end", 11)
+    d.text(392, 80, "N2", "start", 11)
+    d.src(70, 70, 190)
+    d.text(48, 134, "~", "middle", 12)
+    d.wire((70, 70), (70, 50), (222, 50), (222, 95))
+    d.wire((240, 135), (240, 210), (180, 210))
+    d.R(180, 210, 110, 210, "R1", 1)
+    d.wire((110, 210), (70, 210), (70, 190))
+    d.dot(180, 210)
+    d.text(180, 236, "→ X（U_x = i·R1 ∝ H）", "middle", 10)
+    d.wire((378, 95), (378, 50), (440, 50))
+    d.R(440, 50, 530, 50, "R2", -1)
+    d.wire((530, 50), (560, 50), (560, 90))
+    d.C(560, 90, 560, 160, "C", -1)
+    d.wire((560, 160), (560, 210), (378, 210), (378, 135))
+    d.dot(560, 90)
+    d.text(572, 94, "→ Y（U_y ∝ B）", "start", 10)
+    d.gnd(470, 210)
+    d.text(320, 252, "H = N1·U_x / (R1·L)，B = R2·C·U_y / (N2·S)", "middle", 10)
+
+
+@sch("j2_9", "J2", 620, 250)
+def j2_9(d):
+    d.add('<rect x="60" y="40" width="60" height="150" fill="#ddd"/><rect x="240" y="40" width="60" height="150" fill="#ddd"/>')
+    d.text(90, 30, "N", "middle", 11)
+    d.text(270, 30, "S", "middle", 11)
+    d.text(180, 30, "永磁铁 B0", "middle", 10)
+    d.add('<rect x="160" y="95" width="40" height="40" rx="6" fill="#e3f2fd"/>')
+    d.add('<path d="M150 105 q30 -10 60 0 M150 115 q30 -10 60 0 M150 125 q30 -10 60 0" fill="none" stroke="#c62828"/>')
+    d.text(180, 160, "样品 + 射频线圈", "middle", 10)
+    d.add('<path d="M120 60 q60 -14 120 0 M120 172 q60 14 120 0" fill="none" stroke="#2a5fd0"/>')
+    d.text(180, 210, "扫场线圈（50 Hz）→ X", "middle", 10)
+    d.wire((210, 115), (340, 115))
+    d.rect(340, 90, 110, 50, "边限振荡器")
+    d.wire((450, 105), (500, 105))
+    d.text(506, 109, "频率计 f", "start", 10)
+    d.wire((450, 125), (500, 125))
+    d.text(506, 129, "检波 → Y", "start", 10)
+    d.text(310, 238, "共振：f = (γ/2π)·B；峰等间距时共振点正好在扫场零点，B = B0", "middle", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

@@ -1,0 +1,52 @@
+# J2-9 指导书（第 217 轮新写：永磁铁 + 扫场 + 边限振荡器，找质子和氟核共振，测磁场和氟的旋磁比）。
+原理:
+- - 自旋 1/2 的原子核在磁场 B 中，射频频率满足 f = (γ/2π)·B 时发生共振吸收；质子 γ_p/2π = 42.577 MHz/T。
+  - A spin-1/2 nucleus in a field B absorbs at f = (γ/2π)·B; for protons γ_p/2π = 42.577 MHz/T.
+- - 扫场线圈让 B 在 B0 附近以 50 Hz 来回扫，每扫过共振点一次出现一个峰。峰等间距时共振点正好在扫场零点，B = B0。
+  - A 50 Hz sweep coil moves B back and forth about B0, giving a peak each time it passes resonance. When the peaks are evenly spaced resonance is at the sweep's zero, B = B0.
+- - 顺磁离子（Cu²⁺）缩短弛豫时间，信号强、不易饱和；纯水弛豫慢，射频要调小。
+  - 'Paramagnetic ions (Cu²⁺) shorten the relaxation time: a strong signal that does not saturate easily; pure water relaxes slowly and needs a weak RF level.'
+- - 不确定度：判断“等间距”的频率范围 ±1.5 kHz 按均匀分布，U = 2u。
+  - 'Uncertainty: the ±1.5 kHz range over which the peaks look evenly spaced, rectangular; U = 2u.'
+步骤:
+- - 示波器 X、Y、地接仪器 X、Y、G，Y–T 方式。
+  - Scope X, Y and ground to the instrument's X, Y and G; Y–T mode.
+- - 水 + CuSO₄ 样品，扫场 5 左右，调频率找到共振峰；扫场调小（≤ 6），细调到峰等间距，记频率。
+  - 'Water + CuSO₄, sweep about 5: tune for the resonance peaks; reduce the sweep (≤ 6), fine-tune until evenly spaced and record the frequency.'
+- - 看看扫场太大、射频太大、纯水时信号怎样变化。
+  - See what a large sweep, a large RF level and pure water do to the signal.
+- - 换聚四氟乙烯，找氟核共振，调到等间距，记频率；算 B0 和 γ_F/2π。
+  - Change to PTFE, find the fluorine resonance, make it evenly spaced and record; work out B0 and γ_F/2π.
+数据表:
+- 标题:
+  - 表  共振频率
+  - Table  Resonance frequencies
+  表头:
+  - 样品
+  - f / MHz
+  - B0 / T
+  - γ/2π / (MHz/T)
+  表头英文:
+  - Sample
+  - f / MHz
+  - B0 / T
+  - γ/2π / (MHz/T)
+  行:
+  - - 水 + CuSO₄
+    - （填）
+    - （填）
+    - '42.577'
+  - - 聚四氟乙烯
+    - （填）
+    - —
+    - （填）
+注意:
+- - 磁铁场强为示例值。
+  - The magnet's field is an example value.
+- - 扫场幅度太大时峰挤在一起，等间距判断不准。
+  - With too large a sweep the peaks crowd together and the spacing cannot be judged.
+思考题:
+- - 为什么测频率求磁场比直接测磁场准？
+  - Why is finding the field from a frequency more accurate than measuring it directly?
+- - 医院的核磁共振成像用的是哪种原子核？怎样知道信号来自身体哪个位置？
+  - Which nucleus does hospital MRI use, and how does it know where in the body a signal comes from?
