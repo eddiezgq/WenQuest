@@ -210,3 +210,71 @@ def test_j1_2_air_track(tmp_path):
         assert res["all"], res
         _finish(L, ev, "J1-2", 11)
         assert "划伤" in ev("WQLAB.GEN.res.report['过程中的损坏']")
+
+
+ROTJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech;
+  // set up the pendulum, swing it gently (or hard), count the preset periods
+  window.T.count = (id, f) => { const m = M().mod(id), s = m.st; if (f) f(s); s.swinging = true; s.phase0 = M().t;
+    const P = (id === 'TRI' ? D.tri : D.tor).period(s); Object.assign(s.cnt, { state: 'count', t0: M().t, T: P, key: s.key() }); D.finishCounter(M(), m); return P; };
+  window.T.stopwatch = () => { const m = M().mod('TRI'), P = D.tri.period(m.st); D.tri.press(M(), m); M().t += P; D.tri.press(M(), m); return P; }; })()"""
+
+
+def test_j1_3_moment_of_inertia(tmp_path):
+    with _Lab(tmp_path, "J1-3") as L:
+        ev = _lab(L)
+        ev(ROTJS)
+        P2 = 4 * math.pi ** 2
+        s = ev("(() => { const s = WQLAB.B.mech.mod('TRI').st; return { m0: s.m0, m1: s.m1, mc: s.mc, R: s.R, r: s.r, H: s.H }; })()")
+        Itri = lambda T, m: m * 9.8 * s["R"] * s["r"] * T * T / (P2 * s["H"]) * 1e4  # noqa: E731
+        ev("T.count('TRI', (s) => { s.obj = 'disc'; s.big = false; })")
+        r = ev("T.mrow('t', 0)")
+        assert r["ok"], r
+        Td = r["vals"]["tn"] / 10
+        I0 = Itri(Td, s["m0"])
+        assert abs(I0 - 0.5 * s["m0"] * 0.08 ** 2 * 1e4) / I0 < 0.003, I0
+        L.until("WQLAB.st.done.disc", 20)
+        ev("T.count('TRI', (s) => { s.big = true; s.sawBig = true; })")
+        bad = ev("T.mrow('t', 0)")
+        assert not bad["ok"] and "超过 5°" in bad["why"], bad
+        L.until("WQLAB.st.done.big", 20)
+        ev("T.count('TRI', (s) => { s.big = false; })")
+        ev("T.stopwatch()")
+        r = ev("T.mrow('sw', 0)")
+        assert r["ok"], r
+        swe = 100 * abs(r["vals"]["s"] - Td) / Td
+        ev("T.count('TRI', (s) => { s.obj = 'ring'; })")
+        r = ev("T.mrow('t', 0)")
+        assert r["ok"], r
+        Iring = Itri(r["vals"]["tn"] / 10, s["m0"] + s["m1"]) - I0
+        xs, ys = [], []
+        for xi, d in enumerate((0.02, 0.03, 0.04, 0.05)):
+            ev(f"T.count('TRI', (s) => {{ s.obj = 'cyl'; s.xi = {xi}; }})")
+            r = ev("T.mrow('t', 0)")
+            assert r["ok"], r
+            xs.append(d * d)
+            ys.append(Itri(r["vals"]["tn"] / 10, s["m0"] + 2 * s["mc"]) * 1e-4)
+        L.until("WQLAB.st.done.cyl4", 20)
+        lsq = lambda X, Y: sum((x - sum(X) / len(X)) * (y - sum(Y) / len(Y)) for x, y in zip(X, Y, strict=True)) / sum((x - sum(X) / len(X)) ** 2 for x in X)  # noqa: E731
+        mc2 = lsq(xs, ys)
+        assert abs(mc2 - 2 * s["mc"]) / mc2 < 0.01, (mc2, s["mc"])
+        q = ev("(() => { const s = WQLAB.B.mech.mod('TOR').st; return { mcy: s.mcy, k: s.k }; })()")
+        T = {}
+        for obj in ("tray", "cyl", "sphere"):
+            ev(f"T.count('TOR', (s) => {{ s.obj = '{obj}'; }})")
+            r = ev("T.mrow('k', 0)")
+            assert r["ok"], (obj, r)
+            T[obj] = r["vals"]["kn"] / 10
+        K = P2 * (q["mcy"] * 0.1 ** 2 / 8) / (T["cyl"] ** 2 - T["tray"] ** 2)
+        assert abs(K / q["k"] - 1) < 0.005, (K, q)
+        xs, ys = [], []
+        for xi, x in enumerate((0.05, 0.10, 0.15, 0.20, 0.25)):
+            ev(f"T.count('TOR', (s) => {{ s.obj = 'rod'; s.xi = {xi}; }})")
+            r = ev("T.mrow('k', 0)")
+            assert r["ok"], r
+            xs.append(x * x)
+            ys.append((r["vals"]["kn"] / 10) ** 2)
+        L.until("WQLAB.st.done.rod5", 20)
+        res = _results(ev, {"I0": round(I0, 4), "Iring": round(Iring, 4), "mc2": round(mc2, 5), "swe": round(swe, 2), "K": round(K, 6),
+                            "Isph": round(K * T["sphere"] ** 2 / P2 * 1e4, 4), "msl": round(lsq(xs, ys) * K / (2 * P2), 5)})
+        assert res["all"], res
+        _finish(L, ev, "J1-3", 11)

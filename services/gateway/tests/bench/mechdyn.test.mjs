@@ -64,3 +64,35 @@ test("air track: a run lasts until the last flag has cleared its gate (slow glid
     assert.equal(D.air.shown(m).length, s.run.ev.length, seed);
   }
 });
+
+test("trifilar: the counted time gives back I₀ = ½m₀R_d²; a 12° swing lengthens the period by θ²/16", () => {
+  const M = make(7, [{ id: "T", type: "trifilar" }]), m = M.mod("T"), s = m.st, T = D.K.TRI;
+  s.swinging = true; s.cnt.state = "count"; s.cnt.t0 = M.t; s.cnt.T = D.tri.period(s); s.cnt.key = s.key();
+  D.finishCounter(M, m);
+  assert.equal(s.cnt.state, "done");
+  const P = s.cnt.total / s.cnt.N, I = s.m0 * 9.8 * s.R * s.r * P * P / (4 * Math.PI ** 2 * s.H);
+  assert.ok(Math.abs(I / (0.5 * s.m0 * T.RD ** 2) - 1) < 0.002, I);
+  const small = D.tri.period(s); s.big = true; const big = D.tri.period(s), th = 12 * Math.PI / 180;
+  assert.ok(Math.abs(big / small - (1 + th * th / 16) / (1 + (3 * Math.PI / 180) ** 2 / 16)) < 1e-12);
+});
+
+test("trifilar: the parallel-axis slope of I against d² is 2m_c", () => {
+  const M = make(8, [{ id: "T", type: "trifilar" }]), s = M.mod("T").st, T = D.K.TRI;
+  s.obj = "cyl"; const I = (xi) => { s.xi = xi; return D.tri.inertia(s).I; };
+  assert.ok(Math.abs((I(3) - I(0)) / (T.XS[3] ** 2 - T.XS[0] ** 2) - 2 * s.mc) < 1e-12);
+});
+
+test("stopwatch: each press carries up to ±0.15 s of reaction, so one period is off by up to ~17%", () => {
+  const M = make(9, [{ id: "T", type: "trifilar" }]), m = M.mod("T"), s = m.st; let worst = 0;
+  for (let k = 0; k < 200; k++) { const P = D.tri.period(s); D.tri.press(M, m); M.t += P; D.tri.press(M, m); worst = Math.max(worst, Math.abs(s.sw.shown - P)); assert.ok(Math.abs(s.sw.shown - P) <= 0.305, s.sw.shown); }
+  assert.ok(worst > 0.1, worst);
+});
+
+test("torsion pendulum: K from the tray and the standard cylinder, the sliders' mass from the T²–x² slope", () => {
+  const M = make(10, [{ id: "K", type: "torsion" }]), s = M.mod("K").st, T = D.K.TOR, P2 = 4 * Math.PI ** 2;
+  const per = (o, xi) => { s.obj = o; s.xi = xi || 0; return D.tor.period(s) / (1 + (3 * Math.PI / 180) ** 2 / 16); };
+  const K = P2 * (s.mcy * T.DCY ** 2 / 8) / (per("cyl") ** 2 - per("tray") ** 2);
+  assert.ok(Math.abs(K / s.k - 1) < 1e-9, K);
+  const sl = (per("rod", 4) ** 2 - per("rod", 0) ** 2) / (T.XS[4] ** 2 - T.XS[0] ** 2);
+  assert.ok(Math.abs(sl * s.k / (2 * P2) - s.msl) < 1e-9);
+});

@@ -1374,5 +1374,58 @@ L["J1-2"] = {
   explain: (ctx, w) => `a–F 斜率 ${w.k.v.toFixed(3)} kg⁻¹（= 1/(M+m)），a(M+m)/(mg) = ${w.am.v.toFixed(3)}；弹性碰撞动量比 ${w.pr.v.toFixed(3)}、恢复系数 ${w.e.v.toFixed(3)}；完全非弹性碰撞损失动能 ${(100 * w.lk.v).toFixed(1)}%；冲量 / 动量变化 ${w.jr.v.toFixed(3)}。导轨没调平时 a 里混着 g·sinθ，变力直线就不过原点；没开气源推滑块会划伤导轨。汽车碰撞试验用的也是力传感器测冲击力曲线，面积就是冲量。`,
 };
 
+// J1-3 转动惯量（三线摆、扭摆）
+const slope = (xs, ys) => { const mx = mean(xs), my = mean(ys); return xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0); };
+const cntRow = (type, word) => (ctx) => {
+  const s = mOf(ctx, type).st, c = s.cnt;
+  if (!s.swinging) return "先让它摆起来";
+  if (c.state !== "done" || c.key !== s.key()) return `计时器数完预置的周期数再记（${word}）`;
+  if (s.big) { const th = 12 * Math.PI / 180, p = 100 * th * th / 16; return `摆角约 12°，超过 5°：周期公式用了小角近似，这样量的周期偏大约 ${p.toFixed(2)}%，转动惯量偏大约 ${(2 * p).toFixed(2)}%；轻轻起摆重测`; }
+  return null;
+};
+L["J1-3"] = {
+  conds: {
+    t: cntRow("trifilar", "三线摆"), k: cntRow("torsion", "扭摆"),
+    sw: (ctx) => { const s = mOf(ctx, "trifilar").st; if (!s.swinging || s.big || s.obj !== "disc") return "只放下盘、轻轻起摆后再用秒表"; return !s.sw.run && s.sw.shown ? null : "按一下开始、摆一个周期后再按一下停"; },
+  },
+  checks: {
+    disc: (ctx) => ctx.okRows("t").some((r) => r.sn.truth.obj === "disc"),
+    big: (ctx) => mOf(ctx, "trifilar").st.sawBig,
+    ring: (ctx) => ctx.okRows("t").some((r) => r.sn.truth.obj === "ring"),
+    cyl4: (ctx) => new Set(ctx.okRows("t").filter((r) => r.sn.truth.obj === "cyl").map((r) => r.sn.truth.xi)).size >= 4,
+    t0: (ctx) => ctx.okRows("k").some((r) => r.sn.truth.obj === "tray"),
+    tc: (ctx) => ctx.okRows("k").some((r) => r.sn.truth.obj === "cyl"),
+    tsph: (ctx) => ctx.okRows("k").some((r) => r.sn.truth.obj === "sphere"),
+    rod5: (ctx) => new Set(ctx.okRows("k").filter((r) => r.sn.truth.obj === "rod").map((r) => r.sn.truth.xi)).size >= 5,
+  },
+  truth(ctx, k) {
+    const s = mOf(ctx, k === "k" ? "torsion" : "trifilar").st;
+    return { obj: s.obj, xi: s.xi, N: s.cnt.N };
+  },
+  results(ctx) {
+    const out = {}, s = mOf(ctx, "trifilar").st, q = mOf(ctx, "torsion").st, TR = root.WQMECHDYN.K.TRI, TO = root.WQMECHDYN.K.TOR, P2 = 4 * Math.PI * Math.PI;
+    const Tof = (r, c) => r.vals[c] / r.sn.truth.N;
+    const rowsOf = (k, obj) => ctx.okRows(k).filter((r) => r.sn.truth.obj === obj);
+    const Itri = (T, m) => m * 9.8 * s.R * s.r * T * T / (P2 * s.H) * 1e4;         // 10⁻⁴ kg·m²
+    const disc = rowsOf("t", "disc"), ring = rowsOf("t", "ring"), cyl = rowsOf("t", "cyl");
+    const I0 = disc.length ? Itri(mean(disc.map((r) => Tof(r, "tn"))), s.m0) : null;
+    out.I0 = I0 != null ? { v: I0, tol: 0.003 * I0, hint: "I₀ = m₀gRrT²/(4π²H)，T = t/n（10⁻⁴ kg·m²）" } : { v: null, why: "只放下盘测一次" };
+    out.Iring = I0 != null && ring.length ? (() => { const v = Itri(mean(ring.map((r) => Tof(r, "tn"))), s.m0 + s.m1) - I0; return { v, tol: 0.006 * Math.abs(v), hint: "I环 = I(盘 + 环) − I₀，总质量用 m₀ + m环（10⁻⁴ kg·m²）" }; })() : { v: null, why: "放圆环测一次" };
+    if (cyl.length >= 4) { const xs = cyl.map((r) => TR.XS[r.sn.truth.xi] ** 2), ys = cyl.map((r) => Itri(Tof(r, "tn"), s.m0 + 2 * s.mc) * 1e-4); const v = slope(xs, ys);
+      out.mc2 = { v, tol: 0.01 * v, hint: "I 对 d² 作直线，斜率 = 2m柱（kg）：平行轴定理" }; } else out.mc2 = { v: null, why: "小圆柱放四个位置" };
+    const sw = ctx.okRows("sw");
+    out.swe = sw.length && disc.length ? (() => { const T = mean(disc.map((r) => Tof(r, "tn"))); return { v: 100 * Math.abs(sw[sw.length - 1].vals.s - T) / T, tol: 0.3, hint: "|秒表测的一个周期 − 计时器的周期| / 计时器的周期（%）" }; })() : { v: null, why: "用秒表测一个周期" };
+    const tr = rowsOf("k", "tray"), tc = rowsOf("k", "cyl"), tsph = rowsOf("k", "sphere"), rod = rowsOf("k", "rod");
+    let Kt = null;
+    if (tr.length && tc.length) { const T0 = mean(tr.map((r) => Tof(r, "kn"))), T1 = mean(tc.map((r) => Tof(r, "kn"))); Kt = P2 * (q.mcy * TO.DCY ** 2 / 8) / (T1 * T1 - T0 * T0);
+      out.K = { v: Kt, tol: 0.005 * Kt, hint: "K = 4π²I柱/(T₁² − T₀²)，I柱 = mD²/8（N·m/rad）" }; } else out.K = { v: null, why: "空载物盘和标准圆柱各测一次" };
+    out.Isph = Kt != null && tsph.length ? (() => { const T = mean(tsph.map((r) => Tof(r, "kn"))), v = Kt * T * T / P2 * 1e4; return { v, tol: 0.006 * v, hint: "I球 = KT²/(4π²)（10⁻⁴ kg·m²，含球托）" }; })() : { v: null, why: "测实心球" };
+    if (Kt != null && rod.length >= 5) { const v = slope(rod.map((r) => TO.XS[r.sn.truth.xi] ** 2), rod.map((r) => Tof(r, "kn") ** 2)) * Kt / (2 * P2);
+      out.msl = { v, tol: 0.01 * v, hint: "T² 对 x² 作直线，斜率 = 8π²m滑块/K，所以 m滑块 = 斜率 × K/(8π²)（kg）" }; } else out.msl = { v: null, why: "细杆上的滑块放五个位置" };
+    return out;
+  },
+  explain: (ctx, w) => `下盘 I₀ = ${w.I0.v.toFixed(2)}×10⁻⁴ kg·m²，圆环 ${w.Iring.v.toFixed(2)}×10⁻⁴ kg·m²；I–d² 斜率 ${w.mc2.v.toFixed(4)} kg = 2m柱（平行轴定理）；秒表只测一个周期差 ${w.swe.v.toFixed(1)}%，计时器数 10 个周期就小十倍。扭摆 K = ${w.K.v.toFixed(5)} N·m/rad，实心球 ${w.Isph.v.toFixed(2)}×10⁻⁴ kg·m²，由斜率算出滑块质量 ${(w.msl.v * 1000).toFixed(1)} g。摆角超过 5° 周期偏大。机器人关节选电机时，负载的转动惯量就是这样量出来再折算的。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

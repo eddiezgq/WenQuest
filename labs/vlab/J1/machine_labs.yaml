@@ -136,3 +136,60 @@ scenarios:
     - {id: sn, check: "row:sn", text: 滑块 1 撞力传感器：记下碰前碰后两个挡光时间和软件给出的冲量, hint: ""}
     - {id: results, check: "results", text: 算出 a–F 斜率、a(M+m)/(mg)、动量比、恢复系数、损失动能比例、冲量与动量变化之比并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J1-3:
+    id: J1-3
+    item: J1-3
+    kind: bench
+    board: panel
+    panelH: 350
+    title: J1-3 转动惯量（三线摆、扭摆）
+    instruments: [mech]
+    parts: []
+    schematic: j1_3
+    hint: "计时器数完预置的周期数后读 n 和 t；周期 T = t/n。起摆要轻（摆角小于 5°）"
+    panel:
+    - {id: TRI, type: trifilar, x: 10, y: 10}
+    - {id: TOR, type: torsion, x: 575, y: 10}
+    record:
+      title: 数据表 · 转动惯量
+      note: "记录时自动记下摆上放的是什么、预置多少个周期；时间自己读、自己填。"
+      conds:
+      - {k: t, label: "三线摆 · n 个周期的时间", lab: t, cols: [tn]}
+      - {k: sw, label: "三线摆 · 秒表测一个周期", lab: sw, cols: [s]}
+      - {k: k, label: "扭摆 · n 个周期的时间", lab: k, cols: [kn]}
+      auto: [{label: 三线摆, src: mc.tw}, {label: 扭摆, src: mc.kw}]
+      cols:
+      - {k: tn, label: "三线摆 t / s", src: mc.tn, unit: s}
+      - {k: s, label: "秒表 / s", src: mc.sw, unit: s}
+      - {k: kn, label: "扭摆 t / s", src: mc.kn, unit: s}
+      require: [t, sw, k]
+    results:
+    - {k: I0, label: "下盘转动惯量 I₀", unit: "10⁻⁴ kg·m²"}
+    - {k: Iring, label: "圆环转动惯量", unit: "10⁻⁴ kg·m²"}
+    - {k: mc2, label: "I–d² 斜率（= 2m柱）", unit: "kg"}
+    - {k: swe, label: "秒表测一个周期的偏差", unit: "%"}
+    - {k: K, label: "扭摆弹簧扭转常数 K", unit: "N·m/rad"}
+    - {k: Isph, label: "实心球转动惯量", unit: "10⁻⁴ kg·m²"}
+    - {k: msl, label: "由 T²–x² 斜率算出的滑块质量", unit: "kg"}
+    docs: |
+      <h2>J1-3 转动惯量 · 实验资料</h2>
+      {{sch:j1_3}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>三线摆</td><td>下盘由三根等长细线挂在上盘下，扭转后绕中心轴摆动：I = m g R r T²/(4π²H)。m 是下盘连同放在上面的物体的总质量，R、r 是下盘和上盘悬点到中心的距离，H 是两盘间距（仪器铭牌上给出）</td></tr>
+      <tr><td>起摆</td><td>轻轻转动上盘带动下盘摆动，摆角小于 5°，下盘不能晃。摆角大了周期变长：T ≈ T₀(1 + θ₀²/16)</td></tr>
+      <tr><td>计时</td><td>光电计时器预置 10、20 或 50 个周期，按“开始计时”后自动数，显示周期数 n 和总时间 t；T = t/n。秒表要靠人眼判断、手按两次，每次都有零点几秒的反应误差</td></tr>
+      <tr><td>平行轴定理</td><td>两个小圆柱对称放在离轴 d 处：I = I₀ + 2(I柱心 + m柱 d²)，I 对 d² 是直线，斜率 2m柱</td></tr>
+      <tr><td>扭摆</td><td>涡卷弹簧扭转常数 K，T = 2π√(I/K)。先测空载物盘 T₀，再放标准圆柱（I柱 = mD²/8）测 T₁：K = 4π²I柱/(T₁² − T₀²)。换实心球（装在球托上）、细杆加两个滑块（滑块离轴 x）：T² = 4π²(I杆 + 2I滑块 + 2m滑块x²)/K</td></tr>
+      </table><p>质量、尺寸、扭转常数为示例值。</p>
+    tasks:
+    - {id: disc, check: "lab:disc", text: 三线摆只放下盘，轻轻起摆，计时器数 10 个周期，记下时间, hint: ""}
+    - {id: big, check: "lab:big", text: 用力转一次（约 12°），看这时记下的行为什么被拒, hint: ""}
+    - {id: sw, check: "row:sw", text: 再轻轻起摆，用秒表测一个周期并记下，和计时器比, hint: "看到挡杆过平衡位置按一下，再过一次（同方向）按一下。"}
+    - {id: ring, check: "lab:ring", text: 放上圆环测一次, hint: ""}
+    - {id: cyl4, check: "lab:cyl4", text: 两个小圆柱对称放在四个不同位置各测一次, hint: ""}
+    - {id: t0, check: "lab:t0", text: 扭摆：空载物盘测 10 个周期, hint: ""}
+    - {id: tc, check: "lab:tc", text: 放上标准圆柱测一次, hint: ""}
+    - {id: tsph, check: "lab:tsph", text: 换实心球测一次, hint: ""}
+    - {id: rod5, check: "lab:rod5", text: 换细杆，两个滑块放五个位置各测一次, hint: ""}
+    - {id: results, check: "results", text: 算出 I₀、圆环、I–d² 斜率、秒表偏差、K、实心球、滑块质量并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

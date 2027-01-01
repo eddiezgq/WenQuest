@@ -1165,6 +1165,34 @@ def j1_2(d):
     d.text(330, 226, "碰撞：m₁v₁ = m₁v₁′ + m₂v₂′，e = (v₂′ − v₁′)/v₁；冲量 ∫F dt = Δp", "middle", 11)
 
 
+@sch("j1_3", "J1", 660, 250)
+def j1_3(d):
+    # (a) the trifilar pendulum from the side; (b) the torsion pendulum
+    d.text(170, 18, "（a）三线摆", "middle", 11)
+    d.add('<rect x="120" y="34" width="100" height="6" fill="#90a4ae"/>')
+    d.add('<rect x="80" y="132" width="180" height="8" fill="#cfd8dc" stroke="#455a64"/>')
+    for x1, x2 in ((140, 96), (170, 170), (200, 244)):
+        d.wire((x1, 40), (x2, 132))
+    d.wire((280, 40), (280, 132))
+    d.text(292, 90, "H", "start", 11)
+    d.text(170, 156, "上盘悬点半径 r，下盘悬点半径 R", "middle", 9)
+    d.text(170, 186, "I = m g R r T²/(4π²H)", "middle", 11)
+    d.text(170, 208, "平行轴：I = I₀ + 2(I柱心 + m柱 d²)", "middle", 10)
+    d.text(500, 18, "（b）扭摆", "middle", 11)
+    path = ""
+    import math
+    for k in range(81):
+        a = k / 80 * 5 * 2 * math.pi
+        rr = 4 + k / 80 * 22
+        path += ("L" if k else "M") + f"{500 + rr * math.cos(a):.1f} {120 + rr * math.sin(a):.1f}"
+    d.add(f'<path d="{path}" fill="none" stroke="#607d8b"/>')
+    d.add('<rect x="450" y="56" width="100" height="26" fill="#e0e0e0" stroke="#555"/>')
+    d.wire((500, 82), (500, 96))
+    d.text(500, 164, "涡卷弹簧 K", "middle", 9)
+    d.text(500, 186, "T = 2π√(I/K)，K = 4π²I柱/(T₁² − T₀²)", "middle", 11)
+    d.text(500, 208, "摆角小于 5°；计时器数 10 个周期", "middle", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

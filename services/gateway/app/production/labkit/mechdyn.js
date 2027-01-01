@@ -7,6 +7,8 @@
 "use strict";
 const G = 9.80;
 const K = {
+  TRI: { M0: 0.500, RD: 0.080, R: 0.070, r: 0.030, H: 0.500, M1: 0.400, A1: 0.050, B1: 0.075, MC: 0.100, RC: 0.010, XS: [0.020, 0.030, 0.040, 0.050], SW: 0.15 },
+  TOR: { K: 0.0250, I0: 5.0e-5, MCY: 0.700, DCY: 0.1000, MSP: 1.000, DSP: 0.1100, ISUP: 2.0e-5, MROD: 0.130, LROD: 0.610, MSL: 0.240, ISL: 2.0e-5, XS: [0.05, 0.10, 0.15, 0.20, 0.25] },
   AIR: { X0: 0.20, XA: 0.40, XB: 0.90, END: 1.10, D: 0.0100, TILT: 5e-4, PIECE: 0.005, HOOK: 0.005, NP: 6, PLATE: 0.050, PUSH: [0.30, 0.50], X2: 0.65, TAU: 0.030 },
 };
 function rng(M, tag) { return root.WQMECH.mulberry32(((M.B.seed || 1) * 2654435761) ^ tag); }
@@ -154,7 +156,116 @@ const air = {
   },
 };
 
-root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air });
-root.WQMECHDYN = { K, G, air };
+// ================================================================= J1-3 三线摆、扭摆（光电计时器、秒表）
+// The period comes from the apparatus; the photogate timer counts N periods, the stopwatch adds the student's reaction
+// at each press. A large swing lengthens the period: T = T₀(1 + θ₀²/16).
+const amp = (s) => (s.big ? 12 : 3) * Math.PI / 180;
+function counter(D, g, s, T, x, y, M) {
+  const { sv, txt, ctl, act } = D, c = s.cnt, now = M.t;
+  g.appendChild(sv("rect", { x, y, width: 210, height: 64, rx: 5, fill: "#263238" }));
+  txt(g, x + 8, y + 13, "光电计时器（周期数 / 时间）", 8.5, "#b0bec5");
+  const n = c.state === "count" ? Math.min(c.N, Math.floor((now - c.t0) / T)) : c.state === "done" ? c.N : 0;
+  const t = c.state === "count" ? Math.min(now - c.t0, c.N * T) : c.state === "done" ? c.total : 0;
+  txt(g, x + 10, y + 40, `n = ${String(n).padStart(2, " ")}　t = ${t.toFixed(3)} s`, 14, "#7CFC6E", "start", 600);
+  txt(g, x + 10, y + 57, `预置 ${c.N} 个周期`, 8.5, "#b0bec5");
+  ctl(g, x + 220, y + 4, "预置 ±", false, () => { c.N = c.N === 10 ? 20 : c.N === 20 ? 50 : 10; c.state = "idle"; act("N", c.N); });
+  ctl(g, x + 220, y + 24, "开始计时", c.state === "count", () => { c.state = "count"; c.t0 = now; c.T = T; c.key = s.key(); act("count"); });
+}
+function tickCounter(s, now) { const c = s.cnt; if (c.state === "count" && now - c.t0 >= c.N * c.T) { c.state = "done"; c.total = c.N * c.T; } }
+function finishCounter(M, m) { const c = m.st.cnt; if (c.state === "count") { M.t = c.t0 + c.N * c.T + 0.01; tickCounter(m.st, M.t); } }
+const tri = {
+  label: "三线摆（转动惯量测试仪 · 秒表）", w: 560, h: 330,
+  init(M) {
+    const r = rng(M, 0x2183), T = K.TRI, j = (v, f) => r2(v * (1 + (r() - 0.5) * f), 0.0001);
+    const st = { obj: "disc", xi: 0, big: false, swinging: false, phase0: 0, cnt: { N: 10, state: "idle", t0: 0, T: 1, total: 0 }, sw: { run: false, t0: 0, shown: 0 }, sawBig: false,
+      m0: j(T.M0, 0.02), R: j(T.R, 0.01), r: j(T.r, 0.01), H: j(T.H, 0.01), m1: j(T.M1, 0.02), mc: j(T.MC, 0.02), rnd: r };
+    st.key = () => `${st.obj}/${st.xi}/${st.big}`;
+    return st;
+  },
+  inertia(s) { const T = K.TRI, I0 = 0.5 * s.m0 * T.RD ** 2;
+    if (s.obj === "disc") return { I: I0, m: s.m0 };
+    if (s.obj === "ring") return { I: I0 + 0.5 * s.m1 * (T.A1 ** 2 + T.B1 ** 2), m: s.m0 + s.m1 };
+    const x = T.XS[s.xi]; return { I: I0 + 2 * (0.5 * s.mc * T.RC ** 2 + s.mc * x * x), m: s.m0 + 2 * s.mc }; },
+  period(s) { const { I, m } = tri.inertia(s), th = amp(s); return 2 * Math.PI * Math.sqrt(I * s.H / (m * G * s.R * s.r)) * (1 + th * th / 16); },
+  step(M, m) { tickCounter(m.st, M.t); },
+  press(M, m) { const s = m.st, e = (s.rnd() - 0.5) * 2 * K.TRI.SW; if (!s.sw.run) { s.sw.run = true; s.sw.t0 = M.t + e; } else { s.sw.run = false; s.sw.shown = r2(Math.max(0, M.t + e - s.sw.t0), 0.01); } },
+  draw(D, g, m, x, y) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, T = K.TRI, P = 1100, cx = x + 140, cy = y + 140, Tp = tri.period(s);
+    const th = s.swinging ? amp(s) * Math.sin(2 * Math.PI * (M.t - s.phase0) / Tp) : 0;
+    // top view: the upper disc's three suspension points (fixed), the lower disc turning by θ
+    g.appendChild(sv("circle", { cx, cy, r: T.RD * P, fill: "#cfd8dc", stroke: "#455a64", "stroke-width": 1.5 }));
+    for (let k = 0; k < 3; k++) { const a = k * 2 * Math.PI / 3 - Math.PI / 2; g.appendChild(sv("circle", { cx: cx + s.r * P * Math.cos(a), cy: cy + s.r * P * Math.sin(a), r: 2.5, fill: "#333" })); }
+    for (let k = 0; k < 3; k++) { const a = k * 2 * Math.PI / 3 - Math.PI / 2 + th, a0 = k * 2 * Math.PI / 3 - Math.PI / 2; line(g, cx + s.r * P * Math.cos(a0), cy + s.r * P * Math.sin(a0), cx + s.R * P * Math.cos(a), cy + s.R * P * Math.sin(a), "#795548", 0.8); }
+    line(g, cx, cy, cx + T.RD * P * Math.sin(th), cy - T.RD * P * Math.cos(th), "#c62828", 2);
+    if (s.obj === "ring") { g.appendChild(sv("circle", { cx, cy, r: (T.A1 + T.B1) / 2 * P, fill: "none", stroke: "#b7950b", "stroke-width": (T.B1 - T.A1) * P, opacity: 0.85 })); }
+    if (s.obj === "cyl") for (const sg of [-1, 1]) { const X = T.XS[s.xi] * sg; g.appendChild(sv("circle", { cx: cx + X * P * Math.cos(th), cy: cy + X * P * Math.sin(th), r: T.RC * P, fill: "#8d6e63", stroke: "#4e342e" })); }
+    line(g, cx, cy - T.RD * P - 12, cx, cy - T.RD * P - 2, "#1565c0", 2); txt(g, cx + 4, cy - T.RD * P - 8, "光电门挡杆", 7.5, "#1565c0");
+    txt(g, x + 10, y + 252, `下盘 ${(s.m0 * 1000).toFixed(1)} g，半径 80.0 mm；悬点半径 R = ${(s.R * 1000).toFixed(1)} mm、r = ${(s.r * 1000).toFixed(1)} mm；两盘间距 H = ${(s.H * 1000).toFixed(1)} mm`, 8, "#333");
+    txt(g, x + 10, y + 266, `圆环 ${(s.m1 * 1000).toFixed(1)} g（内外半径 50.0 / 75.0 mm）；小圆柱两个各 ${(s.mc * 1000).toFixed(1)} g，半径 10.0 mm（示例值）`, 8, "#333");
+    txt(g, x + 10, y + 280, `摆角 ${s.big ? "约 12°" : "约 3°"}${s.obj === "cyl" ? `；小圆柱离轴 d = ${T.XS[s.xi] * 100} cm` : ""}`, 8.5, s.big ? "#c62828" : "#333");
+    counter(D, g, s, Tp, x + 270, y + 30, M);
+    // stopwatch
+    g.appendChild(sv("rect", { x: x + 270, y: y + 110, width: 130, height: 46, rx: 18, fill: "#eceff1", stroke: "#555" }));
+    const swv = s.sw.run ? M.t - s.sw.t0 : s.sw.shown; txt(g, x + 335, y + 141, `${Math.max(0, swv).toFixed(2)} s`, 15, "#111", "middle", 600); txt(g, x + 278, y + 122, "秒表", 8, "#555");
+    ctl(g, x + 410, y + 122, s.sw.run ? "停" : "按", s.sw.run, () => { tri.press(M, m); act("sw"); });
+    const by = y + 296;
+    [["disc", "只放下盘"], ["ring", "放圆环"], ["cyl", "放两个小圆柱"]].forEach(([k, t], i) => ctl(g, x + 10 + i * 76, by, t, s.obj === k, () => { s.obj = k; s.swinging = false; s.cnt.state = "idle"; act("obj", k); }));
+    ctl(g, x + 250, by, "小圆柱外移", false, () => { s.xi = (s.xi + 1) % T.XS.length; s.swinging = false; s.cnt.state = "idle"; act("xi", s.xi); });
+    ctl(g, x + 10, by + 18, "轻转上盘起摆（约 3°）", s.swinging && !s.big, () => { s.big = false; s.swinging = true; s.phase0 = M.t; s.cnt.state = "idle"; act("swing", 3); });
+    ctl(g, x + 180, by + 18, "用力转（约 12°）", s.swinging && s.big, () => { s.big = true; s.sawBig = true; s.swinging = true; s.phase0 = M.t; s.cnt.state = "idle"; act("swing", 12); });
+  },
+  snap(M, m, inst, auto) {
+    const s = m.st, c = s.cnt;
+    if (c.state === "done") inst["mc.tn"] = { v: c.total, tol: 6e-4, how: "计时器读到 0.001 s" };
+    if (!s.sw.run && s.sw.shown) inst["mc.sw"] = { v: s.sw.shown, tol: 0.006, how: "秒表读到 0.01 s" };
+    auto["mc.tw"] = `${{ disc: "下盘", ring: "下盘 + 圆环", cyl: `小圆柱 d = ${K.TRI.XS[s.xi] * 100} cm` }[s.obj]} · ${c.N} 个周期`;
+  },
+};
+const tor = {
+  label: "扭摆（光电计时器）", w: 420, h: 330,
+  init(M) {
+    const r = rng(M, 0x2184), T = K.TOR, j = (v, f) => r2(v * (1 + (r() - 0.5) * f), v < 1e-3 ? 1e-7 : 1e-4);
+    const st = { obj: "tray", xi: 0, big: false, swinging: false, phase0: 0, cnt: { N: 10, state: "idle", t0: 0, T: 1, total: 0 }, sawBig: false,
+      k: j(T.K, 0.04), i0: j(T.I0, 0.1), msp: j(T.MSP, 0.02), mcy: j(T.MCY, 0.02), msl: j(T.MSL, 0.02) };
+    st.key = () => `${st.obj}/${st.xi}/${st.big}`;
+    return st;
+  },
+  inertia(s) { const T = K.TOR;
+    if (s.obj === "tray") return s.i0;
+    if (s.obj === "cyl") return s.i0 + s.mcy * T.DCY ** 2 / 8;
+    if (s.obj === "sphere") return T.ISUP + 0.4 * s.msp * (T.DSP / 2) ** 2;
+    const x = T.XS[s.xi]; return T.MROD * T.LROD ** 2 / 12 + 2 * (T.ISL + s.msl * x * x) + T.ISUP; },
+  period(s) { const th = amp(s); return 2 * Math.PI * Math.sqrt(tor.inertia(s) / s.k) * (1 + th * th / 16); },
+  step(M, m) { tickCounter(m.st, M.t); },
+  draw(D, g, m, x, y) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, T = K.TOR, cx = x + 310, cy = y + 175, Tp = tor.period(s);
+    const th = s.swinging ? (s.big ? 1.2 : 0.6) * Math.sin(2 * Math.PI * (M.t - s.phase0) / Tp) : 0;
+    let d = ""; for (let k = 0; k <= 80; k++) { const a = k / 80 * 5 * 2 * Math.PI + th * k / 80, rr = 4 + k / 80 * 22; d += (k ? "L" : "M") + (cx + rr * Math.cos(a)).toFixed(1) + " " + (cy + rr * Math.sin(a)).toFixed(1); }
+    g.appendChild(sv("path", { d, fill: "none", stroke: "#607d8b", "stroke-width": 1.2 }));
+    txt(g, cx, cy + 40, "涡卷弹簧", 7.5, "#555", "middle");
+    const rot = (px, py) => [cx + px * Math.cos(th) - py * Math.sin(th), cy - 70 + px * Math.sin(th) + py * Math.cos(th)];
+    if (s.obj === "tray" || s.obj === "cyl") { g.appendChild(sv("ellipse", { cx, cy: cy - 70, rx: 40, ry: 12, fill: "#cfd8dc", stroke: "#455a64" })); }
+    if (s.obj === "cyl") g.appendChild(sv("rect", { x: cx - 50, y: cy - 110, width: 100, height: 36, fill: "#e0e0e0", stroke: "#555", rx: 4 }));
+    if (s.obj === "sphere") g.appendChild(sv("circle", { cx, cy: cy - 85, r: 30, fill: "#bdbdbd", stroke: "#555" }));
+    if (s.obj === "rod") { const [a1, b1] = rot(-70, 0), [a2, b2] = rot(70, 0); line(g, a1, b1, a2, b2, "#555", 4);
+      for (const sg of [-1, 1]) { const [px, py] = rot(sg * T.XS[s.xi] * 270, 0); g.appendChild(sv("rect", { x: px - 6, y: py - 7, width: 12, height: 14, fill: "#8d6e63" })); } }
+    const [mx, my] = rot(0, -30); line(g, cx, cy - 70, mx, my, "#c62828", 1.5);
+    txt(g, x + 10, y + 252, `载物盘（示例值）；标准圆柱 ${(s.mcy * 1000).toFixed(1)} g、直径 100.0 mm；实心球 ${(s.msp * 1000).toFixed(1)} g、直径 110.0 mm`, 8, "#333");
+    txt(g, x + 10, y + 266, `细杆 ${T.MROD * 1000} g、长 ${T.LROD * 1000} mm；两个滑块各 ${(s.msl * 1000).toFixed(1)} g${s.obj === "rod" ? `，离轴 x = ${T.XS[s.xi] * 100} cm` : ""}；摆角 ${s.big ? "约 70°" : "约 35°"}`, 8, "#333");
+    counter(D, g, s, Tp, x + 10, y + 30, M);
+    const by = y + 290;
+    [["tray", "空载物盘"], ["cyl", "放标准圆柱"], ["sphere", "换实心球"], ["rod", "换细杆 + 滑块"]].forEach(([k, t], i) => ctl(g, x + 10 + i * 90, by, t, s.obj === k, () => { s.obj = k; s.swinging = false; s.cnt.state = "idle"; act("tobj", k); }));
+    ctl(g, x + 10, by + 18, "滑块外移", false, () => { s.xi = (s.xi + 1) % T.XS.length; s.swinging = false; s.cnt.state = "idle"; act("txi", s.xi); });
+    ctl(g, x + 100, by + 18, "转开约 35° 放手", s.swinging, () => { s.swinging = true; s.phase0 = M.t; s.cnt.state = "idle"; act("tswing"); });
+  },
+  snap(M, m, inst, auto) {
+    const s = m.st, c = s.cnt;
+    if (c.state === "done") inst["mc.kn"] = { v: c.total, tol: 6e-4, how: "计时器读到 0.001 s" };
+    auto["mc.kw"] = { tray: "空载物盘", cyl: "标准圆柱", sphere: "实心球", rod: `细杆，滑块 x = ${K.TOR.XS[s.xi] * 100} cm` }[s.obj];
+  },
+};
+
+root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor });
+root.WQMECHDYN = { K, G, air, tri, tor, finishCounter };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQMECHDYN;
 })(typeof window !== "undefined" ? window : globalThis);
