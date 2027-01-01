@@ -1143,6 +1143,28 @@ def j1_1(d):
     d.text(330, 222, "天平复称：m = √(m₁·m₂)；加减砝码前先止动横梁", "middle", 11)
 
 
+@sch("j1_2", "J1", 660, 250)
+def j1_2(d):
+    # the air track seen from the side: levelling screw, glider with flag, gates A and B, pulley and hanging mass
+    d.add('<rect x="40" y="90" width="520" height="12" fill="#cfd8dc"/>')
+    d.add('<path d="M48 102 v24 h10 v-24" fill="#888"/>')
+    d.text(54, 142, "底脚螺钉", "middle", 9)
+    d.add('<path d="M110 90 l6 -16 h48 l6 16 z" fill="#1565c0"/><rect x="160" y="60" width="4" height="14" fill="#111"/>')
+    d.text(140, 56, "滑块 + 挡光片 d", "middle", 9)
+    for x, n in ((250, "A"), (450, "B")):
+        d.add(f'<path d="M{x - 6} 46 h12 v40 h-4 v-30 h-4 v30 h-4 z" fill="#37474f"/>')
+        d.text(x, 40, f"光电门 {n}", "middle", 9)
+    d.wire((250, 118), (450, 118))
+    d.text(350, 132, "s = 50.0 cm", "middle", 10)
+    d.add('<circle cx="572" cy="86" r="10" fill="#90a4ae"/>')
+    d.wire((166, 80), (572, 76))
+    d.wire((582, 86), (582, 150))
+    d.add('<rect x="575" y="150" width="14" height="16" fill="#c9a227"/>')
+    d.text(600, 180, "mg", "start", 10)
+    d.text(330, 204, "v = d/Δt，a = (v₂² − v₁²)/(2s)，a = mg/(M + m)", "middle", 11)
+    d.text(330, 226, "碰撞：m₁v₁ = m₁v₁′ + m₂v₂′，e = (v₂′ − v₁′)/v₁；冲量 ∫F dt = Δp", "middle", 11)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

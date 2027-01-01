@@ -76,3 +76,63 @@ scenarios:
     - {id: e, check: "row:e", text: 电子天平：先放称量纸去皮，再放样品，记读数, hint: ""}
     - {id: results, check: "results", text: 算出密度（带不确定度）、复称法质量、钢球直径（带不确定度）、细丝直径和电子天平读数并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J1-2:
+    id: J1-2
+    item: J1-2
+    kind: bench
+    board: panel
+    panelH: 350
+    title: J1-2 牛顿第二定律与动量守恒（气垫导轨）
+    instruments: [mech]
+    parts: []
+    schematic: j1_2
+    hint: "毫秒计显示挡光时间（0.01 ms）；v = d/Δt。先开气源、调平，再测"
+    panel:
+    - {id: AIR, type: airtrack, x: 10, y: 10}
+    record:
+      title: 数据表 · 气垫导轨
+      note: "记录时自动记下挂钩上的砝码、加重片或滑块质量；挡光时间自己从毫秒计读、自己填（按毫秒计上的顺序：1、2、3）。"
+      conds:
+      - {k: f, label: "变力 · 一次释放", lab: f, cols: [t1, t2]}
+      - {k: m, label: "变质量 · 一次释放", lab: m, cols: [t1, t2]}
+      - {k: el, label: "弹簧片碰撞", lab: el, cols: [t1, t2, t3]}
+      - {k: in, label: "尼龙搭扣碰撞（完全非弹性）", lab: in, cols: [t1, t2, t3]}
+      - {k: sn, label: "撞力传感器", lab: sn, cols: [t1, t2, j]}
+      auto: [{label: 质量, src: mc.aw}]
+      cols:
+      - {k: t1, label: "Δt₁ / ms", src: mc.t1, unit: ms}
+      - {k: t2, label: "Δt₂ / ms", src: mc.t2, unit: ms}
+      - {k: t3, label: "Δt₃ / ms", src: mc.t3, unit: ms}
+      - {k: j, label: "冲量 / N·s", src: mc.J, unit: "N·s"}
+      require: [f, m, el, in, sn]
+    results:
+    - {k: k, label: "a–F 直线斜率", unit: "kg⁻¹"}
+    - {k: am, label: "a(M+m)/(mg) 平均", unit: ""}
+    - {k: pr, label: "弹性碰撞 碰后/碰前 总动量", unit: ""}
+    - {k: e, label: "恢复系数 e", unit: ""}
+    - {k: lk, label: "完全非弹性碰撞 损失动能比例", unit: ""}
+    - {k: jr, label: "冲量 / 动量变化", unit: ""}
+    docs: |
+      <h2>J1-2 牛顿第二定律与动量守恒 · 实验资料</h2>
+      {{sch:j1_2}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>气垫导轨</td><td>开气源后滑块浮在气垫上，摩擦可以忽略。没开气源不能推滑块：滑块拖过导轨会划伤表面</td></tr>
+      <tr><td>调平</td><td>开气源，滑块放在导轨中间（不挂线），看它往哪边漂，调底脚螺钉，直到放在哪里都不动</td></tr>
+      <tr><td>测速</td><td>挡光片宽 d = 10.00 mm，挡光时间 Δt 由毫秒计显示，v = d/Δt；两门相距 s = 50.0 cm，a = (v₂² − v₁²)/(2s)</td></tr>
+      <tr><td>变力</td><td>六个 5 g 小砝码，一部分挂在挂钩（5 g）上，其余放在滑块上：系统总质量 M + m 不变，拉力 F = mg 变</td></tr>
+      <tr><td>变质量</td><td>挂钩上一个小砝码（共 10 g），滑块上加 50 g 加重片，验证 a(M+m) = mg</td></tr>
+      <tr><td>碰撞</td><td>滑块 2 静止在两门之间，推滑块 1 过光电门 A 撞上去。毫秒计按挡光先后显示：1 是滑块 1 碰前（A 门），之后是碰后各滑块过门的时间；滑块 1 弹回时过的是 A 门，速度取负。两滑块质量相同时，弹性碰撞后滑块 1 几乎停住，测不到它的速度</td></tr>
+      <tr><td>力传感器</td><td>滑块 1 撞导轨末端的力传感器（弹簧缓冲），软件画出 F–t 曲线并算出面积（冲量）；碰前碰后都过光电门 A</td></tr>
+      </table><p>滑块质量、恢复系数为示例值；g = 9.80 m/s²。</p>
+    tasks:
+    - {id: air, check: "lab:air", text: 开气源, hint: "不开气源推滑块会划伤导轨。"}
+    - {id: unlevel, check: "lab:unlevel", text: 先不调平，变力释放一次，看记下的行为什么被拒, hint: ""}
+    - {id: drift, check: "lab:drift", text: 滑块放在导轨中间（不挂线），看它往哪边漂, hint: ""}
+    - {id: level, check: "lab:level", text: 调底脚螺钉，直到滑块放中间不漂, hint: "漂向哪边，哪边就低。"}
+    - {id: f5, check: "lab:f5", text: 变力：挂钩上 1～6 个小砝码，至少五个拉力，各释放一次并记下两个挡光时间, hint: ""}
+    - {id: m4, check: "lab:m4", text: 变质量：滑块加 0～3 块加重片，各释放一次并记下, hint: ""}
+    - {id: el2, check: "lab:el2", text: 弹簧片碰撞：两组不同的质量各碰一次并记下三个挡光时间, hint: "两滑块一样重时滑块 1 碰后几乎停住，测不到它；给滑块 2 加重片。"}
+    - {id: in, check: "row:in", text: 尼龙搭扣碰撞一次并记下, hint: ""}
+    - {id: sn, check: "row:sn", text: 滑块 1 撞力传感器：记下碰前碰后两个挡光时间和软件给出的冲量, hint: ""}
+    - {id: results, check: "results", text: 算出 a–F 斜率、a(M+m)/(mg)、动量比、恢复系数、损失动能比例、冲量与动量变化之比并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

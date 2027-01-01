@@ -289,7 +289,7 @@ function mount(o) {
   $("lRep").onclick = () => {
     if (!res.checked) return msg("先核对结果", true);
     const need = (R.require || []).filter((k) => !ctx.okRows(k).length);
-    const dmg = B.events.filter((e) => ["burn", "bulge", "dead", "fuse", "bent", "shock"].includes(e.kind));
+    const dmg = B.events.filter((e) => ["burn", "bulge", "dead", "fuse", "bent", "shock", "scratch", "broken"].includes(e.kind));
     const vals = Object.fromEntries((S.results || []).map((r) => { const v = box.querySelector(`[data-r="${r.k}"]`).value, u = r.u ? box.querySelector(`[data-u="${r.k}"]`).value : ""; return [r.label, u ? `${parseFloat(v)} ± ${parseFloat(u)}` : parseFloat(v)]; }));
     res.report = { "实验": S.title, "记录行数": rows.length, "读数核对通过": rows.filter((r) => r.ok).length, ...vals,
       "缺少的测量": need.map((k) => conds.find((c) => c.k === k).label).join("、") || "无",

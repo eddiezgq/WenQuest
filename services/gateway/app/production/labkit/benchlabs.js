@@ -1316,5 +1316,63 @@ L["J1-1"] = {
 };
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 
+// J1-2 牛顿第二定律与动量守恒（气垫导轨）
+const AIRD = () => root.WQMECHDYN.K.AIR;
+const airRun = (ctx) => mOf(ctx, "airtrack").st.run;
+const vOf = (ms) => AIRD().D / (ms / 1000);                        // v = d/Δt, Δt typed in ms
+const aOf = (r) => (vOf(r.vals.t2) ** 2 - vOf(r.vals.t1) ** 2) / (2 * (AIRD().XB - AIRD().XA));
+const pullRow = (mode) => (ctx) => {
+  const s = mOf(ctx, "airtrack").st, R = s.run;
+  if (s.mode !== mode) return mode === "force" ? "选“变力”" : "选“变质量”";
+  if (!R || R.kind !== "pull" || !R.done) return "释放滑块，等它过了两个光电门再记";
+  if (R.tilt !== 0) { const a0 = R.a - 9.8 * R.tilt * AIRD().TILT; return `导轨没调平：a 里混进了重力沿导轨的分量（这次偏 ${(100 * (R.a - a0) / a0).toFixed(1)}%），先调平再测`; }
+  return null;
+};
+L["J1-2"] = {
+  conds: {
+    f: pullRow("force"), m: pullRow("mass"),
+    el: (ctx) => { const R = airRun(ctx); if (!R || R.kind !== "hit" || R.mode !== "spring" || !R.done) return "用弹簧片碰一次，等滑块都过了光电门";
+      return R.ev.length >= 3 ? null : "滑块 1 碰后几乎停住，光电门测不到它：给滑块 2 加重片（它重了，滑块 1 会弹回来）"; },
+    in: (ctx) => { const R = airRun(ctx); return R && R.kind === "hit" && R.mode === "velcro" && R.done && R.ev.length >= 3 ? null : "用尼龙搭扣碰一次，等两个滑块一起过了光电门 B"; },
+    sn: (ctx) => { const R = airRun(ctx); return R && R.kind === "sensor" && R.done ? null : "让滑块 1 撞力传感器，等它弹回来再过一次光电门 A"; },
+  },
+  checks: {
+    air: (ctx) => mOf(ctx, "airtrack").st.air,
+    unlevel: (ctx) => mOf(ctx, "airtrack").st.unlevelRun,
+    drift: (ctx) => mOf(ctx, "airtrack").st.drifted,
+    level: (ctx) => mOf(ctx, "airtrack").st.tilt === 0,
+    f5: (ctx) => new Set(ctx.okRows("f").map((r) => r.sn.truth.n)).size >= 5,
+    m4: (ctx) => new Set(ctx.okRows("m").map((r) => r.sn.truth.plates)).size >= 4,
+    el2: (ctx) => new Set(ctx.okRows("el").map((r) => `${r.sn.truth.m1}/${r.sn.truth.m2}`)).size >= 2,
+  },
+  truth(ctx, k) {
+    const s = mOf(ctx, "airtrack").st, R = s.run || {}, ms = root.WQMECHDYN.air.masses(s);
+    if (k === "f" || k === "m") return { n: R.n, plates: R.plates, F: ms.F, Mt: ms.Mt };
+    return { m1: r4(R.m1 || 0), m2: r4(R.m2 || 0), who: (R.ev || []).map((e) => e.who), gate: (R.ev || []).map((e) => e.g) };
+  },
+  results(ctx) {
+    const out = {}, f = ctx.okRows("f");
+    if (f.length >= 5) { const xs = f.map((r) => r.sn.truth.F), ys = f.map(aOf), mx = mean(xs), my = mean(ys);
+      const k = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+      out.k = { v: k, tol: 0.005 * k, hint: "每行 a = (v₂² − v₁²)/(2s)，v = d/Δt；a–F 直线的斜率（kg⁻¹），应等于 1/(M+m)" }; }
+    else out.k = { v: null, why: "变力测五个拉力" };
+    const m = ctx.okRows("m");
+    out.am = m.length >= 4 ? { v: mean(m.map((r) => aOf(r) * r.sn.truth.Mt / r.sn.truth.F)), tol: 0.005, hint: "每行 a·(M+m)/(mg) 的平均，应接近 1" } : { v: null, why: "变质量测四组" };
+    const vel = (r) => { const t = r.sn.truth, v = [r.vals.t1, r.vals.t2, r.vals.t3].map(vOf); const v1i = t.who.indexOf(1, 1), v2i = t.who.indexOf(2);
+      return { v0: v[0], v1: (t.gate[v1i] === "A" ? -1 : 1) * v[v1i], v2: v[v2i], m1: t.m1, m2: t.m2 }; };
+    const el = ctx.okRows("el").map(vel);
+    if (el.length >= 2) {
+      out.pr = { v: mean(el.map((c) => (c.m1 * c.v1 + c.m2 * c.v2) / (c.m1 * c.v0))), tol: 0.01, hint: "碰后总动量 / 碰前总动量（滑块 1 弹回时速度取负），各次平均" };
+      out.e = { v: mean(el.map((c) => (c.v2 - c.v1) / c.v0)), tol: 0.01, hint: "e = (v₂′ − v₁′)/v₁，各次平均" };
+    } else { out.pr = { v: null, why: "弹簧片碰两次（两组质量）" }; out.e = { v: null, why: "弹簧片碰两次" }; }
+    const vi = ctx.okRows("in").map(vel);
+    out.lk = vi.length ? { v: mean(vi.map((c) => 1 - (c.m1 * c.v1 ** 2 + c.m2 * c.v2 ** 2) / (c.m1 * c.v0 ** 2))), tol: 0.01, hint: "损失的动能 / 碰前动能，和 m₂/(m₁+m₂) 比" } : { v: null, why: "尼龙搭扣碰一次" };
+    const sn = ctx.okRows("sn");
+    out.jr = sn.length ? { v: mean(sn.map((r) => r.vals.j / (r.sn.truth.m1 * (vOf(r.vals.t1) + vOf(r.vals.t2))))), tol: 0.01, hint: "力传感器的冲量 / 动量变化 m₁(v + v′)，应接近 1" } : { v: null, why: "撞一次力传感器" };
+    return out;
+  },
+  explain: (ctx, w) => `a–F 斜率 ${w.k.v.toFixed(3)} kg⁻¹（= 1/(M+m)），a(M+m)/(mg) = ${w.am.v.toFixed(3)}；弹性碰撞动量比 ${w.pr.v.toFixed(3)}、恢复系数 ${w.e.v.toFixed(3)}；完全非弹性碰撞损失动能 ${(100 * w.lk.v).toFixed(1)}%；冲量 / 动量变化 ${w.jr.v.toFixed(3)}。导轨没调平时 a 里混着 g·sinθ，变力直线就不过原点；没开气源推滑块会划伤导轨。汽车碰撞试验用的也是力传感器测冲击力曲线，面积就是冲量。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

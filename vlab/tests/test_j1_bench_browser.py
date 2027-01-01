@@ -133,3 +133,80 @@ def test_j1_1_length_and_mass(tmp_path):
                        {"rho": round(2 * rel * rho, 4), "dball": round(2 * math.hypot(_sdm(balls), 0.004 / math.sqrt(3)), 4)})
         assert res["all"], res
         _finish(L, ev, "J1-1", 14)
+
+
+AIRJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('AIR');
+  window.T.air = (f) => { const s = m().st; if (f) f(s); return s; };
+  window.T.run = () => { D.air.launch(M(), m()); if (m().st.run) D.air.finish(M(), m()); WQMECH.PLUGIN.o.draw(); return m().st.run; }; })()"""
+
+
+def test_j1_2_air_track(tmp_path):
+    with _Lab(tmp_path, "J1-2") as L:
+        ev = _lab(L)
+        ev(AIRJS)
+        # pushing with the air off scratches the track
+        assert ev("T.run()") is None
+        ev("T.air((s) => { s.air = true; })")
+        L.until("WQLAB.st.done.air", 20)
+        # unlevelled: the row is refused with the bias
+        ev("T.air((s) => { s.n = 2; }); T.run()")
+        r = ev("T.mrow('f', 0)")
+        assert not r["ok"] and "没调平" in r["why"], r
+        L.until("WQLAB.st.done.unlevel", 20)
+        ev("(() => { WQMECHDYN.air.drift(WQLAB.B.mech, WQLAB.B.mech.mod('AIR')); })()")
+        L.until("WQLAB.st.done.drift", 20)
+        ev("T.air((s) => { s.tilt = 0; })")
+        L.until("WQLAB.st.done.level", 20)
+        g, d, s = 9.80, 0.0100, 0.50
+        a_of = lambda v: ((d / (v["t2"] / 1000)) ** 2 - (d / (v["t1"] / 1000)) ** 2) / (2 * s)  # noqa: E731
+        F, A = [], []
+        for n in range(1, 6):
+            ev(f"T.air((s) => {{ s.mode = 'force'; s.n = {n}; }}); T.run()")
+            r = ev("T.mrow('f', 0)")
+            assert r["ok"], (n, r)
+            F.append((0.005 + 0.005 * n) * g)
+            A.append(a_of(r["vals"]))
+        L.until("WQLAB.st.done.f5", 20)
+        mf, ma = sum(F) / 5, sum(A) / 5
+        k = sum((x - mf) * (y - ma) for x, y in zip(F, A, strict=True)) / sum((x - mf) ** 2 for x in F)
+        M1 = ev("T.air().M1")
+        assert abs(k - 1 / (M1 + 0.035)) * (M1 + 0.035) < 0.01, (k, M1)
+        am = []
+        for p in range(4):
+            ev(f"T.air((s) => {{ s.mode = 'mass'; s.plates = {p}; }}); T.run()")
+            r = ev("T.mrow('m', 0)")
+            assert r["ok"], (p, r)
+            am.append(a_of(r["vals"]) * (M1 + 0.010 + 0.05 * p) / (0.010 * g))
+        L.until("WQLAB.st.done.m4", 20)
+        # equal gliders on the spring: glider 1 nearly stops and the row is refused
+        ev("T.air((s) => { s.mode = 'spring'; s.p1 = 0; s.p2 = 0; }); T.run()")
+        r = ev("T.mrow('el', 0)")
+        assert not r["ok"] and "几乎停住" in r["why"], r
+        cols = []
+        for p1, p2 in ((0, 1), (0, 2)):
+            ev(f"T.air((s) => {{ s.p1 = {p1}; s.p2 = {p2}; }}); T.run()")
+            r = ev("T.mrow('el', 0)")
+            assert r["ok"], r
+            R = ev("(() => { const R = T.air().run; return { m1: R.m1, m2: R.m2, g: R.ev.map((e) => e.g), who: R.ev.map((e) => e.who) }; })()")
+            v = [d / (r["vals"][c] / 1000) for c in ("t1", "t2", "t3")]
+            assert R["who"] == [1, 2, 1] and R["g"][2] == "A", R
+            cols.append((R["m1"], R["m2"], v[0], -v[2], v[1]))
+        L.until("WQLAB.st.done.el2", 20)
+        ev("T.air((s) => { s.mode = 'velcro'; s.p1 = 0; s.p2 = 1; }); T.run()")
+        r = ev("T.mrow('in', 0)")
+        assert r["ok"], r
+        R = ev("(() => { const R = T.air().run; return { m1: R.m1, m2: R.m2 }; })()")
+        v0, vv = d / (r["vals"]["t1"] / 1000), d / (r["vals"]["t2"] / 1000)
+        lk = 1 - (R["m1"] + R["m2"]) * vv ** 2 / (R["m1"] * v0 ** 2)
+        assert abs(lk - R["m2"] / (R["m1"] + R["m2"])) < 0.01, lk
+        ev("T.air((s) => { s.mode = 'sensor'; s.p1 = 0; }); T.run()")
+        r = ev("T.mrow('sn', 0)")
+        assert r["ok"], r
+        m1 = ev("T.air().run.m1")
+        jr = r["vals"]["j"] / (m1 * (d / (r["vals"]["t1"] / 1000) + d / (r["vals"]["t2"] / 1000)))
+        res = _results(ev, {"k": round(k, 4), "am": round(sum(am) / 4, 4),
+                            "pr": round(sum((m1_ * v1 + m2 * v2) / (m1_ * v0_) for m1_, m2, v0_, v1, v2 in cols) / 2, 4),
+                            "e": round(sum((v2 - v1) / v0_ for _, _, v0_, v1, v2 in cols) / 2, 4), "lk": round(lk, 4), "jr": round(jr, 4)})
+        assert res["all"], res
+        _finish(L, ev, "J1-2", 11)
+        assert "划伤" in ev("WQLAB.GEN.res.report['过程中的损坏']")

@@ -25,6 +25,8 @@ const TYPES = {
   balance: { label: "物理天平（感量 0.02 g）", w: 480, h: 250 },
   ebalance: { label: "电子天平（0.01 g）", w: 330, h: 250 },
 };
+// further apparatus (labkit/mechdyn.js …) register here: { type: { label, w, h, init(M, m, r), step(M, m, dt), draw(D, g, m, x, y, w, h), snap(M, m, inst, auto) } }
+const EXT = () => root.WQMECHEXT || {};
 function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const r2 = (x, q) => Math.round(x / q) * q;
 const WEIGHTS = [100, 50, 20, 20, 10, 5, 2, 2, 1];               // the weight box (g); below 1 g the rider on the beam
@@ -54,7 +56,7 @@ class MechBench {
       case "balance": return { tilt: (r() < 0.5 ? -1 : 1) * (2 + Math.floor(r() * 3)), nut: r2((r() - 0.5) * 0.3, 0.001), rel: false, obj: null, w: WEIGHTS.map(() => 0), rider: 0,
         th: 0, om: 0, k: 1 + (r() - 0.5) * 4e-4, knocks: 0 };
       case "ebalance": return { paper: false, obj: false, tare: 0, on: true };
-      default: return {};
+      default: { const X = EXT()[m.type]; return X ? X.init(this, m, r) : {}; }
     }
   }
   mod(id) { return this.mods.find((m) => m.id === id); }
@@ -91,6 +93,7 @@ class MechBench {
   }
   step(dt) {
     this.t += dt;
+    for (const m of this.mods) { const X = EXT()[m.type]; if (X && X.step) X.step(this, m, dt); }
     for (const m of this.ofType("balance")) {
       const s = m.st, tg = s.rel ? this.balTarget(m) : 0, W = K.BAL.W, z = K.BAL.Z;
       const n = Math.max(1, Math.ceil(dt / 0.01)), h = dt / n;
@@ -108,11 +111,12 @@ function mount(o) {
   const txt = (g, x, y, s, size, fill, anchor, weight) => { const t = sv("text", { x, y, "font-size": size || 10, fill: fill || "#333", "text-anchor": anchor || "start" }); if (weight) t.setAttribute("font-weight", weight); t.textContent = s; g.appendChild(t); return t; };
   const line = (g, x1, y1, x2, y2, stroke, w) => g.appendChild(sv("line", { x1, y1, x2, y2, stroke: stroke || "#222", "stroke-width": w || 1 }));
   const wrap = el("div", "pw-wrap"), H = S.panelH || 560, svg = sv("svg", { viewBox: `0 0 1000 ${H}`, class: "pw-svg" });
-  const hint = el("div", "bb-hint"); hint.textContent = "照实物读数：游标读到 0.02 mm，千分尺和显微镜估读到 0.001 mm";
+  const hint = el("div", "bb-hint"); hint.textContent = S.hint || "照实物读数：游标读到 0.02 mm，千分尺和显微镜估读到 0.001 mm";
   wrap.append(svg, hint); deskEl.appendChild(wrap);
-  for (const m of M.mods) { const T = TYPES[m.type]; m.box = { x: m.x, y: m.y, w: m.w || T.w, h: m.h || T.h }; }
+  const TY = (t) => TYPES[t] || EXT()[t];
+  for (const m of M.mods) { const T = TY(m.type); m.box = { x: m.x, y: m.y, w: m.w || T.w, h: m.h || T.h }; }
   function ctl(g, x, y, text, on, f, cls) {
-    const b = sv("g", { class: "pw-btn" + (cls ? " " + cls : "") }); b.appendChild(sv("rect", { x, y, width: Math.max(18, text.length * 8.5 + 8), height: 15, rx: 3, fill: on ? "#f2c94c" : "#e3e7ea", stroke: "#7a8590" }));
+    const b = sv("g", { class: "pw-btn" + (cls ? " " + cls : "") }); b.appendChild(sv("rect", { x, y, width: Math.max(18, [...text].reduce((n, c) => n + (c.charCodeAt(0) > 0x2e80 ? 10 : 6), 0) + 8), height: 15, rx: 3, fill: on ? "#f2c94c" : "#e3e7ea", stroke: "#7a8590" }));
     txt(b, x + 4, y + 11, text, 9.5, "#222"); b.addEventListener("click", (e) => { e.stopPropagation(); f(); draw(); }); g.appendChild(b);
     return b;
   }
@@ -266,13 +270,14 @@ function mount(o) {
     svg.innerHTML = "";
     svg.appendChild(sv("rect", { x: 0, y: 0, width: 1000, height: H, rx: 10, fill: "#5a4632" }));
     for (const m of M.mods) {
-      const T = TYPES[m.type], { x, y, w, h } = m.box, g = sv("g", {});
+      const T = TY(m.type), { x, y, w, h } = m.box, g = sv("g", {});
       g.appendChild(sv("rect", { x, y, width: w, height: h, rx: 6, fill: "#eef0ea", stroke: "#1f2622" }));
       txt(g, x + 8, y + 14, m.name || T.label, 10.5, "#223", "start", 600);
-      DRAW[m.type](g, m, x, y, w, h);
+      if (DRAW[m.type]) DRAW[m.type](g, m, x, y, w, h); else T.draw(D, g, m, x, y, w, h);
       svg.appendChild(g);
     }
   }
+  const D = { M, K, sv, txt, line, ctl, act, el, r2 };
   o.draw = draw;
   B.snap = () => {
     const inst = {}, auto = {};
@@ -281,6 +286,7 @@ function mount(o) {
     for (const m of M.ofType("microscope")) { inst["mc.mi"] = { v: m.st.r, tol: 0.0016, how: "鼓轮估读到 0.001 mm" }; auto["mc.mp"] = `第 ${m.st.pos + 1} 处`; }
     for (const m of M.ofType("balance")) { inst["mc.w"] = { v: M.wsum(m), tol: 0.006, how: "砝码加游码" }; auto["mc.side"] = { L: "样品在左盘", R: "样品在右盘" }[m.st.obj] || "空盘"; }
     for (const m of M.ofType("ebalance")) { const v = M.ebal(m); if (v != null) inst["mc.e"] = { v, tol: 0.006, how: "显示值" }; }
+    for (const m of M.mods) { const X = EXT()[m.type]; if (X && X.snap) X.snap(M, m, inst, auto); }
     return { inst, auto };
   };
   draw();
@@ -291,6 +297,6 @@ const PLUGIN = {
   frame(dt) { const o = this.o; if (!o) return; o.M.step(Math.min(dt, 0.1)); o.draw(); },
 };
 root.WQBENCHPLUGINS = (root.WQBENCHPLUGINS || []).concat([PLUGIN]);
-root.WQMECH = { K, TYPES, WEIGHTS, MechBench, make: (B, mods) => new MechBench(B, mods), PLUGIN };
+root.WQMECH = { K, TYPES, WEIGHTS, MechBench, r2, mulberry32, make: (B, mods) => new MechBench(B, mods), PLUGIN };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQMECH;
 })(typeof window !== "undefined" ? window : globalThis);

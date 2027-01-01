@@ -15,7 +15,7 @@ NAMES = sorted(p.name[:-len(".test.mjs")] for p in (HERE / "bench").glob("*.test
 
 
 def test_all_bench_suites_listed():
-    assert {"bench", "sim", "circuits", "lab", "j5", "power", "cabinet", "phys", "mech"} <= set(NAMES), NAMES
+    assert {"bench", "sim", "circuits", "lab", "j5", "power", "cabinet", "phys", "mech", "mechdyn"} <= set(NAMES), NAMES
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="needs Node.js")
