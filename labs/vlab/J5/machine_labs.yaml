@@ -516,3 +516,73 @@ scenarios:
     - {id: lk, check: "lab:lktrip", text: 动作电流试验：漏电试验电阻经 JK 接 Lo 与大地，复位后从 100 kΩ 逐档减小，每档记漏电流，直到保护器跳闸, hint: "至少记 3 档。"}
     - {id: results, check: "results", text: 算出不接地时的人体电流、接地时的外壳电压比和动作电流并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J5-5:
+    id: J5-5
+    item: J5-5
+    kind: bench
+    board: panel
+    title: J5-5 三相异步电动机正反转控制（电气控制柜）
+    instruments: [cabinet]
+    parts: []
+    schematic: j5_5
+    panel:
+    - {id: SUP, type: supply, x: 20, y: 20}
+    - {id: QF, type: qf, x: 225, y: 20}
+    - {id: FU1, type: fu3, x: 390, y: 20}
+    - {id: FU2, type: fu1, x: 555, y: 20}
+    - {id: FR, type: fr, x: 680, y: 20}
+    - {id: KM1, type: km, x: 20, y: 200, w: 264, name: "接触器 KM1（正转）"}
+    - {id: KM2, type: km, x: 294, y: 200, w: 264, name: "接触器 KM2（反转）"}
+    - {id: SB1, type: stop, x: 568, y: 200, w: 96, name: "SB1 停止"}
+    - {id: SB2, type: start, x: 674, y: 200, w: 128, name: "SB2 正转"}
+    - {id: SB3, type: start, x: 812, y: 200, w: 128, name: "SB3 反转", color: black}
+    - {id: SQ1, type: sq, x: 20, y: 380, end: L, name: "SQ1 左限位"}
+    - {id: SQ2, type: sq, x: 165, y: 380, end: R, name: "SQ2 右限位"}
+    - {id: M, type: motor, x: 320, y: 380}
+    record:
+      title: 数据表 · 电动机正反转
+      note: "按“记录”时自动记下万用表、钳形表和计时器此刻的显示，读数自己填。"
+      conds:
+      - {k: rcoil, label: "断电 · KM1 线圈电阻（A1–A2）", lab: rcoil, cols: [r]}
+      - {k: rwind, label: "断电 · 电动机绕组 U–V 电阻", lab: rwind, cols: [r]}
+      - {k: i0, label: "空载运转 · 电动机线电流", lab: i0, cols: [i]}
+      - {k: tt, label: "自动往返 · SQ1 到 SQ2 行程时间", lab: tt, cols: [t]}
+      - {k: fr, label: "堵转 · 热继电器动作时间", lab: fr, cols: [t]}
+      auto: [{label: 接触器, src: cab.state}]
+      cols:
+      - {k: r, label: "R / Ω", src: cab.r, unit: Ω}
+      - {k: i, label: "I / A", src: cab.i, unit: A}
+      - {k: t, label: "t / s", src: cab.t, unit: s}
+      require: [rcoil, rwind, i0, tt, fr]
+    results:
+    - {k: speed, label: "工作台速度", unit: "mm/s"}
+    - {k: pct, label: "空载电流占额定电流", unit: "%"}
+    - {k: rph, label: "每相绕组电阻", unit: "Ω"}
+    docs: |
+      <h2>J5-5 三相异步电动机正反转控制 · 实验资料</h2>
+      {{sch:j5_5}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>控制柜</td><td>三相四线电源 380/220 V；断路器 QF；主电路熔断器 FU1（三相）；控制熔断器 FU2；接触器 KM1（正转）、KM2（反转），各有 3 对主触点（1-2、3-4、5-6）、1 对常开辅助触点 13-14、1 对常闭辅助触点 21-22，线圈 A1-A2 额定 220 V；热继电器 FR（主触点 1-2、3-4、5-6 串在电动机线上，常闭触点 95-96 串在控制回路里，整定 2.2 A，动作后要手动复位）；按钮 SB1 停止（常闭 1-2）、SB2 正转、SB3 反转（复合按钮：常开 3-4、常闭 1-2）；行程开关 SQ1（左）、SQ2（右）（常闭 1-2、常开 3-4）；电动机（星形接法，额定 2.0 A）带丝杠工作台，行程 0～400 mm，40 mm/s，两头有死挡块</td></tr>
+      <tr><td>主电路</td><td>L1、L2、L3 → QF → FU1 → KM1 主触点 → FR → 电动机 U、V、W。KM2 主触点进线并在 KM1 进线上，出线<b>对调两相</b>（KM2.2 → FR.5、KM2.6 → FR.1，中间相不动）接到 FR——对调任意两相，旋转磁场反向，电动机反转</td></tr>
+      <tr><td>控制电路</td><td>FU1 出线取一相 → FU2 → FR 95-96 → SB1 1-2 → 分两路：正转 SB2 3-4（并 KM1 13-14 自锁）→ SB3 1-2（按钮互锁）→ SQ2 1-2（右限位停）→ KM2 21-22（接触器互锁）→ KM1 线圈 → N；反转对称（SB3 3-4 并 KM2 13-14 → SB2 1-2 → SQ1 1-2 → KM1 21-22 → KM2 线圈 → N）。自动往返：SQ1 的常开 3-4 并在 SB2 上、SQ2 的常开 3-4 并在 SB3 上</td></tr>
+      <tr><td>循序渐进</td><td>① 点动：只接 SB2 和 KM1 线圈，按住转、松手停；② 自锁：并上 KM1 13-14，松手照转，按 SB1 停；③ 加 KM2 和反转按钮但<b>不加互锁</b>，正转时按反转——看会怎样；④ 分闸、换熔体，加接触器互锁：正转时按反转没反应，要先停再反；⑤ 再加按钮互锁：正转时直接按反转就切过去；⑥ 接行程开关，工作台在两头自动往返；⑦ 卡住工作台做堵转试验，看热继电器动作</td></tr>
+      <tr><td>断电检查</td><td>通电前用万用表电阻档查线：线圈约 480 Ω；按住 SB2 量控制回路（FU2 出线到 N）应读到线圈电阻，松开是 OL；电动机 U–V 约 16 Ω。带电量电阻表会报“带电！”</td></tr>
+      <tr><td>错了会怎样</td><td>没自锁只能点动；没互锁两只接触器同时吸合，L1、L3 相间短路，FU1 两相熔断（分闸后按“换熔体”）；KM2 出线没对调，正反两个按钮都往一个方向转；线圈接到两根相线上（380 V）几秒就烧；缺一相电动机嗡嗡响转不起来，热继电器动作；没有行程开关工作台撞死挡块堵转，热继电器动作；带电接线、拆线、换熔体记警告</td></tr>
+      </table><p>线圈电阻、绕组电阻、空载电流、堵转电流、热继电器特性等参数为示例值。</p>
+    tasks:
+    - {id: main, check: "lab:main", text: 断开 QF，接主电路：电源 → QF → FU1 → KM1 主触点 → FR → 电动机 U、V、W, hint: "三相一一对应：L1 → 1 → 2 → U，L2 → 3 → 4 → V，L3 → 5 → 6 → W。"}
+    - {id: ohm, check: "row:rcoil:rwind", text: 断电用万用表电阻档量 KM1 线圈和电动机 U–V 绕组电阻, hint: "红、黑表笔分别点两个接线端。"}
+    - {id: jog, check: "lab:jog", text: 接点动控制回路（FU2 → FR 95-96 → SB1 → SB2 3-4 → KM1 线圈 → N），合闸，按住 SB2 转、松手停, hint: "按住按钮超过半秒再松开。"}
+    - {id: hold, check: "lab:hold", text: 分闸，把 KM1 13-14 并在 SB2 3-4 上（自锁），合闸，按一下 SB2，松手后电动机照转, hint: ""}
+    - {id: i0, check: "row:i0", text: 电动机空载运转时用钳形表测线电流, hint: "钳形表夹 U、V、W 任一根。"}
+    - {id: stop, check: "lab:stop", text: 按 SB1，电动机停, hint: ""}
+    - {id: short, check: "lab:short", text: 分闸，加 KM2 主电路（出线对调两相）和反转回路，先不加互锁；合闸正转，再按 SB3——看 FU1 熔断, hint: "这一步故意做错：看没有互锁会发生什么。"}
+    - {id: fuses, check: "lab:fuses", text: 分闸，换熔体, hint: ""}
+    - {id: ilock, check: "lab:ilock", text: 加接触器互锁（KM2 21-22 串进 KM1 线圈回路，KM1 21-22 串进 KM2 线圈回路）；正转时按 SB3 没反应, hint: ""}
+    - {id: rev, check: "lab:rev", text: 按 SB1 停，再按 SB3，电动机反转, hint: ""}
+    - {id: direct, check: "lab:direct", text: 再加按钮互锁（SB3 1-2 串进正转回路，SB2 1-2 串进反转回路）；正转时直接按 SB3 就切到反转, hint: ""}
+    - {id: auto, check: "lab:auto", text: 接行程开关（SQ2 1-2 串正转回路、SQ1 1-2 串反转回路；SQ1 3-4 并 SB2、SQ2 3-4 并 SB3），工作台两头自动往返至少两次, hint: ""}
+    - {id: tt, check: "row:tt", text: 记工作台从 SQ1 走到 SQ2 的行程时间, hint: "计时器自动计：离开一头到压下另一头。"}
+    - {id: fr, check: "row:fr", text: 卡住工作台做堵转试验，记热继电器的动作时间；等它冷却后复位, hint: ""}
+    - {id: results, check: "results", text: 算出工作台速度、空载电流占额定电流的百分比、每相绕组电阻并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

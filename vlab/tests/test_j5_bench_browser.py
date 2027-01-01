@@ -505,3 +505,100 @@ def test_j5_9_bare_hand_is_a_shock_and_fails_the_lab(tmp_path):
         L.until("WQLAB.B.events.some(e => e.kind === 'shock')", 10)
         L.until("document.querySelector('.bn-events').textContent.includes('触电')", 10)
         assert L.errors == []
+
+
+# the control cabinet: step the relay logic, redraw, record a row typing what the instruments show; T.ctl(level) rewires
+# the control circuit (and KM2's main contacts from "nolock" on) the way the guide builds it up, with QF off
+CAB = """(() => { const o = () => WQCABINET.PLUGIN.o;
+  window.T.cab = (s) => { o().C.step(s || 0.01); o().draw(); return o().C; };
+  window.T.crow = (cond) => { T.cab(); const r = T.rec(cond); const x = T.typeAll(r); return { ok: x.ok, why: x.why, vals: x.vals }; };
+  window.T.push = (id, hold, after) => { const C = o().C; C.press(id, true); T.cab(hold || 0.6); C.press(id, false); T.cab(after || 0.6); };
+  window.T.ctl = (lvl) => { const C = o().C; C.ofType('qf')[0].st.on = false;
+    C.wires.filter((w) => !w.main).forEach((w) => C.unwire(w.id));
+    const w = (a, b) => C.wire(a, b), rev = lvl !== 'jog' && lvl !== 'hold';
+    if (rev) { w('KM1.1','KM2.1'); w('KM1.3','KM2.3'); w('KM1.5','KM2.5'); w('KM2.2','FR.5'); w('KM2.4','FR.3'); w('KM2.6','FR.1'); }
+    w('FU1.2','FU2.1'); w('FU2.2','FR.95'); w('FR.96','SB1.1'); w('KM1.A2','SUP.N');
+    const lock = ['lock','double','auto'].includes(lvl), dbl = lvl === 'double' || lvl === 'auto', auto = lvl === 'auto';
+    w('SB1.2','SB2.3'); if (lvl !== 'jog') { w('KM1.13','SB2.3'); w('KM1.14','SB2.4'); }
+    let p = 'SB2.4'; if (auto) { w('SQ1.3','SB2.3'); w('SQ1.4','SB2.4'); }
+    if (dbl) { w(p,'SB3.1'); p = 'SB3.2'; } if (auto) { w(p,'SQ2.1'); p = 'SQ2.2'; } if (lock) { w(p,'KM2.21'); p = 'KM2.22'; } w(p,'KM1.A1');
+    if (rev) { w('SB1.2','SB3.3'); w('KM2.13','SB3.3'); w('KM2.14','SB3.4'); w('KM2.A2','SUP.N'); let q = 'SB3.4';
+      if (auto) { w('SQ2.3','SB3.3'); w('SQ2.4','SB3.4'); }
+      if (dbl) { w(q,'SB2.1'); q = 'SB2.2'; } if (auto) { w(q,'SQ1.1'); q = 'SQ1.2'; } if (lock) { w(q,'KM1.21'); q = 'KM1.22'; } w(q,'KM2.A1'); }
+    o().draw(); }; })()"""
+
+
+def test_j5_5_motor_forward_reverse(tmp_path):
+    with _Lab(tmp_path, "J5-5") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev(CAB)
+        ev("""(() => { const C = WQLAB.B.cab;
+          for (const [a, b] of [['SUP.L1','QF.1'], ['SUP.L2','QF.3'], ['SUP.L3','QF.5'], ['QF.2','FU1.1'], ['QF.4','FU1.3'], ['QF.6','FU1.5'],
+            ['FU1.2','KM1.1'], ['FU1.4','KM1.3'], ['FU1.6','KM1.5'], ['KM1.2','FR.1'], ['KM1.4','FR.3'], ['KM1.6','FR.5'],
+            ['FR.2','M.U'], ['FR.4','M.V'], ['FR.6','M.W']]) C.wire(a, b).main = true; T.cab(); })()""")
+        L.until("WQLAB.st.done.main", 20)
+        ev("T.ctl('jog')")
+        v = {}
+        for cond, a, b in (("rcoil", "KM1.A1", "KM1.A2"), ("rwind", "M.U", "M.V")):
+            ev(f"(() => {{ WQLAB.B.cab.dmm = {{ r: '{a}', b: '{b}' }}; }})()")
+            r = ev(f"T.crow('{cond}')")
+            assert r["ok"], (cond, r)
+            v[cond] = r["vals"]["r"]
+        assert abs(v["rcoil"] - 480) < 2 and abs(v["rwind"] - 16.4) < 0.2, v
+        # live: the ohmmeter refuses, and a row is not taken
+        ev("(() => { const C = WQLAB.B.cab; C.dmm = { r: 'KM1.A1', b: 'KM1.A2' }; C.ofType('qf')[0].st.on = true; T.cab(); })()")
+        assert not ev("T.crow('rcoil')")["ok"]
+        assert ev("WQLAB.B.cab.read().r.live") is True
+        ev("(() => { WQLAB.B.cab.dmm = { r: null, b: null }; T.push('SB2'); })()")
+        L.until("WQLAB.st.done.jog", 20)
+        ev("(() => { T.ctl('hold'); WQLAB.B.cab.ofType('qf')[0].st.on = true; T.push('SB2'); T.cab(1); })()")
+        L.until("WQLAB.st.done.hold", 20)
+        r = ev("T.crow('i0')")
+        assert r["ok"], r
+        v["i0"] = r["vals"]["i"]
+        ev("T.push('SB1', 0.3, 0.3)")
+        L.until("WQLAB.st.done.stop", 20)
+        # no interlock: reverse while running forward — a phase-to-phase short, FU1 blows
+        ev("(() => { T.ctl('nolock'); WQLAB.B.cab.ofType('qf')[0].st.on = true; T.push('SB2'); T.push('SB3', 0.3, 0.3); })()")
+        L.until("WQLAB.st.done.short", 20)
+        assert ev("WQLAB.B.cab.ofType('fu3')[0].st.ok.filter(x => !x).length") == 2
+        ev("(() => { WQLAB.B.cab.ofType('qf')[0].st.on = false; document.querySelector('#cbFuse').click(); })()")
+        L.until("WQLAB.st.done.fuses", 20)
+        ev("(() => { T.ctl('lock'); WQLAB.B.cab.ofType('qf')[0].st.on = true; T.push('SB2'); T.push('SB3', 0.3, 0.3); })()")
+        L.until("WQLAB.st.done.ilock", 20)
+        ev("(() => { T.push('SB1', 0.3, 0.3); T.push('SB3'); T.cab(0.5); })()")
+        L.until("WQLAB.st.done.rev", 20)
+        ev("(() => { T.ctl('double'); WQLAB.B.cab.ofType('qf')[0].st.on = true; T.push('SB2'); T.cab(1); T.push('SB3', 0.3, 1); })()")
+        L.until("WQLAB.st.done.direct", 20)
+        ev("(() => { T.ctl('auto'); WQLAB.B.cab.ofType('qf')[0].st.on = true; T.push('SB2'); T.cab(30); })()")
+        L.until("WQLAB.st.done.auto", 20)
+        r = ev("T.crow('tt')")
+        assert r["ok"], r
+        v["tt"] = r["vals"]["t"]
+        assert abs(v["tt"] - 9.5) < 1.2, v
+        assert not ev("T.crow('fr')")["ok"]
+        # stall: jam the table, the thermal relay opens the control circuit
+        ev("(() => { document.querySelector('#cbJam').click(); T.cab(10); })()")
+        assert ev("WQLAB.B.cab.ofType('fr')[0].st.trip") is True
+        r = ev("T.crow('fr')")
+        assert r["ok"], r
+        assert 3 < r["vals"]["t"] < 8, r
+        res = _results(ev, {"speed": round(380 / v["tt"], 2), "pct": round(v["i0"] / 2.0 * 100, 1), "rph": round(v["rwind"] / 2, 2)})
+        assert res["all"], res
+        _finish(L, ev, "J5-5", 16)
+
+
+def test_j5_5_coil_on_380v_burns(tmp_path):
+    """a coil wired between two phases (380 V) burns in a few seconds — caught as damage in the report"""
+    with _Lab(tmp_path, "J5-5") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev(CAB)
+        ev("""(() => { const C = WQLAB.B.cab;
+          for (const [a, b] of [['SUP.L1','QF.1'], ['SUP.L2','QF.3'], ['SUP.L3','QF.5'], ['QF.2','FU1.1'], ['QF.4','FU1.3'], ['QF.6','FU1.5'],
+            ['FU1.2','FU2.1'], ['FU2.2','SB2.3'], ['SB2.4','KM1.A1'], ['KM1.A2','FU1.4']]) C.wire(a, b);
+          C.ofType('qf')[0].st.on = true; C.press('SB2', true); T.cab(4); C.press('SB2', false); T.cab(0.2); })()""")
+        assert ev("WQLAB.B.cab.mod('KM1').st.burnt") is True
+        assert ev("WQLAB.B.events.some(e => e.kind === 'burn')") is True
+        assert L.errors == []

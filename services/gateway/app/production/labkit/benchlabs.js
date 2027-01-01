@@ -805,5 +805,48 @@ L["J5-9"] = {
   explain: (ctx, w) => `不接地：外壳带近 220 V，流过人体 ${w.ib.v.toFixed(0)} mA——远超 30 mA 的致命界限。只接地：外壳电压降到 ${(w.ratio.v * 100).toFixed(0)}% 左右，仍有一百多伏，而 27 A 左右的故障电流还要十几秒才让断路器跳——TT 系统光靠接地不安全。接地加漏电保护器：剩余电流一过动作值（你这只约 ${w.itrip.v.toFixed(0)} mA）0.03 s 内切断。`,
 };
 
+// ------------------------------------------------------------------------ 电气控制柜（J5-5 电动机正反转）
+const CAB = (ctx) => ctx.B.cab;
+const motor = (C) => C.ofType("motor")[0].st;
+// the main circuit wired terminal to terminal: supply → QF → FU1 → KM1 → FR → motor, the same phase on each path
+function mainWired(C) {
+  const N = C.wnet(), P = [["L1", "1", "2", "U"], ["L2", "3", "4", "V"], ["L3", "5", "6", "W"]];
+  return P.every(([l, a, b, m]) => N("SUP." + l) === N("QF." + a) && N("QF." + b) === N("FU1." + a) && N("FU1." + b) === N("KM1." + a) &&
+    N("KM1." + b) === N("FR." + a) && N("FR." + b) === N("M." + m));
+}
+const probesOn = (C, a, b, what) => { const { r, b: k } = C.dmm; if (!r || !k) return "万用表两支表笔都要搭上"; const N = C.nets(); return (N(r) === N(a) && N(k) === N(b)) || (N(r) === N(b) && N(k) === N(a)) ? null : `表笔没有搭在${what}两端`; };
+const dead = (C) => (C.live() ? "量电阻要先分断 QF（断电）" : null);
+const runs = (C) => { const m = motor(C); return m.dir && !m.jam && Math.abs(m.n) > 0.9 ? null : "电动机要在正常运转（不堵转）时测"; };
+L["J5-5"] = {
+  conds: {
+    rcoil: (ctx) => dead(CAB(ctx)) || probesOn(CAB(ctx), "KM1.A1", "KM1.A2", "KM1 线圈"),
+    rwind: (ctx) => dead(CAB(ctx)) || probesOn(CAB(ctx), "M.U", "M.V", "电动机 U、V"),
+    i0: (ctx) => runs(CAB(ctx)),
+    tt: (ctx) => { const C = CAB(ctx); return C.ofType("fr")[0].st.tripT != null ? "热继电器动作过：这一行在堵转试验之前记" : motor(C).travel == null ? "工作台还没在 SQ1、SQ2 之间自动走完一趟" : null; },
+    fr: (ctx) => (CAB(ctx).ofType("fr")[0].st.tripT != null ? null : "热继电器还没因堵转动作"),
+  },
+  checks: {
+    main: (ctx) => mainWired(CAB(ctx)),
+    jog: (ctx) => !!CAB(ctx).flags.jog,
+    hold: (ctx) => !!CAB(ctx).flags.hold,
+    stop: (ctx) => !!CAB(ctx).flags.stopped,
+    short: (ctx) => !!CAB(ctx).flags.short,
+    fuses: (ctx) => !!CAB(ctx).flags.fuses,
+    ilock: (ctx) => !!CAB(ctx).flags.ilock,
+    rev: (ctx) => !!CAB(ctx).flags.rev,
+    direct: (ctx) => !!CAB(ctx).flags.direct,
+    auto: (ctx) => (CAB(ctx).flags.autoRev || 0) >= 2,
+  },
+  results(ctx) {
+    const v = (k, c) => ctx.val(k, c), tt = v("tt", "t"), i0 = v("i0", "i"), rw = v("rwind", "r"), K = root.WQCABINET.K;
+    return {
+      speed: tt ? { v: (K.XMAX - 2 * K.SQ) / tt, tol: 0.03 * (K.XMAX - 2 * K.SQ) / tt + 0.3, hint: "v = 两只行程开关之间的距离 380 mm ÷ 行程时间（含起动的零点几秒）" } : { v: null, why: "先记行程时间" },
+      pct: i0 ? { v: (i0 / K.IN) * 100, tol: 1, hint: "空载电流 ÷ 额定电流 2.0 A（%）" } : { v: null, why: "先记空载电流" },
+      rph: rw ? { v: rw / 2, tol: 0.1, hint: "星形接法，U–V 之间是两相绕组串联：R相 = R_UV / 2" } : { v: null, why: "先量 U、V 之间的电阻" },
+    };
+  },
+  explain: (ctx, w) => `不加互锁时，按反转的瞬间 KM1 还没释放 KM2 就吸合，主触点把 L1、L3 直接短接，FU1 两相同时熔断——所以正反转电路一定要互锁。接触器互锁（对方的常闭辅助触点）保证两只不能同时吸合；按钮互锁（复合按钮的常闭触点）让正转中直接按反转也能切过去。工作台 ${w.speed.v.toFixed(0)} mm/s，空载电流只有额定的 ${w.pct.v.toFixed(0)}%；一旦卡死，堵转电流是额定的 6 倍，热继电器几秒内断开控制回路。机器人工作站里的输送线、升降台、夹具的往复运动，都是这套“自锁 + 互锁 + 限位 + 过载”。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

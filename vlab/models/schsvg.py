@@ -751,6 +751,73 @@ def j5_9(d):
     d.text(20, 300, "漏电试验：漏电保护器出线 Lo → 试验电阻（100 kΩ～5 kΩ）→ 插孔 JK → 大地", "start", 10)
 
 
+# relay–contactor symbols for the control-cabinet drawing (GB/T 4728 style, vertical)
+def _no(d, x, y1, y2, t=""):
+    m = (y1 + y2) / 2
+    d.wire((x, y1), (x, m - 10)); d.wire((x, m + 10), (x, y2)); d.wire((x, m + 10), (x - 9, m - 10))
+    if t:
+        d.text(x + 8, m + 4, t, "start", 10)
+
+
+def _nc(d, x, y1, y2, t=""):
+    m = (y1 + y2) / 2
+    d.wire((x, y1), (x, m - 10)); d.wire((x, m - 10), (x + 9, m - 10)); d.wire((x, m + 10), (x, y2)); d.wire((x, m + 10), (x + 10, m - 13))
+    if t:
+        d.text(x - 6, m + 4, t, "end", 10)
+
+
+def _coil(d, x, y1, y2, t=""):
+    m = (y1 + y2) / 2
+    d.wire((x, y1), (x, m - 10)); d.wire((x, m + 10), (x, y2)); d.rect(x - 14, m - 10, 28, 20)
+    d.text(x, m + 4, t, "middle", 10)
+
+
+@sch("j5_5", "J5", 900, 470)
+def j5_5(d):
+    # main circuit
+    X = (50, 80, 110)
+    for x, t in zip(X, ("L1", "L2", "L3")):
+        d.term(x, 30, t, "middle", 0, -8)
+        d.wire((x, 30), (x, 60)); _no(d, x, 60, 100); d.wire((x, 100), (x, 120))
+        d.rect(x - 5, 120, 10, 24); d.wire((x, 144), (x, 170))
+        d.wire((x, 170), (x, 190)); _no(d, x, 190, 230)
+    d.text(125, 84, "QF", "start", 10); d.text(125, 136, "FU1", "start", 10); d.text(38, 214, "KM1", "end", 10); d.dot(50, 170)
+    # KM2 in parallel with KM1's inputs; its outputs swapped L1 <-> L3
+    d.wire((50, 170), (160, 170)); d.wire((80, 160), (190, 160)); d.wire((110, 150), (220, 150))
+    d.dot(80, 160); d.dot(110, 150)
+    for x in (160, 190, 220):
+        d.wire((x, 170 if x == 160 else 160 if x == 190 else 150), (x, 190)); _no(d, x, 190, 230)
+    d.text(232, 214, "KM2", "start", 10)
+    d.wire((50, 230), (50, 260)); d.wire((80, 230), (80, 260)); d.wire((110, 230), (110, 260))
+    d.wire((160, 230), (160, 250), (110, 250)); d.wire((190, 230), (190, 244), (80, 244)); d.wire((220, 230), (220, 256), (50, 256))
+    for x in X:
+        d.dot(x, 250 if x == 110 else 244 if x == 80 else 256)
+    d.rect(40, 260, 80, 24); d.text(80, 276, "FR", "middle", 10)
+    for x, t in zip(X, ("U", "V", "W")):
+        d.wire((x, 284), (x, 330))
+        d.text(x - 6, 322, t, "end", 10)
+    d.add('<circle cx="80" cy="360" r="30" fill="#fff"/>'); d.text(80, 358, "M", "middle", 14); d.text(80, 374, "3~", "middle", 10)
+    d.wire((50, 330), (62, 336)); d.wire((110, 330), (98, 336)); d.wire((80, 330), (80, 330))
+    d.text(140, 410, "KM2 出线对调 L1、L3 → 反转", "start", 10)
+    # control circuit (ladder)
+    d.term(300, 40, "L1（FU1 后）", "start", 8, 4)
+    d.wire((300, 40), (300, 56)); d.rect(295, 56, 10, 22); d.text(312, 72, "FU2", "start", 10)
+    _nc(d, 300, 78, 118, "FR"); _nc(d, 300, 118, 158, "SB1")
+    d.dot(300, 170); d.wire((300, 158), (300, 170), (620, 170))
+    for x, sb, kh, sbx, sq, kx, coil in ((360, "SB2", "KM1", "SB3", "SQ2", "KM2", "KM1"), (560, "SB3", "KM2", "SB2", "SQ1", "KM1", "KM2")):
+        d.wire((x, 170), (x, 180)); d.dot(x, 180); d.wire((x, 180), (x + 40, 180)); d.wire((x, 180), (x, 190))
+        _no(d, x, 190, 230, sb); _no(d, x + 40, 190, 230, kh); d.wire((x + 40, 180), (x + 40, 190)); d.wire((x + 40, 230), (x + 40, 240), (x, 240)); d.wire((x, 230), (x, 240)); d.dot(x, 240)
+        d.wire((x, 240), (x, 250)); _nc(d, x, 250, 290, sbx); _nc(d, x, 290, 330, sq); _nc(d, x, 330, 370, kx); _coil(d, x, 370, 420, coil)
+        d.wire((x, 420), (x, 440))
+    d.wire((360, 440), (560, 440)); d.wire((460, 440), (460, 452)); d.term(460, 456, "N", "start", 8, 4)
+    d.text(640, 200, "自锁：KM 13-14 并在启动按钮上", "start", 10)
+    d.text(640, 270, "按钮互锁：对方按钮的常闭 1-2", "start", 10)
+    d.text(640, 310, "限位：SQ 常闭 1-2 到头断开", "start", 10)
+    d.text(640, 350, "接触器互锁：对方 KM 21-22", "start", 10)
+    d.text(640, 222, "自动往返：SQ1 3-4 并 SB2、SQ2 3-4 并 SB3", "start", 10)
+    d.text(640, 400, "线圈 220 V（相线—N）", "start", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

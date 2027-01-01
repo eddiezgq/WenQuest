@@ -1,71 +1,66 @@
-# J5-5 指导书（第 207 轮新写）。
+# J5-5 指导书（第 215 轮重做：电气控制柜上逐端子接线，点动 → 自锁 → 无互锁短路 → 接触器互锁 → 双重互锁 → 行程开关自动往返 → 堵转时热继电器保护）。
 原理:
-- - 接触器线圈得电，主触点接通电机；调换任意两根相线，电机反转。按钮控制线圈：
-  - 'A contactor''s coil closes its main contacts to run the motor; swapping two phases reverses it. Buttons control the coils:'
-- - 点动：按下转、松手停。自锁：KM 的辅助常开触点并在启动按钮两端，松手后线圈靠自己的触点保持得电。
-  - 'Jog: runs while pressed. Self-holding: KM''s auxiliary normally open contact across the start button keeps the coil energised after release.'
-- - 互锁：KM1、KM2 各把一个辅助常闭触点串在对方线圈回路里，保证两个接触器不会同时吸合（否则相间短路）。
-  - 'Interlock: each contactor''s auxiliary normally closed contact sits in the other''s coil circuit, so both can never close together (which would short two phases).'
-- - 自动往返：行程开关的常闭触点断开当前方向的线圈，常开触点接通另一方向。
-  - 'Automatic reversal: a limit switch''s NC contact breaks the present direction and its NO contact starts the other.'
+- - 三相异步电动机的转向由旋转磁场决定，对调任意两相电源，旋转磁场反向，电动机反转。正转接触器 KM1、反转接触器 KM2 的主触点出线对调两相接到电动机上。
+  - The rotation of a three-phase induction motor follows its rotating field; swapping any two supply phases reverses the field and the motor. The outputs of the forward contactor KM1 and the reverse contactor KM2 reach the motor with two phases swapped.
+- - 自锁：接触器自己的常开辅助触点并在启动按钮上，松开按钮后线圈经这对触点继续得电；按停止按钮（常闭）断开，线圈失电，自锁解除。
+  - 'Self-holding: the contactor''s own NO auxiliary contact is wired across the start button, so the coil stays energised through it after the button is released; the stop button (NC) breaks the circuit and releases it.'
+- - 互锁：KM1、KM2 同时吸合会把两相电源直接短接。接触器互锁用对方的常闭辅助触点，保证两只不会同时吸合；按钮互锁用复合按钮的常闭触点，让正转中按反转可以直接切换。
+  - 'Interlocking: KM1 and KM2 closed together short two supply phases. The contactor interlock (each coil through the other''s NC auxiliary contact) keeps them from closing together; the button interlock (the NC half of each compound button) lets forward switch straight to reverse.'
+- - 行程开关的常闭触点到头断开本方向回路，常开触点接通反方向回路，工作台在两头之间自动往返。热继电器按电流的平方对时间积累发热，电动机过载或堵转时断开控制回路。
+  - A limit switch's NC contact breaks its own direction at the end of travel and its NO contact starts the other direction, so the table runs back and forth by itself. The thermal overload relay heats with the square of the current over time and opens the control circuit when the motor is overloaded or stalled.
 步骤:
-- - 选“电动卷帘门”，自锁 0，按 SB1，看点动；自锁 1，按 SB1，松手后电机继续正转；按 SB3 停。
-  - 'Shutter: with self-holding off press SB1 (jog); with it on, the motor keeps running after release; SB3 stops.'
-- - 互锁 0，正转时直接按 SB2，看会发生什么；换熔断器复位，互锁 1，正转 → SB3 → SB2 反转。
-  - 'Interlock off: while running forward press SB2 and see what happens; reset, interlock on, forward → SB3 → SB2.'
-- - 选“机器人上料输送线”，自锁、互锁、行程开关都接上，按 SB1，看小车自动往返。画出你的控制电路图。
-  - 'Conveyor: self-holding, interlock and limit switches on; press SB1 and watch the cart shuttle. Draw your control circuit.'
+- - 断开 QF，接主电路（电源 → QF → FU1 → KM1 → FR → 电动机）；断电用万用表量线圈和绕组电阻（表 1）。
+  - 'With QF off, wire the main circuit (supply → QF → FU1 → KM1 → FR → motor); with the power off, measure the coil and winding resistance (Table 1).'
+- - 接点动回路，验证按住转、松手停；加自锁，验证松手照转、按 SB1 停；测空载电流（表 1）。
+  - Wire the jog circuit and check it runs only while held; add self-holding, check it keeps running and SB1 stops it; measure the no-load current (Table 1).
+- - 加 KM2 和反转回路，先不加互锁，正转时按反转，观察 FU1 熔断；分闸换熔体。
+  - Add KM2 and the reverse circuit without interlocks; press reverse while running forward and watch FU1 blow; switch off and replace the fuses.
+- - 依次加接触器互锁、按钮互锁，比较正转时按反转的现象。
+  - Add the contactor interlock, then the button interlock, and compare what pressing reverse during forward does.
+- - 接行程开关，工作台自动往返，记行程时间；卡住工作台，记热继电器动作时间（表 2）。
+  - Wire the limit switches, let the table run back and forth and record the travel time; jam the table and record the overload relay's trip time (Table 2).
 数据表:
 - 标题:
-  - 表  控制功能检查
-  - Table  Control checks
+  - 表 1  断电检查与空载电流
+  - Table 1  Dead checks and no-load current
   表头:
-  - 自锁
-  - 互锁
-  - 操作
-  - 现象
-  - 结论
+  - 测量项
+  - 读数
   表头英文:
-  - Self-holding
-  - Interlock
-  - Action
-  - What happened
-  - Conclusion
+  - Item
+  - Reading
   行:
-  - - 不接
-    - —
-    - 按 SB1
-    - ''
-    - ''
-  - - 接
-    - —
-    - 按 SB1 后松手
-    - ''
-    - ''
-  - - 接
-    - 不接
-    - 正转时按 SB2
-    - ''
-    - ''
-  - - 接
-    - 接
-    - 正转 → SB3 → SB2
-    - ''
-    - ''
-  - - '{{hold}}'
-    - '{{lock}}'
-    - 自动往返 {{flips}} 次
-    - ''
-    - ''
+  - - KM1 线圈电阻 / Ω
+    - （填）
+  - - 绕组 U–V 电阻 / Ω
+    - （填）
+  - - 空载线电流 / A
+    - （填）
+- 标题:
+  - 表 2  往返与过载保护
+  - Table 2  Reversing and overload protection
+  表头:
+  - 测量项
+  - 读数
+  表头英文:
+  - Item
+  - Reading
+  行:
+  - - SQ1 → SQ2 行程时间 / s
+    - （填）
+  - - 堵转到 FR 动作 / s
+    - （填）
+  - - 工作台速度 / (mm/s)
+    - （算）
 注意:
-- - 真实电路中正反转必须有互锁，最好按钮、接触器双重互锁。
-  - A real reversing circuit must be interlocked, preferably by both buttons and contactors.
-- - 热继电器 FR 的常闭触点串在控制回路里，电机过载时切断。
-  - The thermal relay FR's NC contact in the control circuit cuts off on overload.
+- - 线圈、绕组电阻、空载与堵转电流、热继电器特性等参数为示例值；读数按仪器分辨力核对。
+  - Coil and winding resistance, no-load and locked-rotor current and the relay characteristic are example values; readings are checked to the instruments' resolution.
+- - 接线、拆线、换熔体都要先分断 QF；带电操作记一次警告。
+  - Switch QF off before wiring, unwiring or replacing fuses; doing it live is logged as a warning.
 思考题:
-- - 自锁和互锁各用接触器的什么触点？
-  - Which contacts give self-holding and interlocking?
-- - 为什么还要加热继电器 FR？熔断器能代替它吗？
-  - Why add FR? Can a fuse replace it?
-- - 按钮互锁（复合按钮）和接触器互锁有什么不同？
-  - How does button interlocking differ from contactor interlocking?
+- - 只有接触器互锁、没有按钮互锁时，正转中要反转为什么必须先按停止？
+  - With only the contactor interlock, why must you press stop before reversing?
+- - 热继电器能不能代替熔断器做短路保护？为什么？
+  - Can the thermal overload relay replace the fuses as short-circuit protection? Why?
+- - 机器人工作站里哪些往复运动可以用这套电路控制？
+  - Which back-and-forth motions in a robot workcell could this circuit control?
