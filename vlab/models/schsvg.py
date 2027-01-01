@@ -1244,6 +1244,30 @@ def j1_5(d):
     d.text(330, 238, "扫频：fₙ = nv/(2L)；张力不得超过 50 N", "middle", 10)
 
 
+@sch("j1_9", "J1", 660, 250)
+def j1_9(d):
+    # the reversible pendulum upright: knife edges 1 and 2, the heavy bob, the movable mass, the centre of mass
+    d.add('<rect x="96" y="20" width="8" height="200" fill="#78909c"/>')
+    d.add('<path d="M88 46 l12 -10 l12 10 z" fill="#333"/><path d="M88 176 l12 10 l12 -10 z" fill="#333"/>')
+    d.text(120, 44, "刀口 1", "start", 10)
+    d.text(120, 186, "刀口 2", "start", 10)
+    d.add('<rect x="80" y="200" width="40" height="16" fill="#5d4037"/>')
+    d.text(130, 212, "重摆锤", "start", 9)
+    d.add('<rect x="86" y="78" width="28" height="12" fill="#c9a227"/>')
+    d.text(120, 88, "活动摆锤", "start", 9)
+    d.add('<circle cx="100" cy="150" r="4" fill="#c62828"/>')
+    d.text(86, 154, "C", "end", 10)
+    d.wire((40, 40), (40, 180))
+    d.text(34, 114, "L", "end", 11)
+    d.wire((60, 40), (60, 150))
+    d.text(56, 100, "h₁", "end", 10)
+    d.text(420, 60, "T = 2π√(I/(Mgh))", "middle", 12)
+    d.text(420, 92, "T₁ = T₂ 时：g = 4π²L/T²", "middle", 12)
+    d.text(420, 130, "贝塞尔公式：", "middle", 11)
+    d.text(420, 154, "8π²/g = (T₁² + T₂²)/L + (T₁² − T₂²)/(2h₁ − L)", "middle", 11)
+    d.text(420, 196, "摆角约 2°；计时器数 50 个周期", "middle", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

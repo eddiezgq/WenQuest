@@ -45,6 +45,10 @@ tiers:
       name: 不良导体导热系数
       hours: 2
       kind: verify
+    - id: J1-9
+      name: 凯特可逆摆测重力加速度
+      hours: 2
+      kind: verify
   - id: J2
     name: 大学物理实验室·电磁学
     benchmark: 惠斯通电桥、电位差计、示波器、霍尔效应仪、亥姆霍兹线圈

@@ -11,6 +11,7 @@ J1-5: {status: done, note: "第 218 轮重做（力学热学实验台）：弦�
 J1-6: {status: done, note: "新写：三种钢球，斯托克斯公式 + 管壁修正；齿轮油、甘油"}
 J1-7: {status: done, note: "新写：每 10 s 读温度，外推法修正散热；铝合金、铸铁"}
 J1-8: {status: done, note: "新写：稳态加热 + 冷却法求 T2 处散热速率；尼龙、软木"}
+J1-9: {status: done, note: "第 218 轮新写（力学热学实验台）：凯特可逆摆，移动摆锤调正挂倒挂周期相等、计时器数 50 个周期、刀口上找重心、贝塞尔公式求 g；刀口放歪周期不稳、摆角大被拒"}
 
 M2-1: {status: done, note: "新写：平行夹爪、牛头刨、内燃机三个机构动起来数构件与运动副，含局部自由度"}
 M2-2: {status: done, from: ["web-editions/sewing labs/takeup.html"], note: "新写（参考挑线机构）：格拉霍夫、摆角、θ、K、γmin，送料摆杆设计与双曲柄"}

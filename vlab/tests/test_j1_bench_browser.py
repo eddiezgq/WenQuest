@@ -441,3 +441,64 @@ def test_j1_5_sonometer(tmp_path):
         assert res["all"], res
         _finish(L, ev, "J1-5", 10)
         assert "弦断" in ev("WQLAB.GEN.res.report['过程中的损坏']")
+
+
+KJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('KAT');
+  window.T.kat = (f) => { const s = m().st; if (f) f(s); return s; };
+  window.T.kcount = (N) => { const s = m().st; s.bal = false; s.swinging = true; s.phase0 = M().t; s.cnt.N = N || 10;
+    Object.assign(s.cnt, { state: 'count', t0: M().t, T: D.kat.period(s), key: s.key() }); D.kat.finish(M(), m()); return s.cnt.total; }; })()"""
+
+
+def test_j1_9_kater_pendulum(tmp_path):
+    with _Lab(tmp_path, "J1-9") as L:
+        ev = _lab(L)
+        ev(KJS)
+        a, b = ev("T.kcount(10)"), ev("T.kcount(10)")
+        assert a != b
+        assert not ev("T.mrow('p', 0)")["ok"]                         # askew: refused
+        L.until("WQLAB.st.done.askew", 20)
+        ev("T.kat((s) => { s.askew = false; })")
+        L.until("WQLAB.st.done.square", 20)
+        ev("T.kat((s) => { s.big = true; s.sawBig = true; }); T.kcount(10)")
+        bad = ev("T.mrow('p', 0)")
+        assert not bad["ok"] and "10°" in bad["why"], bad
+        L.until("WQLAB.st.done.big", 20)
+        ev("T.kat((s) => { s.big = false; })")
+
+        def pair(zm, N=10):
+            out = {}
+            for edge in (1, 2):
+                ev(f"T.kat((s) => {{ s.zm = {zm}; s.edge = {edge}; s.askew = false; }}); T.kcount({N})")
+                r = ev("T.mrow('p', 0)")
+                assert r["ok"], (zm, edge, r)
+                out[edge] = r["vals"]["t"] / N
+            return out
+        # a student's search: two positions, then the secant rule on the period difference, then 0.2 mm steps
+        za, zb = 0.80, 0.90
+        pa, pb = pair(za), pair(zb)
+        L.until("WQLAB.st.done.t2", 20)
+        for _ in range(12):
+            da, db = pa[1] - pa[2], pb[1] - pb[2]
+            if abs(db) < 1e-3:
+                break
+            zc_ = round(round((zb - db * (zb - za) / (db - da)) / 0.0002) * 0.0002, 4)
+            if zc_ == zb:
+                zc_ = round(zb + (0.0002 if db * (db - da) / (zb - za) < 0 else -0.0002), 4)
+            za, pa, zb, pb = zb, pb, zc_, pair(zc_)
+        z = zb
+        L.until("WQLAB.st.done.adjust", 20)
+        p = pair(z, 50)
+        L.until("WQLAB.st.done.t50", 20)
+        ev("T.kat((s) => { s.bal = true; })")
+        rz = ev("T.mrow('zc', 0)")
+        assert rz["ok"], rz
+        rl = ev("T.mrow('lk', 0)")
+        assert rl["ok"], rl
+        T1, T2, Lm, h1 = p[1], p[2], rl["vals"]["l"] / 1000, rz["vals"]["z"] / 1000 - 0.150
+        g = 8 * math.pi ** 2 / ((T1 ** 2 + T2 ** 2) / Lm + (T1 ** 2 - T2 ** 2) / (2 * h1 - Lm))
+        gt = ev("T.kat().g")
+        assert abs(g / gt - 1) < 3e-4, (g, gt)                      # 2° swing leaves ~1.5e-4
+        gs = 4 * math.pi ** 2 * Lm / ((T1 + T2) / 2) ** 2
+        res = _results(ev, {"T1": round(T1, 6), "T2": round(T2, 6), "gs": round(gs, 5), "g": round(g, 5)})
+        assert res["all"], res
+        _finish(L, ev, "J1-9", 11)

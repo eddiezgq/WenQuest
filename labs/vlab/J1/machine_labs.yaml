@@ -305,3 +305,55 @@ scenarios:
     - {id: fr3, check: "lab:fr3", text: 劈尖固定，调频率找三个共振（不同波腹数或不同弦长），各记一行, hint: ""}
     - {id: results, check: "results", text: 算出波长、波速、张力加倍后的波长比、线密度和扫频法波速并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J1-9:
+    id: J1-9
+    item: J1-9
+    kind: bench
+    board: panel
+    panelH: 380
+    title: J1-9 凯特可逆摆测重力加速度
+    instruments: [mech]
+    parts: []
+    schematic: j1_9
+    hint: "正挂、倒挂周期调到几乎相等；计时器数 50 个周期；摆角约 2°"
+    panel:
+    - {id: KAT, type: kater, x: 10, y: 10}
+    record:
+      title: 数据表 · 凯特摆
+      note: "记录时自动记下正挂 / 倒挂、活动摆锤位置和预置周期数；时间、长度自己读、自己填。"
+      conds:
+      - {k: p, label: "n 个周期的时间", lab: p, cols: [t]}
+      - {k: zc, label: "刀口上找重心 · 平衡点刻度", lab: zc, cols: [z]}
+      - {k: lk, label: "测高仪 · 刀口间距 L", lab: lk, cols: [l]}
+      auto: [{label: 摆, src: mc.ka}]
+      cols:
+      - {k: t, label: "t / s", src: mc.kt, unit: s}
+      - {k: z, label: "重心刻度 / mm", src: mc.kz, unit: mm}
+      - {k: l, label: "L / mm", src: mc.kl, unit: mm}
+      require: [p, zc, lk]
+    results:
+    - {k: T1, label: "正挂周期 T₁", unit: "s"}
+    - {k: T2, label: "倒挂周期 T₂", unit: "s"}
+    - {k: gs, label: "g（近似 4π²L/T²）", unit: "m/s²"}
+    - {k: g, label: "g（贝塞尔公式）", unit: "m/s²"}
+    docs: |
+      <h2>J1-9 凯特可逆摆 · 实验资料</h2>
+      {{sch:j1_9}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>复摆绕刀口摆动 T = 2π√(I/(Mgh))。如果绕两个刀口的周期相等，两刀口间距 L 就是等值单摆长，g = 4π²L/T²，不用知道转动惯量和重心</td></tr>
+      <tr><td>调节</td><td>移动活动摆锤（粗调 20 mm、1 mm，微调 0.2 mm），正挂、倒挂各数 10 个周期比较，逐步调到两者相差小于 1 ms；再各数 50 个周期</td></tr>
+      <tr><td>贝塞尔公式</td><td>T₁、T₂ 不完全相等时：8π²/g = (T₁² + T₂²)/L + (T₁² − T₂²)/(2h₁ − L)，h₁ 是重心到刀口 1 的距离。把摆平放在单刀口上找平衡点读重心刻度（刀口 1 在 150.0 mm），第二项很小，h₁ 量得粗一点也不要紧</td></tr>
+      <tr><td>注意</td><td>刀口要放正、放稳，否则每次周期都不一样；摆角约 2°，摆角大了周期变长：T ≈ T₀(1 + θ₀²/16)</td></tr>
+      </table><p>本地重力加速度和摆的尺寸为示例值。</p>
+    tasks:
+    - {id: askew, check: "lab:askew", text: 刀口没放正时连续数两次 10 个周期，看周期稳不稳, hint: ""}
+    - {id: square, check: "lab:square", text: 放正刀口, hint: "正挂倒挂换过之后都要检查一下刀口。"}
+    - {id: big, check: "lab:big", text: 拉开约 10° 放手测一次，看记下的行为什么被拒, hint: ""}
+    - {id: t1, check: "lab:t1", text: 摆角约 2°，正挂数 10 个周期并记下, hint: ""}
+    - {id: t2, check: "lab:t2", text: 倒挂，同样数 10 个周期并记下, hint: ""}
+    - {id: adjust, check: "lab:adjust", text: 移动活动摆锤，直到同一位置正挂、倒挂的周期相差小于 1 ms, hint: "先测两个位置，按周期差线性内插估计下一个位置，再测、再内插；最后微调。"}
+    - {id: t50, check: "lab:t50", text: 在这个位置正挂、倒挂各数 50 个周期, hint: ""}
+    - {id: zc, check: "row:zc", text: 把摆平放在单刀口上找重心，读平衡点刻度, hint: ""}
+    - {id: lk, check: "row:lk", text: 读测高仪上的刀口间距, hint: ""}
+    - {id: results, check: "results", text: 算出 T₁、T₂、近似 g 和贝塞尔公式 g 并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

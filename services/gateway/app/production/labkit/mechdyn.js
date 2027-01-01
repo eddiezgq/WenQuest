@@ -11,6 +11,7 @@ const K = {
   TOR: { K: 0.0250, I0: 5.0e-5, MCY: 0.700, DCY: 0.1000, MSP: 1.000, DSP: 0.1100, ISUP: 2.0e-5, MROD: 0.130, LROD: 0.610, MSL: 0.240, ISL: 2.0e-5, XS: [0.05, 0.10, 0.15, 0.20, 0.25] },
   YNG: { E: 2.00e11, L: 0.800, B: 0.0700, D: 1.500, PRE: 2, SLACK: 0.08e-3, HYST: 0.08, NMAX: 7, SGZ: 40 },
   SON: { MU: 5.55e-4, F: 200.0, Q: 120, LMAX: 1.200, FMAX: 50, M0: 0.5 },
+  KAT: { MR: 1.60, LR: 1.20, MB: 1.40, ZB: 1.18, MM: 0.60, Z1: 0.150, L: 0.9000, ZM0: 0.600, ZMIN: 0.200, ZMAX: 1.000, G: 9.7940, JIT: 1.5e-3 },
   AIR: { X0: 0.20, XA: 0.40, XB: 0.90, END: 1.10, D: 0.0100, TILT: 5e-4, PIECE: 0.005, HOOK: 0.005, NP: 6, PLATE: 0.050, PUSH: [0.30, 0.50], X2: 0.65, TAU: 0.030 },
 };
 function rng(M, tag) { return root.WQMECH.mulberry32(((M.B.seed || 1) * 2654435761) ^ tag); }
@@ -398,9 +399,78 @@ const son = {
   },
 };
 
+// ================================================================= J1-9 凯特可逆摆（光电计时器 · 数显测高仪）
+// A steel rod (scale from its top end, mm) with a heavy bob near the bottom and a movable mass between the two knife
+// edges (edge 1 at 150.0 mm, edge 2 at 150.0 mm + L). T = 2π√(I_edge/(Mgh)). The lab's local g (示例值 9.794 m/s²) is
+// what the student measures. A knife set askew makes each count come out different; a wide swing lengthens T.
+const kat = {
+  label: "凯特可逆摆（光电计时器 · 数显测高仪）", w: 560, h: 360,
+  init(M) { const r = rng(M, 0x2189), KK = K.KAT;
+    const st = { zm: KK.ZM0, edge: 1, big: false, askew: true, swinging: false, phase0: 0, bal: false, cnt: { N: 10, state: "idle", t0: 0, T: 1, total: 0 }, askewRuns: 0, sawBig: false,
+      L: r2(KK.L + (r() - 0.5) * 0.0006, 1e-5), g: r2(KK.G + (r() - 0.5) * 0.004, 1e-4), rnd: r };
+    st.key = () => `${st.edge}/${st.zm}/${st.big}/${st.askew}`;
+    return st; },
+  geo(s) {                                     // total mass, centre of mass (m from the top end) and I about the top end
+    const KK = K.KAT, parts = [[KK.MR, KK.LR / 2, KK.LR * KK.LR / 12], [KK.MB, KK.ZB, 4e-4], [KK.MM, s.zm, 3e-4]];
+    const Mt = parts.reduce((a, p) => a + p[0], 0), zc = parts.reduce((a, p) => a + p[0] * p[1], 0) / Mt;
+    return { Mt, zc, Ic: parts.reduce((a, p) => a + p[0] * ((p[1] - zc) ** 2 + p[2]), 0) };
+  },
+  period(s, edge) {
+    const { Mt, zc, Ic } = kat.geo(s), zp = (edge || s.edge) === 1 ? K.KAT.Z1 : K.KAT.Z1 + s.L, h = Math.abs(zc - zp), th = (s.big ? 10 : 2) * Math.PI / 180;
+    return 2 * Math.PI * Math.sqrt((Ic + Mt * h * h) / (Mt * s.g * h)) * (1 + th * th / 16);
+  },
+  step(M, m) { const s = m.st, c = s.cnt, was = c.state; tickCounter(s, M.t); if (was === "count" && c.state === "done" && s.askew) { c.total = r2(c.total * (1 + (s.rnd() - 0.5) * 2 * K.KAT.JIT), 1e-3); s.askewRuns++; } },
+  finish(M, m) { const s = m.st, c = s.cnt; if (c.state !== "count") return; M.t = c.t0 + c.N * c.T + 0.01; kat.step(M, m); },
+  draw(D, g, m, x, y) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, KK = K.KAT, P = 205, Tp = kat.period(s);
+    const th = s.swinging && !s.bal ? (s.big ? 10 : 2) * Math.PI / 180 * Math.sin(2 * Math.PI * (M.t - s.phase0) / Tp) : 0;
+    const zp = s.edge === 1 ? KK.Z1 : KK.Z1 + s.L, px = x + 110, py = y + 62;
+    const at = (z) => { const d = (s.edge === 1 ? z - zp : zp - z) * P; return [px + d * Math.sin(th), py + d * Math.cos(th)]; };
+    if (s.bal) {                               // lying on a single knife edge to find the centre of mass
+      const { zc } = kat.geo(s), bx = x + 40, by = y + 120;
+      line(g, bx, by, bx + KK.LR * P * 1.5 / 2, by, "#555", 5);
+      for (let c = 0; c <= 120; c += 5) line(g, bx + c / 100 * P * 0.75, by - 4, bx + c / 100 * P * 0.75, by - (c % 10 ? 7 : 10), "#111", 0.6);
+      g.appendChild(sv("path", { d: `M${bx + zc * P * 0.75 - 6} ${by + 14} l6 -11 l6 11 z`, fill: "#1565c0" }));
+      txt(g, bx + zc * P * 0.75, by + 28, "平衡刀口", 8, "#1565c0", "middle");
+      // magnified scale at the balance edge
+      const mx = x + 20, my = y + 180, mw = 300, Pz = 12, left = zc * 1000 - mw / 2 / Pz;
+      g.appendChild(sv("rect", { x: mx, y: my, width: mw, height: 34, fill: "#e0e0e0", stroke: "#555" }));
+      for (let k = Math.ceil(left); k <= left + mw / Pz; k++) { const X = mx + (k - left) * Pz; line(g, X, my, X, my + (k % 10 ? (k % 5 ? 7 : 11) : 16), "#111", 0.8); if (k % 10 === 0) txt(g, X, my + 30, String(k), 8.5, "#111", "middle"); }
+      line(g, mx + mw / 2, my - 8, mx + mw / 2, my + 40, "#c62828", 1.5); txt(g, mx + 4, my - 4, "摆杆刻度（mm，从上端量起）· 红线是刀口位置", 8, "#333");
+    } else {
+      line(g, px - 30, py, px + 30, py, "#37474f", 3);
+      const [ax, ay] = at(0), [bx2, by2] = at(KK.LR); line(g, ax, ay, bx2, by2, "#78909c", 5);
+      for (const [z, w2, col] of [[KK.ZB, 16, "#5d4037"], [s.zm, 12, "#c9a227"]]) { const [cx, cy] = at(z); g.appendChild(sv("rect", { x: cx - w2, y: cy - 7, width: 2 * w2, height: 14, fill: col, stroke: "#333" })); }
+      for (const z of [KK.Z1, KK.Z1 + s.L]) { const [cx, cy] = at(z); g.appendChild(sv("path", { d: `M${cx - 6} ${cy} l6 ${s.edge === 1 ? -8 : 8} l6 ${s.edge === 1 ? 8 : -8} z`, fill: "#333" })); }
+      if (s.askew) txt(g, px + 36, py + 4, "刀口放歪了", 8, "#c62828");
+      txt(g, px + 40, py + 20, s.edge === 1 ? "正挂（刀口 1）" : "倒挂（刀口 2）", 8.5, "#333");
+    }
+    counter(D, g, s, Tp, x + 270, y + 30, M);
+    g.appendChild(sv("rect", { x: x + 270, y: y + 110, width: 210, height: 40, rx: 5, fill: "#263238" }));
+    txt(g, x + 278, y + 123, "数显测高仪：两刀口间距", 8, "#b0bec5"); txt(g, x + 472, y + 144, `${(s.L * 1000).toFixed(2)} mm`, 14, "#7CFC6E", "end", 600);
+    txt(g, x + 270, y + 170, `活动摆锤在刻度 ${(s.zm * 1000).toFixed(1)} mm 处；刀口 1 在 150.0 mm`, 8.5, "#333");
+    txt(g, x + 270, y + 184, `摆角 ${s.big ? "约 10°" : "约 2°"}`, 8.5, s.big ? "#c62828" : "#333");
+    const by = y + 300;
+    [["◀◀", -0.02], ["◀", -0.001], ["‹", -0.0002], ["›", 0.0002], ["▶", 0.001], ["▶▶", 0.02]].forEach(([t, d], i) => ctl(g, x + 10 + i * 34, by, t, false, () => { s.zm = r2(Math.min(KK.ZMAX, Math.max(KK.ZMIN, s.zm + d)), 0.0001); s.swinging = false; s.cnt.state = "idle"; act("zm", s.zm); }, "kat-" + i));
+    txt(g, x + 10, by - 6, "移动活动摆锤（微调 0.2 mm）", 8, "#333");
+    ctl(g, x + 220, by, s.edge === 1 ? "换成倒挂" : "换成正挂", false, () => { s.edge = 3 - s.edge; s.swinging = false; s.cnt.state = "idle"; s.askew = s.askew || s.rnd() < 0.3; act("edge", s.edge); });
+    ctl(g, x + 310, by, "放正刀口", !s.askew, () => { s.askew = false; s.cnt.state = "idle"; act("square"); });
+    ctl(g, x + 400, by, s.bal ? "挂回去" : "放刀口上找重心", s.bal, () => { s.bal = !s.bal; s.swinging = false; s.cnt.state = "idle"; act("bal", s.bal); });
+    ctl(g, x + 10, by + 20, "拉开约 2° 放手", s.swinging && !s.big, () => { if (s.bal) return; s.big = false; s.swinging = true; s.phase0 = M.t; s.cnt.state = "idle"; act("kswing", 2); });
+    ctl(g, x + 130, by + 20, "拉开约 10° 放手", s.swinging && s.big, () => { if (s.bal) return; s.big = true; s.sawBig = true; s.swinging = true; s.phase0 = M.t; s.cnt.state = "idle"; act("kswing", 10); });
+  },
+  snap(M, m, inst, auto) {
+    const s = m.st, c = s.cnt;
+    if (c.state === "done") inst["mc.kt"] = { v: c.total, tol: 6e-4, how: "计时器读到 0.001 s" };
+    inst["mc.kl"] = { v: s.L * 1000, tol: 0.006, how: "测高仪显示" };
+    if (s.bal) inst["mc.kz"] = { v: kat.geo(s).zc * 1000, tol: 0.6, how: "刻度估读到 0.5 mm" };
+    auto["mc.ka"] = `${s.edge === 1 ? "正挂" : "倒挂"} · 摆锤 ${(s.zm * 1000).toFixed(1)} mm · ${c.N} 个周期`;
+  },
+};
+
 const mean3 = (a) => (a[0] + a[1] + a[2]) / 3;
 
-root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son });
-root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, finishCounter };
+root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son, kater: kat });
+root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, kat, finishCounter };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQMECHDYN;
 })(typeof window !== "undefined" ? window : globalThis);

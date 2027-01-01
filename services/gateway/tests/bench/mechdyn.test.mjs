@@ -141,3 +141,29 @@ test("sonometer: with the generator the resonance is at fₙ = nv/(2L)", () => {
   s.gen = true; s.L = 0.5; s.f = 2 * D.son.v(s) / (2 * s.L);
   const r = D.son.amp(s); assert.equal(r.n, 2); assert.ok(r.a > 0.999);
 });
+
+test("Kater pendulum: Bessel's formula gives back g from any position near equal periods; T₁ = T₂ is reachable", () => {
+  const M = make(16, [{ id: "K", type: "kater" }]), s = M.mod("K").st, th = 2 * Math.PI / 180, c = 1 + th * th / 16;
+  let cross = null, prev = null;
+  for (let k = 0; k <= 800; k++) { s.zm = Math.round((0.2 + k * 0.001) * 10000) / 10000; const d = D.kat.period(s, 1) - D.kat.period(s, 2); if (prev !== null && prev * d < 0 && !cross) cross = s.zm; prev = d; }
+  assert.ok(cross && cross > 0.22 && cross < 0.98, cross);
+  s.zm = cross; const T1 = D.kat.period(s, 1) / c, T2 = D.kat.period(s, 2) / c, h1 = D.kat.geo(s).zc - D.K.KAT.Z1;
+  const g = 8 * Math.PI ** 2 / ((T1 * T1 + T2 * T2) / s.L + (T1 * T1 - T2 * T2) / (2 * h1 - s.L));
+  assert.ok(Math.abs(g / s.g - 1) < 1e-9, g);
+  assert.ok(Math.abs(T1 - T2) < 1e-3);
+});
+
+test("Kater pendulum: an askew knife scatters the counted time, a squared one repeats it", () => {
+  const M = make(17, [{ id: "K", type: "kater" }]), m = M.mod("K"), s = m.st, runs = () => {
+    const t = []; for (let k = 0; k < 4; k++) { s.swinging = true; Object.assign(s.cnt, { state: "count", t0: M.t, T: D.kat.period(s), key: s.key() }); D.kat.finish(M, m); t.push(s.cnt.total); } return t; };
+  const a = runs(); assert.ok(Math.max(...a) - Math.min(...a) > 0.002, a);
+  s.askew = false; const b = runs(); assert.ok(Math.max(...b) - Math.min(...b) < 1e-9, b);
+});
+
+test("Kater pendulum: the 0.2 mm fine adjustment can always bring |T₁ − T₂| under 1 ms (1 mm steps could not)", () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const s = make(seed, [{ id: "K", type: "kater" }]).mod("K").st; let best = 1;
+    for (let k = 0; k <= 4000; k++) { s.zm = Math.round((0.2 + k * 0.0002) * 10000) / 10000; best = Math.min(best, Math.abs(D.kat.period(s, 1) - D.kat.period(s, 2))); }
+    assert.ok(best < 1e-3, [seed, best]);
+  }
+});

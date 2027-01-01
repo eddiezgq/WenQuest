@@ -1523,5 +1523,50 @@ L["J1-5"] = {
   explain: (ctx, w) => `0.5 kg 下 λ = ${w.lam.v.toFixed(4)} m，v = ${w.v1.v.toFixed(1)} m/s；张力加倍波长变为 ${w.vr.v.toFixed(3)} 倍（√2 = 1.414）；线密度 μ = ${w.mu.v.toFixed(3)} g/m；扫频法 v = ${w.vg.v.toFixed(1)} m/s。张力超过钢丝承受值弦会断。吉他调音、机器人钢丝绳传动的固有频率，都是 v = √(T/μ) 决定的。`,
 };
 
+// J1-9 凯特可逆摆
+const kOf = (ctx) => mOf(ctx, "kater").st;
+L["J1-9"] = {
+  conds: {
+    p: (ctx) => { const s = kOf(ctx), c = s.cnt;
+      if (s.bal) return "摆挂回刀口上再计时";
+      if (!s.swinging) return "先拉开放手让它摆起来";
+      if (c.state !== "done" || c.key !== s.key()) return "计时器数完预置的周期数再记";
+      if (s.askew) return "刀口没放正：每次数出来的周期都不一样（差零点几毫秒到一毫秒），先放正刀口";
+      if (s.big) return "摆角约 10°：周期偏大约 0.19%，g 偏小约 0.4%，拉开 2° 左右重测";
+      return null; },
+    zc: (ctx) => kOf(ctx).bal ? null : "把摆平放在单刀口上，找到平衡位置再读",
+    lk: () => null,
+  },
+  checks: {
+    askew: (ctx) => kOf(ctx).askewRuns >= 2,
+    square: (ctx) => !kOf(ctx).askew,
+    big: (ctx) => kOf(ctx).sawBig,
+    t1: (ctx) => ctx.okRows("p").some((r) => r.sn.truth.edge === 1),
+    t2: (ctx) => ctx.okRows("p").some((r) => r.sn.truth.edge === 2),
+    adjust: (ctx) => { const by = {}; for (const r of ctx.okRows("p")) { const t = r.sn.truth; (by[t.zm] = by[t.zm] || {})[t.edge] = r.vals.t / t.N; }
+      return Object.values(by).some((e) => e[1] && e[2] && Math.abs(e[1] - e[2]) < 1e-3); },
+    t50: (ctx) => { const by = {}; for (const r of ctx.okRows("p").filter((x) => x.sn.truth.N >= 50)) (by[r.sn.truth.zm] = by[r.sn.truth.zm] || new Set()).add(r.sn.truth.edge); return Object.values(by).some((e) => e.size === 2); },
+  },
+  truth(ctx, k) { const s = kOf(ctx); return { edge: s.edge, zm: s.zm, N: s.cnt.N, k }; },
+  results(ctx) {
+    const out = {}, rows = ctx.okRows("p"), by = {};
+    for (const r of rows) { const t = r.sn.truth; (by[t.zm] = by[t.zm] || { 1: [], 2: [], n: 0, last: 0 }); by[t.zm][t.edge].push(r); by[t.zm].last = rows.indexOf(r); }
+    const cand = Object.entries(by).filter(([, e]) => e[1].length && e[2].length).sort((a, b) => b[1].last - a[1].last)[0];
+    const lk = ctx.val("lk", "l");
+    if (!cand || lk == null) { out.gs = out.g = { v: null, why: "同一摆锤位置正挂、倒挂都测，并量刀口间距" }; out.T1 = out.T2 = { v: null, why: "正挂、倒挂都测" }; return out; }
+    const [zm, e] = cand, best = (a) => { const n = Math.max(...a.map((r) => r.sn.truth.N)); return mean(a.filter((r) => r.sn.truth.N === n).map((r) => r.vals.t / n)); };
+    const T1 = best(e[1]), T2 = best(e[2]), Lm = lk / 1000;
+    out.T1 = { v: T1, tol: 2e-5, hint: `摆锤在 ${(+zm * 1000).toFixed(1)} mm：正挂周期 T₁ = t/n（用周期数最多的那次，s）` };
+    out.T2 = { v: T2, tol: 2e-5, hint: "倒挂周期 T₂（s）" };
+    out.gs = { v: 4 * Math.PI ** 2 * Lm / ((T1 + T2) / 2) ** 2, tol: 2e-4 * 9.8, hint: "近似：g = 4π²L/T²，T 取 T₁、T₂ 的平均（m/s²）" };
+    const z = ctx.okRows("zc").filter((r) => String(r.sn.truth.zm) === zm).map((r) => r.vals.z);
+    if (z.length) { const h1 = z[z.length - 1] / 1000 - 0.150, g = 8 * Math.PI ** 2 / ((T1 * T1 + T2 * T2) / Lm + (T1 * T1 - T2 * T2) / (2 * h1 - Lm));
+      out.g = { v: g, tol: 1e-4 * g, hint: "贝塞尔公式：8π²/g = (T₁² + T₂²)/L + (T₁² − T₂²)/(2h₁ − L)，h₁ = 重心到刀口 1 的距离（m/s²）" }; }
+    else out.g = { v: null, why: "在这个摆锤位置把摆放在刀口上找重心" };
+    return out;
+  },
+  explain: (ctx, w) => `T₁ = ${w.T1.v.toFixed(5)} s，T₂ = ${w.T2.v.toFixed(5)} s；近似公式 g = ${w.gs.v.toFixed(4)} m/s²，贝塞尔公式 g = ${w.g.v.toFixed(4)} m/s²。T₁、T₂ 越接近，结果越不依赖重心位置。刀口放歪，周期一次一个样；摆角大了周期变长、g 偏小。地质勘探用的重力仪，测的就是这样万分之一的 g 差别。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,0 +1,83 @@
+# J1-9 指导书（第 218 轮新写：凯特可逆摆，调正挂倒挂周期相等、贝塞尔公式求 g；刀口放歪、摆角过大的后果）。
+原理:
+- - 刚体绕水平轴（刀口）做小角度摆动是复摆：T = 2π√(I/(Mgh))，I 是对刀口的转动惯量，h 是重心到刀口的距离。
+  - 'A rigid body swinging through small angles about a horizontal knife edge is a compound pendulum: T = 2π√(I/(Mgh)), with I about the edge and h the distance from the edge to the centre of mass.'
+- - 由平行轴定理 I = I_C + Mh²。可逆摆上两个刀口，如果绕两刀口的周期相等（且 h₁ ≠ h₂），就有 h₁ + h₂ = L（两刀口间距），等值单摆长就是 L：g = 4π²L/T²。I_C 和重心位置都不用知道。
+  - 'By the parallel axis theorem I = I_C + Mh². If the periods about the two edges of a reversible pendulum are equal (with h₁ ≠ h₂), then h₁ + h₂ = L, the distance between the edges, so the equivalent
+    simple pendulum is L long: g = 4π²L/T². Neither I_C nor the centre of mass is needed.'
+- - 两周期不可能调得完全相等，用贝塞尔公式：8π²/g = (T₁² + T₂²)/L + (T₁² − T₂²)/(2h₁ − L)。第二项很小，h₁ 只需粗测。
+  - 'The periods never match exactly, so use Bessel''s formula: 8π²/g = (T₁² + T₂²)/L + (T₁² − T₂²)/(2h₁ − L). The second term is small, so h₁ needs only a rough value.'
+- - 摆角 θ₀ 大了周期变长：T ≈ T₀(1 + θ₀²/16)；刀口放歪时摆动轴不固定，周期每次不同。
+  - A larger swing lengthens the period, T ≈ T₀(1 + θ₀²/16); an askew edge leaves the axis ill-defined and the period changes from run to run.
+步骤:
+- - 刀口没放正时连续数两次 10 个周期看稳定性；放正刀口。拉开 10° 测一次看偏差。
+  - With the edge askew, count 10 periods twice and see how steady they are; square the edge. Swing 10° once and see the bias.
+- - 摆角约 2°，正挂、倒挂各数 10 个周期；移动活动摆锤，调到两者相差小于 1 ms。
+  - At about 2°, count 10 periods upright and inverted; move the movable mass until they differ by less than 1 ms.
+- - 在这个位置正挂、倒挂各数 50 个周期；把摆平放在刀口上找重心，读刻度；读刀口间距。
+  - At that position count 50 periods each way; balance the pendulum on a knife edge to find the centre of mass; read the edge distance.
+数据表:
+- 标题:
+  - 表 1  调节（n = 10）
+  - Table 1  Adjusting (n = 10)
+  表头:
+  - 摆锤位置 / mm
+  - 正挂 t / s
+  - 倒挂 t / s
+  - T₁ − T₂ / ms
+  表头英文:
+  - Mass at / mm
+  - Upright t / s
+  - Inverted t / s
+  - T₁ − T₂ / ms
+  行:
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  最后的测量（n = 50）
+  - Table 2  Final measurement (n = 50)
+  表头:
+  - T₁ / s
+  - T₂ / s
+  - L / mm
+  - 重心刻度 / mm
+  - h₁ / m
+  - g / (m/s²)
+  表头英文:
+  - T₁ / s
+  - T₂ / s
+  - L / mm
+  - Centre at / mm
+  - h₁ / m
+  - g / (m/s²)
+  行:
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+注意:
+- - 本地重力加速度和摆的尺寸为示例值。
+  - The local gravity and the pendulum's dimensions are example values.
+- - 每次换挂后检查刀口是否放正。
+  - Check the edge is square every time you turn the pendulum over.
+思考题:
+- - 为什么 T₁、T₂ 越接近，h₁ 的测量误差对 g 的影响越小？
+  - Why does the error in h₁ matter less the closer T₁ and T₂ are?
+- - 摆角 2° 时 g 偏多少？需要修正吗？
+  - At a 2° swing, by how much is g off? Should you correct for it?
