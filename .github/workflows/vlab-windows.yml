@@ -93,7 +93,16 @@ jobs:
             foreach ($k in @("WQSIM", "WQBENCHGEN", "WQBENCHLABS", "schSvg")) { if ($pg.Content -notmatch $k) { throw "$id bench page lacks $k" } }
             Write-Host "$id bench page ok: $($pg.RawContentLength) bytes"
           }
-          $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+          # 第 215 轮: the nine J5 labs — instrument bench, logic trainer, electrical panel (J5-3/4/9), control cabinet (J5-5)
+          foreach ($id in @("J5-1","J5-2","J5-3","J5-4","J5-5","J5-6","J5-7","J5-8","J5-9")) {
+            $pg = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/$id"
+            $need = @("WQBENCHGEN", "WQBENCHLABS", "schSvg")
+            if (@("J5-3","J5-4","J5-9") -contains $id) { $need += "WQPOWER" }
+            if ($id -eq "J5-5") { $need += "WQCABINET" }
+            foreach ($k in $need) { if ($pg.Content -notmatch $k) { throw "$id page lacks $k" } }
+            Write-Host "$id page ok: $($pg.RawContentLength) bytes"
+          }
+          $chrome =@("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($chrome) {
             New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null
             # software WebGL is slow: a short virtual-time budget, and never let the screenshot hold the job up
