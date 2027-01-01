@@ -31,11 +31,11 @@ KINDS = {
               "js": ["labrec.js", "robot.js", "tpui.js", "plc.js", "cnclab.js", "robotcell.js", "robotlab.js"], "boot": "WQROBOTLAB.boot"},
     # 第 213 轮 electronics bench: no 3D model, the instruments are front panels
     "bench": {"model": None, "css": ["bench.css"],
-              "js": ["labrec.js", "bench.js", "benchsim.js", "benchckt.js", "benchlogic.js", "powerbench.js", "cabinet.js", "benchlab.js", "benchlabs.js", "benchui.js"],
+              "js": ["labrec.js", "bench.js", "benchsim.js", "benchckt.js", "benchlogic.js", "powerbench.js", "cabinet.js", "physbench.js", "benchlab.js", "benchlabs.js", "benchui.js"],
               "boot": "WQBENCHUI.boot", "three": False},
 }
 DATAS = [Path("labs/vlab/M7/machine_labs.yaml"), Path("labs/vlab/R16/machine_labs.yaml"), Path("labs/vlab/E1/machine_labs.yaml"),
-         Path("labs/vlab/E2/machine_labs.yaml"), Path("labs/vlab/J5/machine_labs.yaml")]
+         Path("labs/vlab/E2/machine_labs.yaml"), Path("labs/vlab/J5/machine_labs.yaml"), Path("labs/vlab/J2/machine_labs.yaml")]
 _REPO = Path(__file__).resolve().parents[2]
 _RAW = {d: yaml.safe_load((_REPO / d).read_text(encoding="utf-8")) for d in DATAS}
 SCENARIOS, _SRC = {}, {}

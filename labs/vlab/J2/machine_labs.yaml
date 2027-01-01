@@ -1,0 +1,173 @@
+# 大学物理·电磁学实验室（第 217 轮重做）的场景数据。由 vlab/wqlab/machine_labs.py 读。
+# J2-1、J2-2、J2-7 在物理电学仪器台上做（labkit/physbench.js：箱式仪器照实物，接线柱之间拉线）。
+# 表头内阻、电阻箱实际值、待测电阻、热敏电阻、导电纸方阻等均为示例值；标准电池电动势按常用值 1.01860 V。
+docs: |
+  <h2>物理电学仪器台 · 实验资料</h2>
+  <p>仪器：直流稳压电源（0–30 V，过流 1 A 保护）、ZX21 旋钮式电阻箱（六个十进盘，0.1 级，误差限 Δ = 0.1%·R + 0.002 Ω × 6）、滑线变阻器、100 µA 微安表头（100 格，内阻每只不同）、AC5 检流计（中间零点 ±30 格，约 1 µA/格，“电计”按下才接入，“短路”用来制动指针）、UJ31 型电位差计、4½ 位数字万用表、开关、换向开关。</p>
+  <p>指针表是动圈：电流一变指针会摆过头再回来，要等它停稳再读；读到最小分度的 1/5。检流计电流过大指针会撞到头打弯（零点偏了，要换一只）；表头电流超过满偏 1.5 倍会烧坏。接通前先把电阻箱调大、保护电阻串上。</p>
+scenarios:
+  J2-1:
+    id: J2-1
+    item: J2-1
+    kind: bench
+    board: panel
+    title: J2-1 电表改装与校准（物理电学仪器台）
+    instruments: [phys]
+    parts: []
+    schematic: j2_1
+    panel:
+    - {id: E, type: ps, x: 20, y: 20, name: "电源 E"}
+    - {id: K, type: sw, x: 205, y: 20}
+    - {id: R1, type: rbox, x: 320, y: 20, name: "电阻箱 R1（限流）"}
+    - {id: M, type: meter, x: 590, y: 20}
+    - {id: R2, type: rbox, x: 20, y: 190, name: "电阻箱 R2（分流 / 串联）"}
+    - {id: U, type: pot, x: 285, y: 190}
+    - {id: G, type: galv, x: 630, y: 190}
+    - {id: RH, type: rheo, x: 20, y: 380, r: 500, name: "滑线变阻器 500 Ω（分压）"}
+    - {id: E2, type: ps, x: 240, y: 380, name: "工作电源 E₂（电位差计用）"}
+    record:
+      title: 数据表 · 电表改装与校准
+      note: "按“记录”时自动记下电阻箱示值和电位差计读数；表头格数自己读、自己填。"
+      conds:
+      - {k: full, label: "满偏 · 表头格数（R2 不接）", lab: full, cols: [m]}
+      - {k: half, label: "半偏 · 表头格数（R2 并在表头上）", lab: half, cols: [m]}
+      - {k: cal, label: "校准点 · 改装表格数、电位差计读数", lab: cal, cols: [m, p]}
+      auto: [{label: R1, src: ph.rb.R1}, {label: R2, src: ph.rb.R2}]
+      cols:
+      - {k: m, label: "表头 / 格", src: ph.m}
+      - {k: p, label: "U_电位差计 / V", src: ph.pot, unit: V}
+      require: [full, half, cal]
+    results:
+    - {k: rg, label: "表头内阻 R_g（修正后）", unit: "Ω", u: true}
+    - {k: rm, label: "改 5 V 表的串联电阻 R_m", unit: "Ω"}
+    - {k: emax, label: "最大误差 / 量程", unit: "%"}
+    docs: |
+      <h2>J2-1 电表改装与校准 · 实验资料</h2>
+      {{sch:j2_1}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>半偏法</td><td>E → K → R1 → 表头 → E。R1 先调到最大，合 K 后逐盘减小到表头满偏 100 格；再把 R2 并在表头两端，调 R2 到半偏 50 格。R1 很大时 R_g ≈ R2；准确关系 R_g = R1·R2/(R1 − R2)</td></tr>
+      <tr><td>改装</td><td>电压表：表头串 R_m = U/I_g − R_g（5 V 量程约 48 kΩ）；电流表：表头并 R_s = I_g·R_g/(I − I_g)</td></tr>
+      <tr><td>电位差计</td><td>UJ31：工作电源 E₂（约 3 V）接 E+、E−，检流计接 G+、G−。① 标准化：K2 拨“标准”，先按“G 粗”（串了 10 kΩ 保护），调 Rp 粗、中、细使检流计指零，再按“G 细”细调——工作电流就是 10.000 mA；② 测量：K2 拨“未知”，调三个测量盘使检流计指零，读数就是被测电压（×10 档乘 10）。平衡时被测电路不出电流，测的是电动势本身</td></tr>
+      <tr><td>校准</td><td>电源 E（约 6 V）接滑线变阻器两端，滑动端 C 和一端输出一个可调电压，同时接改装电压表和电位差计“未知”端（K1 ×10）。改装表示值 = 格数 × 0.05 V；修正值 Δ = U_电位差计 − U_改装表；最大 |Δ| / 量程定准确度等级</td></tr>
+      <tr><td>错了会怎样</td><td>R1 没调大就合 K：表头电流超满偏 1.5 倍，烧坏；表头极性接反：指针反打弯；电位差计没标准化就测：读数整体偏；不先“G 粗”直接“G 细”、离平衡很远：检流计打表</td></tr>
+      </table><p>表头内阻、电阻箱实际值等为示例值。</p>
+    tasks:
+    - {id: full, check: "lab:full", text: 接半偏法电路（E → K → R1 → 表头 → E），R1 先调到最大，合 K 后调 R1 使表头满偏, hint: "R1 从 99999.9 Ω 一盘一盘往下减；E 用 3 V 左右。"}
+    - {id: fullrow, check: "row:full", text: 记满偏这一行, hint: ""}
+    - {id: half, check: "row:half", text: R2 并在表头两端，调 R2 使表头半偏，记这一行, hint: "R1 不要再动。"}
+    - {id: volt, check: "lab:volt", text: 拆下 R2，按 R_m = 5 V / 100 µA − R_g 设好，串在表头上——改装成 5 V 电压表, hint: ""}
+    - {id: coarse, check: "lab:coarse", text: 电位差计：E₂ 3 V 接 E+/E−，检流计接 G+/G−，K2 拨“标准”，按“G 粗”调 Rp 使检流计接近零, hint: "先粗后细，保护检流计。"}
+    - {id: std, check: "lab:std", text: 改按“G 细”，调 Rp 细盘使检流计指零——工作电流标准化完成, hint: ""}
+    - {id: calwire, check: "lab:calwire", text: 接校准电路：E 接滑线变阻器 A、B，滑动端 C 和一端同时接改装电压表和电位差计“未知”端，K1 ×10, hint: ""}
+    - {id: cal5, check: "lab:cal5", text: 从约 1 V 到 5 V 至少校准五个点：读改装表格数，电位差计调平衡读电压，各记一行, hint: "每次移动滑动端后 K2 拨“未知”、按“G 细”找平衡。"}
+    - {id: results, check: "results", text: 算出 R_g（带不确定度）、R_m、最大误差并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J2-2:
+    id: J2-2
+    item: J2-2
+    kind: bench
+    board: panel
+    title: J2-2 惠斯通电桥测电阻（物理电学仪器台）
+    instruments: [phys]
+    parts: []
+    schematic: j2_2
+    panel:
+    - {id: E, type: ps, x: 20, y: 20, name: "电源 E"}
+    - {id: K, type: sw, x: 205, y: 20}
+    - {id: R1, type: rbox, x: 320, y: 20, name: "电阻箱 R1（比率臂）"}
+    - {id: R2, type: rbox, x: 590, y: 20, name: "电阻箱 R2（比率臂）"}
+    - {id: R0, type: rbox, x: 20, y: 160, name: "电阻箱 R0（测量臂）"}
+    - {id: X1, type: rx, x: 285, y: 160, r: 470, name: "X1 待测电阻", label: "标称 470 Ω"}
+    - {id: X2, type: rx, x: 405, y: 160, r: 120, name: "X2 应变片", label: "标称 120 Ω"}
+    - {id: TH, type: therm, x: 525, y: 160}
+    - {id: G, type: galv, x: 710, y: 160}
+    - {id: RP, type: rheo, x: 20, y: 340, r: 20000, pos: 1, name: "RP 保护电阻 20 kΩ（串检流计）"}
+    record:
+      title: 数据表 · 惠斯通电桥
+      note: "按“记录”时自动记下三个电阻箱的示值和恒温槽温度；检流计格数自己读。"
+      conds:
+      - {k: bal, label: "X1 平衡 · 检流计", lab: bal, cols: [g]}
+      - {k: sens, label: "灵敏度：R0 改 ΔR0 后 · 检流计", lab: sens, cols: [g]}
+      - {k: swap, label: "X1、R0 交换后平衡 · 检流计", lab: swap, cols: [g]}
+      - {k: sg, label: "应变片 X2 平衡 · 检流计", lab: sg, cols: [g]}
+      - {k: th, label: "热敏电阻 TH 平衡 · 检流计", lab: th, cols: [g]}
+      auto: [{label: R0, src: ph.rb.R0}, {label: R1, src: ph.rb.R1}, {label: R2, src: ph.rb.R2}, {label: T, src: ph.T}]
+      cols:
+      - {k: g, label: "检流计 / 格", src: ph.g}
+      require: [bal, sens, swap, sg, th]
+    results:
+    - {k: rx, label: "X1（交换法）", unit: "Ω", u: true}
+    - {k: S, label: "电桥灵敏度 S", unit: "格"}
+    - {k: B, label: "热敏电阻 B 值", unit: "K"}
+    docs: |
+      <h2>J2-2 惠斯通电桥 · 实验资料</h2>
+      {{sch:j2_2}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>接法</td><td>E+ → K → 桥顶 a；R1（a–c）、R2（c–b）为比率臂，X（a–d）、R0（d–b）为待测臂和测量臂；检流计 G 经保护电阻 RP 接在 c、d 之间；b 接 E−。平衡时 R_x = R0·R1/R2</td></tr>
+      <tr><td>步骤</td><td>① 比率臂：取 R1 = R2 = 1000 Ω（交换法要求两臂相等），X1 约 470 Ω，R0 就在 470 Ω 左右，连 0.1 Ω 盘有四位有效数字；② RP 调到最大，合 K，点按“电计”看偏向，调 R0 粗平衡；③ RP 逐步调到 0，细调 R0 到指零；④ 灵敏度：R0 改几欧，记检流计偏了几格，S = Δn/(ΔR0/R0)；⑤ 交换法：X1 和 R0 对调再平衡，R_x = √(R0·R0′)，比率臂误差消掉</td></tr>
+      <tr><td>应变片、热敏电阻</td><td>应变片标称 120 Ω，比率臂仍 1:1（R0 ≈ 120 Ω）；热敏电阻在恒温槽里，换温度要等槽温稳定，B = ln(R₁/R₂)/(1/T₁ − 1/T₂)</td></tr>
+      <tr><td>错了会怎样</td><td>不串保护电阻、R0 离平衡很远就按“电计”：检流计打表（零点偏，要换一只）；比率臂取 1:100 之类，R0 只有几欧，有效数字只剩一两位</td></tr>
+      </table><p>待测电阻、热敏电阻 R₂₅ = 10 kΩ、B = 3950 K 等为示例值（每个学生略有散布）。</p>
+    tasks:
+    - {id: bridge, check: "lab:bridge", text: 按图接惠斯通电桥（X1 待测），检流计经保护电阻 RP 接在桥中间, hint: "RP 的 A、C 两端串在检流计和 d 点之间。"}
+    - {id: ratio, check: "lab:ratio", text: 比率臂取 R1 = R2 = 1000 Ω（交换法要两臂相等，R0 连 0.1 Ω 盘有四位有效数字）, hint: ""}
+    - {id: coarse, check: "lab:coarse", text: RP 留在最大，合 K、按“电计”，调 R0 使检流计偏转小于 10 格（粗平衡）, hint: "R0 先放在 470 Ω 左右。"}
+    - {id: bal, check: "row:bal", text: RP 调到 0，细调 R0 使检流计指零，记平衡这一行, hint: ""}
+    - {id: sens, check: "row:sens", text: 把 R0 改几欧，检流计偏 2～25 格，记灵敏度这一行, hint: ""}
+    - {id: swap, check: "row:swap", text: 断开 K，X1 和 R0 对调位置，重新平衡，记这一行, hint: "对调前先把 RP 调回最大。"}
+    - {id: sg, check: "row:sg", text: 换上应变片 X2（比率臂仍 1:1），平衡后记一行, hint: ""}
+    - {id: th3, check: "lab:th3", text: 换上热敏电阻 TH，恒温槽取至少三个温度，每个温度稳定后平衡、记一行, hint: "每换一个温度要等槽温稳定。"}
+    - {id: results, check: "results", text: 算出 X1（交换法，带不确定度）、灵敏度、B 值并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J2-7:
+    id: J2-7
+    item: J2-7
+    kind: bench
+    board: panel
+    title: J2-7 静电场描绘（物理电学仪器台）
+    instruments: [phys]
+    parts: []
+    schematic: j2_7
+    panel:
+    - {id: E, type: ps, x: 20, y: 20, name: "电源 E"}
+    - {id: F, type: paper, x: 220, y: 20}
+    - {id: D, type: dvm, x: 500, y: 20}
+    record:
+      title: 数据表 · 静电场描绘
+      note: "按“记录”时自动记下探针坐标；电压表读数自己填。每记一点，导电纸上留一个黄点。"
+      conds:
+      - {k: e8, label: "同轴 · 8 V 等势点", lab: e8, cols: [v]}
+      - {k: e6, label: "同轴 · 6 V 等势点", lab: e6, cols: [v]}
+      - {k: e4, label: "同轴 · 4 V 等势点", lab: e4, cols: [v]}
+      - {k: e2, label: "同轴 · 2 V 等势点", lab: e2, cols: [v]}
+      - {k: pl, label: "平行板 · 5 V 等势点", lab: pl, cols: [v]}
+      - {k: tp, label: "尖端 · 5 V 等势点", lab: tp, cols: [v]}
+      auto: [{label: 探针坐标, src: ph.xy}]
+      cols:
+      - {k: v, label: "U / V", src: ph.dvm, unit: V}
+      require: [e8, e6, e4, e2, pl, tp]
+    results:
+    - {k: r6, label: "6 V 等势线平均半径", unit: "mm", u: true}
+    - {k: dev, label: "与理论值的相对偏差", unit: "%"}
+    docs: |
+      <h2>J2-7 静电场描绘 · 实验资料</h2>
+      {{sch:j2_7}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>导电纸里的稳恒电流场与真空中的静电场满足同样的拉普拉斯方程和边界条件，电位分布相同，可以用测电流场的电位来描绘静电场。同轴圆柱电极：U(r) = U₀ ln(b/r)/ln(b/a)，等势线是同心圆，半径 r = b (a/b)^(U/U₀)</td></tr>
+      <tr><td>仪器</td><td>导电纸（方阻约 2 kΩ，示例值）三种：同轴（内电极 a = 8 mm、外电极 b = 60 mm）、两平行板、尖端对平板；电源 10.0 V；数字万用表 V 档，COM 接外电极 B，V 接探针 P；点导电纸就是把探针放到那一点</td></tr>
+      <tr><td>步骤</td><td>接线、电源调到 10.0 V；拧紧电极螺钉；每条等势线沿一圈找至少六个点（读数在目标值 ±0.08 V 以内），点要分布在四周；换平行板、尖端导电纸各描一条 5 V 等势线；用 6 V 等势线上各点的半径求平均值和不确定度，和理论值比较</td></tr>
+      <tr><td>错了会怎样</td><td>电极螺钉没拧紧：只有一侧接触，同一个圆上电位不一样，等势线偏成蛋形</td></tr>
+      </table>
+    tasks:
+    - {id: wire, check: "lab:wire", text: 接线：电源 + 接电极 A，− 接电极 B；万用表 V 档，COM 接 B，V 接探针 P, hint: ""}
+    - {id: v10, check: "lab:v10", text: 电源调到 10.0 V、打开输出, hint: ""}
+    - {id: screw, check: "lab:screw", text: 先在 6 V 附近点几下看看，再拧紧电极螺钉（松着时同一圆上电位不一样）, hint: ""}
+    - {id: e8, check: "rows:e8:6", text: 描 8 V 等势线：至少六个点, hint: "点一下导电纸就是放探针；读数 7.92～8.08 V 才算找到。"}
+    - {id: e6, check: "rows:e6:6", text: 描 6 V 等势线：至少六个点, hint: ""}
+    - {id: e4, check: "rows:e4:6", text: 描 4 V 等势线：至少六个点, hint: ""}
+    - {id: e2, check: "rows:e2:6", text: 描 2 V 等势线：至少六个点, hint: ""}
+    - {id: ring, check: "lab:ring", text: 每条等势线的点要绕一圈分布（覆盖 250° 以上）, hint: ""}
+    - {id: pl, check: "rows:pl:5", text: 换平行板导电纸，描 5 V 等势线（至少五个点）, hint: ""}
+    - {id: tp, check: "rows:tp:5", text: 换尖端导电纸，描 5 V 等势线（至少五个点）, hint: "看尖端附近等势线多密。"}
+    - {id: results, check: "results", text: 算出 6 V 等势线平均半径（带不确定度）和与理论值的偏差并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

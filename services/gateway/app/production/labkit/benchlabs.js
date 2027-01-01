@@ -848,5 +848,159 @@ L["J5-5"] = {
   explain: (ctx, w) => `不加互锁时，按反转的瞬间 KM1 还没释放 KM2 就吸合，主触点把 L1、L3 直接短接，FU1 两相同时熔断——所以正反转电路一定要互锁。接触器互锁（对方的常闭辅助触点）保证两只不能同时吸合；按钮互锁（复合按钮的常闭触点）让正转中直接按反转也能切过去。工作台 ${w.speed.v.toFixed(0)} mm/s，空载电流只有额定的 ${w.pct.v.toFixed(0)}%；一旦卡死，堵转电流是额定的 6 倍，热继电器几秒内断开控制回路。机器人工作站里的输送线、升降台、夹具的往复运动，都是这套“自锁 + 互锁 + 限位 + 过载”。`,
 };
 
+// ------------------------------------------------------------------------ 物理电学仪器台（J2-1、J2-2、J2-7）
+const PHv = (ctx) => ctx.B.ph;
+const PHK = () => root.WQPHYS;
+const pNet = (P) => { const N = P.nets(); return (t) => N(t); };
+const pAcross = (P, a, b, x, y) => { const N = P.nets(); return (N(a) === N(x) && N(b) === N(y)) || (N(a) === N(y) && N(b) === N(x)); };
+const meterTh = (P) => P.ofType("meter")[0].st.th;
+const galvTh = (P) => P.ofType("galv")[0].st.th;
+const rbN = (P, id) => PHK().rbNominal(P.mod(id).st);
+const uRect = (lim) => lim / Math.sqrt(3);
+// the series loop E+ → K → R1 → meter → E− (either meter polarity is "wired"; a reversed one bends on its own)
+function loopJ21(P) { const N = pNet(P); return pAcross(P, "K.a", "K.b", "E.+", "R1.0") && N("R1.99999.9") === N("M.+") && N("M.-") === N("E.-"); }
+const shunted = (P) => pAcross(P, "R2.0", "R2.99999.9", "M.+", "M.-");
+// the voltmeter: R2 in series with the meter, its two ends the voltmeter's terminals
+function voltmeter(P) { const N = pNet(P); return !shunted(P) && (N("R2.99999.9") === N("M.+") || N("R2.0") === N("M.+")); }
+const vmEnds = (P) => { const N = pNet(P); return N("R2.99999.9") === N("M.+") ? ["R2.0", "M.-"] : ["R2.99999.9", "M.-"]; };
+L["J2-1"] = {
+  conds: {
+    full: (ctx) => { const P = PHv(ctx); if (!loopJ21(P) || shunted(P)) return "电路要接成 E → K → R1 → 表头 → E，R2 先不接"; return Math.abs(meterTh(P) - 100) <= 1.5 ? null : "调 R1 让表头正好满偏（100 格）再记"; },
+    half: (ctx) => { const P = PHv(ctx); if (!loopJ21(P) || !shunted(P)) return "R2 要并在表头两端"; return Math.abs(meterTh(P) - 50) <= 1 ? null : "调 R2 让表头正好半偏（50 格）再记"; },
+    cal: (ctx) => {
+      const P = PHv(ctx), u = P.mod("U").st, [a, b] = vmEnds(P);
+      if (!voltmeter(P)) return "先把表头和 R2 串成电压表";
+      if (!pAcross(P, a, b, "U.X+", "U.X-")) return "改装的电压表要和电位差计的“未知”端并联，接在同一个被测电压上";
+      if (u.k1 !== 10) return "被测电压到 5 V，电位差计要用 ×10 档";
+      if (u.k2 !== "x" || u.g !== "fine") return "K2 拨到“未知”，按“G 细”";
+      return Math.abs(galvTh(P)) <= 0.5 ? null : "检流计还没指零：调测量盘到平衡再记";
+    },
+  },
+  checks: {
+    full: (ctx) => { const P = PHv(ctx); return loopJ21(P) && !shunted(P) && Math.abs(meterTh(P) - 100) <= 1.5; },
+    volt: (ctx) => { const P = PHv(ctx), m = P.ofType("meter")[0]; return voltmeter(P) && Math.abs(P.rboxR(P.mod("R2")) + m.st.rg - 5 / 100e-6) <= 0.01 * 5 / 100e-6; },
+    std: (ctx) => { const P = PHv(ctx), u = P.mod("U"), i0 = P.solve().I0.get("U"); return u.st.k2 === "std" && u.st.g === "fine" && Math.abs(galvTh(P)) <= 0.5 && Math.abs(i0 - 0.01) <= 0.01 * 0.0005; },
+    coarse: (ctx) => { const P = PHv(ctx), u = P.mod("U").st; return u.k2 === "std" && u.g === "coarse" && Math.abs(galvTh(P)) <= 2; },
+    calwire: (ctx) => { const P = PHv(ctx); if (!voltmeter(P)) return false; const [a, b] = vmEnds(P); return pAcross(P, a, b, "U.X+", "U.X-") && (pAcross(P, a, b, "RH.C", "RH.A") || pAcross(P, a, b, "RH.C", "RH.B")) && pAcross(P, "RH.A", "RH.B", "E.+", "E.-"); },
+    cal5: (ctx) => { const r = ctx.okRows("cal"); return r.length >= 5 && new Set(r.map((x) => Math.round(x.vals.m / 20))).size >= 4; },
+  },
+  truth(ctx, k) {
+    const P = PHv(ctx);
+    if (k === "full" || k === "half") return { r1: rbN(P, "R1"), r2: rbN(P, "R2") };
+    if (k === "cal") { const [a, b] = vmEnds(P); return { u: P.vb(a, b) }; }
+    return null;
+  },
+  results(ctx) {
+    const h = ctx.truth("half"), cal = ctx.okRows("cal");
+    if (!h) return { rg: { v: null, why: "先记半偏那一行" }, rm: { v: null, why: "先测出 R_g" }, emax: { v: null, why: "先校准" } };
+    const r1 = h.r1, r2 = h.r2, rg = r1 * r2 / (r1 - r2), L = PHK().rbLimit;
+    // dR_g from R2 (box limit + reading the half point to 1/5 div of 50) and from R1; both rectangular, k = 2
+    const d2 = Math.hypot(uRect(L(r2)), r2 * 0.25 / 50 / Math.sqrt(3)) * (r1 / (r1 - r2)) ** 2, d1 = uRect(L(r1)) * (r2 / (r1 - r2)) ** 2;
+    const U = 2 * Math.hypot(d1, d2);
+    const errs = cal.map((r) => r.vals.p - r.vals.m * 0.05);
+    return {
+      rg: { v: rg, tol: 0.002 * rg + 0.5, U, hint: "R_g = R1·R2 / (R1 − R2)，R1、R2 用半偏那一行的示值", uhint: "U 来自 R2、R1 的仪器误差限（0.1 级）和半偏读数 ±0.2 格，按均匀分布、k = 2 合成" },
+      rm: { v: 5 / 100e-6 - rg, tol: 0.003 * (5 / 100e-6), hint: "R_m = U/I_g − R_g = 50 kΩ − R_g（Ω）" },
+      emax: cal.length >= 5 ? { v: Math.max(...errs.map(Math.abs)) / 5 * 100, tol: 0.05, hint: "最大 |U_电位差计 − U_改装表| ÷ 量程 5 V × 100（%）；改装表示值 = 格数 × 0.05 V" } : { v: null, why: "至少校准五个点" },
+    };
+  },
+  explain: (ctx, w) => `表头内阻 ${w.rg.v.toFixed(0)} Ω（± ${w.rg.U.toFixed(0)} Ω）。R1 只有几十千欧，并上 R2 后总电流变大了一点，直接取 R_g ≈ R2 会偏小——修正公式把这一点补回来。串 ${(w.rm.v / 1000).toFixed(2)} kΩ 改成 5 V 表，用电位差计校准：电位差计平衡时不取电流，测的是电动势本身，比任何电压表都准。最大误差 ${w.emax.v.toFixed(2)}% 量程，据此定改装表的准确度等级（0.5、1.0、1.5、2.5 级取不小于它的那一级）。机器人关节驱动板上的电流采样、电池电压监测，都是“小量程的表头 + 精密电阻”这个思路。`,
+};
+
+// J2-2 惠斯通电桥：R1、R2 比率臂，R0 测量臂，X 待测，检流计经保护电阻 RP 跨在桥上
+function bridge(P, x, r0) {
+  const N = pNet(P), a = N("R1.0"), c = N("R1.99999.9");
+  const ends = (id) => (P.mod(id).type === "rbox" ? [N(id + ".0"), N(id + ".99999.9")] : [N(id + ".a"), N(id + ".b")]);
+  const [x1, x2] = ends(x), [o1, o2] = ends(r0), [q1, q2] = [N("R2.0"), N("R2.99999.9")];
+  const at = (n, e) => e[0] === n || e[1] === n, other = (n, e) => (e[0] === n ? e[1] : e[0]);
+  if (!at(a, [x1, x2]) || !at(c, [q1, q2])) return false;
+  const d = other(a, [x1, x2]), b = other(c, [q1, q2]);
+  if (!(at(d, [o1, o2]) && other(d, [o1, o2]) === b)) return false;
+  const sup = pAcross(P, "K.a", "K.b", "E.+", "R1.0") && N("E.-") === b;
+  const g = (N("G.+") === c && (N("G.-") === d || (N("G.-") === N("RP.A") && N("RP.C") === d))) || (N("G.-") === c && (N("G.+") === d || (N("G.+") === N("RP.A") && N("RP.C") === d)));
+  return sup && g;
+}
+const protOut = (P) => P.mod("RP").st.pos <= 0.001;
+const balanced = (P, x, r0, what) => {
+  if (!bridge(P, x, r0)) return `桥路要按图接：R1、R2 比率臂，${what}`;
+  if (!P.mod("K").st.on || !P.mod("G").st.key) return "合上 K、按下“电计”";
+  if (!protOut(P)) return "保护电阻 RP 还串着：细调平衡时要把它调到 0";
+  return Math.abs(galvTh(P)) <= 0.5 ? null : "检流计还没指零";
+};
+const fourDigits = (P, r0) => (rbN(P, r0) >= 100 ? null : "比率臂没选好：测量臂 R0 不到 100 Ω，连 0.1 Ω 盘在内也凑不够四位有效数字");
+L["J2-2"] = {
+  conds: {
+    bal: (ctx) => balanced(PHv(ctx), "X1", "R0", "X1 和 R0 分在两边") || fourDigits(PHv(ctx), "R0"),
+    sens: (ctx) => { const P = PHv(ctx), b = ctx.truth("bal"); if (!b) return "先记平衡那一行"; if (!bridge(P, "X1", "R0") || !protOut(P)) return "保持平衡时的接法、RP 为 0"; const d = rbN(P, "R0") - b.r0; return Math.abs(d) >= 0.5 && Math.abs(galvTh(P)) >= 2 && Math.abs(galvTh(P)) <= 25 ? null : "把 R0 改一点，让检流计偏 2～25 格再记"; },
+    swap: (ctx) => balanced(PHv(ctx), "R0", "X1", "X1 和 R0 互换位置") || fourDigits(PHv(ctx), "R0"),
+    sg: (ctx) => balanced(PHv(ctx), "X2", "R0", "换上应变片 X2") || fourDigits(PHv(ctx), "R0"),
+    th: (ctx) => { const P = PHv(ctx), w = balanced(P, "TH", "R0", "换上热敏电阻 TH"); if (w) return w; const t = P.mod("TH").st; return Math.abs(t.T - t.set) <= 0.2 ? null : "恒温槽温度还没稳定"; },
+  },
+  checks: {
+    bridge: (ctx) => bridge(PHv(ctx), "X1", "R0"),
+    ratio: (ctx) => { const P = PHv(ctx), r1 = rbN(P, "R1"), r2 = rbN(P, "R2"); return r1 >= 100 && Math.abs(r1 - r2) < 1e-9; },
+    coarse: (ctx) => { const P = PHv(ctx); return bridge(P, "X1", "R0") && P.mod("RP").st.pos >= 0.9 && P.mod("K").st.on && P.mod("G").st.key && Math.abs(galvTh(P)) < 10; },
+    th3: (ctx) => new Set(ctx.okRows("th").map((r) => Math.round(r.sn.truth.T))).size >= 3,
+  },
+  truth(ctx, k) { const P = PHv(ctx); return { r0: rbN(P, "R0"), r1: rbN(P, "R1"), r2: rbN(P, "R2"), g: galvTh(P), T: P.mod("TH").st.T }; },
+  results(ctx) {
+    const b = ctx.truth("bal"), s = ctx.okRows("sens").slice(-1)[0], w = ctx.truth("swap"), th = ctx.okRows("th").map((r) => r.sn.truth), L = PHK().rbLimit;
+    const out = {};
+    if (b && w) {
+      const rx = Math.sqrt(b.r0 * w.r0), S = s ? Math.abs(s.vals.g / ((s.sn.truth.r0 - b.r0) / b.r0)) : null;
+      const uBox = Math.hypot(uRect(L(b.r0)) / b.r0, uRect(L(w.r0)) / w.r0) / 2, uSens = S ? 0.2 / S / Math.sqrt(3) : 0;   // the galvanometer seen to ±0.2 div
+      out.rx = { v: rx, tol: 0.0005 * rx + 0.05, U: 2 * rx * Math.hypot(uBox, uSens), hint: "交换法：R_x = √(R0·R0′)，比率臂的误差消掉了", uhint: "U 来自两次 R0 的仪器误差限和电桥灵敏度（检流计能看出 0.2 格）" };
+    } else out.rx = { v: null, why: "平衡和交换后平衡两行都要记" };
+    out.S = s && b ? { v: Math.abs(s.vals.g / ((s.sn.truth.r0 - b.r0) / b.r0)), tol: 0.05 * Math.abs(s.vals.g / ((s.sn.truth.r0 - b.r0) / b.r0)), hint: "S = Δn / (ΔR0/R0)（格）" } : { v: null, why: "先记灵敏度那一行" };
+    if (th.length >= 2) {
+      const lo = th.reduce((a, x) => (x.T < a.T ? x : a)), hi = th.reduce((a, x) => (x.T > a.T ? x : a));
+      const R = (x) => x.r0 * x.r1 / x.r2, Bv = Math.log(R(lo) / R(hi)) / (1 / (lo.T + 273.15) - 1 / (hi.T + 273.15));
+      out.B = { v: Bv, tol: 0.02 * Bv, hint: "B = ln(R_低/R_高) / (1/T_低 − 1/T_高)，T 用开尔文，取最低和最高两个温度" };
+    } else out.B = { v: null, why: "至少记两个温度" };
+    return out;
+  },
+  explain: (ctx, w) => `交换法得 R_x = ${w.rx.v.toFixed(2)} Ω ± ${w.rx.U.toFixed(2)} Ω：R1/R2 的误差在两次里正好相反，开方后消掉，只剩 R0 的误差和电桥灵敏度。灵敏度 ${w.S.v.toFixed(0)} 格——检流计能看出 0.2 格，对应 ${(0.2 / w.S.v * 100).toFixed(3)}% 的相对变化，再细的电阻箱盘也没意义。热敏电阻 B ≈ ${w.B.v.toFixed(0)} K：电机绕组、电池包的温度保护用的就是它。应变片的电阻变化只有万分之几，所以称重传感器都接成全桥。`,
+};
+
+// J2-7 静电场描绘：导电纸、电极、探针、数字电压表
+function paperWired(P) { const N = pNet(P); return N("E.+") === N("F.A") && N("E.-") === N("F.B") && N("D.COM") === N("F.B") && N("D.V") === N("F.P") && P.mod("D").st.mode === "V"; }
+const pScrew = (P) => (P.mod("F").st.loose ? "电极螺钉没拧紧：接触不好，同一个圆上电位不一样" : null);
+const eqp = (target, shape) => (ctx) => {
+  const P = PHv(ctx), f = P.mod("F").st;
+  if (!paperWired(P)) return "接线：电源 + 接电极 A，− 接电极 B；电压表 COM 接 B，V 接探针 P";
+  if (!P.mod("E").st.on || Math.abs(P.mod("E").st.v - 10) > 0.05) return "电源电压调到 10.0 V、打开输出";
+  if (f.shape !== shape) return `要在“${{ coax: "同轴", plates: "平行板", tip: "尖端" }[shape]}”导电纸上找`;
+  if (f.px == null) return "探针还没放到导电纸上";
+  if (shape === "coax" && f.loose) return pScrew(P);
+  const d = P.dvm(P.mod("D")); return Math.abs(d.v - target) <= 0.08 ? null : `电压表读数要在 ${target.toFixed(2)} V ± 0.08 V 以内（现在 ${d.text}）`;
+};
+const spread = (rows) => {            // the angles the points cover around the centre, in degrees
+  const a = rows.map((r) => Math.atan2(r.sn.truth.y - 75, r.sn.truth.x - 100)).sort((p, q) => p - q); if (a.length < 2) return 0;
+  let gap = 2 * Math.PI - (a[a.length - 1] - a[0]); for (let i = 1; i < a.length; i++) gap = Math.max(gap, a[i] - a[i - 1]);
+  return (2 * Math.PI - gap) * 180 / Math.PI;
+};
+L["J2-7"] = {
+  conds: { e8: eqp(8, "coax"), e6: eqp(6, "coax"), e4: eqp(4, "coax"), e2: eqp(2, "coax"), pl: eqp(5, "plates"), tp: eqp(5, "tip") },
+  checks: {
+    wire: (ctx) => paperWired(PHv(ctx)),
+    v10: (ctx) => { const e = PHv(ctx).mod("E").st; return e.on && Math.abs(e.v - 10) < 0.05; },
+    screw: (ctx) => !PHv(ctx).mod("F").st.loose,
+    ring: (ctx) => ["e8", "e6", "e4", "e2"].every((k) => ctx.okRows(k).length >= 6 && spread(ctx.okRows(k)) >= 250),
+  },
+  truth(ctx) { const f = PHv(ctx).mod("F").st; if (f.px != null) f.marks.push({ x: f.px, y: f.py }); return { x: f.px, y: f.py }; },
+  results(ctx) {
+    const K = PHK().K.PAPER, rows = ctx.okRows("e6"), r = rows.map((x) => Math.hypot(x.sn.truth.x - 100, x.sn.truth.y - 75)), n = r.length;
+    const th = K.B * Math.pow(K.A / K.B, 0.6);
+    if (n < 6) return { r6: { v: null, why: "6 V 等势线至少记六个点" }, dev: { v: null, why: "6 V 等势线至少记六个点" } };
+    const mean = r.reduce((a, x) => a + x, 0) / n, sd = Math.sqrt(r.reduce((a, x) => a + (x - mean) ** 2, 0) / (n - 1));
+    const U = 2 * Math.hypot(sd / Math.sqrt(n), 0.2 / Math.sqrt(3));      // scatter of the points and placing the probe to 0.2 mm
+    return {
+      r6: { v: mean, tol: 0.05, U, hint: "6 V 等势线上各点到圆心距离的平均值（mm）", uhint: "U 由各点的分散（平均值的标准差）和探针定位 0.2 mm 合成，k = 2" },
+      dev: { v: (mean - th) / th * 100, tol: 0.3, hint: `(r̄ − r理论) / r理论 × 100，r理论 = b (a/b)^(U/U0) = ${th.toFixed(1)} mm（a = 8、b = 60 mm）` },
+    };
+  },
+  explain: (ctx, w) => `6 V 等势线半径 ${w.r6.v.toFixed(1)} ± ${w.r6.U.toFixed(1)} mm，比理论偏 ${w.dev.v.toFixed(1)}%。导电纸里的电流场和真空里的静电场满足同一个拉普拉斯方程、同样的边界条件，所以可以用“稳恒电流场”模拟“静电场”——测电流场方便得多。同轴电极的电位随 ln r 变化，靠近内电极最密；尖端附近电场线挤在一起，这就是避雷针和电容式接近传感器感应面的原理。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

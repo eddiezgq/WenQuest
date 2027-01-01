@@ -201,7 +201,7 @@ function mount(o) {
     <div class="dim">${R.note || "按“记录”时自动记下各仪器此刻的显示；读数自己从屏幕 / 表上读、自己填，按仪器的分辨力核对。"}</div>
     <table class="dt"><thead><tr><th>#</th><th>条件</th>${(R.auto || []).map((a) => `<th>${a.label}</th>`).join("")}${R.cols.map((c) => `<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody id="lRows"></tbody></table>
     ${R.plot ? '<canvas id="lPlot" width="520" height="200"></canvas>' : ""}
-    <h4>结果</h4><div class="gres">${(S.results || []).map((r) => `<label>${r.label} <input data-r="${r.k}" size="7">${r.unit ? " " + r.unit : ""}</label>`).join("")}</div>
+    <h4>结果</h4><div class="gres">${(S.results || []).map((r) => `<label>${r.label} <input data-r="${r.k}" size="7">${r.u ? ` ± <input data-u="${r.k}" size="5" title="扩展不确定度 U（k = 2）">` : ""}${r.unit ? " " + r.unit : ""}</label>`).join("")}</div>
     <div class="krow"><button id="lChk">核对结果</button><button id="lRep">生成并保存实验报告</button></div><div id="lOut" class="dim"></div>`;
   const $ = (id) => box.querySelector("#" + id);
   const ctx = { B, S, rows, res, ui, match: (v) => match(B, typeof v === "string" ? S.variants[v] : v), holeOn: (n) => holeOn(B, n), W };
@@ -275,7 +275,12 @@ function mount(o) {
       if (w == null || w.v == null) { ok[r.k] = false; out.push(`${r.label} ✗（${(w && w.why) || "先把需要的数据记全"}）`); continue; }
       const tol = (w.tol != null ? w.tol : (r.tol || 0.03) * Math.abs(w.v)) + 1e-12;
       ok[r.k] = Number.isFinite(v) && Math.abs(v - w.v) <= tol;     // results are in the units the scenario shows
-      out.push(`${r.label} ${ok[r.k] ? "✓" : "✗" + (w.hint ? "（" + w.hint + "）" : "")}`);
+      let why = ok[r.k] ? "" : w.hint || "";
+      if (r.u) {                                                       // 第 217 轮: the student's own uncertainty, judged against this student's instruments
+        const u = parseFloat(box.querySelector(`[data-u="${r.k}"]`).value), c = uCheck(u, w.U);
+        if (c !== "ok") { ok[r.k] = false; why = (why ? why + "；" : "") + U_WHY[c] + (w.uhint ? "：" + w.uhint : ""); }
+      }
+      out.push(`${r.label} ${ok[r.k] ? "✓" : "✗" + (why ? "（" + why + "）" : "")}`);
     }
     res.checked = { ok, all: Object.values(ok).every(Boolean), want };
     $("lOut").innerHTML = out.join(" · ") + (res.checked.all && LAB.explain ? "<br>" + LAB.explain(ctx, want) : "");
@@ -285,7 +290,7 @@ function mount(o) {
     if (!res.checked) return msg("先核对结果", true);
     const need = (R.require || []).filter((k) => !ctx.okRows(k).length);
     const dmg = B.events.filter((e) => ["burn", "bulge", "dead", "fuse", "bent", "shock"].includes(e.kind));
-    const vals = Object.fromEntries((S.results || []).map((r) => [r.label, parseFloat(box.querySelector(`[data-r="${r.k}"]`).value)]));
+    const vals = Object.fromEntries((S.results || []).map((r) => { const v = box.querySelector(`[data-r="${r.k}"]`).value, u = r.u ? box.querySelector(`[data-u="${r.k}"]`).value : ""; return [r.label, u ? `${parseFloat(v)} ± ${parseFloat(u)}` : parseFloat(v)]; }));
     res.report = { "实验": S.title, "记录行数": rows.length, "读数核对通过": rows.filter((r) => r.ok).length, ...vals,
       "缺少的测量": need.map((k) => conds.find((c) => c.k === k).label).join("、") || "无",
       "过程中的损坏": dmg.map((e) => e.text).join("；") || "无", "换保险丝": B.dmm ? B.dmm.fusesUsed : 0,
@@ -313,6 +318,17 @@ function mount(o) {
   return { el: box, CH, rows, res, ctx };
 }
 
-root.WQBENCHGEN = { match, holeOn, snapshot, truthOf, mount, UNIT };
+// a student's expanded uncertainty U against the reference worked out from this student's instruments: within 0.5–2×
+// is the right method and size; otherwise say which way it is off (第 217 轮)
+function uCheck(u, ref) {
+  if (!Number.isFinite(u) || u <= 0) return "none";
+  if (!(ref > 0)) return "ok";
+  const r = u / ref;
+  if (r >= 0.5 && r <= 2) return "ok";
+  if (r > 10 || r < 0.1) return "order";
+  return r > 2 ? "big" : "small";
+}
+const U_WHY = { none: "没填不确定度 U", big: "不确定度估大了", small: "不确定度估小了（漏了某项）", order: "不确定度数量级不对" };
+root.WQBENCHGEN = { match, holeOn, snapshot, truthOf, mount, UNIT, uCheck };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQBENCHGEN;
 })(typeof window !== "undefined" ? window : globalThis);
