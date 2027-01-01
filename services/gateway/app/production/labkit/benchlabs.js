@@ -1427,5 +1427,64 @@ L["J1-3"] = {
   explain: (ctx, w) => `下盘 I₀ = ${w.I0.v.toFixed(2)}×10⁻⁴ kg·m²，圆环 ${w.Iring.v.toFixed(2)}×10⁻⁴ kg·m²；I–d² 斜率 ${w.mc2.v.toFixed(4)} kg = 2m柱（平行轴定理）；秒表只测一个周期差 ${w.swe.v.toFixed(1)}%，计时器数 10 个周期就小十倍。扭摆 K = ${w.K.v.toFixed(5)} N·m/rad，实心球 ${w.Isph.v.toFixed(2)}×10⁻⁴ kg·m²，由斜率算出滑块质量 ${(w.msl.v * 1000).toFixed(1)} g。摆角超过 5° 周期偏大。机器人关节选电机时，负载的转动惯量就是这样量出来再折算的。`,
 };
 
+// J1-4 杨氏模量（光杠杆、应变片）
+const yOf = (ctx) => mOf(ctx, "youngs").st;
+const loadRow = (dir) => (ctx) => {
+  const s = yOf(ctx), up = ctx.okRows("up").filter((r) => r.sn.truth.era === s.era);
+  if (dir === "up") {
+    if (s.i > 0 && !up.some((r) => r.sn.truth.i === 0)) return "这一组先在零载荷读一次（加、卸预载或碰动光杠杆后都要从零载荷重读）";
+    if (s.dir === "down" && s.i > 0) return "现在是在卸载，读数记到“卸载”里";
+    return null;
+  }
+  if (!up.some((r) => r.sn.truth.i === K1().NMAX)) return `先加到 ${K1().NMAX} kg 读完，再一个一个卸`;
+  return s.dir === "down" || s.i === K1().NMAX ? null : "卸载读数要在卸砝码的过程中读";
+};
+const K1 = () => root.WQMECHDYN.K.YNG;
+L["J1-4"] = {
+  conds: {
+    up: loadRow("up"), down: loadRow("down"),
+    zero: (ctx) => { const s = mOf(ctx, "micrometer").st; return s.mode === "zero" ? null : "测杆、测砧直接闭合（用棘轮），读零点"; },
+    dw: (ctx) => { const s = mOf(ctx, "micrometer").st; if (s.mode !== "ball") return "千分尺要夹住钢丝"; return s.ratchet ? null : "直接拧紧把钢丝压扁了：退开，用棘轮重新夹"; },
+    len: () => null,
+    sg: (ctx) => { const s = yOf(ctx); if (!s.pre) return "先加预载把钢丝拉直"; return s.zeroed ? null : "电桥没调零：读数里带着初始不平衡，先在零载荷调零"; },
+  },
+  checks: {
+    nopre: (ctx) => new Set(ctx.okRows("up").filter((r) => !r.sn.truth.pre).map((r) => r.sn.truth.i)).size >= 4,
+    pre: (ctx) => yOf(ctx).pre,
+    bump: (ctx) => yOf(ctx).bumps > 0,
+    up8: (ctx) => { const s = yOf(ctx); return new Set(ctx.okRows("up").filter((r) => r.sn.truth.era === s.era && r.sn.truth.pre).map((r) => r.sn.truth.i)).size >= 8; },
+    down8: (ctx) => { const s = yOf(ctx); return new Set(ctx.okRows("down").filter((r) => r.sn.truth.era === s.era && r.sn.truth.pre).map((r) => r.sn.truth.i)).size >= 8; },
+    d3: (ctx) => new Set(ctx.okRows("dw").map((r) => r.sn.truth.pos)).size >= 3,
+    len3: (ctx) => new Set(ctx.okRows("len").map((r) => r.sn.truth.what)).size >= 3,
+    sg4: (ctx) => new Set(ctx.okRows("sg").map((r) => r.sn.truth.i)).size >= 4,
+  },
+  truth(ctx, k) {
+    const s = yOf(ctx);
+    if (k === "zero" || k === "dw") return { pos: mOf(ctx, "micrometer").st.pos };
+    if (k === "len") return { what: mOf(ctx, "ruler").st.what };
+    return { i: s.i, era: s.era, pre: s.pre };
+  },
+  results(ctx) {
+    const out = {}, s = yOf(ctx), cur = (k) => ctx.okRows(k).filter((r) => r.sn.truth.era === s.era && r.sn.truth.pre);
+    const last = (rows, i) => { const r = [...rows].reverse().find((x) => x.sn.truth.i === i); return r ? r.vals.n : null; };
+    const up = cur("up"), dn = cur("down"), nb = [];
+    for (let i = 0; i <= 7; i++) { const a = last(up, i), b = last(dn, i); if (a != null && b != null) nb[i] = (a + b) / 2; }
+    const full = [0, 1, 2, 3, 4, 5, 6, 7].every((i) => nb[i] != null);
+    const dn4 = full ? mean([0, 1, 2, 3].map((i) => nb[i + 4] - nb[i])) : null;
+    out.dn = full ? { v: dn4, tol: 0.005 * dn4, hint: "逐差法：每个载荷取加、卸两次读数的平均 n̄ᵢ，Δn = [(n̄₄−n̄₀)+(n̄₅−n̄₁)+(n̄₆−n̄₂)+(n̄₇−n̄₃)]/4（mm，对应 4 kg）" } : { v: null, why: "预载后 0～7 kg 加、卸各读一遍（同一组）" };
+    const z = ctx.val("zero", "k"), dw = vals(ctx, "dw", "k");
+    const d = z != null && dw.length >= 3 ? mean(dw) - z : null;
+    out.d = d != null ? { v: d, tol: 0.0012, hint: "d = 三处读数平均 − 零点（mm）" } : { v: null, why: "读零点，再量钢丝上、中、下三处" };
+    const lens = {}; for (const r of ctx.okRows("len")) lens[r.sn.truth.what] = r.vals.l;
+    if (dn4 && d && lens.L && lens.D && lens.b) { const E = 8 * 4 * 9.8 * (lens.L / 1000) * (lens.D / 1000) / (Math.PI * (d / 1000) ** 2 * (lens.b / 1000) * (dn4 / 1000)) / 1e11;
+      out.E = { v: E, tol: 0.006 * E, hint: "E = 8FLD/(πd²bΔn)，F = 4 kg × 9.8 m/s²（10¹¹ Pa）" }; } else out.E = { v: null, why: "Δn、d、L、D、b 都要有" };
+    const sg = ctx.okRows("sg");
+    if (sg.length >= 4 && d) { const A = Math.PI * (d / 1000) ** 2 / 4, xs = sg.map((r) => r.vals.e * 1e-6), ys = sg.map((r) => r.sn.truth.i * 9.8 / A); const v = slope(xs, ys) / 1e11;
+      out.Esg = { v, tol: 0.01 * v, hint: "σ = mg/A 对 ε 作直线，斜率就是 E（10¹¹ Pa）" }; } else out.Esg = { v: null, why: "应变仪调零后至少读四个载荷，并量出钢丝直径" };
+    return out;
+  },
+  explain: (ctx, w) => `逐差 Δn = ${w.dn.v.toFixed(2)} mm / 4 kg，钢丝直径 ${w.d.v.toFixed(3)} mm，光杠杆法 E = ${w.E.v.toFixed(3)}×10¹¹ Pa，应变片法 ${w.Esg.v.toFixed(3)}×10¹¹ Pa。光杠杆把伸长放大了 2D/b ≈ ${Math.round(2 * 1500 / 70)} 倍；不加预载，前几千克还在拉直钢丝，增量偏大；碰动光杠杆，零点就跳了。机器人的钢丝绳传动、拉力传感器标定也要先预紧、再用应变片测。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

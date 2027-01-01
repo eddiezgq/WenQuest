@@ -96,3 +96,32 @@ test("torsion pendulum: K from the tray and the standard cylinder, the sliders' 
   const sl = (per("rod", 4) ** 2 - per("rod", 0) ** 2) / (T.XS[4] ** 2 - T.XS[0] ** 2);
   assert.ok(Math.abs(sl * s.k / (2 * P2) - s.msl) < 1e-9);
 });
+
+test("Young's modulus: preloaded, the successive difference gives back E; without preload the first increments are too big", () => {
+  const M = make(11, [{ id: "Y", type: "youngs" }]), m = M.mod("Y"), s = m.st;
+  const read = () => { const n = []; for (let i = 0; i <= 7; i++) { s.i = i; n.push(D.yng.n(M, m)); } s.i = 0; return n; };
+  const raw = read();
+  assert.ok(raw[1] - raw[0] > (raw[7] - raw[6]) * 1.15, raw);
+  s.pre = true; const n = read(), dn = [0, 1, 2, 3].reduce((a, i) => a + n[i + 4] - n[i], 0) / 4;
+  const d = M.sample.yw.reduce((a, x) => a + x, 0) / 3 / 1000;
+  const E = 8 * 4 * 9.8 * s.L * s.D / (Math.PI * d * d * s.b * dn / 1000);
+  assert.ok(Math.abs(E / s.E - 1) < 0.002, [E, s.E]);
+});
+
+test("Young's modulus: a knock on the optical lever starts a new series and shifts the reading", () => {
+  const M = make(12, [{ id: "Y", type: "youngs" }]), m = M.mod("Y"), s = m.st;
+  s.pre = true; D.yng.add(M, m, false); const a = D.yng.n(M, m), era = s.era;
+  D.yng.remove(M, m); D.yng.add(M, m, true); const b = D.yng.n(M, m);
+  assert.equal(s.era, era + 1);
+  assert.ok(Math.abs(b - a) >= 0.9, [a, b]);
+});
+
+test("strain gauge: reads the elastic strain once zeroed; unloading reads a little higher on the scale", () => {
+  const M = make(13, [{ id: "Y", type: "youngs" }]), m = M.mod("Y"), s = m.st;
+  s.pre = true; assert.equal(D.yng.eps(M, m), s.sgz);
+  s.zeroed = true; for (let i = 0; i < 4; i++) D.yng.add(M, m, false);
+  const d = M.sample.yw.reduce((a, x) => a + x, 0) / 3 / 1000;
+  assert.ok(Math.abs(D.yng.eps(M, m) - 4 * 9.8 / (s.E * Math.PI * d * d / 4) * 1e6) <= 0.5);
+  D.yng.add(M, m, false); const up = D.yng.n(M, m); D.yng.add(M, m, false); D.yng.remove(M, m);
+  assert.ok(Math.abs(D.yng.n(M, m) - up - D.K.YNG.HYST) < 1e-9);
+});

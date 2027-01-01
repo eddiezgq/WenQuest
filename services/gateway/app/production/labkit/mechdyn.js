@@ -9,6 +9,7 @@ const G = 9.80;
 const K = {
   TRI: { M0: 0.500, RD: 0.080, R: 0.070, r: 0.030, H: 0.500, M1: 0.400, A1: 0.050, B1: 0.075, MC: 0.100, RC: 0.010, XS: [0.020, 0.030, 0.040, 0.050], SW: 0.15 },
   TOR: { K: 0.0250, I0: 5.0e-5, MCY: 0.700, DCY: 0.1000, MSP: 1.000, DSP: 0.1100, ISUP: 2.0e-5, MROD: 0.130, LROD: 0.610, MSL: 0.240, ISL: 2.0e-5, XS: [0.05, 0.10, 0.15, 0.20, 0.25] },
+  YNG: { E: 2.00e11, L: 0.800, B: 0.0700, D: 1.500, PRE: 2, SLACK: 0.08e-3, HYST: 0.08, NMAX: 7, SGZ: 40 },
   AIR: { X0: 0.20, XA: 0.40, XB: 0.90, END: 1.10, D: 0.0100, TILT: 5e-4, PIECE: 0.005, HOOK: 0.005, NP: 6, PLATE: 0.050, PUSH: [0.30, 0.50], X2: 0.65, TAU: 0.030 },
 };
 function rng(M, tag) { return root.WQMECH.mulberry32(((M.B.seed || 1) * 2654435761) ^ tag); }
@@ -265,7 +266,84 @@ const tor = {
   },
 };
 
-root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor });
-root.WQMECHDYN = { K, G, air, tri, tor, finishCounter };
+// ================================================================= J1-4 杨氏模量（光杠杆 + 望远镜尺读；电阻应变片 + 电桥）
+// n (mm on the scale seen in the telescope) = n₀ + (2D/b)·ΔL. Without the 2 kg preload the wire is not straight and the
+// first kilograms pull out its slack as well. A knock on the optical lever moves its back foot: the reading jumps and
+// that series is void. Unloading reads a little higher (friction in the clamp). The strain gauge sees only the elastic strain.
+const yng = {
+  label: "杨氏模量仪（光杠杆 · 望远镜尺读 · 应变片电桥）", w: 560, h: 330,
+  init(M) {
+    const r = rng(M, 0x2185), Y = K.YNG, j = (v, f, q) => r2(v * (1 + (r() - 0.5) * f), q);
+    return { pre: false, i: 0, dir: "up", era: 0, off: 0, bumps: 0, peak: 0, E: j(Y.E, 0.06, 1e8), L: j(Y.L, 0.02, 1e-4), b: j(Y.B, 0.04, 1e-5), D: j(Y.D, 0.02, 1e-4),
+      n0: r2(20 + 6 * r(), 0.01), sgz: Math.round((r() < 0.5 ? -1 : 1) * (Y.SGZ * (0.6 + 0.8 * r()))), zeroed: false, nopreRows: 0, view: 0, rnd: r };
+  },
+  dL(M, s, i) {                                 // elongation (m) at i kg above the preload (or above nothing)
+    const d = mean3(M.sample.yw) / 1000, A = Math.PI * d * d / 4, el = i * G * s.L / (s.E * A);
+    return el + (s.pre ? 0 : K.YNG.SLACK * (1 - Math.exp(-i / 1.3)));
+  },
+  n(M, m) { const s = m.st; return r2(s.n0 + s.off + 2 * s.D / s.b * yng.dL(M, s, s.i) * 1000 + (s.dir === "down" && s.i > 0 ? K.YNG.HYST : 0), 0.001); },
+  eps(M, m) { const s = m.st, d = mean3(M.sample.yw) / 1000, A = Math.PI * d * d / 4; return Math.round(s.i * G / (s.E * A) * 1e6 + (s.zeroed ? 0 : s.sgz)); },
+  add(M, m, knock) {
+    const s = m.st; if (s.i >= K.YNG.NMAX) return;
+    if (s.i === 0) s.peak = 0;
+    s.i++; s.dir = "up"; s.peak = Math.max(s.peak, s.i);
+    if (knock) { s.bumps++; s.era++; s.off = r2(s.off + (s.rnd() < 0.5 ? -1 : 1) * (1 + 2 * s.rnd()), 0.01); M.ev("warn", "加砝码时手碰到光杠杆：后脚移了，望远镜里的读数跳了一下，这一组读数作废，卸到零载荷重读"); }
+  },
+  remove(M, m) { const s = m.st; if (s.i > 0) { s.i--; s.dir = "down"; } },
+  draw(D, g, m, x, y) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, n = yng.n(M, m);
+    // the wire, the weight hanger, the optical lever and the mirror (left); the telescope view of the scale (right)
+    const wx = x + 60; line(g, wx, y + 30, wx, y + 200, "#555", 1.5); g.appendChild(sv("rect", { x: wx - 20, y: y + 24, width: 40, height: 8, fill: "#607d8b" }));
+    g.appendChild(sv("rect", { x: wx - 14, y: y + 140, width: 28, height: 10, fill: "#90a4ae" })); txt(g, wx + 20, y + 148, "平台", 7.5, "#555");
+    g.appendChild(sv("path", { d: `M${wx} ${y + 140} l40 -6 l0 -26 l4 0 l0 26`, fill: "none", stroke: "#37474f", "stroke-width": 1.5 })); txt(g, wx + 46, y + 112, "光杠杆 + 镜", 7.5, "#555");
+    const W = (s.pre ? K.YNG.PRE : 0) + s.i; for (let k = 0; k < W; k++) g.appendChild(sv("rect", { x: wx - 12, y: y + 210 + k * 7, width: 24, height: 6, fill: k < (s.pre ? K.YNG.PRE : 0) ? "#757575" : "#c9a227", stroke: "#555" }));
+    txt(g, wx - 40, y + 208, `砝码 ${s.i} kg${s.pre ? "（另有预载 2 kg）" : ""}`, 8, "#333");
+    const tx = x + 180, ty = y + 40, R = 70, cx = tx + R, cy = ty + R, P = 9;        // telescope: 9 px/mm around n
+    const cp = sv("clipPath", { id: "tel" + m.id }); cp.appendChild(sv("circle", { cx, cy, r: R })); g.appendChild(cp);
+    const gg = sv("g", { "clip-path": `url(#tel${m.id})` }); g.appendChild(gg);
+    gg.appendChild(sv("circle", { cx, cy, r: R, fill: "#f7f5ea" }));
+    for (let k = Math.floor(n) - 9; k <= Math.floor(n) + 9; k++) { const Y = cy + (k - n) * P; line(gg, cx - 30, Y, cx - 30 + (k % 10 ? (k % 5 ? 10 : 16) : 24), Y, "#111", 1); if (k % 10 === 0) txt(gg, cx + 2, Y + 4, String(k / 10), 10, "#111"); }
+    line(gg, cx - R, cy, cx + R, cy, "#c62828", 1); line(gg, cx + 40, cy - R, cx + 40, cy + R, "#c62828", 0.5);
+    g.appendChild(sv("circle", { cx, cy, r: R, fill: "none", stroke: "#333", "stroke-width": 3 }));
+    txt(g, cx, cy + R + 14, "望远镜里的标尺（数字是 cm，刻线 1 mm）", 8, "#333", "middle");
+    // strain gauge bridge
+    const bx = x + 350, by = y + 40;
+    g.appendChild(sv("rect", { x: bx, y: by, width: 190, height: 60, rx: 5, fill: "#263238" }));
+    txt(g, bx + 8, by + 13, "静态应变仪（应变片在钢丝上）", 8.5, "#b0bec5");
+    txt(g, bx + 180, by + 44, `${yng.eps(M, m)} µε`, 16, "#7CFC6E", "end", 600);
+    ctl(g, bx, by + 66, "电桥调零", s.zeroed, () => { if (s.i === 0) s.zeroed = true; else M.ev("warn", "电桥要在零载荷（只有预载）时调零"); act("sgzero"); });
+    txt(g, bx, by + 104, `钢丝长 L、镜尺距 D、光杠杆臂长 b 在右下的尺上量`, 8, "#555");
+    const b2 = y + 280;
+    ctl(g, x + 10, b2, s.pre ? "卸预载" : "加预载 2 kg（拉直钢丝）", s.pre, () => { if (s.i === 0) { s.pre = !s.pre; s.era++; act("pre", s.pre); } else M.ev("warn", "先把砝码卸到零再加、卸预载"); });
+    ctl(g, x + 180, b2, "轻轻加 1 kg", false, () => { yng.add(M, m, false); act("y+", s.i); });
+    ctl(g, x + 270, b2, "减 1 kg", false, () => { yng.remove(M, m); act("y-", s.i); });
+    ctl(g, x + 180, b2 + 20, "加 1 kg（手碰到光杠杆）", false, () => { yng.add(M, m, true); act("y+!", s.i); });
+  },
+  snap(M, m, inst, auto) {
+    const s = m.st; inst["mc.n"] = { v: yng.n(M, m), tol: 0.06, how: "标尺估读到 0.1 mm" }; inst["mc.eps"] = { v: yng.eps(M, m), tol: 0.6, how: "应变仪显示" };
+    auto["mc.yw"] = `${s.i} kg${s.pre ? "" : "（无预载）"}`;
+  },
+};
+// the rule and tape: the wire length L, the mirror-to-scale distance D, the optical lever's arm b (its footprints on paper)
+const ruler = {
+  label: "钢卷尺 · 钢直尺", w: 420, h: 160,
+  init() { return { what: "L" }; },
+  val(m, M) { const y = M.mod ? M.ofType("youngs")[0] : null, s = y ? y.st : null; if (!s) return null; return { L: s.L * 1000, D: s.D * 1000, b: s.b * 1000 }[m.st.what]; },
+  draw(D, g, m, x, y, w) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, v = ruler.val(m, M), fine = s.what === "b", P = fine ? 20 : 8;
+    const left = v - (w - 40) / 2 / P, sx = (mm) => x + 20 + (mm - left) * P;
+    g.appendChild(sv("rect", { x: x + 20, y: y + 40, width: w - 40, height: 30, fill: fine ? "#e0e0e0" : "#fdd835", stroke: "#555" }));
+    for (let k = Math.ceil(left); k <= left + (w - 40) / P; k++) { const X = sx(k); line(g, X, y + 40, X, y + 40 + (k % 10 ? (k % 5 ? 7 : 11) : 16), "#111", 0.8); if (k % 10 === 0) txt(g, X, y + 66, String(fine ? k : k / 10), 8.5, "#111", "middle"); }
+    line(g, sx(v), y + 28, sx(v), y + 78, "#c62828", 1.5);
+    txt(g, sx(v), y + 24, { L: "钢丝下夹头", D: "标尺面", b: "光杠杆前足连线" }[s.what], 8, "#c62828", "middle");
+    txt(g, x + 20, y + 94, { L: "钢卷尺：从上夹头量到下夹头（数字是 cm，估读到 0.5 mm）", D: "钢卷尺：从镜面量到标尺（数字是 cm，估读到 0.5 mm）", b: "钢直尺量足印（数字是 mm，估读到 0.1 mm）：后足到两前足连线的距离" }[s.what], 8, "#333");
+    [["L", "量钢丝长 L"], ["D", "量镜尺距 D"], ["b", "量臂长 b"]].forEach(([k, t], i) => ctl(g, x + 10 + i * 86, y + 120, t, s.what === k, () => { s.what = k; act("ruler", k); }));
+  },
+  snap(M, m, inst, auto) { const v = ruler.val(m, M); if (v != null) inst["mc.len"] = { v, tol: m.st.what === "b" ? 0.06 : 0.6, how: m.st.what === "b" ? "钢直尺估读到 0.1 mm" : "卷尺估读到 0.5 mm" }; auto["mc.lw"] = { L: "钢丝长 L", D: "镜尺距 D", b: "臂长 b" }[m.st.what]; },
+};
+const mean3 = (a) => (a[0] + a[1] + a[2]) / 3;
+
+root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler });
+root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, finishCounter };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQMECHDYN;
 })(typeof window !== "undefined" ? window : globalThis);

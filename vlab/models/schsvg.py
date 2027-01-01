@@ -1193,6 +1193,31 @@ def j1_3(d):
     d.text(500, 208, "摆角小于 5°；计时器数 10 个周期", "middle", 10)
 
 
+@sch("j1_4", "J1", 660, 250)
+def j1_4(d):
+    # the optical lever: wire, platform, lever with mirror, telescope and scale at distance D
+    d.wire((80, 20), (80, 150))
+    d.add('<rect x="60" y="14" width="40" height="8" fill="#607d8b"/>')
+    d.add('<rect x="66" y="118" width="28" height="8" fill="#90a4ae"/>')
+    d.add('<path d="M80 118 l60 -10 l0 -40 l5 0 l0 40" fill="none" stroke="#37474f" stroke-width="2"/>')
+    d.text(150, 64, "镜", "start", 10)
+    d.wire((80, 160), (80, 170))
+    d.add('<rect x="70" y="170" width="20" height="24" fill="#c9a227"/>')
+    d.text(80, 212, "F", "middle", 11)
+    d.wire((100, 104), (140, 104))
+    d.text(118, 98, "b", "middle", 11)
+    d.add('<rect x="400" y="70" width="70" height="16" fill="#90a4ae"/>')
+    d.text(435, 62, "望远镜", "middle", 10)
+    d.add('<rect x="480" y="20" width="10" height="140" fill="#fdd835" stroke="#555"/>')
+    d.text(500, 40, "标尺", "start", 10)
+    d.wire((145, 78), (400, 78))
+    d.wire((145, 78), (480, 50))
+    d.wire((150, 178), (470, 178))
+    d.text(310, 172, "D", "middle", 11)
+    d.text(330, 222, "ΔL = bΔn/(2D)，E = 8FLD/(πd²bΔn)；逐差：Δn = Σ(n̄ᵢ₊₄ − n̄ᵢ)/4", "middle", 11)
+    d.text(330, 244, "应变片：E = σ/ε，σ = mg/A", "middle", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

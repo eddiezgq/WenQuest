@@ -278,3 +278,91 @@ def test_j1_3_moment_of_inertia(tmp_path):
                             "Isph": round(K * T["sphere"] ** 2 / P2 * 1e4, 4), "msl": round(lsq(xs, ys) * K / (2 * P2), 5)})
         assert res["all"], res
         _finish(L, ev, "J1-3", 11)
+
+
+YJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('YNG');
+  window.T.y = (what, knock) => { const s = m().st; if (what === '+') D.yng.add(M(), m(), !!knock); else if (what === '-') D.yng.remove(M(), m());
+    else if (what === 'pre') { s.pre = !s.pre; s.era++; } else if (what === 'zero') s.zeroed = true; return { i: s.i, era: s.era }; }; })()"""
+
+
+def test_j1_4_youngs_modulus(tmp_path):
+    with _Lab(tmp_path, "J1-4") as L:
+        ev = _lab(L)
+        ev(YJS)
+        raw = []
+        for i in range(4):
+            r = ev("T.mrow('up', 0)")
+            assert r["ok"], (i, r)
+            raw.append(r["vals"]["n"])
+            if i < 3:
+                ev("T.y('+')")
+        assert raw[1] - raw[0] > raw[3] - raw[2], raw          # straightening the wire: the first increment is the biggest
+        L.until("WQLAB.st.done.nopre", 20)
+        for _ in range(3):
+            ev("T.y('-')")
+        ev("T.y('pre')")
+        L.until("WQLAB.st.done.pre", 20)
+        # the knock: a new series, and its first reading without a zero-load reading is refused
+        r0 = ev("T.mrow('up', 0)")
+        assert r0["ok"], r0
+        ev("T.y('+', true)")
+        L.until("WQLAB.st.done.bump", 20)
+        bad = ev("T.mrow('up', 0)")
+        assert not bad["ok"] and "零载荷" in bad["why"], bad
+        ev("T.y('-')")
+        up, dn = {}, {}
+        for i in range(8):
+            r = ev("T.mrow('up', 0)")
+            assert r["ok"], (i, r)
+            up[i] = r["vals"]["n"]
+            if i < 7:
+                ev("T.y('+')")
+        L.until("WQLAB.st.done.up8", 20)
+        for i in range(7, -1, -1):
+            r = ev("T.mrow('down', 0)")
+            assert r["ok"], (i, r)
+            dn[i] = r["vals"]["n"]
+            if i > 0:
+                ev("T.y('-')")
+        L.until("WQLAB.st.done.down8", 20)
+        nb = [(up[i] + dn[i]) / 2 for i in range(8)]
+        dn4 = sum(nb[i + 4] - nb[i] for i in range(4)) / 4
+        ev("(() => { WQLAB.B.mech.mod('MIC').st.mode = 'zero'; })()")
+        z = ev("T.mrow('zero', 0)")["vals"]["k"]
+        dw = []
+        for pos in range(3):
+            ev(f"(() => {{ const s = WQLAB.B.mech.mod('MIC').st; s.mode = 'ball'; s.ratchet = true; s.pos = {pos}; }})()")
+            r = ev("T.mrow('dw', 0)")
+            assert r["ok"], r
+            dw.append(r["vals"]["k"])
+        L.until("WQLAB.st.done.d3", 20)
+        d = sum(dw) / 3 - z
+        lens = {}
+        for w in ("L", "D", "b"):
+            ev(f"(() => {{ WQLAB.B.mech.mod('RUL').st.what = '{w}'; }})()")
+            r = ev("T.mrow('len', 0)")
+            assert r["ok"], r
+            lens[w] = r["vals"]["l"]
+        L.until("WQLAB.st.done.len3", 20)
+        # the strain gauge: not zeroed → refused
+        ev("T.y('+'); T.y('+')")
+        assert not ev("T.mrow('sg', 0)")["ok"]
+        ev("T.y('-'); T.y('-'); T.y('zero')")
+        xs, ys = [], []
+        A = math.pi * (d / 1000) ** 2 / 4
+        for i in range(1, 8):
+            ev("T.y('+')")
+            if i in (2, 4, 6, 7):
+                r = ev("T.mrow('sg', 0)")
+                assert r["ok"], r
+                xs.append(r["vals"]["e"] * 1e-6)
+                ys.append(i * 9.8 / A)
+        L.until("WQLAB.st.done.sg4", 20)
+        mx, my = sum(xs) / 4, sum(ys) / 4
+        esg = sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sum((x - mx) ** 2 for x in xs) / 1e11
+        E = 8 * 4 * 9.8 * (lens["L"] / 1000) * (lens["D"] / 1000) / (math.pi * (d / 1000) ** 2 * (lens["b"] / 1000) * (dn4 / 1000)) / 1e11
+        Et = ev("WQLAB.B.mech.mod('YNG').st.E") / 1e11
+        assert abs(E / Et - 1) < 0.01 and abs(esg / Et - 1) < 0.01, (E, esg, Et)
+        res = _results(ev, {"dn": round(dn4, 4), "d": round(d, 4), "E": round(E, 4), "Esg": round(esg, 4)})
+        assert res["all"], res
+        _finish(L, ev, "J1-4", 11)

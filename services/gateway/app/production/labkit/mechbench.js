@@ -43,6 +43,7 @@ class MechBench {
     const vol = Math.PI / 4 * (od * od - id * id) * h / 1000;        // cm³
     this.sample.mass = r2(vol * K.CYL.RHO * (1 + (r() - 0.5) * 0.01), 0.001);
     this.sample.wc = r2(20 + 10 * r(), 0.001);                       // where the wire lies under the microscope (mm)
+    { const q = mulberry32(((B.seed || 1) * 2654435761) ^ 0x2184a), yd = r2(0.600 + (q() - 0.5) * 0.02, 0.0001); this.sample.yw = [0, 1, 2].map(() => r2(yd + (q() - 0.5) * 0.004, 0.0001)); }   // the Young's-modulus wire (J1-4)
     this.mods = mods.map((m) => ({ ...m, st: this.init(m) }));
     if (!B.events) B.events = [];
     this.t = 0;
@@ -69,7 +70,7 @@ class MechBench {
   }
   micR(m) {                                 // micrometer reading (mm)
     const s = m.st; if (s.mode === "open") return 12.5;
-    const obj = s.mode === "ball" ? this.sample.ball[s.pos] : 0;
+    const obj = s.mode === "ball" ? this.sample[m.obj === "wire" ? "yw" : "ball"][s.pos] : 0;
     return obj + s.zero - (s.mode === "ball" && !s.ratchet ? K.MIC.SQUEEZE : 0);
   }
   edges(m) { const d = this.sample.wire[m.st.pos], c = this.sample.wc; return [c - d / 2, c + d / 2]; }
@@ -164,7 +165,7 @@ function mount(o) {
     ctl(g, x + 232, bb, s.clamp ? "松开" : "夹上", s.clamp, () => { s.clamp = !s.clamp; s.view = 0; act("calclamp", s.clamp); });
   }
   function drawMic(g, m, x, y, w) {
-    const s = m.st, R = M.micR(m);
+    const s = m.st, R = M.micR(m), N = m.obj === "wire" ? "钢丝" : "钢球", P2 = m.obj === "wire" ? "处" : "个方向";
     // sleeve (main scale 0.5 mm: whole mm above the line, halves below) and thimble scale (50 divisions) beside the line
     const sx0 = x + 30, ly = y + 90, P = 16, show = 16;
     g.appendChild(sv("rect", { x: sx0 - 6, y: ly - 26, width: show * P + 12, height: 52, fill: "#d9dce0", stroke: "#666" }));
@@ -178,13 +179,13 @@ function mount(o) {
       const kk = ((k % 50) + 50) % 50; line(g, edge, Y, edge + (kk % 5 ? 9 : 15), Y, "#111", 0.9);
       if (kk % 5 === 0) txt(g, edge + 18, Y + 3, String(kk), 8.5, "#111");
     }
-    txt(g, x + 10, y + 154, { open: "测杆退开", zero: "测砧、测杆直接闭合（读零点）", ball: `夹住钢球 · 第 ${s.pos + 1} 个方向` }[s.mode], 9, "#333");
+    txt(g, x + 10, y + 154, { open: "测杆退开", zero: "测砧、测杆直接闭合（读零点）", ball: `夹住${N} · 第 ${s.pos + 1} ${P2}` }[s.mode], 9, "#333");
     const bb = y + 166;
     ctl(g, x + 10, bb, "退开", s.mode === "open", () => { s.mode = "open"; act("mic", "open"); });
     ctl(g, x + 54, bb, "闭合读零点（棘轮）", s.mode === "zero", () => { s.mode = "zero"; s.ratchet = true; act("mic", "zero"); });
-    ctl(g, x + 10, bb + 20, "夹钢球（棘轮）", s.mode === "ball" && s.ratchet, () => { s.mode = "ball"; s.ratchet = true; act("mic", "ball"); });
-    ctl(g, x + 136, bb + 20, "夹钢球（直接拧）", s.mode === "ball" && !s.ratchet, () => { s.mode = "ball"; s.ratchet = false; s.squeezed = true; M.ev("warn", "没用棘轮直接拧：测杆把钢球压紧了，读数偏小几微米"); act("mic", "squeeze"); });
-    ctl(g, x + 10, bb + 40, "转钢球换方向", false, () => { s.pos = (s.pos + 1) % 3; if (s.mode === "ball") s.mode = "open"; act("micpos", s.pos); });
+    ctl(g, x + 10, bb + 20, `夹${N}（棘轮）`, s.mode === "ball" && s.ratchet, () => { s.mode = "ball"; s.ratchet = true; act("mic", "ball"); });
+    ctl(g, x + 136, bb + 20, `夹${N}（直接拧）`, s.mode === "ball" && !s.ratchet, () => { s.mode = "ball"; s.ratchet = false; s.squeezed = true; M.ev("warn", `没用棘轮直接拧：测杆把${N}压紧了，读数偏小几微米`); act("mic", "squeeze"); });
+    ctl(g, x + 10, bb + 40, m.obj === "wire" ? "换一处（上、中、下）" : "转钢球换方向", false, () => { s.pos = (s.pos + 1) % 3; if (s.mode === "ball") s.mode = "open"; act("micpos", s.pos); });
   }
   function drawMicro(g, m, x, y, w) {
     const s = m.st, [e1, e2] = M.edges(m);
@@ -282,7 +283,7 @@ function mount(o) {
   B.snap = () => {
     const inst = {}, auto = {};
     for (const m of M.ofType("caliper")) { const R = M.cal(m); if (R != null) inst["mc.cal"] = { v: R, tol: 0.011, how: "游标读到 0.02 mm" }; auto["mc.cw"] = `${NAMES[m.st.where]} · 第 ${m.st.pos + 1} 处`; }
-    for (const m of M.ofType("micrometer")) { if (m.st.mode !== "open") inst["mc.mic"] = { v: M.micR(m), tol: 0.0016, how: "千分尺估读到 0.001 mm" }; auto["mc.mw"] = { open: "退开", zero: "零点", ball: `钢球 · 方向 ${m.st.pos + 1}` }[m.st.mode]; }
+    for (const m of M.ofType("micrometer")) { if (m.st.mode !== "open") inst["mc.mic"] = { v: M.micR(m), tol: 0.0016, how: "千分尺估读到 0.001 mm" }; auto["mc.mw"] = { open: "退开", zero: "零点", ball: m.obj === "wire" ? `钢丝 · 第 ${m.st.pos + 1} 处` : `钢球 · 方向 ${m.st.pos + 1}` }[m.st.mode]; }
     for (const m of M.ofType("microscope")) { inst["mc.mi"] = { v: m.st.r, tol: 0.0016, how: "鼓轮估读到 0.001 mm" }; auto["mc.mp"] = `第 ${m.st.pos + 1} 处`; }
     for (const m of M.ofType("balance")) { inst["mc.w"] = { v: M.wsum(m), tol: 0.006, how: "砝码加游码" }; auto["mc.side"] = { L: "样品在左盘", R: "样品在右盘" }[m.st.obj] || "空盘"; }
     for (const m of M.ofType("ebalance")) { const v = M.ebal(m); if (v != null) inst["mc.e"] = { v, tol: 0.006, how: "显示值" }; }

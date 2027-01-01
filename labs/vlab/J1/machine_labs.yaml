@@ -193,3 +193,63 @@ scenarios:
     - {id: rod5, check: "lab:rod5", text: 换细杆，两个滑块放五个位置各测一次, hint: ""}
     - {id: results, check: "results", text: 算出 I₀、圆环、I–d² 斜率、秒表偏差、K、实心球、滑块质量并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J1-4:
+    id: J1-4
+    item: J1-4
+    kind: bench
+    board: panel
+    panelH: 410
+    title: J1-4 杨氏模量（光杠杆、应变片）
+    instruments: [mech]
+    parts: []
+    schematic: j1_4
+    hint: "望远镜里的标尺估读到 0.1 mm；加减砝码要轻，别碰光杠杆"
+    panel:
+    - {id: YNG, type: youngs, x: 10, y: 10}
+    - {id: MIC, type: micrometer, obj: wire, x: 580, y: 10}
+    - {id: RUL, type: ruler, x: 580, y: 240}
+    record:
+      title: 数据表 · 杨氏模量
+      note: "记录时自动记下载荷（是否有预载）、千分尺量的位置、尺子量的是哪个长度；读数自己读、自己填。"
+      conds:
+      - {k: up, label: "光杠杆 · 加载读数 n", lab: up, cols: [n]}
+      - {k: down, label: "光杠杆 · 卸载读数 n", lab: down, cols: [n]}
+      - {k: zero, label: "千分尺 · 零点读数", lab: zero, cols: [k]}
+      - {k: dw, label: "千分尺 · 钢丝直径读数", lab: dw, cols: [k]}
+      - {k: len, label: "尺 · 长度", lab: len, cols: [l]}
+      - {k: sg, label: "应变仪 · 应变", lab: sg, cols: [e]}
+      auto: [{label: 载荷, src: mc.yw}, {label: 千分尺, src: mc.mw}, {label: 尺, src: mc.lw}]
+      cols:
+      - {k: n, label: "标尺 n / mm", src: mc.n, unit: mm}
+      - {k: k, label: "千分尺 / mm", src: mc.mic, unit: mm}
+      - {k: l, label: "长度 / mm", src: mc.len, unit: mm}
+      - {k: e, label: "应变 / µε", src: mc.eps, unit: "µε"}
+      require: [up, down, zero, dw, len, sg]
+    results:
+    - {k: dn, label: "逐差 Δn（4 kg）", unit: "mm"}
+    - {k: d, label: "钢丝直径 d", unit: "mm"}
+    - {k: E, label: "杨氏模量（光杠杆法）", unit: "10¹¹ Pa"}
+    - {k: Esg, label: "杨氏模量（应变片法）", unit: "10¹¹ Pa"}
+    docs: |
+      <h2>J1-4 杨氏模量 · 实验资料</h2>
+      {{sch:j1_4}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>光杠杆</td><td>钢丝伸长 ΔL，光杠杆后足跟着平台下降，镜面转过 θ = ΔL/b，望远镜里标尺读数变化 Δn = 2DΔL/b。所以 E = FL/(AΔL) = 8FLD/(πd²bΔn)</td></tr>
+      <tr><td>预载</td><td>先挂 2 kg 预载把钢丝拉直，再从零读起。不加预载，前几千克一部分力在拉直钢丝，读数增量偏大、不成线性</td></tr>
+      <tr><td>加卸</td><td>每次轻轻加 1 kg，读一次，加到 7 kg（共 8 个读数）；再一个一个卸，每次读。取同一载荷加、卸两次的平均。加砝码时碰到光杠杆，后足移动，读数跳变，这一组作废，卸到零载荷重读</td></tr>
+      <tr><td>逐差法</td><td>八个读数分前后两半，Δn = [(n̄₄−n̄₀)+(n̄₅−n̄₁)+(n̄₆−n̄₂)+(n̄₇−n̄₃)]/4，对应 F = 4 kg × g，充分用上所有数据</td></tr>
+      <tr><td>其他量</td><td>千分尺量钢丝上、中、下三处直径（先读零点，用棘轮）；钢卷尺量钢丝长 L 和镜面到标尺的距离 D；光杠杆在纸上压出三个足印，钢直尺量后足到两前足连线的距离 b</td></tr>
+      <tr><td>应变片</td><td>钢丝上贴了电阻应变片，静态应变仪直接显示应变 ε（µε = 10⁻⁶）；零载荷（只有预载）时先电桥调零。E = σ/ε，σ = mg/A</td></tr>
+      </table><p>钢丝的 E、尺寸、镜尺距等为示例值；g = 9.8 m/s²。</p>
+    tasks:
+    - {id: nopre, check: "lab:nopre", text: 先不加预载，从 0 kg 加到 3 kg 各读一次，看增量为什么不均匀, hint: ""}
+    - {id: pre, check: "lab:pre", text: 卸到零，加 2 kg 预载把钢丝拉直, hint: ""}
+    - {id: bump, check: "lab:bump", text: 体会一次：加砝码时手碰到光杠杆，读数怎么样了, hint: "碰过以后这一组作废，卸到零重读。"}
+    - {id: up8, check: "lab:up8", text: 同一组：0～7 kg 每加 1 kg 读一次（8 个读数）, hint: ""}
+    - {id: down8, check: "lab:down8", text: 再从 7 kg 一个一个卸到 0，每次读, hint: ""}
+    - {id: zero, check: "row:zero", text: 千分尺读零点, hint: ""}
+    - {id: d3, check: "lab:d3", text: 千分尺量钢丝上、中、下三处直径（用棘轮）, hint: ""}
+    - {id: len3, check: "lab:len3", text: 量钢丝长 L、镜尺距 D、光杠杆臂长 b, hint: ""}
+    - {id: sg4, check: "lab:sg4", text: 零载荷时电桥调零，再读至少四个载荷下的应变, hint: ""}
+    - {id: results, check: "results", text: 用逐差法算 Δn，算出钢丝直径和两种方法的杨氏模量并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
