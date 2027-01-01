@@ -1,59 +1,44 @@
-# J2-4 指导书（第 207 轮新写）。
+# J2-4 指导书（第 217 轮重做：电子仪器台上由 RC 时间常数求待测电容、由 RLC 振荡周期求待测电感、找临界电阻）。
 原理:
-- - RC 电路接通阶跃电压 E 后，电容电压按指数上升，时间常数 τ = RC：
-  - 'After a step E, an RC circuit''s capacitor voltage rises exponentially with τ = RC:'
-- 式: u_C = E(1 − e^{−t/τ})，t = τ 时 u_C = 0.632E
-- - RLC 串联：α = R/(2L)，ω0 = 1/√(LC)。α < ω0 欠阻尼（振荡衰减），α = ω0 临界阻尼，α > ω0 过阻尼。临界电阻和欠阻尼振荡角频率：
-  - 'Series RLC: α = R/(2L), ω0 = 1/√(LC). α < ω0 underdamped (decaying ringing), α = ω0 critical, α > ω0 overdamped. Critical resistance and ringing frequency:'
-- 式: Rc = 2√(L/C)，ωd = √(ω0² − α²)，Td = 2π/ωd ≈ 2π√(LC)
+- - RC 充电 u_C = U(1 − e^(−t/τ))，τ = R总·C，R总 含信号源内阻 50 Ω；上升到 63.2% 用时 τ。
+  - 'RC charging: u_C = U(1 − e^(−t/τ)), τ = R_total·C with the generator''s 50 Ω in R_total; reaching 63.2% takes τ.'
+- - RLC 串联：R总 < 2√(L/C) 欠阻尼，衰减振荡周期 T_d = 2π/√(1/LC − α²)，α = R总/2L；阻尼小时 L ≈ T_d²/(4π²C)。R总 = 2√(L/C) 临界，再大过阻尼。
+  - 'Series RLC: R_total < 2√(L/C) is underdamped, ringing with T_d = 2π/√(1/LC − α²), α = R_total/2L; lightly damped L ≈ T_d²/(4π²C). R_total = 2√(L/C) is critical, above it overdamped.'
+- - C_x 的不确定度由 τ 的光标读数和电阻公差合成。
+  - The uncertainty of C_x combines the cursor reading of τ and the resistor tolerance.
 步骤:
-- - 选“急停按钮的 RC 消抖”，移动光标找电容电压为 3.16 V（63.2%）的时刻，即 τ；算 C = τ/R 提交。
-  - '“RC debounce”: move the cursor to where u_C = 3.16 V (63.2%); that is τ; submit C = τ/R.'
-- - 选“RLC 串联电路”，R 从小往大调，看过冲变小；找到刚好不过冲、到达最快的 R，点“这是临界阻尼，记录”。
-  - '“Series RLC”: raise R and watch the overshoot shrink; at the fastest response with no overshoot, record it as critical.'
-- - R = 100 Ω，用光标量相邻两个峰之间的时间（周期 T），由 L ≈ T²/(4π²C) 求 L 提交。
-  - With R = 100 Ω, measure the time between neighbouring peaks (T) and submit L ≈ T²/(4π²C).
+- - 接 RC，方波 100 Hz、2 Vpp、偏置 1 V，光标测 τ，求 C_x。
+  - Wire the RC, square wave 100 Hz, 2 Vpp, 1 V offset; measure τ with the cursors and find C_x.
+- - 接 RLC，方波 500 Hz，测振荡周期，求 L_x。
+  - Wire the RLC, 500 Hz square wave; measure the ringing period and find L_x.
+- - 电阻换成电位器调到临界，再调大看过阻尼。
+  - Replace the resistor with the pot, set it to critical, then turn it up to see overdamping.
 数据表:
 - 标题:
-  - 表  暂态测量
-  - Table  Transient measurements
+  - 表  暂态
+  - Table  Transients
   表头:
-  - 电路
-  - R / Ω
-  - 光标 t / μs
-  - u_C / V
+  - 测量
+  - ΔT / µs
   - 结果
   表头英文:
-  - Circuit
-  - R / Ω
-  - Cursor t / μs
-  - u_C / V
+  - Measurement
+  - ΔT / µs
   - Result
   行:
-  - - RC
-    - '10000'
-    - ''
-    - ''
-    - τ =     C =
-  - - RLC 临界
-    - '{{crit}}'
-    - ''
-    - ''
-    - Rc =
-  - - RLC 欠阻尼
-    - '100'
-    - ''
-    - ''
-    - T =     L =
+  - - RC τ
+    - （填）
+    - C_x =
+  - - RLC T_d
+    - （填）
+    - L_x =
 注意:
-- - RC 的 R = 10.00 kΩ；RLC 的 C = 0.100 μF。
-  - 'RC: R = 10.00 kΩ; RLC: C = 0.100 μF.'
-- - 光标读数到 0.01 V；63.2% 附近曲线较陡，光标慢慢移。
-  - Cursor readings are to 0.01 V; move slowly near 63.2%.
+- - 待测电容、电感的实际值为示例值。
+  - The real values of the capacitor and inductor are example values.
+- - 方波半周期要比 5τ 长，否则电容充不满。
+  - The half period must exceed 5τ or the capacitor never fully charges.
 思考题:
-- - 用 0 → 90% 的上升时间求 τ 要乘多少？
-  - What factor turns the 0–90% rise time into τ?
-- - 欠阻尼时振荡周期为什么比 2π√(LC) 稍长？
-  - Why is the underdamped period slightly longer than 2π√(LC)?
-- - 急停按钮的消抖时间常数取多大合适？太大有什么坏处？
-  - How large should the debounce τ be? What is the harm if it is too large?
+- - 为什么伺服系统调参时希望接近临界阻尼？
+  - Why do servo tuners aim near critical damping?
+- - 测 τ 时信号源内阻不计入，C_x 偏大还是偏小？
+  - If the generator's resistance is left out, is C_x too large or too small?

@@ -126,6 +126,8 @@ const PARTS = {                                // the parts box (nominal values;
   POT100k: { kind: "POT", nom: 1e5, tol: 0.1, label: "100 kΩ 电位器", pins: 3, rng2: true },
   // 称重传感器（全桥应变片，350 Ω，额定 5 kg 时 2 mV/V，灵敏度散布 ±10%，示例值）：1 E+、2 E−、3 S+、4 S−
   LC5: { kind: "LC", nom: 2e-3, tol: 0.1, label: "5 kg 称重传感器", pins: 4, r0: 350, cap: 5, rng2: true },
+  // 第 217 轮：待测信号源（正弦，约 1.5 kHz、1 Vpk、内阻 600 Ω；频率散布 ±8%，示例值）。a = 输出，b = 地
+  OSC: { kind: "OSC", nom: 1500, tol: 0.08, amp: 1, rs: 600, label: "待测信号源（约 1.5 kHz）", rng2: true },
 };
 const NONLINEAR = new Set(["D", "Q", "U", "REG"]);
 // pins of a part, in order: 2-pin parts (a, b) — a diode's a is the anode; 3-pin parts in three neighbouring columns of

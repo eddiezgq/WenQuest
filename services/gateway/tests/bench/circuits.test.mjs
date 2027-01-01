@@ -149,3 +149,18 @@ test("switching the supply off under a working op-amp settles (was red: rails dr
   assert.ok(Date.now() - t < 5000, `took ${Date.now() - t} ms`);
   assert.ok(Math.abs(b.voltsAt("a11")) < 20, "rail stays physical");
 });
+
+test("oscillator part (第 217 轮): its own sine on the scope, at this box's real frequency, beside the generator", () => {
+  const b = new W.Bench({ seed: 11 });
+  const o = b.place("OSC", "a10", "TN10"); void o;
+  b.clip("ch1", "b10"); b.clip("ch1g", "TN12");
+  b.clip("genOut", "a20"); b.clip("genGnd", "TN20"); b.clip("ch2", "b20"); b.clip("ch2g", "TN22");
+  Object.assign(b.gen, { on: true, wave: "sine", freq: 1000, vpp: 2, offset: 0 });
+  const s = b.scope; s.tdiv = 2e-4; s.ch[1].vdiv = 0.5; s.ch[2].vdiv = 0.5; s.trig = { src: 1, level: 0, slope: "rise", mode: "AUTO" };
+  run(b, 4);
+  const f = b.real.OSC, m1 = s.measure(1), m2 = s.measure(2);
+  assert.ok(f > 1500 * 0.92 && f < 1500 * 1.08);
+  near(m1.freq, f, 0.02 * f, "CH1 shows the oscillator");
+  near(m1.vpp, 2, 0.15, "1 V peak, unloaded by the ×10 probe");
+  near(m2.freq, 1000, 20, "CH2 still shows the generator");
+});

@@ -221,3 +221,94 @@ def test_j2_7_mapping_the_field(tmp_path):
         res = _results(ev, {"r6": round(mean, 2), "dev": round((mean - th) / th * 100, 2)}, {"r6": round(U, 2)})
         assert res["all"], res
         _finish(L, ev, "J2-7", 12)
+
+
+def _row(ev, cond):
+    return ev(f"(() => {{ const r = T.rec('{cond}'); const x = T.typeAll(r); return {{ ok: x.ok, why: x.why, vals: x.vals }}; }})()")
+
+
+def test_j2_3_oscilloscope(tmp_path):
+    with _Lab(tmp_path, "J2-3") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev("""(() => { const B = WQLAB.B, s = B.scope; B.clip('genOut','a5'); B.clip('genGnd','TN2'); B.clip('ch1','b5'); B.clip('ch1g','TN3');
+          Object.assign(B.gen, { on: true, wave: 'sine', freq: 1000, vpp: 3, offset: 0 });
+          s.tdiv = 2e-4; s.ch[1].vdiv = 0.5; s.trig = { src: 1, level: 0.5, slope: 'fall', mode: 'AUTO' }; T.frames(3); })()""")
+        L.until("WQLAB.st.done.direct && WQLAB.st.done.gen && WQLAB.st.done.trig", 30)
+        # probe on ×10, channel left at ×1: the reading is a tenth and the row is refused
+        ev("(() => { const s = WQLAB.B.scope; s.probes[1] = 10; s.ch[1].set = 1; T.frames(2); })()")
+        r = _row(ev, "amp")
+        assert not r["ok"] and "十倍" in r["why"], r
+        ev("(() => { const s = WQLAB.B.scope; s.ch[1].set = s.probes[1]; T.frames(3); })()")
+        r = _row(ev, "amp")
+        assert r["ok"], r
+        assert abs(r["vals"]["vpp"] - 3) < 0.15 and abs(r["vals"]["f"] - 1000) < 25, r
+        # RC phase: cursors on the rising zero crossings of CH1 and CH2
+        ev("""(() => { const B = WQLAB.B, s = B.scope; B.place('R1k','c5','c10'); B.place('C100n','d10','TN10'); B.clip('ch2','e10'); B.clip('ch2g','TN11');
+          s.ch[2].vdiv = 0.5; s.trig = { src: 1, level: 0, slope: 'rise', mode: 'AUTO' }; T.frames(4); })()""")
+        L.until("WQLAB.st.done.rc", 20)
+        ev("""(() => { const s = WQLAB.B.scope, a = s.last, n = a.ch[1].v.length, mid = Math.floor(n / 2);
+          const up = (v, from) => { for (let k = from; k < n - 1; k++) if (v[k] < 0 && v[k + 1] >= 0) return k + v[k] / (v[k] - v[k + 1]); return null; };
+          const k1 = up(a.ch[1].v, mid - 3), k2 = up(a.ch[2].v, Math.floor(k1));
+          const X = (k) => +((k - mid) * a.dt / s.tdiv).toFixed(3); WQLAB.ui.cur = { x1: X(k1), x2: X(k2), y1: 0, y2: 0, k: 'x1' }; T.frames(1); })()""")
+        r = _row(ev, "ph")
+        assert r["ok"], r
+        dt = r["vals"]["dt"]
+        ev("(() => { WQLAB.B.scope.xy = true; T.frames(2); })()")
+        L.until("WQLAB.st.done.xy", 20)
+        # the unknown oscillator on CH1 (X), the generator on CH2 (Y)
+        ev("""(() => { const B = WQLAB.B, s = B.scope; WQLAB.ui.cur = null; B.remove(B.parts.find(p => p.type === 'R1k').id); B.remove(B.parts.find(p => p.type === 'C100n').id);
+          B.place('OSC','a20','TN20'); B.clip('ch1','b20'); B.clip('ch2','b5'); T.frames(2); })()""")
+        L.until("WQLAB.st.done.osc", 20)
+        fg = {}
+        for k, q in (("l11", 1), ("l12", 2), ("l23", 1.5)):
+            ev(f"(() => {{ const B = WQLAB.B; B.gen.freq = Math.round(B.real.OSC * {q} * 10) / 10; T.frames(2); }})()")
+            r = _row(ev, k)
+            assert r["ok"], (k, r)
+            fg[k] = r["vals"]["fg"] / q
+        # off by 2 %: still turning, refused
+        ev("(() => { const B = WQLAB.B; B.gen.freq = B.real.OSC * 1.02; T.frames(1); })()")
+        assert not _row(ev, "l11")["ok"]
+        fx = sum(fg.values()) / 3
+        th = ev("Math.atan(2 * Math.PI * 1000 * WQLAB.B.real.R1k * WQLAB.B.real.C100n) * 180 / Math.PI")
+        res = _results(ev, {"phi": round(360 * 1000 * dt * 1e-6, 2), "phth": round(th, 2), "fx": round(fx, 1)}, {"fx": round(2 * fx * 0.003 / math.sqrt(3), 2)})
+        assert res["all"], res
+        assert abs(360 * 1000 * dt * 1e-6 - th) < 4, (dt, th)
+        _finish(L, ev, "J2-3", 13)
+
+
+def test_j2_4_rc_rlc_transients(tmp_path):
+    with _Lab(tmp_path, "J2-4") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev("""(() => { const B = WQLAB.B, s = B.scope; B.place('R10k','a5','a10'); B.place('C47n','b10','TN10'); B.clip('genOut','c5'); B.clip('genGnd','TN2');
+          B.clip('ch1','d5'); B.clip('ch1g','TN3'); B.clip('ch2','d10'); B.clip('ch2g','TN11');
+          Object.assign(B.gen, { on: true, wave: 'square', freq: 100, vpp: 2, offset: 1 });
+          s.tdiv = 5e-4; s.ch[1].vdiv = 0.5; s.ch[2].vdiv = 0.5; s.ch[1].off = -1; s.ch[2].off = -1; s.trig = { src: 1, level: 1, slope: 'rise', mode: 'AUTO' }; T.frames(4); })()""")
+        L.until("WQLAB.st.done.rc && WQLAB.st.done.gen && WQLAB.st.done.scope", 30)
+        ev("(() => { T.stepCursor(0.632); T.frames(1); })()")
+        r = _row(ev, "tau")
+        assert r["ok"], r
+        tau = r["vals"]["dt"]
+        ev("""(() => { const B = WQLAB.B, s = B.scope; WQLAB.ui.cur = null; B.remove(B.parts.find(p => p.type === 'R10k').id); B.remove(B.parts.find(p => p.type === 'C47n').id);
+          B.place('R100','a5','a8'); B.place('L33m','b8','b13'); B.place('C10n','c13','TN13'); B.clip('ch2','d13'); B.clip('ch2g','TN14');
+          B.gen.freq = 500; s.tdiv = 1e-4; s.ch[2].vdiv = 1; s.ch[2].off = -2; T.frames(4); })()""")
+        L.until("WQLAB.st.done.under && WQLAB.st.done.gen2", 20)
+        ev("(() => { const s = WQLAB.B.scope, a = s.last, n = a.ch[2].v.length, mid = Math.floor(n / 2), p = T.peaks();"
+           " const X = (k) => +((k - mid) * a.dt / s.tdiv).toFixed(3); WQLAB.ui.cur = { x1: X(p.pk[0]), x2: X(p.pk[1]), y1: 0, y2: 0, k: 'x1' }; T.frames(1); })()")
+        r = _row(ev, "td")
+        assert r["ok"], r
+        ev("""(() => { const B = WQLAB.B; B.remove(B.parts.find(p => p.type === 'R100').id); const p = B.place('POT10k','f20');
+          const rc = 2 * Math.sqrt(B.real.L33m / B.real.C10n) - 50 - B.dcr.L33m; p.pos = (rc - 0.5) / B.real.POT10k;
+          B.wire('g20','e5'); B.wire('g21','d8'); T.frames(3); })()""")
+        L.until("WQLAB.st.done.crit", 20)
+        ev("(() => { const p = WQLAB.B.parts.find(p => p.type === 'POT10k'); p.pos = Math.min(1, p.pos * 2); T.frames(3); })()")
+        L.until("WQLAB.st.done.over", 20)
+        cx = tau * 1e-6 / 10050 * 1e9
+        real = ev("({ c: WQLAB.B.real.C47n * 1e9, l: WQLAB.B.real.L33m * 1000, rc: 2 * Math.sqrt(WQLAB.B.real.L33m / WQLAB.B.real.C10n) })")
+        lx = (r["vals"]["dt"] * 1e-6) ** 2 / (4 * math.pi ** 2 * 10e-9) * 1000
+        assert abs(cx / real["c"] - 1) < 0.03, (cx, real)
+        assert abs(lx / real["l"] - 1) < 0.06, (lx, real)
+        res = _results(ev, {"cx": round(cx, 2), "lx": round(lx, 2), "rcrit": round(real["rc"], 0)}, {"cx": round(2 * cx * math.hypot(0.01, 0.01) / math.sqrt(3), 3)})
+        assert res["all"], res
+        _finish(L, ev, "J2-4", 11)

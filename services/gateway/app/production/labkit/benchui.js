@@ -187,6 +187,10 @@ function boot(D) {
         body.appendChild(sv("rect", { x: -12, y: -5, width: 24, height: 10, rx: 2, fill: P.vz ? "#d76d6d" : p.type === "D4148" ? "#d97a3a" : "#222", stroke: "#000" }));
         body.appendChild(sv("rect", { x: 7, y: -5, width: 3, height: 10, fill: "#d8d8d8" }));          // band = cathode
         if (p.dmg) txt(body, 0, -8, "✕", 9, "#c00");
+      } else if (P.kind === "OSC") {                 // 第 217 轮: a small boxed oscillator, output on a, ground on b
+        body.appendChild(sv("rect", { x: -18, y: -10, width: 36, height: 20, rx: 3, fill: "#2d4a3e", stroke: "#15261f" }));
+        body.appendChild(sv("path", { d: "M-11 0 q3 -6 6 0 t6 0 t6 0", fill: "none", stroke: "#9fe3c0", "stroke-width": 1.4 }));
+        txt(body, 12, 3, "?", 8, "#9fe3c0");
       } else if (P.kind === "SW") {
         body.appendChild(sv("rect", { x: -12, y: -7, width: 24, height: 14, rx: 2, fill: "#333" }));
         body.appendChild(sv("rect", { x: p.on ? 1 : -9, y: -5, width: 8, height: 10, rx: 1, fill: p.on ? "#7fe08a" : "#ccc", class: "sw-k" }));

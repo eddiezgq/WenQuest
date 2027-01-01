@@ -962,6 +962,65 @@ L["J2-2"] = {
   explain: (ctx, w) => `交换法得 R_x = ${w.rx.v.toFixed(2)} Ω ± ${w.rx.U.toFixed(2)} Ω：R1/R2 的误差在两次里正好相反，开方后消掉，只剩 R0 的误差和电桥灵敏度。灵敏度 ${w.S.v.toFixed(0)} 格——检流计能看出 0.2 格，对应 ${(0.2 / w.S.v * 100).toFixed(3)}% 的相对变化，再细的电阻箱盘也没意义。热敏电阻 B ≈ ${w.B.v.toFixed(0)} K：电机绕组、电池包的温度保护用的就是它。应变片的电阻变化只有万分之几，所以称重传感器都接成全桥。`,
 };
 
+// J2-3 示波器的使用（电子仪器台）：读幅度频率、触发、相位差、李萨如图形测未知频率
+const sine1k = ({ B }) => B.gen.on && B.gen.wave === "sine" && Math.abs(B.gen.freq - 1000) < 1 && Math.abs(B.gen.vpp - 3) < 1e-6;
+const lis = (ratio, what) => (ctx) => {
+  const B = ctx.B; if (!B.scope.xy) return "切到 X–Y 方式";
+  if (!B.gen.on || B.gen.wave !== "sine") return "信号源要输出正弦";
+  const r = B.gen.freq / B.real.OSC; return Math.abs(r / ratio - 1) <= 0.003 ? null : `图形还在转，没有稳定在 ${what}（调信号源频率）`;
+};
+L["J2-3"] = {
+  conds: {
+    amp: (ctx) => { if (!probeIs(ctx, 1, ctx.B.scope.probe(1))) return "CH1 探头开关和通道设置不一致：读数差十倍"; if (!scopeOk(ctx)) return "波形没稳定触发"; if (!sine1k(ctx)) return "信号源应是 1 kHz、3 Vpp 正弦"; return ctx.B.scope.measure(1).divs >= 4 && !ctx.B.scope.measure(1).clip ? null : "V/格 调小，让波形至少占 4 格"; },
+    ph: (ctx) => (!ctx.ui.cur ? "先打开光标" : !scopeOk(ctx) ? "波形没稳定触发" : sine1k(ctx) ? null : "信号源应是 1 kHz、3 Vpp 正弦"),
+    l11: lis(1, "1:1"), l12: lis(2, "X:Y = 1:2"), l23: lis(1.5, "X:Y = 2:3"),
+  },
+  checks: {
+    gen: sine1k,
+    trig: (ctx) => { const s = ctx.B.scope; return scopeOk(ctx) && s.trig.slope === "fall" && Math.abs(s.trig.level - 0.5) < 0.05; },
+    xy: (ctx) => ctx.B.scope.xy && ctx.match("rc").ok,
+  },
+  results(ctx) {
+    const B = ctx.B, ph = ctx.okRows("ph").slice(-1)[0], w = 2 * Math.PI * 1000, th = Math.atan(w * B.real.R1k * B.real.C100n) * 180 / Math.PI;
+    const ls = [["l11", 1], ["l12", 2], ["l23", 1.5]].map(([k, q]) => { const r = ctx.okRows(k).slice(-1)[0]; return r ? r.vals.fg / q : null; });
+    const out = {
+      phi: ph ? { v: 360 * 1000 * ph.vals.dt * 1e-6, tol: 0.5, hint: "φ = 360° × f × Δt（Δt 用你记的 µs 数）" } : { v: null, why: "先记相位差那一行" },
+      phth: { v: th, tol: 0.05 * th, hint: "φ = arctan(ωRC)，R、C 用元件实际值" },
+    };
+    if (ls.every((x) => x != null)) { const m = ls.reduce((a, x) => a + x, 0) / 3; out.fx = { v: m, tol: 0.002 * m, U: 2 * m * 0.003 / Math.sqrt(3), hint: "f_x = f_信号源 ÷ (f_Y/f_X)，三次取平均", uhint: "U 来自“图形看上去不转”的判断范围 ±0.3%（均匀分布，k = 2）" }; }
+    else out.fx = { v: null, why: "三个李萨如图形都要记" };
+    return out;
+  },
+  explain: (ctx, w) => `RC 相位差实测 ${w.phi.v.toFixed(1)}°、理论 ${w.phth.v.toFixed(1)}°：电容电压落后输入。待测信号源 ${w.fx.v.toFixed(1)} ± ${w.fx.U.toFixed(1)} Hz——李萨如图形不转时两个频率成整数比，示波器没有频率计也能比出频率。机器人编码器的 A、B 两相正交信号在 X–Y 方式下就是一个圆，转向决定转的方向。`,
+};
+
+// J2-4 RC、RLC 暂态：由 τ 求电容、由振荡周期求电感、临界电阻
+const sqF = (f) => ({ B }) => B.gen.on && B.gen.wave === "square" && Math.abs(B.gen.freq - f) < 1 && Math.abs(B.gen.vpp - 2) < 1e-6 && Math.abs(B.gen.offset - 1) < 1e-6;
+const rlcRc = (B) => 2 * Math.sqrt(B.real.L33m / B.real.C10n);
+L["J2-4"] = {
+  conds: {
+    tau: (ctx) => (!ctx.ui.cur ? "先打开光标" : !scopeOk(ctx) ? "波形没稳定触发" : sqF(100)(ctx) ? null : "信号源应是 100 Hz、2 Vpp、偏置 1 V 的方波（半周期要比 5τ 长）"),
+    td: (ctx) => (!ctx.ui.cur ? "先打开光标" : !scopeOk(ctx) ? "波形没稳定触发" : sqF(500)(ctx) ? null : "信号源应是 500 Hz 方波"),
+  },
+  checks: {
+    gen: sqF(100), gen2: sqF(500),
+    scope: (ctx) => scopeOk(ctx) && ctx.match("rc").ok && ctx.B.scope.measure(2).divs >= 2,
+    crit: (ctx) => { const p = ctx.part("crit", "P1"); if (!p) return false; const B = ctx.B, rt = B.real.POT10k * p.pos + 0.5 + 50 + B.dcr.L33m; return Math.abs(rt / rlcRc(B) - 1) <= 0.12 && scopeOk(ctx); },
+    over: (ctx) => { const p = ctx.part("crit", "P1"); if (!p) return false; const B = ctx.B, rt = B.real.POT10k * p.pos + 0.5 + 50 + B.dcr.L33m; return rt / rlcRc(B) >= 1.5 && scopeOk(ctx); },
+  },
+  results(ctx) {
+    const B = ctx.B, tau = ctx.val("tau", "dt"), td = ctx.val("td", "dt");
+    const out = {};
+    if (tau != null) { const cx = tau * 1e-6 / (10000 + 50) * 1e9; out.cx = { v: B.real.C47n * 1e9, tol: 0.03 * B.real.C47n * 1e9, U: 2 * cx * Math.hypot(0.01 / Math.sqrt(3), 0.01 / Math.sqrt(3)), hint: "C_x = τ / (10 kΩ + 50 Ω)（nF）；和这只电容的实际值比，差 3% 以上要查 τ 读得对不对", uhint: "U 由光标读数 1% 和电阻公差 1% 合成（均匀分布，k = 2）" }; }
+    else out.cx = { v: null, why: "先测 τ" };
+    if (td != null) { out.lx = { v: B.real.L33m * 1000, tol: 0.06 * B.real.L33m * 1000, hint: "阻尼小时 L ≈ T_d² / (4π² C)，C 取标称 10 nF（mH）" }; }
+    else out.lx = { v: null, why: "先测振荡周期" };
+    out.rcrit = { v: rlcRc(B), tol: 0.04 * rlcRc(B), hint: "R临界 = 2√(L/C)（L、C 用实际值，是串联总电阻：含 50 Ω 和电感直流电阻）" };
+    return out;
+  },
+  explain: (ctx, w) => `C_x = ${w.cx.v.toFixed(1)} ± ${w.cx.U.toFixed(1)} nF，L_x ≈ ${w.lx.v.toFixed(1)} mH，临界电阻 ${w.rcrit.v.toFixed(0)} Ω。RC 充电 5τ 后到 99%——机器人关节驱动板的上电缓启动、按键消抖都是这个时间常数；RLC 欠阻尼就是伺服系统“超调、振荡”的电路版，调到临界附近响应最快又不过冲。`,
+};
+
 // J2-7 静电场描绘：导电纸、电极、探针、数字电压表
 function paperWired(P) { const N = pNet(P); return N("E.+") === N("F.A") && N("E.-") === N("F.B") && N("D.COM") === N("F.B") && N("D.V") === N("F.P") && P.mod("D").st.mode === "V"; }
 const pScrew = (P) => (P.mod("F").st.loose ? "电极螺钉没拧紧：接触不好，同一个圆上电位不一样" : null);

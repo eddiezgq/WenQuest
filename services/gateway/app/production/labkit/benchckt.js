@@ -49,7 +49,23 @@ P.tranNeeded = function () {
   if (this.ac.on && (c.acA || c.acB)) return true;
   if (this.parts.some((p) => p.dmg)) return true;
   if (this.dmm.jack === "mA" && c.dmmV && c.dmmCom) return true;
+  if (this.parts.some((p) => PARTS[p.type].kind === "OSC")) return true;      // two frequencies: no single-frequency phasor
   return this.gen.on && this.gen.wave !== "sine";
+};
+// the highest and lowest source frequencies on the bench (generator, transformer, oscillator parts)
+P.srcF = function () {
+  const f = [];
+  if (this.gen.on) f.push(this.gen.freq * (this.gen.wave === "sine" ? 1 : 8));
+  if (this.ac.on) f.push(AC.f);
+  for (const p of this.parts) if (PARTS[p.type].kind === "OSC") f.push(this.real[p.type]);
+  return f.length ? Math.max(...f) : 0;
+};
+P.srcPer = function () {
+  const f = [];
+  if (this.gen.on) f.push(this.gen.freq);
+  if (this.ac.on) f.push(AC.f);
+  for (const p of this.parts) if (PARTS[p.type].kind === "OSC") f.push(this.real[p.type]);
+  return f.length ? Math.min(...f) : Infinity;
 };
 
 // the generator's EMF as a function of time
@@ -88,6 +104,7 @@ P.buildCircuit = function () {
         break;
       }
       case "L": { const m = nid(p.id + ":m"); els.push({ t: "L", a: nh(p.a), b: m, l: v, key: p.id }); G(m, nh(p.b), 1 / this.dcr[p.type], p.id + "r"); break; }
+      case "OSC": els.push({ t: "N", a: nh(p.a), b: nh(p.b), g: 1 / T.rs, v: (t, m) => (m === "dc" ? 0 : T.amp * Math.sin(2 * Math.PI * v * t)), key: p.id }); break;
       case "POT": { const [a, w, c] = pins.map(nh); G(a, w, 1 / (v * p.pos + 0.5), p.id + "a"); G(w, c, 1 / (v * (1 - p.pos) + 0.5), p.id + "b"); break; }
       case "SW": if (p.on) G(nh(p.a), nh(p.b), 1e3, p.id); break;
       case "LC": {                              // full bridge: S+ − S− = U_exc·ε, ε = sensitivity·load/capacity + zero imbalance
@@ -226,7 +243,7 @@ P.slow = function (realDt) {
   // time base would leave a coupling capacitor charging for minutes. Run the rest of the elapsed time here, as finely as
   // the fastest source needs (at least 20 steps a period) within a step budget; if that budget can't hold, skip
   if (this.tranNeeded() && realDt > 0) {
-    const fmax = Math.max(this.gen.on ? this.gen.freq * (this.gen.wave === "sine" ? 1 : 8) : 0, this.ac.on ? AC.f : 0);
+    const fmax = this.srcF();
     // with no source of its own the circuit's time scale is unknown (an oscillator, a slow charge): step it as finely as
     // the scope does, which the student has set to see it
     const T = Math.min(realDt, 0.25), dt = fmax > 0 ? 1 / (fmax * 20) : Math.min(T / 50, this.scope.tdiv * 10 / 1000);
@@ -298,9 +315,9 @@ const SC = W.SCOPE;
 P.acquireTran = function (scope) {
   const span = scope.tdiv * SC.divs_x, n = SC.points;
   // step: a thousandth of the screen, and at least 40 per period of the fastest source
-  const fmax = Math.max(this.gen.on ? this.gen.freq * (this.gen.wave === "sine" ? 1 : 8) : 0, this.ac.on ? AC.f : 0);
+  const fmax = this.srcF();
   let dt = span / 1000; if (fmax > 0) dt = Math.min(dt, 1 / (fmax * 40));
-  const fper = Math.min(this.gen.on ? this.gen.freq : Infinity, this.ac.on ? AC.f : Infinity);
+  const fper = this.srcPer();
   const W1 = Math.max(span * 1.5, isFinite(fper) ? Math.min(span + 1.2 / fper, span * 40) : 0);   // room for a trigger every sweep
   const steps = W1 / dt; if (steps > 6000) dt = W1 / 6000;
   const r = this.advance(W1, dt, [this.clips.ch1, this.clips.ch2]);
@@ -312,7 +329,7 @@ P.acquireTran = function (scope) {
 P.meterRun = function () {
   const sim = this.circuit(), ck = sim.ckt;
   const save = { v: Float64Array.from(ck.v), t: ck.t, st: ck.els.map((e) => ({ vc: e.vc, ic: e.ic, il: e.il, vl: e.vl, vx: e.vx, ix: e.ix })) };
-  const f0 = Math.max(this.gen.on ? this.gen.freq : 0, this.ac.on ? AC.f : 0);
+  const f0 = isFinite(this.srcPer()) ? Math.max(this.gen.on ? this.gen.freq : 0, this.ac.on ? AC.f : 0, ...this.parts.filter((p) => PARTS[p.type].kind === "OSC").map((p) => this.real[p.type])) : 0;
   const T = f0 > 0 ? Math.max(3 / f0, Math.min(0.06, 30 / f0)) : 0.02, dt = f0 > 0 ? Math.min(T / 600, 1 / (f0 * 60)) : T / 200;
   const h = this.clips;
   const r = this.advance(T, dt, [h.dmmV, h.dmmCom]);

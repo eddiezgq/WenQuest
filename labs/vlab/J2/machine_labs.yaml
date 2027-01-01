@@ -119,6 +119,119 @@ scenarios:
     - {id: th3, check: "lab:th3", text: 换上热敏电阻 TH，恒温槽取至少三个温度，每个温度稳定后平衡、记一行, hint: "每换一个温度要等槽温稳定。"}
     - {id: results, check: "results", text: 算出 X1（交换法，带不确定度）、灵敏度、B 值并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J2-3:
+    id: J2-3
+    item: J2-3
+    kind: bench
+    title: J2-3 示波器的使用（电子仪器台）
+    instruments: [gen, scope, dmm]
+    parts: [R1k, C100n, OSC]
+    schematic: j2_3
+    variants:
+      direct:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {P1: ["@CH1", in]}
+      rc:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {R1: [R1k, in, out], C1: [C100n, out, gnd], P1: ["@CH1", in], P2: ["@CH2", out]}
+      osc:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {O1: [OSC, o, gnd], P1: ["@CH1", o], P2: ["@CH2", in]}
+    record:
+      title: 数据表 · 示波器读数
+      note: "按“记录”时记下示波器、光标和信号源此刻的显示，读数自己填。"
+      conds:
+      - {k: amp, label: "信号源直接进 CH1 · 峰峰值、频率", variant: direct, lab: amp, cols: [vpp, f]}
+      - {k: ph, label: "RC 输入、输出 · 两个过零点的时间差", variant: rc, lab: ph, cols: [dt]}
+      - {k: l11, label: "李萨如 1:1 稳定 · 信号源频率", variant: osc, lab: l11, cols: [fg]}
+      - {k: l12, label: "李萨如 X:Y = 1:2 稳定 · 信号源频率", variant: osc, lab: l12, cols: [fg]}
+      - {k: l23, label: "李萨如 X:Y = 2:3 稳定 · 信号源频率", variant: osc, lab: l23, cols: [fg]}
+      cols:
+      - {k: vpp, label: "V_pp / V", src: ch1.vpp, unit: V}
+      - {k: f, label: "f / Hz", src: ch1.freq, unit: Hz}
+      - {k: dt, label: "Δt / µs", src: cur.dt, unit: "µs"}
+      - {k: fg, label: "f_信号源 / Hz", src: gen.f, unit: Hz}
+      require: [amp, ph, l11, l12, l23]
+    results:
+    - {k: phi, label: "RC 相位差（由 Δt 算）", unit: "°"}
+    - {k: phth, label: "相位差理论值", unit: "°"}
+    - {k: fx, label: "待测信号源频率", unit: "Hz", u: true}
+    docs: |
+      <h2>J2-3 示波器的使用 · 实验资料</h2>
+      {{sch:j2_3}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>读幅度、频率</td><td>V/格 调到波形占 4～8 格，峰峰值 = 格数 × V/格；周期 = 格数 × s/格，f = 1/T。探头开关 ×10 时通道也要设 ×10，否则读数差十倍</td></tr>
+      <tr><td>触发</td><td>触发源、电平、斜率决定波形从哪里开始画：电平在波形范围之外就不触发、波形乱跑；斜率选“下降”，波形从下降沿开始</td></tr>
+      <tr><td>相位差</td><td>RC 串联（1 kΩ、100 nF），CH1 测输入、CH2 测电容。光标 X1 放 CH1 上升过零、X2 放 CH2 上升过零，φ = 360° × f × Δt。理论 φ = arctan(ωRC)。X–Y 方式下是一个斜椭圆</td></tr>
+      <tr><td>李萨如图形</td><td>待测信号源（约 1.5 kHz）接 CH1（X），信号源接 CH2（Y），X–Y 方式。调信号源频率使图形稳定不转：f_Y/f_X = X 方向切点数 / Y 方向切点数——1:1 椭圆，X:Y = 1:2 是“8”字，2:3 更复杂。由三次稳定时的信号源频率求 f_x</td></tr>
+      <tr><td>错了会怎样</td><td>探头 ×10、通道 ×1：读数小十倍，这一行不算；触发电平超出波形：不触发，读不准</td></tr>
+      </table><p>待测信号源的频率每个学生不同（示例值）。</p>
+    tasks:
+    - {id: direct, check: "match:direct", text: 信号源输出直接接 CH1（地夹接地轨）, hint: ""}
+    - {id: gen, check: "lab:gen", text: 信号源：正弦 1 kHz、3 Vpp，打开输出, hint: ""}
+    - {id: trig, check: "lab:trig", text: 触发：CH1、下降沿、电平 0.5 V，波形稳定, hint: "电平调到 2 V 试试：超出波形就不触发了。"}
+    - {id: amp, check: "row:amp", text: 读峰峰值和频率（波形至少占 4 格），记录, hint: ""}
+    - {id: rc, check: "match:rc", text: 接 RC：信号源 → 1 kΩ → 100 nF → 地，CH1 测输入，CH2 测电容, hint: ""}
+    - {id: ph, check: "row:ph", text: 光标测两路过零点的时间差 Δt，记录, hint: "X1 放 CH1 上升过零，X2 放 CH2 上升过零。"}
+    - {id: xy, check: "lab:xy", text: 切到 X–Y 方式看相位椭圆, hint: ""}
+    - {id: osc, check: "match:osc", text: 拆下 RC，插上待测信号源：输出接 CH1，信号源接 CH2, hint: "待测信号源 a 脚是输出，b 脚接地。"}
+    - {id: l11, check: "row:l11", text: X–Y 方式，调信号源频率使李萨如图形 1:1 稳定不转，记录, hint: "从 1.4 kHz 往上调。"}
+    - {id: l12, check: "row:l12", text: 调到 X:Y = 1:2 稳定，记录, hint: "信号源频率约是 1:1 时的两倍。"}
+    - {id: l23, check: "row:l23", text: 调到 X:Y = 2:3 稳定，记录, hint: ""}
+    - {id: results, check: "results", text: 算出相位差（实测、理论）和待测频率（带不确定度）并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J2-4:
+    id: J2-4
+    item: J2-4
+    kind: bench
+    title: J2-4 RC、RLC 电路的暂态过程（电子仪器台）
+    instruments: [gen, scope, dmm]
+    parts: [R100, R10k, POT10k, L33m, C10n, C47n]
+    schematic: j2_4
+    variants:
+      rc:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {R1: [R10k, in, out], C1: [C47n, out, gnd], P1: ["@CH1", in], P2: ["@CH2", out]}
+      under:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {R1: [R100, in, x], L1: [L33m, x, y], C1: [C10n, y, gnd], P1: ["@CH1", in], P2: ["@CH2", y]}
+      crit:
+        nets: {gnd: "@E", in: "@genOut"}
+        parts: {P1: [POT10k, {"1": in, "2": x}], L1: [L33m, x, y], C1: [C10n, y, gnd], S1: ["@CH1", in], S2: ["@CH2", y]}
+    record:
+      title: 数据表 · 光标读数
+      note: "按“记录”时记下光标和示波器此刻的显示，读数自己填。"
+      conds:
+      - {k: tau, label: "RC（10 kΩ、待测 C）· τ（上升到 63.2%）", variant: rc, lab: tau, cols: [dt]}
+      - {k: td, label: "RLC 欠阻尼 · 振荡周期（相邻两峰）", variant: under, lab: td, cols: [dt]}
+      cols:
+      - {k: dt, label: "ΔT / µs", src: cur.dt, unit: "µs"}
+      require: [tau, td]
+    results:
+    - {k: cx, label: "待测电容 C_x = τ/(R + 50 Ω)", unit: "nF", u: true}
+    - {k: lx, label: "待测电感 L_x", unit: "mH"}
+    - {k: rcrit, label: "临界电阻（串联总电阻）", unit: "Ω"}
+    docs: |
+      <h2>J2-4 RC、RLC 电路的暂态过程 · 实验资料</h2>
+      {{sch:j2_4}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>RC</td><td>方波（100 Hz、2 Vpp、偏置 1 V）经 10 kΩ 给待测电容充放电。光标 X1 对准跳变、X2 移到上升了 63.2% 处，ΔT = τ = (R + 50 Ω)·C_x——信号源内阻 50 Ω 也在回路里</td></tr>
+      <tr><td>RLC</td><td>方波（500 Hz）→ R → 待测电感 → 10 nF → 地。R总 = R + 50 Ω + 电感直流电阻。R总 &lt; 2√(L/C) 欠阻尼：衰减振荡，周期 T_d = 2π/√(1/LC − α²)，α = R总/2L；阻尼小时 L ≈ T_d²/(4π²C)。把 R 换成电位器调到刚好不过冲就是临界，再调大是过阻尼</td></tr>
+      <tr><td>不确定度</td><td>C_x 的 U 由光标读 τ（约 1%）和电阻公差（1%）按均匀分布合成，k = 2</td></tr>
+      <tr><td>错了会怎样</td><td>方波频率太高、半周期不到 5τ：电容充不满，测到的 τ 偏小；忘了 50 Ω，临界电阻算偏</td></tr>
+      </table><p>待测电容 47 nF、待测电感 33 mH 的实际值和电感直流电阻每个学生不同（示例值）。</p>
+    tasks:
+    - {id: rc, check: "match:rc", text: 接 RC：信号源 → 10 kΩ → 待测电容 → 地，CH1 测输入、CH2 测电容, hint: ""}
+    - {id: gen, check: "lab:gen", text: 信号源：方波 100 Hz、2 Vpp、偏置 1 V, hint: "τ 约 0.5 ms，半周期 5 ms 足够充满。"}
+    - {id: scope, check: "lab:scope", text: 示波器稳定触发，看到完整的充放电, hint: ""}
+    - {id: tau, check: "row:tau", text: 光标测 τ，记录, hint: "秒/格放到 0.5 ms：跳变后半屏要有 5τ，稳态值才准。"}
+    - {id: under, check: "match:under", text: 接 RLC：信号源 → 100 Ω → 待测电感 → 10 nF → 地，CH2 测电容, hint: ""}
+    - {id: gen2, check: "lab:gen2", text: 信号源改成 500 Hz 方波, hint: ""}
+    - {id: td, check: "row:td", text: 光标测振荡周期，记录, hint: "X1、X2 放在相邻两个波峰。"}
+    - {id: crit, check: "lab:crit", text: 100 Ω 换成 10 kΩ 电位器（1、2 脚），调到临界阻尼, hint: "从大往小调，过冲刚出现之前那一点。"}
+    - {id: over, check: "lab:over", text: 电位器再调大，看过阻尼, hint: ""}
+    - {id: results, check: "results", text: 算出 C_x（带不确定度）、L_x、临界电阻并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   J2-7:
     id: J2-7
     item: J2-7
