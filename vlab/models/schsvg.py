@@ -1097,6 +1097,52 @@ def j2_9(d):
     d.text(310, 238, "共振：f = (γ/2π)·B；峰等间距时共振点正好在扫场零点，B = B0", "middle", 10)
 
 
+@sch("j1_1", "J1", 660, 250)
+def j1_1(d):
+    # (a) a vernier reading 21.36 mm: main scale above, vernier below, line 18 coincides
+    d.text(170, 18, "（a）游标卡尺：21 mm + 18 × 0.02 mm = 21.36 mm", "middle", 11)
+    R, P, x0 = 21.36, 11, 20
+    for k in range(18, 50):
+        X = x0 + (k - 18) * P
+        if X > 320:
+            break
+        d.wire((X, 40), (X, 40 + (16 if k % 10 == 0 else 11 if k % 5 == 0 else 7)))
+        if k % 10 == 0:
+            d.text(X, 36, str(k // 10), "middle", 10)
+    for v in range(0, 51):
+        X = x0 + (R + v * 0.98 - 18) * P
+        if X > 320:
+            break
+        col = "#c62828" if v == 18 else "#1a3d7c"
+        d.add(f'<line x1="{X:.1f}" y1="58" x2="{X:.1f}" y2="{70 if v % 5 else 76}" stroke="{col}" stroke-width="{2 if v == 18 else 1}"/>')
+        if v % 5 == 0:
+            d.add(f'<text x="{X:.1f}" y="90" text-anchor="middle" font-size="10" stroke="none" fill="#1a3d7c">{v // 5}</text>')
+    d.text(x0 + (R - 18) * P, 104, "游标零线", "middle", 9)
+    d.text(170, 124, "红线：第 18 格与主尺对齐", "middle", 10)
+    # (b) a micrometer reading 5.783 mm: sleeve 5.5 visible, thimble 28.3 on the reference line
+    d.text(500, 18, "（b）千分尺：5.5 mm + 28.3 × 0.01 mm = 5.783 mm", "middle", 11)
+    ly, sx0, Pm = 80, 380, 18
+    d.wire((sx0, ly), (sx0 + 6.3 * Pm, ly))
+    for k in range(0, 13):
+        X = sx0 + k * Pm / 2
+        d.wire((X, ly), (X, ly + (-10 if k % 2 == 0 else 8)))
+        if k % 2 == 0 and k % 4 == 0:
+            d.text(X, ly - 14, str(k // 2), "middle", 10)
+    edge = sx0 + 5.783 * Pm
+    d.add(f'<rect x="{edge:.1f}" y="{ly - 45}" width="90" height="90" fill="#e3e6ea"/>')
+    f = 28.3
+    for k in range(24, 34):
+        Y = ly + (f - k) * 9
+        d.wire((edge, round(Y, 1)), (edge + (14 if k % 5 == 0 else 8), round(Y, 1)))
+        if k % 5 == 0:
+            d.text(edge + 24, round(Y + 4, 1), str(k), "middle", 10)
+    d.text(edge + 45, ly + 60, "微分筒", "middle", 9)
+    d.text(sx0 + 40, ly + 34, "套筒：下排半毫米线已露出", "middle", 9)
+    d.text(330, 170, "千分尺测量值 = 读数 − 零点读数（零点在 0 线下方为负）", "middle", 11)
+    d.text(330, 196, "显微镜：两条边读数相减；两次对准必须朝同一方向转鼓轮（消回程差）", "middle", 11)
+    d.text(330, 222, "天平复称：m = √(m₁·m₂)；加减砝码前先止动横梁", "middle", 11)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

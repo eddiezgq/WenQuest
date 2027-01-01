@@ -1,0 +1,78 @@
+# 大学物理·力学热学实验室（第 218 轮重做）的场景数据。由 vlab/wqlab/machine_labs.py 读。
+# 仪器在力学热学实验台上（labkit/mechbench.js：量具照实物，学生自己读数、自己填，页面按那一刻的真实值核对）。
+# 样品尺寸、零点误差、天平臂长比、显微镜回程差等均为示例值。
+docs: |
+  <h2>力学热学实验台 · 实验资料</h2>
+  <p>量具：游标卡尺（50 分度，0.02 mm，右下是游标放大镜）、螺旋测微器（千分尺，0.01 mm，估读到 0.001 mm，误差限 0.004 mm，每把零点不同）、读数显微镜（鼓轮 100 格 = 1 mm，有回程差）、物理天平（感量 0.02 g，游码 0–1 g，两臂不严格等长）、电子天平（0.01 g，去皮）。</p>
+  <p>读数照实物：游标看哪条刻线和主尺对齐；千分尺先看套筒露出的整毫米和半毫米线，再看微分筒对着基准线的格数，估读一位；显微镜主尺读整毫米，鼓轮读小数。页面只核对你填的数和那一刻仪器真实显示是否一致。</p>
+scenarios:
+  J1-1:
+    id: J1-1
+    item: J1-1
+    kind: bench
+    board: panel
+    panelH: 760
+    title: J1-1 长度与质量测量（力学热学实验台）
+    instruments: [mech]
+    parts: []
+    schematic: j1_1
+    panel:
+    - {id: CAL, type: caliper, x: 10, y: 10}
+    - {id: MIC, type: micrometer, x: 500, y: 10}
+    - {id: MI, type: microscope, x: 10, y: 240}
+    - {id: EB, type: ebalance, x: 350, y: 240}
+    - {id: BAL, type: balance, x: 10, y: 500}
+    record:
+      title: 数据表 · 长度与质量
+      note: "按“记录”时自动记下量的是哪里；读数自己读、自己填。"
+      conds:
+      - {k: od, label: "卡尺 · 外径 D", lab: od, cols: [c]}
+      - {k: id, label: "卡尺 · 内径 d", lab: id, cols: [c]}
+      - {k: h, label: "卡尺 · 高度 H", lab: h, cols: [c]}
+      - {k: zero, label: "千分尺 · 零点读数", lab: zero, cols: [k]}
+      - {k: ball, label: "千分尺 · 钢球直径读数", lab: ball, cols: [k]}
+      - {k: e1, label: "显微镜 · 细丝左边缘", lab: e1, cols: [x]}
+      - {k: e2, label: "显微镜 · 细丝右边缘", lab: e2, cols: [x]}
+      - {k: w1, label: "物理天平 · 样品在左盘（m₁）", lab: w1, cols: [w]}
+      - {k: w2, label: "物理天平 · 样品在右盘（m₂）", lab: w2, cols: [w]}
+      - {k: e, label: "电子天平 · 样品（去皮后）", lab: e, cols: [e]}
+      auto: [{label: 卡尺, src: mc.cw}, {label: 千分尺, src: mc.mw}, {label: 显微镜, src: mc.mp}, {label: 天平, src: mc.side}]
+      cols:
+      - {k: c, label: "卡尺 / mm", src: mc.cal, unit: mm}
+      - {k: k, label: "千分尺 / mm", src: mc.mic, unit: mm}
+      - {k: x, label: "显微镜 / mm", src: mc.mi, unit: mm}
+      - {k: w, label: "砝码 + 游码 / g", src: mc.w, unit: g}
+      - {k: e, label: "电子天平 / g", src: mc.e, unit: g}
+      require: [od, id, h, zero, ball, e1, e2, w1, w2, e]
+    results:
+    - {k: rho, label: "空心圆柱密度 ρ", unit: "g/cm³", u: true}
+    - {k: m, label: "复称法质量 m", unit: "g"}
+    - {k: dball, label: "钢球直径 d", unit: "mm", u: true}
+    - {k: dwire, label: "细丝直径", unit: "mm"}
+    - {k: me, label: "电子天平称得的质量", unit: "g"}
+    docs: |
+      <h2>J1-1 长度与质量测量 · 实验资料</h2>
+      {{sch:j1_1}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>游标卡尺</td><td>主尺 1 mm，游标 50 格共 49 mm，每格比主尺短 0.02 mm。游标零线左边主尺上的整毫米数 + 和主尺对齐的游标格数 × 0.02 mm。游标上标的 1、2、3……是 0.1 mm、0.2 mm、0.3 mm……。用“◀ 游标 ▶”移动放大镜找对齐的那条线</td></tr>
+      <tr><td>千分尺</td><td>螺距 0.5 mm，微分筒 50 格，每格 0.01 mm。读数 = 套筒露出的最后一条线（上排整毫米、下排半毫米）+ 微分筒对准基准线的格数 × 0.01 mm，再估读一位。测量前先让测杆和测砧直接闭合读零点（零点可正可负），测量结果 = 读数 − 零点。一律用棘轮，听到“咔咔”声就停</td></tr>
+      <tr><td>读数显微镜</td><td>转鼓轮，载物台带着细丝移动，竖叉丝压在左边缘读一次、右边缘读一次，相减就是直径。丝杠和螺母之间有间隙（回程差），两次对准必须朝同一方向转过去</td></tr>
+      <tr><td>物理天平</td><td>先调底脚螺钉使水准泡居中，再空盘调平衡螺母使指针指中间（调零）。加减砝码、放取物体前先止动横梁，释放后看指针。两臂不严格等长：样品放左盘称得 m₁，放右盘称得 m₂，m = √(m₁m₂)（复称法）</td></tr>
+      <tr><td>电子天平</td><td>先放称量纸，按“去皮”归零，再放样品</td></tr>
+      <tr><td>错了会怎样</td><td>千分尺不读零点：每个读数都差一个零点；不用棘轮直接拧：测杆把钢球压紧，读数偏小几微米；显微镜来回转：读数差一个回程（约 0.03 mm，比细丝直径的十分之一还大）；横梁没止动就加减砝码：刀口受冲击</td></tr>
+      </table><p>样品尺寸、零点、臂长比等为示例值。</p>
+    tasks:
+    - {id: od3, check: "lab:od3", text: 卡尺量空心圆柱外径：夹上、读数、记一行；换一处再量，共三处, hint: "整毫米看游标零线左边；小数看哪条游标线和主尺对齐。"}
+    - {id: id3, check: "lab:id3", text: 量内径（用内量爪），三处, hint: ""}
+    - {id: h3, check: "lab:h3", text: 量高度，三处, hint: ""}
+    - {id: zero, check: "row:zero", text: 千分尺：测杆、测砧直接闭合（棘轮），读零点并记下, hint: "零点可能是负的：微分筒 0 线还没到基准线时，读数是负几微米。"}
+    - {id: squeeze, check: "lab:squeeze", text: 试一次不用棘轮直接拧紧钢球，看读数比用棘轮小了多少, hint: ""}
+    - {id: b3, check: "lab:b3", text: 用棘轮夹钢球，从三个方向各量一次, hint: ""}
+    - {id: e3, check: "lab:e3", text: 读数显微镜：三处细丝，每处先对准左边缘、再朝同一方向转到右边缘，各记一行, hint: "对准时如果转过了头，要退回去再朝原方向转过来。"}
+    - {id: level, check: "lab:level", text: 物理天平：调底脚螺钉使水准泡居中, hint: ""}
+    - {id: bzero, check: "lab:bzero", text: 空盘释放横梁，调平衡螺母使指针停在中间（调零）, hint: ""}
+    - {id: w1, check: "row:w1", text: 止动横梁，样品放左盘，加砝码、移游码到指针停在中间，记 m₁, hint: "先大后小加砝码；每次加减前都要止动。"}
+    - {id: w2, check: "row:w2", text: 复称：样品换到右盘、砝码放左盘，记 m₂, hint: ""}
+    - {id: e, check: "row:e", text: 电子天平：先放称量纸去皮，再放样品，记读数, hint: ""}
+    - {id: results, check: "results", text: 算出密度（带不确定度）、复称法质量、钢球直径（带不确定度）、细丝直径和电子天平读数并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

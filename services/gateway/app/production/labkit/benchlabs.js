@@ -1246,5 +1246,75 @@ L["J2-9"] = {
   explain: (ctx, w) => `永磁铁磁场 B0 = ${w.b0.v.toFixed(4)} ± ${w.b0.U.toFixed(4)} T，氟核 γ_F/2π = ${w.gf.v.toFixed(2)} MHz/T（公认值 40.08）。共振峰等间距说明共振点正好在扫场零点，这时 hf = gμ_N B0 完全由 B0 决定——测频率比测磁场准得多，所以核磁共振也是最准的测磁场方法。水里加顺磁离子 Cu²⁺ 让弛豫变快，信号变强、不容易饱和；医院的核磁共振成像用的就是人体里氢核的这个共振。`,
 };
 
+// ------------------------------------------------------------------------ 力学热学台（第 218 轮 J1）
+const MEv = (ctx) => ctx.B.mech;
+const MK = () => root.WQMECH.K;
+const mOf = (ctx, t) => MEv(ctx).ofType(t)[0];
+const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+const sdm = (a) => a.length > 1 ? Math.sqrt(a.reduce((x, y) => x + (y - mean(a)) ** 2, 0) / (a.length - 1) / a.length) : 0;   // standard deviation of the mean
+const vals = (ctx, k, c) => ctx.okRows(k).map((r) => r.vals[c]).filter((v) => v != null);
+// J1-1 长度与质量测量
+const calRow = (where) => (ctx) => { const c = mOf(ctx, "caliper").st; if (c.where !== where) return `卡尺要量${{ od: "外径", id: "内径", h: "高度" }[where]}`; return c.clamp ? null : "量爪要夹上再读"; };
+const balRow = (side) => (ctx) => {
+  const M = MEv(ctx), b = mOf(ctx, "balance"), s = b.st;
+  if (s.tilt !== 0) return "天平没调水平（水准泡不在圈中心）";
+  if (Math.abs(s.nut) > 0.004) return "天平没调零：先空盘调平衡螺母使指针指中间";
+  if (s.obj !== side) return side === "L" ? "样品要放左盘、砝码放右盘" : "复称：样品换到右盘、砝码放左盘";
+  if (!s.rel) return "释放横梁才看得出平衡";
+  if (Math.abs(s.om) > 0.4) return "指针还在摆，等它停稳";
+  void M; return Math.abs(s.th) <= 1 ? null : "指针没在中间（偏 1 格以上）：再加减砝码或移动游码";
+};
+L["J1-1"] = {
+  conds: {
+    od: calRow("od"), id: calRow("id"), h: calRow("h"),
+    zero: (ctx) => { const s = mOf(ctx, "micrometer").st; return s.mode === "zero" ? null : "测杆、测砧直接闭合（用棘轮），读零点"; },
+    ball: (ctx) => { const s = mOf(ctx, "micrometer").st; if (s.mode !== "ball") return "千分尺要夹住钢球"; return s.ratchet ? null : "直接拧紧把钢球压变形了：退开，用棘轮重新夹"; },
+    e1: (ctx) => { const m = mOf(ctx, "microscope"), [a] = MEv(ctx).edges(m); return Math.abs(m.st.x - a) <= 0.002 ? null : "竖叉丝要压在细丝左边缘上"; },
+    e2: (ctx) => { const m = mOf(ctx, "microscope"), [, b] = MEv(ctx).edges(m); if (Math.abs(m.st.x - b) > 0.002) return "竖叉丝要压在细丝右边缘上";
+      const t = ctx.truth("e1"); if (!t || t.pos !== m.st.pos) return "先对准这一处的左边缘并记下";
+      return Math.abs((m.st.r - m.st.x) - t.g) <= 0.001 ? null : "两次对准时鼓轮转的方向不一样：读数里带着回程差，要朝同一方向转过去"; },
+    w1: balRow("L"), w2: balRow("R"),
+    e: (ctx) => { const s = mOf(ctx, "ebalance").st; if (!s.obj) return "样品放上电子天平"; if (!s.paper) return "样品要放在称量纸上"; return Math.abs(s.tare - MK().EBAL.PAPER) < 1e-9 ? null : "没有先放称量纸去皮：读数里含着纸的质量"; },
+  },
+  checks: {
+    od3: (ctx) => new Set(ctx.okRows("od").map((r) => r.sn.truth.pos)).size >= 3,
+    id3: (ctx) => new Set(ctx.okRows("id").map((r) => r.sn.truth.pos)).size >= 3,
+    h3: (ctx) => new Set(ctx.okRows("h").map((r) => r.sn.truth.pos)).size >= 3,
+    squeeze: (ctx) => !!mOf(ctx, "micrometer").st.squeezed,
+    b3: (ctx) => new Set(ctx.okRows("ball").map((r) => r.sn.truth.pos)).size >= 3,
+    e3: (ctx) => new Set(ctx.okRows("e2").map((r) => r.sn.truth.pos)).size >= 3,
+    level: (ctx) => mOf(ctx, "balance").st.tilt === 0,
+    bzero: (ctx) => { const s = mOf(ctx, "balance").st; return s.tilt === 0 && s.rel && !s.obj && MEv(ctx).wsum(mOf(ctx, "balance")) === 0 && Math.abs(s.th) <= 0.5 && Math.abs(s.om) < 0.4; },
+  },
+  truth(ctx, k) {
+    const M = MEv(ctx);
+    if (k === "od" || k === "id" || k === "h") return { pos: mOf(ctx, "caliper").st.pos };
+    if (k === "ball" || k === "zero") return { pos: mOf(ctx, "micrometer").st.pos };
+    if (k === "e1" || k === "e2") { const m = mOf(ctx, "microscope"); return { pos: m.st.pos, g: r4(m.st.r - m.st.x) }; }
+    void M; return {};
+  },
+  results(ctx) {
+    const out = {}, D = vals(ctx, "od", "c"), d = vals(ctx, "id", "c"), H = vals(ctx, "h", "c"), w1 = ctx.val("w1", "w"), w2 = ctx.val("w2", "w");
+    const uB = 0.02 / Math.sqrt(3), uc = (a) => Math.hypot(sdm(a), uB);
+    out.m = w1 != null && w2 != null ? { v: Math.sqrt(w1 * w2), tol: 0.005, hint: "复称法 m = √(m₁·m₂)（g），消掉两臂不等长" } : { v: null, why: "左盘、右盘各称一次" };
+    if (D.length >= 3 && d.length >= 3 && H.length >= 3 && out.m.v != null) {
+      const Dm = mean(D), dm = mean(d), Hm = mean(H), m = out.m.v, rho = 4 * m / (Math.PI * (Dm * Dm - dm * dm) * Hm) * 1000;
+      const rel = Math.hypot(2 * Dm * uc(D) / (Dm * Dm - dm * dm), 2 * dm * uc(d) / (Dm * Dm - dm * dm), uc(H) / Hm, (0.02 / Math.sqrt(3)) / m);
+      out.rho = { v: rho, tol: 0.002 * rho, U: 2 * rel * rho, hint: "ρ = 4m / [π(D² − d²)H]，D、d、H 取平均（g/cm³）", uhint: "U：每个尺寸合成 A 类（平均值的标准差）和 B 类（卡尺 0.02 mm / √3），按相对不确定度传递，再 ×2" };
+    } else out.rho = { v: null, why: "外径、内径、高度各量三处，再称质量" };
+    const z = ctx.val("zero", "k"), bl = vals(ctx, "ball", "k");
+    if (z != null && bl.length >= 3) { const dd = mean(bl) - z; out.dball = { v: dd, tol: 0.0012, U: 2 * Math.hypot(sdm(bl), MK().MIC.LIMIT / Math.sqrt(3)), hint: "d = 读数平均 − 零点读数（mm，零点带正负号）", uhint: "U：A 类（平均值的标准差）和 B 类（千分尺误差限 0.004 mm / √3）合成，再 ×2" }; }
+    else out.dball = { v: null, why: "先读零点，再从三个方向量钢球" };
+    const a = ctx.okRows("e1"), b = ctx.okRows("e2"), ds = [];
+    for (const r of b) { const l = [...a].reverse().find((x) => x.sn.truth.pos === r.sn.truth.pos); if (l) ds.push(Math.abs(r.vals.x - l.vals.x)); }
+    out.dwire = ds.length >= 3 ? { v: mean(ds), tol: 0.0012, hint: "每处 d = |右边缘读数 − 左边缘读数|，三处取平均（mm）" } : { v: null, why: "三处都要量左右两条边" };
+    const e = ctx.val("e", "e");
+    out.me = e != null ? { v: e, tol: 0.005, hint: "电子天平去皮后的读数（g）" } : { v: null, why: "先用电子天平称" };
+    return out;
+  },
+  explain: (ctx, w) => `铜圆柱密度 ${w.rho.v.toFixed(3)} ± ${w.rho.U.toFixed(3)} g/cm³，复称法质量 ${w.m.v.toFixed(2)} g（电子天平 ${w.me.v.toFixed(2)} g），钢球直径 ${w.dball.v.toFixed(3)} ± ${w.dball.U.toFixed(3)} mm，细丝直径 ${w.dwire.v.toFixed(3)} mm。千分尺不读零点，每个读数都差一个零点；显微镜来回转，读数差一个回程；天平两臂不等长，复称一次就消掉。工厂里检验轴承、销轴也是千分尺加棘轮，读数前先对零。`,
+};
+const r4 = (x) => Math.round(x * 1e4) / 1e4;
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);
