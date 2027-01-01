@@ -147,6 +147,7 @@ function holeOn(B, physNet) {
 
 // ---------------------------------------------------------------- instrument snapshot and reading tolerances
 function snapshot(B, ui, S) {
+  if (B.snap) return Object.assign({ t: Date.now(), match: {} }, B.snap(ui));          // 第 215 轮: a bench with its own instruments
   const s = B.scope, a = s.last, sn = { t: Date.now(), gen: { on: B.gen.on, f: B.gen.freq, vpp: B.gen.vpp, wave: B.gen.wave, offset: B.gen.offset },
     ps: { on: B.ps.on, 1: { ...B.ps.read[1], set: { ...B.ps.ch[1] } }, 2: { ...B.ps.read[2], set: { ...B.ps.ch[2] } } }, dmm: null, tdiv: s.tdiv, match: {} };
   const r = ui.dmmRead || B.dmm.read();
@@ -166,6 +167,7 @@ function snapshot(B, ui, S) {
 const UNIT = { "%": 1, ns: 1e-9, W: 1, V: 1, mV: 1e-3, A: 1, mA: 1e-3, "µA": 1e-6, "Ω": 1, "kΩ": 1e3, Hz: 1, kHz: 1e3, s: 1, ms: 1e-3, "µs": 1e-6, "°": 1, "": 1 };
 // what the student should have read for column `col` in snapshot `sn`, in SI units, with the tolerance
 function truthOf(col, sn, B) {
+  if (sn.inst) { const r = sn.inst[col.src]; return r && r.v != null ? r : null; }
   const [inst, q] = col.src.split(".");
   if (inst === "dmm") {
     const d = sn.dmm; if (d.value == null || d.over || d.warn) return null;
@@ -256,6 +258,7 @@ function mount(o) {
     if (R.plot && LAB.plot) LAB.plot(ctx, $("lPlot"));
   }
   function autoText(a, sn) {
+    if (sn.auto) return sn.auto[a.src] || "—";
     const [inst, q] = a.src.split(".");
     if (inst === "gen") return q === "f" ? (sn.gen.f >= 1e3 ? (sn.gen.f / 1e3).toPrecision(5) + " kHz" : sn.gen.f.toPrecision(4) + " Hz") : sn.gen.vpp + " Vpp";
     if (inst === "ps1" || inst === "ps2") return sn.ps[inst[2]].set.v.toFixed(2) + " V";
@@ -281,12 +284,13 @@ function mount(o) {
   $("lRep").onclick = () => {
     if (!res.checked) return msg("先核对结果", true);
     const need = (R.require || []).filter((k) => !ctx.okRows(k).length);
-    const dmg = B.events.filter((e) => ["burn", "bulge", "dead", "fuse", "bent"].includes(e.kind));
+    const dmg = B.events.filter((e) => ["burn", "bulge", "dead", "fuse", "bent", "shock"].includes(e.kind));
     const vals = Object.fromEntries((S.results || []).map((r) => [r.label, parseFloat(box.querySelector(`[data-r="${r.k}"]`).value)]));
     res.report = { "实验": S.title, "记录行数": rows.length, "读数核对通过": rows.filter((r) => r.ok).length, ...vals,
       "缺少的测量": need.map((k) => conds.find((c) => c.k === k).label).join("、") || "无",
-      "过程中的损坏": dmg.map((e) => e.text).join("；") || "无", "换保险丝": B.dmm.fusesUsed,
-      "判定": res.checked.all && !need.length ? "合格" : "不合格", "日期": new Date().toISOString().slice(0, 10) };
+      "过程中的损坏": dmg.map((e) => e.text).join("；") || "无", "换保险丝": B.dmm ? B.dmm.fusesUsed : 0,
+      "安全": B.events.some((e) => e.kind === "shock") ? "发生触电事故" : "无事故",
+      "判定": res.checked.all && !need.length && !B.events.some((e) => e.kind === "shock") ? "合格" : "不合格", "日期": new Date().toISOString().slice(0, 10) };
     root.WQLABREC.save(S.item, { scene: S.id, task: "report", text: "实验报告", values: { ...res.report, rows: rows.map((r) => ({ cond: r.cond, vals: r.vals, ok: r.ok })) }, complete: res.report["判定"] === "合格" }).catch(() => {});
     msg(`实验报告已保存：${res.report["判定"]}${need.length ? "（还缺：" + res.report["缺少的测量"] + "）" : ""}`, res.report["判定"] !== "合格");
     act("report");

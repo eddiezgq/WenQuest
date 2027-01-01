@@ -322,3 +322,197 @@ scenarios:
     - {id: p12, check: "row:p12", text: 分析仪接 QD，时基 5 ms/div，光标量 QD 一个周期并记录, hint: "两条光标卡在相邻两个上升沿。"}
     - {id: results, check: "results", text: 算出 Y = 1 的组合数、毛刺宽度和门延迟级数、十二进制的 N 并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J5-3:
+    id: J5-3
+    item: J5-3
+    kind: bench
+    board: panel
+    title: J5-3 日光灯电路与功率因数提高（电工实验台）
+    instruments: [power]
+    parts: []
+    schematic: j5_3
+    panel:
+    - {id: M, type: mains1, x: 20, y: 20}
+    - {id: W, type: watt, x: 190, y: 20}
+    - {id: J, type: jack, x: 380, y: 20, name: "插孔 J · 总电流 I"}
+    - {id: JL, type: jack, x: 490, y: 20, name: "插孔 JL · 灯管 I_L"}
+    - {id: JC, type: jack, x: 600, y: 20, name: "插孔 JC · 电容 I_C"}
+    - {id: CB, type: capbox, x: 720, y: 20}
+    - {id: BL, type: ballast, x: 20, y: 200, w: 140}
+    - {id: T, type: tube, x: 190, y: 200}
+    - {id: S, type: starter, x: 420, y: 200, w: 130}
+    record:
+      title: 数据表 · 日光灯电路
+      note: "按“记录”时自动记下电压表、电流表（插头所在插孔）和功率表此刻的显示，读数自己填。"
+      conds:
+      - {k: u0, label: "C = 0 · 电源电压 U", lab: u0, cols: [u]}
+      - {k: ul, label: "C = 0 · 灯管电压 U_灯（A1–B2）", lab: ul, cols: [u]}
+      - {k: ub, label: "C = 0 · 镇流器电压 U_镇", lab: ub, cols: [u]}
+      - {k: i0, label: "C = 0 · 总电流 I、P、cos φ", lab: i0, cols: [i, p, pf]}
+      - {k: cc, label: "并电容 · 总电流 I、cos φ", lab: cc, cols: [i, pf]}
+      - {k: comp, label: "补偿到 cos φ ≥ 0.9 · I、P、cos φ", lab: comp, cols: [i, p, pf]}
+      - {k: ic, label: "电容支路电流 I_C（插头插 JC）", lab: ic, cols: [i]}
+      auto: [{label: C, src: pw.c}]
+      cols:
+      - {k: u, label: "U / V", src: pv, unit: V}
+      - {k: i, label: "I / A", src: pa, unit: A}
+      - {k: p, label: "P / W", src: pw.p, unit: W}
+      - {k: pf, label: "cos φ", src: pw.pf}
+      require: [u0, ul, ub, i0, cc, comp, ic]
+    results:
+    - {k: pf1, label: "未补偿 cos φ1 = P/(UI)"}
+    - {k: cneed, label: "补到 0.9 需要的电容", unit: "µF"}
+    - {k: cmin, label: "总电流最小时的电容", unit: "µF"}
+    - {k: icth, label: "I_C 理论值 ωCU", unit: mA}
+    docs: |
+      <h2>J5-3 日光灯电路与功率因数提高 · 实验资料</h2>
+      {{sch:j5_3}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>实验台</td><td>单相 220 V 电源（带断路器，合闸 ON 才有电）；功率表（I*、I 电流线圈串在总线上，U*、U 电压线圈并在电源上；显示有功功率 P 和 cos φ，L 表示感性、C 表示容性）；三个电流插孔 J（总电流）、JL（灯管支路）、JC（电容支路）——插孔平时是通的，电流表插头插进去才把表串进支路；电容箱 1 µF、2.2 µF、4.7 µF 三只可任意组合（0～7.9 µF）</td></tr>
+      <tr><td>接线</td><td>L → 功率表 I* → I → 插孔 J → 分两路：① 插孔 JL → 镇流器 → 灯管 A1，灯管 A2 → 启辉器 → B1，B2 → N；② 插孔 JC → 电容箱 → N。功率表 U* 接 I*（电源 L 侧），U 接 N。<b>改线前先分闸</b></td></tr>
+      <tr><td>启动过程</td><td>合闸后启辉器辉光放电（粉光）发热，双金属片约 1 s 后闭合，电流流过两端灯丝预热；再过约 1 s 双金属片冷却断开，镇流器自感出高压，击穿灯管里的汞蒸气，灯管点亮。点亮后灯管两端只有一百伏左右，启辉器不再动作，拔掉也照样亮</td></tr>
+      <tr><td>功率因数</td><td>灯管（电阻性）和镇流器（电感）串联，cos φ 只有 0.5 左右。并联电容提供超前电流，抵消一部分电感电流：总电流先减小、cos φ 升高，有功功率 P 不变。补到 cos φ2 需要的电容 C = P(tan φ1 − tan φ2)/(ωU²)。电容加过头就“过补偿”：电流超前，总电流又增大</td></tr>
+      <tr><td>错了会怎样</td><td>功率表电流线圈（I*、I）并到电源上 = 短路，断路器瞬时跳闸；不经镇流器直接接灯管，启辉器一闭合灯丝就过流烧断；带电改线会被记一次警告</td></tr>
+      </table><p>镇流器（1.36 H、32 Ω）、灯管电弧（约 240 Ω）、灯丝等参数为示例值。</p>
+    tasks:
+    - {id: wire, check: "lab:wire", text: 断开电源，按资料里的接线图接好日光灯电路、电容支路和功率表, hint: "先接主回路（L → 功率表 → J → JL → 镇流器 → 灯管 → N），再接启辉器和电容支路，最后接功率表电压线圈。"}
+    - {id: lit, check: "lab:lit", text: 合闸，看启辉器辉光、闭合、断开，灯管点亮, hint: "启辉器的小灯先发粉光，闪一两下后灯管亮。"}
+    - {id: u, check: "row:u0:ul:ub", text: 电容全断开（C = 0），测电源电压 U、灯管电压 U_灯、镇流器电压 U_镇, hint: "U ≠ U_灯 + U_镇：两个电压不同相，要按相量相加。"}
+    - {id: i0, check: "row:i0", text: 电流插头插 J，记总电流 I 和功率表的 P、cos φ, hint: ""}
+    - {id: cc6, check: "lab:cc6", text: 电容箱从小到大取至少 6 种电容值，每种记总电流 I 和 cos φ, hint: "看总电流先减小、后增大。"}
+    - {id: over, check: "lab:over", text: 合上全部电容（7.9 µF），看功率表 cos φ 显示 C（过补偿）, hint: "电流反而变大了。"}
+    - {id: comp, check: "row:comp", text: 调电容使 cos φ ≥ 0.9（感性），记 I、P、cos φ, hint: "比较 P 和不补偿时有没有变。"}
+    - {id: ic, check: "row:ic", text: 插头改插 JC，记电容支路电流 I_C, hint: ""}
+    - {id: nostarter, check: "lab:nostarter", text: 灯亮着时拔下启辉器，灯管照样亮, hint: "启辉器只在启动时有用。"}
+    - {id: results, check: "results", text: 算出 cos φ1、补到 0.9 需要的电容、总电流最小时的电容、I_C 理论值并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J5-4:
+    id: J5-4
+    item: J5-4
+    kind: bench
+    board: panel
+    title: J5-4 三相星形负载（电工实验台）
+    instruments: [power]
+    parts: []
+    schematic: j5_4
+    panel:
+    - {id: M, type: mains3, x: 20, y: 20}
+    - {id: JA, type: jack, x: 260, y: 20, name: "插孔 JA · I_A"}
+    - {id: JB, type: jack, x: 370, y: 20, name: "插孔 JB · I_B"}
+    - {id: JC, type: jack, x: 480, y: 20, name: "插孔 JC · I_C"}
+    - {id: JN, type: jack, x: 590, y: 20, name: "插孔 JN · 中线 I_N"}
+    - {id: GA, type: lamps, x: 20, y: 200, name: "A 相灯组 3 × 25 W"}
+    - {id: GB, type: lamps, x: 200, y: 200, name: "B 相灯组 3 × 25 W"}
+    - {id: GC, type: lamps, x: 380, y: 200, name: "C 相灯组 3 × 25 W"}
+    record:
+      title: 数据表 · 三相星形负载
+      conds:
+      - {k: ul, label: "线电压 U_L1L2", lab: ul, cols: [u]}
+      - {k: up, label: "相电压 U_L1N", lab: up, cols: [u]}
+      - {k: bal_u, label: "对称（3/3/3）有中线 · A 相灯组电压", lab: bal_u, cols: [u]}
+      - {k: bal_i, label: "对称有中线 · I_A", lab: bal_i, cols: [i]}
+      - {k: bal_in, label: "对称有中线 · 中线 I_N", lab: bal_in, cols: [i]}
+      - {k: unb_ua, label: "不对称（3/2/1）有中线 · U_A", lab: unb_ua, cols: [u]}
+      - {k: unb_ub, label: "不对称有中线 · U_B", lab: unb_ub, cols: [u]}
+      - {k: unb_uc, label: "不对称有中线 · U_C", lab: unb_uc, cols: [u]}
+      - {k: unb_ia, label: "不对称有中线 · I_A", lab: unb_ia, cols: [i]}
+      - {k: unb_ib, label: "不对称有中线 · I_B", lab: unb_ib, cols: [i]}
+      - {k: unb_ic, label: "不对称有中线 · I_C", lab: unb_ic, cols: [i]}
+      - {k: unb_in, label: "不对称有中线 · 中线 I_N", lab: unb_in, cols: [i]}
+      - {k: nn_ua, label: "不对称无中线 · U_A", lab: nn_ua, cols: [u]}
+      - {k: nn_ub, label: "不对称无中线 · U_B", lab: nn_ub, cols: [u]}
+      - {k: nn_uc, label: "不对称无中线 · U_C", lab: nn_uc, cols: [u]}
+      - {k: nn_u0, label: "不对称无中线 · 中性点电压 U_N′N", lab: nn_u0, cols: [u]}
+      auto: [{label: "亮灯数 A / B / C", src: pw.lamps}]
+      cols:
+      - {k: u, label: "U / V", src: pv, unit: V}
+      - {k: i, label: "I / A", src: pa, unit: A}
+      require: [ul, up, bal_u, bal_i, bal_in, unb_ua, unb_ub, unb_uc, unb_ia, unb_ib, unb_ic, unb_in, nn_ua, nn_ub, nn_uc, nn_u0]
+    results:
+    - {k: r3, label: "U_L / U_P"}
+    - {k: inb, label: "对称时中线电流", unit: mA}
+    - {k: inc, label: "不对称时中线电流（相量和算）", unit: mA}
+    - {k: shift, label: "断中线时中性点电压", unit: V}
+    docs: |
+      <h2>J5-4 三相星形负载 · 实验资料</h2>
+      {{sch:j5_4}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>实验台</td><td>三相四线电源 380 / 220 V（L1、L2、L3、N，带断路器）；三组灯，每组三只 220 V / 25 W 白炽灯，每只单独开关；电流插孔 JA、JB、JC（三根相线）、JN（中线）</td></tr>
+      <tr><td>星形接法</td><td>L1 → JA → A 相灯组 a 端，L2 → JB → B 相，L3 → JC → C 相；三组的 x 端连在一起成为负载中性点 N′，N′ → JN → 电源 N。断开中线：拆掉 N′ 到 JN（或 JN 到 N）的线。<b>改线前先分闸</b></td></tr>
+      <tr><td>关系</td><td>对称负载：U_L = √3 U_P，三相电流大小相等、相差 120°，相量和为零，中线电流 I_N ≈ 0。不对称负载：有中线时各相电压仍是 220 V，中线电流 I_N = |I_A + I_B∠−120° + I_C∠120°|；没有中线时负载中性点漂移，各相电压不再相等</td></tr>
+      <tr><td>看点</td><td>断中线后，灯少（电阻大）的那相电压升高，灯泡过亮，十来秒就可能烧掉；灯多的那相发暗。所以中线上不许装保险丝和开关。白炽灯的电阻随电压升高而增大（钨丝变热），算的时候要注意</td></tr>
+      </table><p>灯泡冷态电阻约为热态的 1/12、过压寿命等为示例值。</p>
+    tasks:
+    - {id: star, check: "lab:star", text: 断开电源，接成星形负载并接上中线（经 JN 插孔）, hint: "三根相线各经一个插孔接到三组灯的 a 端；三组的 x 端连起来，再经 JN 接 N。"}
+    - {id: line, check: "row:ul:up", text: 合闸，测一个线电压和一个相电压, hint: ""}
+    - {id: bal, check: "lab:bal", text: 三组灯全开（对称负载）, hint: ""}
+    - {id: balr, check: "row:bal_u:bal_i:bal_in", text: 测 A 相灯组电压、I_A 和中线电流 I_N, hint: "电流插头依次插 JA、JN。"}
+    - {id: unb, check: "lab:unb", text: 改成不对称：A 相三只、B 相两只、C 相一只, hint: ""}
+    - {id: unbu, check: "row:unb_ua:unb_ub:unb_uc", text: 测三相灯组电压, hint: "有中线时都还是 220 V 左右。"}
+    - {id: unbi, check: "row:unb_ia:unb_ib:unb_ic:unb_in", text: 测三个相电流和中线电流, hint: ""}
+    - {id: non, check: "lab:non", text: 分闸，拆掉中线，再合闸（灯组仍是 3/2/1）, hint: "看三组灯的亮度变化。"}
+    - {id: nnr, check: "row:nn_ua:nn_ub:nn_uc:nn_u0", text: 抓紧测三相灯组电压和中性点电压 U_N′N, hint: "C 相灯泡电压高出额定，十来秒就会烧——测完马上分闸。"}
+    - {id: results, check: "results", text: 算出 U_L/U_P、两种情况的中线电流和中性点电压并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J5-9:
+    id: J5-9
+    item: J5-9
+    kind: bench
+    board: panel
+    tt: true
+    title: J5-9 安全用电：接地与漏电保护（电工实验台）
+    instruments: [power]
+    parts: []
+    schematic: j5_9
+    panel:
+    - {id: M, type: mains1, x: 20, y: 20, name: "单相电源 220 V（TT：中性点经 4 Ω 接地）", w: 210}
+    - {id: R, type: rcd, x: 250, y: 20}
+    - {id: D, type: load, x: 440, y: 20}
+    - {id: G, type: earth, x: 620, y: 20}
+    - {id: H, type: body, x: 750, y: 20}
+    - {id: J, type: jack, x: 750, y: 200, name: "插孔 J · 人体电流"}
+    - {id: K, type: leak, x: 250, y: 200}
+    - {id: JK, type: jack, x: 400, y: 200, name: "插孔 JK · 漏电电流"}
+    record:
+      title: 数据表 · 接地与漏电保护
+      conds:
+      - {k: un_u, label: "不接地 · 外壳对地电压", lab: un_u, cols: [u]}
+      - {k: un_i, label: "不接地 · 人体电流", lab: un_i, cols: [i]}
+      - {k: pe_u, label: "接地 · 外壳对地电压", lab: pe_u, cols: [u]}
+      - {k: pe_i, label: "接地 · 人体电流", lab: pe_i, cols: [i]}
+      - {k: rcd_u, label: "接地 + 漏电保护（已动作）· 外壳对地电压", lab: rcd_u, cols: [u]}
+      - {k: um, label: "电源电压 U", lab: um, cols: [u]}
+      - {k: lk, label: "漏电试验 · 漏电流", lab: lk, cols: [i]}
+      auto: [{label: 漏电试验电阻, src: pw.rleak}]
+      cols:
+      - {k: u, label: "U / V", src: pv, unit: V}
+      - {k: i, label: "I / A", src: pa, unit: A}
+      require: [un_u, un_i, pe_u, pe_i, rcd_u, um, lk]
+    results:
+    - {k: ib, label: "不接地时人体电流", unit: mA}
+    - {k: ratio, label: "接地时 U_外壳 / U"}
+    - {k: itrip, label: "漏电保护器动作电流", unit: mA}
+    docs: |
+      <h2>J5-9 安全用电：接地与漏电保护 · 实验资料</h2>
+      {{sch:j5_9}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>系统</td><td>TT 系统：电源变压器中性点经 R_n = 4 Ω 接地；用电设备的金属外壳经自己的接地极 R_g = 4 Ω 接地（PE）。电源 E 端子是大地（量对地电压的参考点）</td></tr>
+      <tr><td>模块</td><td>用电设备（500 W，外壳有 PE 端子；“碰壳故障”开关模拟相线绝缘损坏碰到外壳）；接地极；人体模型 1 kΩ（手接外壳、脚经插孔 J 接大地，用来安全地量“摸上去”会流过多少电流）；漏电保护器（30 mA，Li、Ni 进，Lo、No 出，试验按钮 T）；漏电试验电阻（100 kΩ～5 kΩ 分档）和插孔 JK</td></tr>
+      <tr><td>人体电流</td><td>约 1 mA 有感觉，约 10 mA 摆脱不了，30 mA 以上可能致命（与时间有关）。安全电压按 50 V 判断</td></tr>
+      <tr><td>三种情况</td><td>① 外壳不接地：碰壳后外壳就是相线，220 V；② 外壳接地：故障电流经 R_g、R_n 回电源，外壳电压约 U·R_g/(R_g + R_n)，还有一百多伏；27 A 左右的故障电流 16 A 断路器要十几秒才跳——这段时间外壳一直带电；③ 接地 + 漏电保护器：相线、中线电流之差一过动作值，0.03 s 内切断</td></tr>
+      <tr><td>动作电流试验</td><td>不开碰壳故障，经漏电保护器供电；漏电试验电阻从 Lo 经插孔 JK 接大地，从 100 kΩ 一档档减小，记漏电流，直到保护器跳闸。动作电流 ≈ U / R（跳闸那一档）。合格的保护器动作电流不大于 30 mA</td></tr>
+      <tr><td>规矩</td><td>改线前先分闸；不许徒手去摸可能带电的外壳——“徒手摸外壳”按钮会照实算出流过人体的电流，外壳对地超过 50 V 就记一次触电事故，实验判不合格</td></tr>
+      </table><p>R_n、R_g、保护器动作值（每只在 18～28 mA 之间）等为示例值。</p>
+    tasks:
+    - {id: w1, check: "lab:w1", text: 断开电源，设备直接接电源（不经漏电保护器），外壳不接地；人体模型接在外壳和大地之间（经插孔 J）, hint: "人体模型 h 接设备 PE，f 接插孔 J，J 的另一端接电源 E（大地）。"}
+    - {id: fault, check: "lab:fault", text: 合闸，打开碰壳故障, hint: ""}
+    - {id: un, check: "row:un_u:un_i", text: 测外壳对地电压和人体电流, hint: "电压表一支表笔搭设备 PE，一支搭电源 E；电流插头插 J。"}
+    - {id: w2, check: "lab:w2", text: 分闸，把设备 PE 接到接地极，再合闸, hint: ""}
+    - {id: pe, check: "row:pe_u:pe_i", text: 测外壳对地电压和人体电流, hint: "断路器十几秒后会热脱扣：抓紧测。"}
+    - {id: trip, check: "lab:trip", text: 分闸，设备改经漏电保护器接电源（外壳仍接地），合闸——保护器立刻动作, hint: "电源 L、N 接保护器 Li、Ni；Lo、No 接设备 L、N。"}
+    - {id: rcdu, check: "row:rcd_u", text: 测这时外壳对地电压, hint: ""}
+    - {id: test, check: "lab:test", text: 关掉碰壳故障，复位保护器，按试验按钮 T，看它动作, hint: "试验按钮每月按一次，检查保护器还灵不灵。"}
+    - {id: um, check: "row:um", text: 测电源电压 U, hint: ""}
+    - {id: lk, check: "lab:lktrip", text: 动作电流试验：漏电试验电阻经 JK 接 Lo 与大地，复位后从 100 kΩ 逐档减小，每档记漏电流，直到保护器跳闸, hint: "至少记 3 档。"}
+    - {id: results, check: "results", text: 算出不接地时的人体电流、接地时的外壳电压比和动作电流并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

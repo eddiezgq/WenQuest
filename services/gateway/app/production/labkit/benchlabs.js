@@ -659,5 +659,151 @@ L["J5-8"] = {
   explain: (ctx, w) => `CLR̄ 的负脉冲约 ${w.w.v.toFixed(0)} ns ≈ ${w.gates.v.toFixed(1)} 级门延迟：计数器一到 6，与非门 10 ns 后拉低 CLR̄，161 再过 10～20 ns 清零，QB、QC 一落，与非门又抬起来——状态 6 只存在几十纳秒，肉眼和数码管都看不到，可它确实出现过。异步清零的毛刺会让后面接的电路误动作，所以要求高的设计用同步置数（LOAD̄）代替异步清零。`,
 };
 
+// ------------------------------------------------------------------------ 电工实验台（J5-3、J5-4、J5-9）
+const PWv = (ctx) => ctx.B.pw;
+const nOf = (P) => { const N = P.nets(); return (t) => N(t); };
+const sameNet = (P, a, b) => { const N = P.nets(); return N(a) === N(b); };
+const across = (P, a, b, x, y) => { const N = P.nets(); return (N(a) === N(x) && N(b) === N(y)) || (N(a) === N(y) && N(b) === N(x)); };
+// the voltmeter's two probes across terminals a, b (either way round: an AC voltmeter has no sign)
+function vmOn(ctx, a, b, what) { const P = PWv(ctx); if (!P.vm.r || !P.vm.b) return "电压表两支表笔都要搭上"; return across(P, P.vm.r, P.vm.b, a, b) ? null : `表笔没有搭在${what}两端`; }
+const plugIs = (ctx, id, what) => (PWv(ctx).plug === id ? null : `电流插头要插在“${what}”插孔里`);
+const brk = (ctx) => (PWv(ctx).on ? null : "电源开关没合上");
+
+// J5-3 日光灯：接线按资料里的图（总电流插孔、灯管支路插孔、电容支路插孔、功率表在总线上）
+function lampWired(P) {
+  const N = nOf(P);
+  return N("W.I*") === N("M.L") && N("W.U*") === N("M.L") && N("W.U") === N("M.N") && N("W.I") === N("J.a") &&
+    N("J.b") === N("JL.a") && N("J.b") === N("JC.a") && across(P, "BL.a", "BL.b", "JL.b", "T.A1") && N("T.B2") === N("M.N") &&
+    across(P, "S.a", "S.b", "T.A2", "T.B1") && across(P, "CB.a", "CB.b", "JC.b", "M.N");
+}
+const capUF = (P) => +(root.WQPOWER.capOf(P.mod("CB")) * 1e6).toFixed(1);
+const lit = (ctx) => { const P = PWv(ctx); return brk(ctx) || (lampWired(P) ? null : "接线和资料里的图对不上") || (P.mod("T").st.lit ? null : "灯管还没点亮"); };
+L["J5-3"] = {
+  conds: {
+    u0: (ctx) => lit(ctx) || (capUF(PWv(ctx)) === 0 ? null : "这一行在不接电容（C = 0）时记") || vmOn(ctx, "M.L", "M.N", "电源"),
+    ul: (ctx) => lit(ctx) || (capUF(PWv(ctx)) === 0 ? null : "这一行在 C = 0 时记") || vmOn(ctx, "T.A1", "T.B2", "灯管"),
+    ub: (ctx) => lit(ctx) || (capUF(PWv(ctx)) === 0 ? null : "这一行在 C = 0 时记") || vmOn(ctx, "BL.a", "BL.b", "镇流器"),
+    i0: (ctx) => lit(ctx) || (capUF(PWv(ctx)) === 0 ? null : "这一行在 C = 0 时记") || plugIs(ctx, "J", "总电流 I"),
+    cc: (ctx) => lit(ctx) || plugIs(ctx, "J", "总电流 I"),
+    comp: (ctx) => { const w = lit(ctx) || plugIs(ctx, "J", "总电流 I"); if (w) return w; const r = PWv(ctx).read(); return r.pf && r.pf.v >= 0.9 && !r.pf.lead ? null : "cos φ 还没补偿到 0.9 以上（而且要是感性 L）"; },
+    ic: (ctx) => lit(ctx) || (capUF(PWv(ctx)) > 0 ? null : "电容箱至少合上一只电容") || plugIs(ctx, "JC", "电容支路 I_C"),
+  },
+  checks: {
+    wire: (ctx) => lampWired(PWv(ctx)),
+    lit: (ctx) => !lit(ctx),
+    cc6: (ctx) => new Set(ctx.okRows("cc").map((r) => r.sn.truth && r.sn.truth.c)).size >= 6,
+    over: (ctx) => { const P = PWv(ctx); if (lit(ctx) || capUF(P) < 6.8) return false; const r = P.read(); return !!(r.pf && r.pf.lead); },
+    nostarter: (ctx) => !lit(ctx) && !PWv(ctx).mod("S").st.present,
+  },
+  truth(ctx, k) { if (k === "cc" || k === "comp" || k === "ic") return { c: capUF(PWv(ctx)) }; return null; },
+  results(ctx) {
+    const v = (k, c) => ctx.val(k, c), U = v("u0", "u"), I0 = v("i0", "i"), P0 = v("i0", "p");
+    const tan = (c) => Math.sqrt(1 - c * c) / c;
+    const cc = ctx.okRows("cc"); const best = cc.length ? cc.reduce((a, b) => (b.vals.i < a.vals.i ? b : a)) : null;
+    const icr = ctx.okRows("ic").slice(-1)[0];
+    const pf1 = U && I0 && P0 ? P0 / (U * I0) : null;
+    return {
+      pf1: pf1 == null ? { v: null, why: "先记 C = 0 时的 U、I、P" } : { v: pf1, tol: 0.01, hint: "cos φ1 = P / (U·I)" },
+      cneed: pf1 == null ? { v: null, why: "先记 C = 0 时的 U、I、P" } : { v: P0 * (tan(pf1) - tan(0.9)) / (2 * Math.PI * 50 * U * U) * 1e6, tol: 0.03 * P0 * (tan(pf1) - tan(0.9)) / (2 * Math.PI * 50 * U * U) * 1e6, hint: "C = P (tan φ1 − tan φ2) / (ωU²)，φ2 = arccos 0.9（µF）" },
+      cmin: best ? { v: best.sn.truth.c, tol: 0.05, hint: "你表里总电流最小的那一行的 C（µF）" } : { v: null, why: "先记一组 C 和 I" },
+      icth: icr && U ? { v: 2 * Math.PI * 50 * icr.sn.truth.c * 1e-6 * U * 1000, tol: 0.02 * 2 * Math.PI * 50 * icr.sn.truth.c * 1e-6 * U * 1000, hint: "I_C = ωCU（mA）" } : { v: null, why: "先记 U 和电容支路电流那一行" },
+    };
+  },
+  explain: (ctx, w) => `未补偿 cos φ1 = ${w.pf1.v.toFixed(3)}：灯管和镇流器串联，镇流器的电感让电流落后电压。并联 ${w.cneed.v.toFixed(2)} µF 就能补到 0.9；补到总电流最小（约 ${w.cmin.v} µF）时 cos φ 接近 1。再加电容就过补偿，电流超前、总电流又变大。有功功率始终不变——电容只“搬运”无功。工厂里成组电机、机器人工作站的配电柜都装补偿电容，供电局按功率因数考核。`,
+};
+
+// J5-4 三相星形负载
+function starWired(P, neutral) {
+  const N = nOf(P), ok = [["L1", "JA", "GA"], ["L2", "JB", "GB"], ["L3", "JC", "GC"]].every(([l, j, g]) => across(P, j + ".a", j + ".b", "M." + l, g + ".a"));
+  if (!ok || N("GA.x") !== N("GB.x") || N("GB.x") !== N("GC.x")) return false;
+  const nl = across(P, "JN.a", "JN.b", "GA.x", "M.N");
+  return neutral === undefined ? true : neutral ? nl : !nl && N("GA.x") !== N("M.N");
+}
+const lampsOn = (P) => ["GA", "GB", "GC"].map((g) => P.mod(g).st.on.filter((x, i) => x && !P.mod(g).st.dead[i]).length);
+const cfg = (ctx, neutral, want, what) => { const P = PWv(ctx); if (brk(ctx)) return brk(ctx); if (!starWired(P, neutral)) return neutral ? "要星形接法、接中线（经 JN 插孔到 N）" : "要星形接法、断开中线"; return JSON.stringify(lampsOn(P)) === JSON.stringify(want) ? null : `灯组要${what}`; };
+const BAL = [3, 3, 3], UNB = [3, 2, 1];
+L["J5-4"] = {
+  conds: {
+    ul: (ctx) => brk(ctx) || vmOn(ctx, "M.L1", "M.L2", "L1、L2"),
+    up: (ctx) => brk(ctx) || vmOn(ctx, "M.L1", "M.N", "L1、N"),
+    bal_u: (ctx) => cfg(ctx, true, BAL, "每相三只全开") || vmOn(ctx, "GA.a", "GA.x", "A 相灯组"),
+    bal_i: (ctx) => cfg(ctx, true, BAL, "每相三只全开") || plugIs(ctx, "JA", "I_A"),
+    bal_in: (ctx) => cfg(ctx, true, BAL, "每相三只全开") || plugIs(ctx, "JN", "中线 I_N"),
+    unb_ua: (ctx) => cfg(ctx, true, UNB, "A 三只、B 两只、C 一只") || vmOn(ctx, "GA.a", "GA.x", "A 相灯组"),
+    unb_ub: (ctx) => cfg(ctx, true, UNB, "A 三只、B 两只、C 一只") || vmOn(ctx, "GB.a", "GB.x", "B 相灯组"),
+    unb_uc: (ctx) => cfg(ctx, true, UNB, "A 三只、B 两只、C 一只") || vmOn(ctx, "GC.a", "GC.x", "C 相灯组"),
+    unb_ia: (ctx) => cfg(ctx, true, UNB, "A 三只、B 两只、C 一只") || plugIs(ctx, "JA", "I_A"),
+    unb_ib: (ctx) => cfg(ctx, true, UNB, "A 三只、B 两只、C 一只") || plugIs(ctx, "JB", "I_B"),
+    unb_ic: (ctx) => cfg(ctx, true, UNB, "A 三只、B 两只、C 一只") || plugIs(ctx, "JC", "I_C"),
+    unb_in: (ctx) => cfg(ctx, true, UNB, "A 三只、B 两只、C 一只") || plugIs(ctx, "JN", "中线 I_N"),
+    nn_ua: (ctx) => cfg(ctx, false, UNB, "A 三只、B 两只、C 一只") || vmOn(ctx, "GA.a", "GA.x", "A 相灯组"),
+    nn_ub: (ctx) => cfg(ctx, false, UNB, "A 三只、B 两只、C 一只") || vmOn(ctx, "GB.a", "GB.x", "B 相灯组"),
+    nn_uc: (ctx) => cfg(ctx, false, UNB, "A 三只、B 两只、C 一只") || vmOn(ctx, "GC.a", "GC.x", "C 相灯组"),
+    nn_u0: (ctx) => cfg(ctx, false, UNB, "A 三只、B 两只、C 一只") || vmOn(ctx, "GA.x", "M.N", "中性点 N′ 与电源中线 N"),
+  },
+  checks: {
+    star: (ctx) => starWired(PWv(ctx), true),
+    bal: (ctx) => !cfg(ctx, true, BAL, ""),
+    unb: (ctx) => !cfg(ctx, true, UNB, ""),
+    non: (ctx) => !cfg(ctx, false, UNB, ""),
+  },
+  results(ctx) {
+    const v = (k, c) => ctx.val(k, c || "u"), a = (k) => ctx.val(k, "i");
+    const ia = a("unb_ia"), ib = a("unb_ib"), ic = a("unb_ic");
+    const inc = ia != null && ib != null && ic != null ? Math.hypot(ia - 0.5 * ib - 0.5 * ic, (Math.sqrt(3) / 2) * (ic - ib)) * 1000 : null;
+    return {
+      r3: v("ul") && v("up") ? { v: v("ul") / v("up"), tol: 0.005, hint: "U_L / U_P" } : { v: null, why: "先记线电压和相电压" },
+      inb: a("bal_in") != null ? { v: a("bal_in") * 1000, tol: Math.abs(a("bal_in")) * 10 + 0.5, hint: "对称负载的中线电流（mA）" } : { v: null, why: "先记对称时的中线电流" },
+      inc: inc == null ? { v: null, why: "先记不对称时的三个相电流" } : { v: inc, tol: 0.02 * inc + 1, hint: "|I_A + I_B∠−120° + I_C∠120°|（mA），和实测 I_N 比较" },
+      shift: v("nn_u0") != null ? { v: v("nn_u0"), tol: 0.01 * v("nn_u0") + 0.2, hint: "就是你记下的 U_N′N" } : { v: null, why: "先记断中线时的 U_N′N" },
+    };
+  },
+  explain: (ctx, w) => `星形接法 U_L = √3 U_P（实测 ${w.r3.v.toFixed(3)}）。负载对称时三相电流相量和为零，中线几乎没电流；不对称时中线电流 ${w.inc.v.toFixed(0)} mA。断了中线，中性点漂移 ${w.shift.v.toFixed(0)} V：灯少的那相电压升高、灯泡过亮甚至烧毁，灯多的那相发暗——所以三相四线制的中线上不许装保险丝和开关。`,
+};
+
+// J5-9 安全用电（TT 系统）
+const ldFault = (P) => P.mod("D").st.fault;
+const viaRcd = (P) => across(P, "R.Li", "R.Ni", "M.L", "M.N") && across(P, "R.Lo", "R.No", "D.L", "D.N") && sameNet(P, "R.Li", "M.L") && sameNet(P, "R.Lo", "D.L");
+const direct = (P) => sameNet(P, "D.L", "M.L") && sameNet(P, "D.N", "M.N");
+const earthed = (P) => sameNet(P, "D.PE", "G.PE");
+const bodyOn = (P) => across(P, "H.h", "H.f", "D.PE", "J.a") && sameNet(P, "J.b", "M.E");
+function tcfg(ctx, mode) {
+  const P = PWv(ctx); if (!bodyOn(P)) return "人体模型接在外壳和大地之间（经人体电流插孔 J）"; if (!ldFault(P)) return "打开“碰壳故障”";
+  if (mode === "un") return direct(P) && !earthed(P) ? brk(ctx) : "这一步：设备直接接电源，外壳不接地";
+  if (mode === "pe") return direct(P) && earthed(P) ? brk(ctx) : "这一步：设备直接接电源，外壳接接地极";
+  if (mode === "rcd") return viaRcd(P) && earthed(P) ? (P.mod("R").st.trip ? null : "漏电保护器还没动作") : "这一步：设备经漏电保护器接电源，外壳接地";
+  return null;
+}
+const leakOn = (P) => across(P, "K.a", "K.b", "R.Lo", "JK.a") && sameNet(P, "JK.b", "M.E") && viaRcd(P);
+L["J5-9"] = {
+  conds: {
+    un_u: (ctx) => tcfg(ctx, "un") || vmOn(ctx, "D.PE", "M.E", "外壳与大地"),
+    un_i: (ctx) => tcfg(ctx, "un") || plugIs(ctx, "J", "人体电流"),
+    pe_u: (ctx) => tcfg(ctx, "pe") || vmOn(ctx, "D.PE", "M.E", "外壳与大地"),
+    pe_i: (ctx) => tcfg(ctx, "pe") || plugIs(ctx, "J", "人体电流"),
+    rcd_u: (ctx) => tcfg(ctx, "rcd") || vmOn(ctx, "D.PE", "M.E", "外壳与大地"),
+    um: (ctx) => brk(ctx) || vmOn(ctx, "M.L", "M.N", "电源 L、N"),
+    lk: (ctx) => { const P = PWv(ctx); if (!leakOn(P)) return "漏电试验：经漏电保护器供电，漏电试验电阻从 Lo 经插孔 JK 接大地"; if (ldFault(P)) return "先关掉碰壳故障"; if (P.mod("R").st.trip) return "漏电保护器已经跳了：复位后从大电阻重新来"; return brk(ctx) || plugIs(ctx, "JK", "漏电电流"); },
+  },
+  checks: {
+    w1: (ctx) => { const P = PWv(ctx); return direct(P) && bodyOn(P) && !earthed(P); },
+    fault: (ctx) => { const P = PWv(ctx); return ldFault(P) && P.on && direct(P) && bodyOn(P); },
+    w2: (ctx) => { const P = PWv(ctx); return direct(P) && earthed(P) && bodyOn(P); },
+    trip: (ctx) => !tcfg(ctx, "rcd"),
+    test: (ctx) => ctx.B.events.some((e) => e.kind === "rcd" && /试验按钮/.test(e.text)),
+    lktrip: (ctx) => { const P = PWv(ctx); return leakOn(P) && P.mod("R").st.trip && !ldFault(P) && !!P.mod("R").st.lastTrip && ctx.okRows("lk").length >= 3; },
+  },
+  results(ctx) {
+    const P = PWv(ctx), v = (k, c) => ctx.val(k, c), U = v("um", "u"), R = P.mod("R").st;
+    const K = root.WQPOWER.K, rt = R.lastTrip && P.mod("K").st ? K.LEAK[P.mod("K").st.i] : null;
+    return {
+      ib: v("un_i", "i") != null ? { v: v("un_i", "i") * 1000, tol: Math.abs(v("un_i", "i")) * 10 + 0.5, hint: "不接地时流过人体的电流（mA）" } : { v: null, why: "先记不接地时的人体电流" },
+      ratio: v("pe_u", "u") != null && U ? { v: v("pe_u", "u") / U, tol: 0.01, hint: "U_外壳 / U ≈ R_g/(R_g + R_n)" } : { v: null, why: "先记接地时外壳电压和电源电压" },
+      itrip: rt && U ? { v: U / rt * 1000, tol: 0.03 * U / rt * 1000, hint: "动作那一档：U / R_漏（mA）" } : { v: null, why: "先做漏电动作电流试验（让它跳一次）、记电源电压" },
+    };
+  },
+  explain: (ctx, w) => `不接地：外壳带近 220 V，流过人体 ${w.ib.v.toFixed(0)} mA——远超 30 mA 的致命界限。只接地：外壳电压降到 ${(w.ratio.v * 100).toFixed(0)}% 左右，仍有一百多伏，而 27 A 左右的故障电流还要十几秒才让断路器跳——TT 系统光靠接地不安全。接地加漏电保护器：剩余电流一过动作值（你这只约 ${w.itrip.v.toFixed(0)} mA）0.03 s 内切断。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

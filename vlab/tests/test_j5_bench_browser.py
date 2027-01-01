@@ -340,3 +340,168 @@ def test_j5_8_logic_and_counters(tmp_path):
         res = _results(ev, {"ones": 4, "w": w, "gates": round(w / 10, 2), "n12": round(p, 2)})
         assert res["all"], res
         _finish(L, ev, "J5-8", 12)
+
+
+# the electrical panel: settle the circuit, redraw the instruments, then record a row typing what they show
+PW = """(() => { window.T.pw = (dt) => { const o = WQPOWER.PLUGIN.o; o.P.step(dt || 0.01); o.draw(); return o.P; };
+  window.T.prow = (cond) => { T.pw(); const r = T.rec(cond); const x = T.typeAll(r); return { ok: x.ok, why: x.why, vals: x.vals }; }; })()"""
+
+
+def _prow(ev, cond, setup=""):
+    if setup:
+        ev("(() => { const P = WQLAB.B.pw; " + setup + "; P.res = null; })()")
+    return ev(f"T.prow('{cond}')")
+
+
+def test_j5_3_fluorescent_power_factor(tmp_path):
+    with _Lab(tmp_path, "J5-3") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev(PW)
+        ev("""(() => { const P = WQLAB.B.pw;
+          for (const [a, b] of [['M.L','W.I*'], ['W.I','J.a'], ['W.U*','W.I*'], ['W.U','M.N'], ['J.b','JL.a'], ['JL.b','BL.a'], ['BL.b','T.A1'],
+            ['T.A2','S.a'], ['S.b','T.B1'], ['T.B2','M.N'], ['J.b','JC.a'], ['JC.b','CB.a'], ['CB.b','M.N']]) P.wire(a, b);
+          P.on = true; for (let k = 0; k < 40; k++) P.step(0.1); })()""")
+        L.until("WQLAB.st.done.wire && WQLAB.st.done.lit", 30)
+        v = {}
+        for cond, a, b in (("u0", "M.L", "M.N"), ("ul", "T.A1", "T.B2"), ("ub", "BL.a", "BL.b")):
+            r = _prow(ev, cond, f"P.vm = {{ r: '{a}', b: '{b}' }}")
+            assert r["ok"], (cond, r)
+            v[cond] = r["vals"]["u"]
+        assert v["ul"] + v["ub"] > v["u0"] * 1.2                  # not an arithmetic sum: the phasors are out of step
+        r = _prow(ev, "i0", "P.plug = 'J'")
+        assert r["ok"], r
+        i0, p0 = r["vals"]["i"], r["vals"]["p"]
+        cur = {}
+        for sw in ([1, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, 1], [1, 0, 1], [0, 1, 1]):
+            r = _prow(ev, "cc", f"P.mod('CB').st.sw = {sw}")
+            assert r["ok"], (sw, r)
+            cur[sum(c * s for c, s in zip((1, 2.2, 4.7), sw))] = r["vals"]["i"]
+        L.until("WQLAB.st.done.cc6", 20)
+        ev("(() => { const P = WQLAB.B.pw; P.mod('CB').st.sw = [1, 1, 1]; P.res = null; T.pw(); })()")
+        L.until("WQLAB.st.done.over", 20)
+        r = _prow(ev, "comp", "P.mod('CB').st.sw = [0, 0, 1]")
+        assert r["ok"], r
+        assert abs(r["vals"]["p"] - p0) < 1                       # the real power does not change
+        r = _prow(ev, "ic", "P.plug = 'JC'")
+        assert r["ok"], r
+        ev("(() => { const P = WQLAB.B.pw; P.mod('S').st.present = false; for (let k = 0; k < 10; k++) P.step(0.1); })()")
+        L.until("WQLAB.st.done.nostarter", 20)
+        import math
+        pf1 = p0 / (v["u0"] * i0)
+        tan = lambda c: math.sqrt(1 - c * c) / c  # noqa: E731
+        cmin = min(cur, key=cur.get)
+        res = _results(ev, {"pf1": round(pf1, 4), "cneed": round(p0 * (tan(pf1) - tan(0.9)) / (2 * math.pi * 50 * v["u0"] ** 2) * 1e6, 3),
+                            "cmin": round(cmin, 1), "icth": round(2 * math.pi * 50 * 4.7e-6 * v["u0"] * 1000, 2)})
+        assert res["all"], res
+        _finish(L, ev, "J5-3", 11)
+
+
+def test_j5_4_three_phase_star(tmp_path):
+    with _Lab(tmp_path, "J5-4") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev(PW)
+        ev("""(() => { const P = WQLAB.B.pw;
+          for (const [a, b] of [['M.L1','JA.a'], ['JA.b','GA.a'], ['M.L2','JB.a'], ['JB.b','GB.a'], ['M.L3','JC.a'], ['JC.b','GC.a'],
+            ['GA.x','GB.x'], ['GB.x','GC.x'], ['GC.x','JN.a'], ['JN.b','M.N']]) P.wire(a, b);
+          P.on = true; T.pw(); })()""")
+        L.until("WQLAB.st.done.star && WQLAB.st.done.bal", 30)
+        v = {}
+
+        def take(cond, setup):
+            r = _prow(ev, cond, setup)
+            assert r["ok"], (cond, r)
+            v[cond] = r["vals"].get("u", r["vals"].get("i"))
+        take("ul", "P.vm = { r: 'M.L1', b: 'M.L2' }")
+        take("up", "P.vm = { r: 'M.L1', b: 'M.N' }")
+        take("bal_u", "P.vm = { r: 'GA.a', b: 'GA.x' }")
+        take("bal_i", "P.plug = 'JA'")
+        take("bal_in", "P.plug = 'JN'")
+        ev("(() => { const P = WQLAB.B.pw; P.mod('GB').st.on = [1, 1, 0]; P.mod('GC').st.on = [1, 0, 0]; P.res = null; T.pw(); })()")
+        L.until("WQLAB.st.done.unb", 20)
+        for ph in "abc":
+            take("unb_u" + ph, f"P.vm = {{ r: 'G{ph.upper()}.a', b: 'G{ph.upper()}.x' }}")
+            take("unb_i" + ph, f"P.plug = 'J{ph.upper()}'")
+        take("unb_in", "P.plug = 'JN'")
+        assert all(abs(v["unb_u" + ph] - 220) < 3 for ph in "abc")
+        ev("(() => { const P = WQLAB.B.pw; P.on = false; P.unwire(P.wires.find(w => w.a === 'GC.x' && w.b === 'JN.a').id); P.on = true; T.pw(); })()")
+        L.until("WQLAB.st.done.non", 20)
+        for ph in "abc":
+            take("nn_u" + ph, f"P.vm = {{ r: 'G{ph.upper()}.a', b: 'G{ph.upper()}.x' }}")
+        take("nn_u0", "P.vm = { r: 'GA.x', b: 'M.N' }")
+        assert v["nn_uc"] > 260 and v["nn_ua"] < 190, v
+        # left like that, the over-volted C-phase lamp burns out
+        ev("(() => { const P = WQLAB.B.pw; for (let k = 0; k < 200; k++) P.step(0.1); })()")
+        assert ev("WQLAB.B.events.some(e => e.kind === 'burn')")
+        import math
+        ia, ib, ic = v["unb_ia"], v["unb_ib"], v["unb_ic"]
+        inc = math.hypot(ia - 0.5 * ib - 0.5 * ic, math.sqrt(3) / 2 * (ic - ib)) * 1000
+        res = _results(ev, {"r3": round(v["ul"] / v["up"], 4), "inb": round(v["bal_in"] * 1000, 2), "inc": round(inc, 1), "shift": v["nn_u0"]})
+        assert res["all"], res
+        _finish(L, ev, "J5-4", 11)
+
+
+J59_DIRECT = ("for (const [a, b] of [['M.L','D.L'], ['M.N','D.N'], ['H.h','D.PE'], ['H.f','J.a'], ['J.b','M.E']]) P.wire(a, b);")
+
+
+def test_j5_9_earthing_and_rcd(tmp_path):
+    with _Lab(tmp_path, "J5-9") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev(PW)
+        ev("(() => { const P = WQLAB.B.pw; " + J59_DIRECT + " T.pw(); })()")
+        L.until("WQLAB.st.done.w1", 30)
+        ev("(() => { const P = WQLAB.B.pw; P.on = true; P.mod('D').st.fault = true; P.res = null; T.pw(); })()")
+        L.until("WQLAB.st.done.fault", 20)
+        v = {}
+
+        def take(cond, setup):
+            r = _prow(ev, cond, setup)
+            assert r["ok"], (cond, r)
+            v[cond] = r["vals"].get("u", r["vals"].get("i"))
+        take("un_u", "P.vm = { r: 'D.PE', b: 'M.E' }")
+        take("un_i", "P.plug = 'J'")
+        assert v["un_u"] > 200 and v["un_i"] > 0.2
+        ev("(() => { const P = WQLAB.B.pw; P.on = false; P.wire('D.PE','G.PE'); P.on = true; T.pw(); })()")
+        L.until("WQLAB.st.done.w2", 20)
+        take("pe_u", "P.vm = { r: 'D.PE', b: 'M.E' }")
+        take("pe_i", "P.plug = 'J'")
+        assert 90 < v["pe_u"] < 120
+        ev("""(() => { const P = WQLAB.B.pw; P.on = false; for (const w of P.wires.filter(w => (w.a === 'M.L' && w.b === 'D.L') || (w.a === 'M.N' && w.b === 'D.N'))) P.unwire(w.id);
+          for (const [a, b] of [['M.L','R.Li'], ['M.N','R.Ni'], ['R.Lo','D.L'], ['R.No','D.N']]) P.wire(a, b); P.on = true; T.pw(0.1); })()""")
+        L.until("WQLAB.st.done.trip", 20)
+        take("rcd_u", "P.vm = { r: 'D.PE', b: 'M.E' }")
+        assert v["rcd_u"] < 1
+        ev("(() => { const P = WQLAB.B.pw, R = P.mod('R').st; P.mod('D').st.fault = false; R.trip = false; P.res = null; T.pw(0.1); R.test = true; T.pw(0.1); })()")
+        L.until("WQLAB.st.done.test", 20)
+        take("um", "P.mod('R').st.trip = false; P.vm = { r: 'M.L', b: 'M.N' }")
+        ev("(() => { const P = WQLAB.B.pw; for (const [a, b] of [['K.a','R.Lo'], ['K.b','JK.a'], ['JK.b','M.E']]) P.wire(a, b); P.plug = 'JK'; P.mod('K').st.i = 0; T.pw(0.1); })()")
+        n = 0
+        for _ in range(12):
+            if ev("WQLAB.B.pw.mod('R').st.trip"):
+                break
+            r = _prow(ev, "lk", "")
+            assert r["ok"], r
+            n += 1
+            ev("(() => { const P = WQLAB.B.pw, K = P.mod('K').st; K.i = Math.min(11, K.i + 1); P.res = null; T.pw(0.1); })()")
+        assert n >= 3, n
+        L.until("WQLAB.st.done.lk", 20)
+        rtrip = ev("WQPOWER.K.LEAK[WQLAB.B.pw.mod('K').st.i]")
+        itrip = v["um"] / rtrip * 1000
+        assert 17 < itrip < 30, itrip
+        res = _results(ev, {"ib": round(v["un_i"] * 1000, 1), "ratio": round(v["pe_u"] / v["um"], 4), "itrip": round(itrip, 2)})
+        assert res["all"], res
+        _finish(L, ev, "J5-9", 12)
+
+
+def test_j5_9_bare_hand_is_a_shock_and_fails_the_lab(tmp_path):
+    with _Lab(tmp_path, "J5-9") as L:
+        ev = L.pg.evaluate
+        ev(JS)
+        ev(PW)
+        ev("(() => { const P = WQLAB.B.pw; " + J59_DIRECT + " P.on = true; P.mod('D').st.fault = true; P.res = null; T.pw(); })()")
+        L.pg.click("#pwTouch")
+        L.until("WQLAB.B.events.some(e => e.kind === 'shock')", 10)
+        L.until("document.querySelector('.bn-events').textContent.includes('触电')", 10)
+        assert L.errors == []

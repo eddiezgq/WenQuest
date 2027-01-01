@@ -1,76 +1,94 @@
-# J5-9 指导书（第 207 轮新写）。
+# J5-9 指导书（第 215 轮重做：TT 系统中设备碰壳时外壳不接地、接地、接地加漏电保护器三种情况的外壳电压与人体电流，漏电保护器试验与动作电流）。
 原理:
-- - 人体电流的效应：约 1 mA 有感觉，约 10 mA 摆脱不了，30 mA 以上可能致命（与时间有关）。我国安全电压一般取 36 V 以下，潮湿场所更低；本实验按 50 V 判断外壳是否危险。
-  - 'Body current: about 1 mA is felt, about 10 mA cannot be let go, above 30 mA can be lethal (depending on time). Safe voltage is taken as 50 V here.'
-- - TT 系统中设备外壳保护接地（Rg），相线碰壳时故障电流经 Rg、Rn 回电源，外壳电压约 U·Rg/(Rg + Rn)，两者都是 4 Ω 时仍有 100 多伏——单靠接地不安全。
-  - 'In a TT system the case is earthed through Rg; a line-to-case fault returns through Rg and Rn, leaving the case at about U·Rg/(Rg + Rn), still over 100 V when both are 4 Ω: earthing alone is not safe.'
-- - 漏电保护器（RCD）检测相线和中线电流之差，超过额定动作电流（如 30 mA）在 0.1 s 内切断电源。
-  - An RCD compares line and neutral currents and cuts the supply within 0.1 s when the difference exceeds its rating (e.g. 30 mA).
+- - 人体电流约 1 mA 有感觉、10 mA 摆脱不了、30 mA 以上可能致命；安全电压按 50 V 判断。
+  - About 1 mA through the body is felt, 10 mA cannot be let go and above 30 mA may kill; 50 V is taken as the safe limit.
+- - TT 系统碰壳：外壳不接地时外壳电压就是相电压；接地时约 U·R_g/(R_g + R_n)，两者都是 4 Ω 时仍有约 110 V，而故障电流不足以让断路器瞬时跳闸——光接地不安全。
+  - 'A case fault in a TT system: unearthed, the case is at phase voltage; earthed, it is about U·R_g/(R_g + R_n) — still about 110 V with 4 Ω each, while the fault current is too small to trip the breaker
+    at once — earthing alone is not safe.'
+- - 漏电保护器检测相线与中线电流之差（剩余电流），超过动作值（≤ 30 mA）0.03 s 内切断。
+  - An RCD senses the difference between line and neutral current (the residual current) and disconnects within 0.03 s once it exceeds its rating (≤ 30 mA).
 步骤:
-- - 选“机器人控制柜漏电”，人摸外壳，分别在“不接地”“只接地”“接地 + 漏电保护器”下记录外壳电压和人体电流（或点“三种情况各记一次”）。
-  - 'Cabinet: with the person touching, record the case voltage and body current for no earth, earth only, and earth plus RCD (or press the button).'
-- - 按人体 1000 Ω、鞋和地面 500 Ω 算不接地时的人体电流，提交。
-  - Compute the body current with no earth (body 1000 Ω, shoes and floor 500 Ω) and submit.
-- - 选“热水器的漏电保护器”，漏电电流从小往大调，每次“合上试验漏电”，找出刚好跳闸的电流提交。
-  - 'Water heater RCD: raise the test leakage step by step, applying it each time; submit the current where it just trips.'
+- - 外壳不接地、人体模型接外壳与大地，碰壳故障下测外壳对地电压和人体电流（表 1）。
+  - 'Case unearthed, body model between case and earth: with the fault on measure the case-to-earth voltage and the body current (Table 1).'
+- - 外壳接地再测；注意断路器十几秒后才热脱扣（表 1）。
+  - Earth the case and measure again; note the breaker only trips thermally after some ten seconds (Table 1).
+- - 接地加漏电保护器：合闸即动作，测外壳电压；按试验按钮检查保护器。
+  - 'Earth plus RCD: it trips as soon as you switch on; measure the case voltage; press the test button to check the RCD.'
+- - 动作电流试验：漏电电阻逐档减小，记漏电流，直到跳闸，求动作电流（表 2）。
+  - 'Trip-current test: step the leakage resistance down, record the leakage current until it trips, and find the trip current (Table 2).'
 数据表:
 - 标题:
-  - 表  三种保护方式
-  - Table  Three protection cases
+  - 表 1  碰壳故障
+  - Table 1  Case fault
   表头:
   - 保护方式
-  - 外壳电压 / V
+  - 外壳对地电压 / V
   - 人体电流 / mA
   - 是否安全
   表头英文:
   - Protection
-  - Case voltage / V
+  - Case-to-earth / V
   - Body current / mA
   - Safe?
   行:
   - - 不接地
-    - '{{Un}}'
-    - '{{In}}'
-    - ''
-  - - 只接地
-    - '{{Ug}}'
-    - '{{Ig}}'
-    - ''
-  - - 接地 + RCD
-    - '{{Ur}}'
-    - '{{Ir}}'
-    - ''
+    - （填）
+    - （填）
+    - （填）
+  - - 接地
+    - （填）
+    - （填）
+    - （填）
+  - - 接地 + 漏电保护
+    - （填）
+    - —
+    - （填）
 - 标题:
-  - 表  漏电保护器试验
-  - Table  RCD test
+  - 表 2  动作电流试验
+  - Table 2  Trip-current test
   表头:
-  - 漏电电流 / mA
-  - 是否跳闸
+  - R / kΩ
+  - 漏电流 / mA
+  - 是否动作
   表头英文:
+  - R / kΩ
   - Leakage / mA
   - Tripped?
   行:
-  - - '{{L1}}'
-    - '{{T1}}'
-  - - '{{L2}}'
-    - '{{T2}}'
-  - - '{{L3}}'
-    - '{{T3}}'
-  - - '{{L4}}'
-    - '{{T4}}'
-  - - '{{L5}}'
-    - '{{T5}}'
-  - - '{{L6}}'
-    - '{{T6}}'
+  - - '100'
+    - （填）
+    - （填）
+  - - '50'
+    - （填）
+    - （填）
+  - - '30'
+    - （填）
+    - （填）
+  - - '20'
+    - （填）
+    - （填）
+  - - '15'
+    - （填）
+    - （填）
+  - - '12'
+    - （填）
+    - （填）
+  - - '10'
+    - （填）
+    - （填）
+  - - '9'
+    - （填）
+    - （填）
+  - - '8'
+    - （填）
+    - （填）
 注意:
-- - 本实验全部在模拟中进行，真实带电设备绝不能用身体去试。
-  - All of this is simulated; never test live equipment with your body.
-- - 相电压 220 V，Rn = Rg = 4 Ω，碰壳故障电阻 0.5 Ω。
-  - Phase voltage 220 V, Rn = Rg = 4 Ω, fault resistance 0.5 Ω.
+- - 镇流器、灯管、灯泡、接地电阻、漏电保护器动作值等参数为示例值；实验台的仪器读数按分辨力核对。
+  - Ballast, tube, lamp, earth-resistance and RCD-threshold values are example values; readings are checked to the instruments' resolution.
+- - 任何时候都不要徒手去摸可能带电的外壳——实验台会照实算出流过人体的电流，记一次触电事故，实验判不合格。
+  - Never touch a possibly live case with a bare hand — the bench works out the body current as it would be, logs an electric-shock accident and fails the lab.
 思考题:
-- - 为什么只做保护接地，外壳电压还有一百多伏？
-  - Why is the case still over 100 V with earthing alone?
-- - 漏电保护器为什么能区分漏电和正常用电？
-  - How does an RCD tell leakage from normal load current?
-- - 为什么要每月按一次试验按钮？
-  - Why press the test button monthly?
+- - TN-S 系统（外壳接 PE 线回到变压器中性点）碰壳时会怎样？为什么断路器能很快跳闸？
+  - What happens with a case fault in a TN-S system (case bonded via PE back to the transformer star point)? Why can the breaker trip quickly?
+- - 漏电保护器能防止人同时摸到相线和中线的触电吗？
+  - Does an RCD protect someone who touches line and neutral at the same time?

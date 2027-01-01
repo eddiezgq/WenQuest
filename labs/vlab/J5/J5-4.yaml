@@ -1,84 +1,94 @@
-# J5-4 指导书（第 207 轮新写）。
+# J5-4 指导书（第 215 轮重做：三相四线电源接星形白炽灯负载，对称、不对称、有无中线，测线电压、相电压、相电流、中线电流和中性点漂移）。
 原理:
-- - 三相四线制：相电压 U_P（相线对中线），线电压 U_L（相线之间）。对称星形负载：
-  - 'Three-phase four-wire: phase voltage U_P (line to neutral), line voltage U_L (line to line). For a balanced star load:'
-- 式: U_L = √3·U_P，I_L = I_P，I_N = 0
-- - 负载不对称时，有中线则各相负载电压仍等于相电压，中线有电流；中线断开时中性点漂移，负载小（电阻大）的一相电压升高：
-  - 'With an unbalanced load and neutral, each load still gets the phase voltage and the neutral carries current. If the neutral breaks the star point shifts and the lightly loaded phase''s voltage rises:'
-- 式: V_N′ = Σ(U_x/R_x) / Σ(1/R_x)
+- - 星形接法：U_L = √3 U_P，I_L = I_P。对称负载三相电流相量和为零，中线电流为零。
+  - 'Star connection: U_L = √3 U_P, I_L = I_P. With a balanced load the three currents sum to zero and the neutral carries nothing.'
+- - 不对称负载有中线时，各相电压仍等于电源相电压，中线电流 I_N = |I_A + I_B∠−120° + I_C∠120°|。
+  - With an unbalanced load and the neutral in place every phase still sees the supply's phase voltage; the neutral current is I_N = |I_A + I_B∠−120° + I_C∠120°|.
+- - 没有中线时负载中性点漂移，负载小（电阻大）的那相电压升高，可能烧毁用电器——中线上不许装保险丝和开关。
+  - Without the neutral the load's star point shifts; the lightly loaded (high-resistance) phase gets more voltage and its appliances may burn — no fuse or switch is allowed in the neutral.
 步骤:
-- - 选“三台机器人控制柜”，三相灯数相同、接中线，测 U_AB 和 U_A′，算 U_L/U_P 提交。
-  - 'Cabinets: equal lamps, neutral on; measure U_AB and U_A′ and submit U_L/U_P.'
-- - 改成不对称（灯数不同），接中线，测三个线电流和中线电流；再看对称时中线电流。
-  - Make it unbalanced with neutral; measure the line and neutral currents; compare with the balanced case.
-- - 选“居民楼零线断了”，中线断开，测三相负载电压，提交最高的一相。看各相灯的亮度。
-  - 'Broken neutral: measure the three load voltages, submit the highest and compare lamp brightness.'
+- - 断电接星形负载和中线；合闸测线电压、相电压（表 1）。
+  - Wire the star load and the neutral with the power off; switch on and measure a line and a phase voltage (Table 1).
+- - 对称（3/3/3）测 A 相电压、I_A、I_N。
+  - 'Balanced (3/3/3): measure U_A, I_A and I_N.'
+- - 不对称（3/2/1）有中线测三相电压、三相电流和 I_N（表 2）。
+  - 'Unbalanced (3/2/1) with the neutral: measure the three phase voltages, currents and I_N (Table 2).'
+- - 断中线测三相电压和 U_N′N，观察灯泡亮度，测完立即分闸（表 2）。
+  - With the neutral removed measure the three phase voltages and U_N′N, watch the lamps, and switch off straight after (Table 2).
 数据表:
 - 标题:
-  - 表  三相电路
-  - Table  Three-phase circuit
+  - 表 1  电压
+  - Table 1  Voltages
   表头:
-  - 负载
-  - 中线
-  - U_A′
-  - U_B′
-  - U_C′
-  - U_AB
-  - I_A
-  - I_B
-  - I_C
-  - I_N
+  - U_L / V
+  - U_P / V
+  - U_L / U_P
   表头英文:
-  - Load
-  - Neutral
-  - U_A′
-  - U_B′
-  - U_C′
-  - U_AB
-  - I_A
-  - I_B
-  - I_C
-  - I_N
+  - U_L / V
+  - U_P / V
+  - U_L / U_P
   行:
-  - - '{{nA}}{{nB}}{{nC}}'
-    - '{{neu}}'
-    - '{{m0}}'
-    - '{{m1}}'
-    - '{{m2}}'
-    - '{{m3}}'
-    - '{{m4}}'
-    - '{{m5}}'
-    - '{{m6}}'
-    - '{{m7}}'
-  - - ''
+  - - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  负载
+  - Table 2  Loads
+  表头:
+  - 情况
+  - U_A / V
+  - U_B / V
+  - U_C / V
+  - I_A / A
+  - I_B / A
+  - I_C / A
+  - I_N / A
+  - U_N′N / V
+  表头英文:
+  - Case
+  - U_A / V
+  - U_B / V
+  - U_C / V
+  - I_A / A
+  - I_B / A
+  - I_C / A
+  - I_N / A
+  - U_N′N / V
+  行:
+  - - 对称有中线
+    - （填）
+    - ''
+    - ''
+    - （填）
+    - ''
+    - ''
+    - （填）
+    - —
+  - - 不对称有中线
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - —
+  - - 不对称无中线
+    - （填）
+    - （填）
+    - （填）
     - ''
     - ''
     - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-  - - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
+    - —
+    - （填）
 注意:
-- - 每盏灯 220 V / 40 W，电阻 1210 Ω；电压读到 0.1 V，电流读到 0.001 A。
-  - Each lamp is 220 V / 40 W, 1210 Ω; voltages to 0.1 V, currents to 0.001 A.
-- - 实际电路中断中线会烧坏电器，实验只在模拟里做。
-  - A broken neutral destroys appliances; do it only in simulation.
+- - 镇流器、灯管、灯泡、接地电阻、漏电保护器动作值等参数为示例值；实验台的仪器读数按分辨力核对。
+  - Ballast, tube, lamp, earth-resistance and RCD-threshold values are example values; readings are checked to the instruments' resolution.
+- - 380 V 线电压：改线前先分闸。断中线时 C 相灯泡过压，十来秒会烧，测完马上分闸。
+  - '380 V between lines: switch off before rewiring. With the neutral removed the C-phase lamp is over-volted and burns within some ten seconds — switch off as soon as you have measured.'
 思考题:
-- - 中线上为什么不允许装熔断器和开关？
-  - Why may the neutral carry no fuse or switch?
-- - 三角形接法有没有中线问题？
-  - Does a delta connection have a neutral problem?
-- - 中线断开时，为什么灯最少的那一相电压最高？
-  - With the neutral open, why does the phase with fewest lamps get the highest voltage?
+- - 用实测的三相电流画相量图，求中线电流，和实测比较。
+  - Draw the phasor diagram from the measured phase currents, find the neutral current and compare.
+- - 照明电路为什么必须用三相四线制？
+  - Why must lighting use the three-phase four-wire system?

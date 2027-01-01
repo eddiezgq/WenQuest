@@ -120,6 +120,17 @@ class S:
             self.add(f'<text x="{(x1 + x2) / 2 + dx}" y="{(y1 + y2) / 2 + dy}" text-anchor="middle" font-size="12" '
                      f'stroke="none" fill="#c0392b">{t}</text>')
 
+    def lamp(self, x, y, t=""):
+        """an incandescent lamp centred at (x, y): circle with a cross, leads up and down (±14)"""
+        self.add(f'<circle cx="{x}" cy="{y}" r="10" fill="#fff"/><line x1="{x - 7}" y1="{y - 7}" x2="{x + 7}" y2="{y + 7}"/>'
+                 f'<line x1="{x + 7}" y1="{y - 7}" x2="{x - 7}" y2="{y + 7}"/>')
+        if t:
+            self.text(x + 14, y + 4, t, "start", 10)
+
+    def meter(self, x, y, t="A"):
+        self.add(f'<circle cx="{x}" cy="{y}" r="11" fill="#fff"/>')
+        self.text(x, y + 4, t, "middle", 11)
+
     def nand(self, x, y, n=2, t=""):
         """NAND gate: inputs on the left edge at x (n of them, 16 px apart, centred on y), output end returned"""
         h = max(36, 16 * n + 4)
@@ -645,6 +656,99 @@ def j5_8(d):
     d.text(480, 420, "ENP、ENT、LOAD̄ 接 +5 V", "start", 10)
     d.text(480, 436, "QB、QC 接与非门 → 六进制", "start", 10)
     d.text(480, 452, "QC、QD 接与非门 → 十二进制", "start", 10)
+
+
+@sch("j5_3", "J5", 640, 330)
+def j5_3(d):
+    d.term(30, 50, "L", "end")
+    d.term(30, 290, "N", "end")
+    d.rect(60, 30, 90, 40, "功率表 W")
+    d.wire((30, 50), (60, 50))
+    d.text(64, 84, "I*、I 串在总线上；U*、U 并在 L、N", "start", 10)
+    d.wire((150, 50), (190, 50))
+    d.meter(202, 50, "J")
+    d.wire((213, 50), (250, 50))
+    d.dot(250, 50)
+    d.wire((250, 50), (300, 50))
+    d.meter(312, 50, "JL")
+    d.wire((323, 50), (350, 50))
+    d.rect(350, 36, 80, 28, "镇流器")
+    d.wire((430, 50), (470, 50), (470, 110))
+    d.rect(440, 110, 60, 120, "")
+    d.text(470, 176, "灯管", "middle", 11)
+    d.text(506, 122, "A1", "start", 10)
+    d.text(506, 226, "B2", "start", 10)
+    d.wire((480, 120), (540, 120), (540, 145))
+    d.add('<circle cx="540" cy="170" r="14" fill="#fff"/>')
+    d.text(540, 174, "S", "middle", 11)
+    d.text(560, 174, "启辉器", "start", 10)
+    d.wire((540, 195), (540, 220), (480, 220))
+    d.text(506, 140, "A2", "start", 10)
+    d.text(506, 214, "B1", "start", 10)
+    d.wire((470, 230), (470, 290), (30, 290))
+    d.wire((250, 50), (250, 120))
+    d.meter(250, 132, "JC")
+    d.wire((250, 143), (250, 190))
+    d.C(250, 190, 250, 250, "电容箱 C", -1)
+    d.wire((250, 250), (250, 290))
+    d.dot(250, 290)
+    d.text(20, 322, "J 总电流、JL 灯管支路、JC 电容支路：电流插孔平时是通的，插头插进去才把电流表串入", "start", 10)
+
+
+@sch("j5_4", "J5", 620, 300)
+def j5_4(d):
+    for i, (l, ph) in enumerate((("L1", "A"), ("L2", "B"), ("L3", "C"))):
+        y = 40 + 60 * i
+        d.term(30, y, l, "end")
+        d.wire((30, y), (100, y))
+        d.meter(112, y, "J" + ph)
+        d.wire((123, y), (200, y))
+        for k in range(3):
+            d.wire((200, y), (200 + 60 * k + 40, y))
+            d.lamp(200 + 60 * k + 40, y + 18)
+            d.wire((200 + 60 * k + 40, y + 28), (200 + 60 * k + 40, y + 40), (420, y + 40))
+        d.text(400, y - 6, f"{ph} 相灯组（3 × 25 W）", "middle", 10)
+        d.wire((420, y + 40), (460, y + 40))
+    d.wire((460, 80), (460, 200))
+    d.dot(460, 80); d.dot(460, 140); d.dot(460, 200)
+    d.text(470, 144, "N′", "start", 11)
+    d.wire((460, 200), (460, 250), (420, 250))
+    d.meter(408, 250, "JN")
+    d.wire((397, 250), (30, 250))
+    d.term(30, 250, "N", "end")
+    d.text(20, 290, "断中线：拆掉 N′ 到 JN 的线；JA、JB、JC、JN 为电流插孔", "start", 10)
+
+
+@sch("j5_9", "J5", 680, 320)
+def j5_9(d):
+    d.term(30, 40, "L", "end")
+    d.term(30, 100, "N", "end")
+    d.R(60, 100, 60, 200, "R_n 4 Ω", -1)
+    d.wire((30, 100), (60, 100))
+    d.dot(60, 100)
+    d.gnd(60, 200)
+    d.rect(110, 25, 110, 90, "漏电保护器")
+    d.wire((30, 40), (110, 40))
+    d.wire((60, 100), (110, 100))
+    d.wire((220, 40), (300, 40))
+    d.wire((220, 100), (300, 100))
+    d.rect(300, 25, 140, 90, "")
+    d.text(370, 66, "用电设备", "middle", 11)
+    d.text(370, 82, "（金属外壳）", "middle", 10)
+    d.add('<line x1="320" y1="40" x2="400" y2="110" stroke-dasharray="4 3" stroke="#c0392b"/>')
+    d.text(410, 108, "碰壳", "start", 10)
+    d.wire((370, 115), (370, 150))
+    d.dot(370, 150)
+    d.text(378, 146, "PE", "start", 10)
+    d.wire((370, 150), (300, 150))
+    d.R(300, 150, 300, 230, "R_g 4 Ω", -1)
+    d.gnd(300, 230)
+    d.wire((370, 150), (480, 150))
+    d.R(480, 150, 480, 220, "人体 1 kΩ")
+    d.meter(480, 232, "J")
+    d.wire((480, 243), (480, 260))
+    d.gnd(480, 260)
+    d.text(20, 300, "漏电试验：漏电保护器出线 Lo → 试验电阻（100 kΩ～5 kΩ）→ 插孔 JK → 大地", "start", 10)
 
 
 def main():

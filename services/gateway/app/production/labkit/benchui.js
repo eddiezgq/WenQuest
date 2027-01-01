@@ -99,7 +99,7 @@ function boot(D) {
   if (INST.includes("ps")) shelf.appendChild(ps);
   if (INST.includes("ac")) shelf.appendChild(acb);
   if (INST.includes("dmm")) shelf.appendChild(mm);
-  for (const P of root.WQBENCHPLUGINS || []) if (P.mount) P.mount({ B, S, ui, shelf, act: (...a) => act(...a), INST });
+  for (const P of root.WQBENCHPLUGINS || []) if (P.mount) P.mount({ B, S, ui, shelf, deskEl, act: (...a) => act(...a), INST });
   const fitShelf = () => { shelf.style.zoom = 1; const need = shelf.scrollWidth, have = left.clientWidth; shelf.style.zoom = need > have ? Math.max(0.6, have / need).toFixed(3) : 1; };
   window.addEventListener("resize", fitShelf); setTimeout(fitShelf, 0);
 
@@ -108,7 +108,7 @@ function boot(D) {
   desk.innerHTML = `<div class="bb-tools"><div class="bb-h">元件盒</div><div id="bbParts"></div><div class="bb-h">导线与夹子</div><div id="bbLeads"></div>
       <div class="bb-h">操作</div><div class="krow"><button id="bbDel">拔掉选中的</button><button id="bbCancel">取消</button></div><div class="krow" id="bbSel"></div><div class="bb-hint" id="bbHint">选一个元件或夹子，再点面包板上的孔</div></div>
     <div class="bb-board"><svg id="bbSvg" viewBox="0 0 980 330"></svg></div>`;
-  deskEl.appendChild(desk);
+  if (S.board !== "panel") deskEl.appendChild(desk);          // 第 215 轮: an electrical panel (plug-in) replaces the breadboard
   const svg = desk.querySelector("#bbSvg"), NS = "http://www.w3.org/2000/svg";
   const sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   // hole positions
@@ -248,7 +248,7 @@ function boot(D) {
   for (const k of S.parts || LEGACY_PARTS) { const p = W.PARTS[k]; if (!p) continue; const b = el("button", "pbtn", `${KIND_CN[p.kind] ? KIND_CN[p.kind] + " " : ""}${p.label}`); b.dataset.p = k; b.onclick = () => pick("part", k); partsBox.appendChild(b); }
   const wb = el("button", "pbtn", "跳线"); wb.onclick = () => pick("wire", null); partsBox.appendChild(wb);
   const leads = desk.querySelector("#bbLeads");
-  for (const [t, label] of Object.entries(W.TERMS).filter(([t]) => INST.some((i) => INST_TERMS[i].includes(t)))) { const b = el("button", "lbtn", `<i style="background:${LEADS[t]}"></i>${label}`); b.dataset.t = t; b.onclick = () => pick("clip", t); leads.appendChild(b); }
+  for (const [t, label] of Object.entries(W.TERMS).filter(([t]) => INST.some((i) => (INST_TERMS[i] || []).includes(t)))) { const b = el("button", "lbtn", `<i style="background:${LEADS[t]}"></i>${label}`); b.dataset.t = t; b.onclick = () => pick("clip", t); leads.appendChild(b); }
   function pick(kind, type) {
     Object.assign(sel, { kind, type, first: null, item: null });
     desk.querySelectorAll(".pbtn,.lbtn").forEach((b) => b.classList.toggle("on", (kind === "part" && b.dataset.p === type) || (kind === "clip" && b.dataset.t === type) || (kind === "wire" && b === wb)));

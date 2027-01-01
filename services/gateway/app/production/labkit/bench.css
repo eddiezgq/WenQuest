@@ -133,3 +133,10 @@ html, body { margin: 0; height: 100%; background: #c9cfd5; font: 13px/1.45 "Noto
 .labox { background: linear-gradient(#55585e, #393c42 18%, #2c2f35); }
 .la-body { display: flex; gap: 10px; align-items: flex-start; } .la-body canvas { width: 480px; height: 225px; border-radius: 6px; }
 .la-ctl { display: flex; flex-direction: column; gap: 5px; font-size: 11px; } .la-ctl .krow span { min-width: 28px; color: #b9c2cc; }
+/* 第 215 轮：电工实验台（220 / 380 V 接线柱面板） */
+.pw-wrap { background: #2b3138; border-radius: 10px; padding: 8px; }
+.pw-bar { display: flex; gap: 6px; margin-bottom: 6px; } .pw-bar button { border: 0; border-radius: 5px; padding: 4px 10px; background: #e3e7ea; cursor: pointer; }
+.pw-bar button.warn { background: #f5b7b1; color: #7b241c; font-weight: 600; }
+.pw-svg { width: 100%; height: auto; display: block; } .pw-term { cursor: pointer; } .pw-wire { cursor: pointer; } .pw-btn { cursor: pointer; }
+.pwm { min-width: 190px; } .pw-lcd { font: 600 26px/1.2 "DSEG7 Classic", monospace; background: #b8c9a3; color: #1d2a17; border-radius: 4px; padding: 4px 10px; text-align: right; margin: 4px 0; }
+.pw-lcd.s { font-size: 16px; }

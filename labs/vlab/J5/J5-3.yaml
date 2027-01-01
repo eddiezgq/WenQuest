@@ -1,77 +1,95 @@
-# J5-3 指导书（第 207 轮新写）。
+# J5-3 指导书（第 215 轮重做：在电工实验台上接日光灯电路，看启辉器工作过程，测 U、I、P、cos φ，并联电容提高功率因数，看过补偿）。
 原理:
-- - 日光灯电路是灯管（电阻）与镇流器（电感）串联，电流落后电压 φ 角，功率因数 cos φ = P/(UI) 低。
-  - A fluorescent lamp is the tube (resistance) in series with the ballast (inductance); current lags by φ and the power factor cos φ = P/(UI) is low.
-- - 并联电容提供超前的电流，抵消一部分电感电流，总电流减小、功率因数提高，有功功率不变。补偿到 cos φ2 需要的电容：
-  - 'A parallel capacitor supplies leading current, cancels part of the inductive current, lowers the total current and raises the power factor without changing real power. For cos φ2:'
-- 式: C = P(tan φ1 − tan φ2)/(ωU²)
+- - 日光灯电路是灯管（近似电阻）与镇流器（电感）串联，电流落后电压 φ 角，cos φ = P/(UI) 只有 0.5 左右；U ≠ U_灯 + U_镇，要按相量相加。
+  - A fluorescent lamp is the tube (roughly a resistance) in series with the ballast (an inductance); the current lags by φ and cos φ = P/(UI) is only about 0.5; U ≠ U_tube + U_ballast — they add as phasors.
+- - 并联电容提供超前电流，抵消部分电感电流，总电流减小、cos φ 升高，有功功率不变：C = P(tan φ1 − tan φ2)/(ωU²)。电容过大则过补偿，电流超前，总电流又增大。
+  - 'A parallel capacitor supplies leading current, cancels part of the inductive current, lowers the total current and raises cos φ without changing the real power: C = P(tan φ1 − tan φ2)/(ωU²). Too much
+    capacitance over-compensates: the current leads and the total current rises again.'
+- - 启辉器：辉光放电加热双金属片 → 闭合、灯丝预热 → 冷却断开 → 镇流器自感高压点燃灯管。点亮后启辉器不再起作用。
+  - 'The starter: glow discharge heats the bimetal → it closes and the filaments preheat → it cools and opens → the ballast''s self-induced high voltage strikes the tube. Once lit the starter does nothing.'
 步骤:
-- - 选“教室的日光灯”，C = 0，读 U、I、P，算 cos φ 提交。
-  - 'Lamp: with C = 0 read U, I, P and submit cos φ.'
-- - C 从 0 加到 8 μF（或点“C 取一组值各测一次”），记录 I、P，画 I–C 曲线，找总电流最小点；把 C 调到功率因数约 0.95 记录。
-  - Raise C from 0 to 8 μF, record I and P, plot I against C, find the minimum, then set C for about 0.95 and record.
-- - 选“机器人工作站”，按公式算补偿到 0.95 的电容，调好记录，看功率因数表。
-  - 'Robot cell: compute C for 0.95, set it, record and check the power-factor meter.'
+- - 断电接线：L → 功率表 → J → JL → 镇流器 → 灯管 → N；启辉器接 A2、B1；JC → 电容箱 → N；功率表电压线圈接 L、N。
+  - 'Wire with the power off: L → wattmeter → J → JL → ballast → tube → N; the starter across A2, B1; JC → capacitor box → N; the wattmeter''s voltage coil across L, N.'
+- - 合闸点亮；C = 0 测 U、U_灯、U_镇、I、P、cos φ（表 1）。
+  - Switch on and let it strike; with C = 0 measure U, U_tube, U_ballast, I, P, cos φ (Table 1).
+- - 电容取 6 种以上数值，记 I、cos φ，作 I–C 曲线；补到 cos φ ≥ 0.9；合上全部电容看过补偿（表 2）。
+  - Take six or more capacitances, record I and cos φ and plot I against C; compensate to cos φ ≥ 0.9; switch in all capacitors to see over-compensation (Table 2).
+- - 插头插 JC 测 I_C，与 ωCU 比较；拔下启辉器看灯管是否仍亮。
+  - Plug into JC for I_C and compare with ωCU; pull the starter out and see whether the tube stays lit.
 数据表:
 - 标题:
-  - 表  并联电容
-  - Table  Parallel capacitor
+  - 表 1  未补偿
+  - Table 1  Uncompensated
   表头:
-  - C / μF
+  - U / V
+  - U_灯 / V
+  - U_镇 / V
   - I / A
   - P / W
   - cos φ
   表头英文:
-  - C / μF
+  - U / V
+  - U_tube / V
+  - U_ballast / V
   - I / A
   - P / W
   - cos φ
   行:
-  - - '{{C1}}'
-    - '{{I1}}'
-    - '{{P1}}'
-    - '{{pf1}}'
-  - - '{{C2}}'
-    - '{{I2}}'
-    - '{{P2}}'
-    - '{{pf2}}'
-  - - '{{C3}}'
-    - '{{I3}}'
-    - '{{P3}}'
-    - '{{pf3}}'
-  - - '{{C4}}'
-    - '{{I4}}'
-    - '{{P4}}'
-    - '{{pf4}}'
-  - - '{{C5}}'
-    - '{{I5}}'
-    - '{{P5}}'
-    - '{{pf5}}'
-  - - '{{C6}}'
-    - '{{I6}}'
-    - '{{P6}}'
-    - '{{pf6}}'
-  - - '{{C7}}'
-    - '{{I7}}'
-    - '{{P7}}'
-    - '{{pf7}}'
-  - - '{{C8}}'
-    - '{{I8}}'
-    - '{{P8}}'
-    - '{{pf8}}'
-  - - '{{C9}}'
-    - '{{I9}}'
-    - '{{P9}}'
-    - '{{pf9}}'
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  并联电容
+  - Table 2  With parallel capacitance
+  表头:
+  - C / µF
+  - I / A
+  - cos φ
+  - 感性 / 容性
+  表头英文:
+  - C / µF
+  - I / A
+  - cos φ
+  - Lagging / leading
+  行:
+  - - '1'
+    - （填）
+    - （填）
+    - （填）
+  - - '2.2'
+    - （填）
+    - （填）
+    - （填）
+  - - '3.2'
+    - （填）
+    - （填）
+    - （填）
+  - - '4.7'
+    - （填）
+    - （填）
+    - （填）
+  - - '5.7'
+    - （填）
+    - （填）
+    - （填）
+  - - '6.9'
+    - （填）
+    - （填）
+    - （填）
+  - - '7.9'
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - U = 220 V、f = 50 Hz；功率表读的是有功功率。
-  - U = 220 V, f = 50 Hz; the wattmeter reads real power.
-- - 过补偿后电路变成容性，总电流又会增大。
-  - Over-correction makes the circuit capacitive and the current rises again.
+- - 镇流器、灯管、灯泡、接地电阻、漏电保护器动作值等参数为示例值；实验台的仪器读数按分辨力核对。
+  - Ballast, tube, lamp, earth-resistance and RCD-threshold values are example values; readings are checked to the instruments' resolution.
+- - 220 V：改线前一定先分闸；不要用手碰接线柱。
+  - '220 V: always switch off before rewiring; do not touch the terminals.'
 思考题:
-- - 并联电容后有功功率变不变？
-  - Does real power change with the capacitor?
-- - 为什么一般不补偿到 1？
-  - Why not correct to exactly 1?
-- - 电容能不能串联在电路里提高功率因数？
-  - Could a series capacitor do the job?
+- - 为什么补偿电容要并联而不是串联？
+  - Why is the compensating capacitor connected in parallel rather than in series?
+- - 供电局为什么要考核用户的功率因数？
+  - Why does the utility monitor its customers' power factor?
