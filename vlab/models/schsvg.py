@@ -1218,6 +1218,32 @@ def j1_4(d):
     d.text(330, 244, "应变片：E = σ/ε，σ = mg/A", "middle", 10)
 
 
+@sch("j1_5", "J1", 660, 250)
+def j1_5(d):
+    # the sonometer: fixed end, string with three loops, the wedge, pulley and weight; driver and pick-up coils
+    import math
+    d.add('<rect x="30" y="120" width="560" height="12" fill="#8d6e63"/>')
+    d.add('<path d="M36 120 l4 -12 l4 12 z" fill="#555"/><path d="M445 120 l5 -12 l5 12 z" fill="#1565c0"/>')
+    for sgn in (1, -1):
+        path = ""
+        for k in range(121):
+            x = 40 + k / 120 * 410
+            path += ("L" if k else "M") + f"{x:.1f} {100 + sgn * 18 * math.sin(3 * math.pi * k / 120):.1f}"
+        d.add(f'<path d="{path}" fill="none" stroke="#37474f"/>')
+    d.wire((450, 100), (600, 100))
+    d.add('<circle cx="608" cy="100" r="8" fill="#90a4ae"/>')
+    d.wire((616, 100), (616, 160))
+    d.add('<rect x="608" y="160" width="16" height="20" fill="#c9a227"/>')
+    d.text(630, 196, "T = Mg", "middle", 10)
+    d.add('<rect x="70" y="124" width="14" height="8" fill="#6a1b9a"/>')
+    d.text(77, 150, "驱动线圈", "middle", 9)
+    d.wire((40, 160), (450, 160))
+    d.text(245, 154, "L = nλ/2（图中 n = 3）", "middle", 10)
+    d.text(450, 90, "劈尖", "middle", 9)
+    d.text(330, 214, "v = fλ = √(T/μ)；v² 对 T 作直线，斜率 1/μ", "middle", 11)
+    d.text(330, 238, "扫频：fₙ = nv/(2L)；张力不得超过 50 N", "middle", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

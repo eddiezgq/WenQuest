@@ -1486,5 +1486,42 @@ L["J1-4"] = {
   explain: (ctx, w) => `逐差 Δn = ${w.dn.v.toFixed(2)} mm / 4 kg，钢丝直径 ${w.d.v.toFixed(3)} mm，光杠杆法 E = ${w.E.v.toFixed(3)}×10¹¹ Pa，应变片法 ${w.Esg.v.toFixed(3)}×10¹¹ Pa。光杠杆把伸长放大了 2D/b ≈ ${Math.round(2 * 1500 / 70)} 倍；不加预载，前几千克还在拉直钢丝，增量偏大；碰动光杠杆，零点就跳了。机器人的钢丝绳传动、拉力传感器标定也要先预紧、再用应变片测。`,
 };
 
+// J1-5 弦振动与驻波
+const sOf = (ctx) => mOf(ctx, "sonometer").st;
+const resRow = (gen) => (ctx) => {
+  const s = sOf(ctx), D = root.WQMECHDYN.son, { a } = D.amp(s);
+  if (s.broken) return "弦断了，换一根再测";
+  if (!!s.gen !== gen) return gen ? "改用信号源驱动，固定弦长调频率" : "改回固定驱动（200 Hz），移动劈尖找共振";
+  return a >= 0.9 ? null : "还没到共振：弦的振幅没到最大（示波器上的幅度也没到最大），再细调";
+};
+L["J1-5"] = {
+  conds: { ln: resRow(false), tm: resRow(false), fr: resRow(true) },
+  checks: {
+    m05: (ctx) => sOf(ctx).M === 0.5,
+    ln1: (ctx) => ctx.okRows("ln").length >= 1,
+    ln4: (ctx) => new Set(ctx.okRows("ln").filter((r) => r.sn.truth.M === 0.5).map((r) => r.sn.truth.n)).size >= 4,
+    ln3b: (ctx) => new Set(ctx.okRows("ln").filter((r) => r.sn.truth.M === 1).map((r) => r.sn.truth.n)).size >= 3,
+    tm5: (ctx) => new Set(ctx.okRows("tm").map((r) => r.sn.truth.M)).size >= 5,
+    gen: (ctx) => sOf(ctx).sawGen,
+    fr3: (ctx) => ctx.okRows("fr").length >= 3,
+    nodes: (ctx) => { const s = sOf(ctx), D = root.WQMECHDYN.son, { a, n } = D.amp(s); return a >= 0.9 && n === 3 && !s.gen; },
+  },
+  truth(ctx) { const s = sOf(ctx), { n } = root.WQMECHDYN.son.amp(s); return { n, M: s.M, L: s.L, f: s.f }; },
+  results(ctx) {
+    const out = {}, f0 = root.WQMECHDYN.K.SON.F, lam = (M) => { const r = ctx.okRows("ln").filter((x) => x.sn.truth.M === M); if (new Set(r.map((x) => x.sn.truth.n)).size < 3) return null; return 2 * slope(r.map((x) => x.sn.truth.n), r.map((x) => x.vals.L / 1000)); };
+    const l1 = lam(0.5), l2 = lam(1);
+    out.lam = l1 ? { v: l1, tol: 0.004 * l1, hint: "张力 0.5 kg：L 对波腹数 n 作直线，斜率 = λ/2（m）" } : { v: null, why: "0.5 kg 下找 n = 1～4 的共振" };
+    out.v1 = l1 ? { v: f0 * l1, tol: 0.004 * f0 * l1, hint: "v = fλ，f = 200.0 Hz（m/s）" } : { v: null, why: "先求 λ" };
+    out.vr = l1 && l2 ? { v: l2 / l1, tol: 0.006, hint: "1.0 kg 与 0.5 kg 下波长之比，应为 √2" } : { v: null, why: "1.0 kg 下再找三个共振" };
+    const tm = ctx.okRows("tm");
+    if (new Set(tm.map((r) => r.sn.truth.M)).size >= 5) { const xs = tm.map((r) => r.sn.truth.M * 9.8), ys = tm.map((r) => (f0 * 2 * (r.vals.L / 1000) / r.sn.truth.n) ** 2), k = slope(xs, ys);
+      out.mu = { v: 1000 / k, tol: 0.01 * 1000 / k, hint: "每行 v = 2fL/n，v² 对 T = Mg 作直线，斜率 = 1/μ；μ 用 g/m" }; } else out.mu = { v: null, why: "五个张力下各找一次共振" };
+    const fr = ctx.okRows("fr");
+    out.vg = fr.length >= 3 ? { v: mean(fr.map((r) => 2 * r.sn.truth.L * r.vals.f / r.sn.truth.n)), tol: 0.004 * mean(fr.map((r) => 2 * r.sn.truth.L * r.vals.f / r.sn.truth.n)), hint: "信号源法：每次 v = 2Lf/n（L 用劈尖所在弦长），取平均（m/s）" } : { v: null, why: "信号源扫频找三个共振" };
+    return out;
+  },
+  explain: (ctx, w) => `0.5 kg 下 λ = ${w.lam.v.toFixed(4)} m，v = ${w.v1.v.toFixed(1)} m/s；张力加倍波长变为 ${w.vr.v.toFixed(3)} 倍（√2 = 1.414）；线密度 μ = ${w.mu.v.toFixed(3)} g/m；扫频法 v = ${w.vg.v.toFixed(1)} m/s。张力超过钢丝承受值弦会断。吉他调音、机器人钢丝绳传动的固有频率，都是 v = √(T/μ) 决定的。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

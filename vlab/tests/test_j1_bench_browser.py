@@ -366,3 +366,78 @@ def test_j1_4_youngs_modulus(tmp_path):
         res = _results(ev, {"dn": round(dn4, 4), "d": round(d, 4), "E": round(E, 4), "Esg": round(esg, 4)})
         assert res["all"], res
         _finish(L, ev, "J1-4", 11)
+
+
+SONJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('SON');
+  // set the load, then step the wedge (or the frequency) the way a student does: coarse, then 0.2 mm (0.1 Hz) to the largest swing
+  window.T.son = (f) => { const s = m().st; if (f) f(s); return s; };
+  window.T.seekL = (n) => { const s = m().st, half = D.son.v(s) / (2 * s.f); s.L = Math.round((n * half - 0.004) / 0.001) * 0.001; let best = null;
+    for (let k = 0; k < 60; k++) { const a = D.son.amp(s).a; if (!best || a > best.a) best = { a, L: s.L }; s.L = Math.round((s.L + 0.0002) * 1e4) / 1e4; }
+    s.L = best.L; return D.son.amp(s); };
+  window.T.seekF = (n) => { const s = m().st, f0 = n * D.son.v(s) / (2 * s.L); s.f = Math.round((f0 - 3) * 10) / 10; let best = null;
+    for (let k = 0; k < 60; k++) { const a = D.son.amp(s).a; if (!best || a > best.a) best = { a, f: s.f }; s.f = Math.round((s.f + 0.1) * 10) / 10; }
+    s.f = best.f; return D.son.amp(s); }; })()"""
+
+
+def test_j1_5_sonometer(tmp_path):
+    with _Lab(tmp_path, "J1-5") as L:
+        ev = _lab(L)
+        ev(SONJS)
+        f0 = 200.0
+        L.until("WQLAB.st.done.m05", 20)
+        ln = {0.5: {}, 1.0: {}}
+        # off resonance: refused
+        ev("T.son((s) => { s.L = 0.30; })")
+        assert not ev("T.mrow('ln', 0)")["ok"]
+        for n in range(1, 5):
+            a = ev(f"T.seekL({n})")
+            assert a["n"] == n and a["a"] >= 0.9, a
+            if n == 3:
+                L.until("WQLAB.st.done.nodes", 20)
+            r = ev("T.mrow('ln', 0)")
+            assert r["ok"], (n, r)
+            ln[0.5][n] = r["vals"]["L"] / 1000
+        L.until("WQLAB.st.done.ln4", 20)
+        ev("T.son((s) => { s.M = 1.0; })")
+        for n in range(1, 4):
+            ev(f"T.seekL({n})")
+            r = ev("T.mrow('ln', 0)")
+            assert r["ok"], (n, r)
+            ln[1.0][n] = r["vals"]["L"] / 1000
+        L.until("WQLAB.st.done.ln3b", 20)
+
+        def lsq(X, Y):
+            mx, my = sum(X) / len(X), sum(Y) / len(Y)
+            return sum((x - mx) * (y - my) for x, y in zip(X, Y, strict=True)) / sum((x - mx) ** 2 for x in X)
+        l1 = 2 * lsq(list(ln[0.5]), list(ln[0.5].values()))
+        l2 = 2 * lsq(list(ln[1.0]), list(ln[1.0].values()))
+        mu = ev("T.son().mu")
+        assert abs(f0 * l1 / math.sqrt(0.5 * 9.8 / mu) - 1) < 0.004, (l1, mu)
+        xs, ys = [], []
+        for M_ in (0.5, 1.0, 1.5, 2.0, 2.5):
+            ev(f"T.son((s) => {{ s.M = {M_}; }})")
+            a = ev("T.seekL(1)")
+            r = ev("T.mrow('tm', 0)")
+            assert r["ok"], (M_, r)
+            xs.append(M_ * 9.8)
+            ys.append((2 * f0 * r["vals"]["L"] / 1000 / a["n"]) ** 2)
+        L.until("WQLAB.st.done.tm5", 20)
+        mu_m = 1000 / lsq(xs, ys)
+        assert abs(mu_m / (mu * 1000) - 1) < 0.01, (mu_m, mu)
+        # overload: the string breaks (and goes into the report)
+        ev("(() => { const M = WQLAB.B.mech, m = M.mod('SON'); m.st.M = 5.0; WQMECHDYN.son.setM(M, m, 5.5); })()")
+        assert ev("T.son().broken")
+        ev("T.son((s) => { s.broken = false; s.M = 0.5; s.gen = true; s.sawGen = true; s.L = 0.60; })")
+        L.until("WQLAB.st.done.gen", 20)
+        vg = []
+        for n, Ls in ((2, 0.60), (3, 0.60), (2, 0.50)):
+            ev(f"T.son((s) => {{ s.L = {Ls}; }})")
+            ev(f"T.seekF({n})")
+            r = ev("T.mrow('fr', 0)")
+            assert r["ok"], (n, r)
+            vg.append(2 * Ls * r["vals"]["f"] / n)
+        L.until("WQLAB.st.done.fr3", 20)
+        res = _results(ev, {"lam": round(l1, 5), "v1": round(f0 * l1, 3), "vr": round(l2 / l1, 4), "mu": round(mu_m, 5), "vg": round(sum(vg) / 3, 3)})
+        assert res["all"], res
+        _finish(L, ev, "J1-5", 10)
+        assert "弦断" in ev("WQLAB.GEN.res.report['过程中的损坏']")

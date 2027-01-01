@@ -10,6 +10,7 @@ const K = {
   TRI: { M0: 0.500, RD: 0.080, R: 0.070, r: 0.030, H: 0.500, M1: 0.400, A1: 0.050, B1: 0.075, MC: 0.100, RC: 0.010, XS: [0.020, 0.030, 0.040, 0.050], SW: 0.15 },
   TOR: { K: 0.0250, I0: 5.0e-5, MCY: 0.700, DCY: 0.1000, MSP: 1.000, DSP: 0.1100, ISUP: 2.0e-5, MROD: 0.130, LROD: 0.610, MSL: 0.240, ISL: 2.0e-5, XS: [0.05, 0.10, 0.15, 0.20, 0.25] },
   YNG: { E: 2.00e11, L: 0.800, B: 0.0700, D: 1.500, PRE: 2, SLACK: 0.08e-3, HYST: 0.08, NMAX: 7, SGZ: 40 },
+  SON: { MU: 5.55e-4, F: 200.0, Q: 120, LMAX: 1.200, FMAX: 50, M0: 0.5 },
   AIR: { X0: 0.20, XA: 0.40, XB: 0.90, END: 1.10, D: 0.0100, TILT: 5e-4, PIECE: 0.005, HOOK: 0.005, NP: 6, PLATE: 0.050, PUSH: [0.30, 0.50], X2: 0.65, TAU: 0.030 },
 };
 function rng(M, tag) { return root.WQMECH.mulberry32(((M.B.seed || 1) * 2654435761) ^ tag); }
@@ -341,9 +342,65 @@ const ruler = {
   },
   snap(M, m, inst, auto) { const v = ruler.val(m, M); if (v != null) inst["mc.len"] = { v, tol: m.st.what === "b" ? 0.06 : 0.6, how: m.st.what === "b" ? "钢直尺估读到 0.1 mm" : "卷尺估读到 0.5 mm" }; auto["mc.lw"] = { L: "钢丝长 L", D: "镜尺距 D", b: "臂长 b" }[m.st.what]; },
 };
+// ================================================================= J1-5 弦音计（驻波）；信号源扫频 + 拾振线圈 + 示波器
+// v = √(T/μ); resonance when L = nλ/2 (λ = v/f). The amplitude near a resonance is a Lorentzian of quality factor Q in
+// the bridge position (or the frequency). Tension above the wire's rating breaks it.
+const son = {
+  label: "弦音计（驱动线圈 · 拾振线圈 · 信号源 · 示波器）", w: 980, h: 300,
+  init(M) { const r = rng(M, 0x2186); return { mu: r2(K.SON.MU * (1 + (r() - 0.5) * 0.06), 1e-6), M: 0.5, L: 0.300, gen: false, f: K.SON.F, broken: false, breaks: 0, sawGen: false }; },
+  v(s) { return Math.sqrt(s.M * G / s.mu); },
+  amp(s) {                                     // relative amplitude (0–1) and the nearest number of loops
+    if (s.broken) return { a: 0, n: 0 };
+    const half = son.v(s) / (2 * s.f), n = Math.max(1, Math.round(s.L / half)), d = (s.L - n * half) / (n * half);
+    return { a: 1 / Math.sqrt(1 + (2 * K.SON.Q * d) ** 2), n };
+  },
+  setM(M, m, v) { const s = m.st; s.M = r2(Math.max(0.5, v), 0.5); if (s.M * G > K.SON.FMAX) { s.broken = true; s.breaks++; M.ev("broken", `张力 ${(s.M * G).toFixed(0)} N 超过钢丝承受的 ${K.SON.FMAX} N：弦断了（记一次），要换弦`); } },
+  draw(D, g, m, x, y) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, { a, n } = son.amp(s), P = 700, x0 = x + 40, yy = y + 90, X = (l) => x0 + l / K.SON.LMAX * P;
+    g.appendChild(sv("rect", { x: x0 - 10, y: yy + 20, width: P + 60, height: 14, fill: "#8d6e63" }));
+    for (let c = 0; c <= 120; c++) line(g, X(c / 100), yy + 34, X(c / 100), yy + 34 + (c % 10 ? (c % 5 ? 4 : 6) : 9), "#222", 0.6);
+    for (let c = 0; c <= 120; c += 10) txt(g, X(c / 100), yy + 53, String(c), 7.5, "#222", "middle");
+    g.appendChild(sv("path", { d: `M${x0 - 4} ${yy + 20} l4 -12 l4 12 z`, fill: "#555" }));
+    g.appendChild(sv("path", { d: `M${X(s.L) - 5} ${yy + 20} l5 -12 l5 12 z`, fill: "#1565c0" })); txt(g, X(s.L), yy - 14, "劈尖（可移动）", 7.5, "#1565c0", "middle");
+    if (!s.broken) {
+      let d = ""; const A = 16 * a * Math.sin(2 * Math.PI * 7 * M.t);
+      for (let k = 0; k <= 160; k++) { const l = k / 160 * s.L, yv = n ? A * Math.sin(n * Math.PI * l / s.L) : 0; d += (k ? "L" : "M") + X(l).toFixed(1) + " " + (yy + 8 + yv).toFixed(1); }
+      g.appendChild(sv("path", { d, fill: "none", stroke: "#37474f", "stroke-width": 1.2 }));
+      line(g, X(s.L), yy + 8, x0 + P + 30, yy + 8, "#37474f", 1.2);
+    } else { line(g, x0, yy + 8, x0 + 60, yy + 40, "#37474f", 1.2); line(g, x0 + P + 30, yy + 8, x0 + P, yy + 50, "#37474f", 1.2); txt(g, x0 + P / 2, yy - 4, "弦断了", 12, "#c62828", "middle", 600); }
+    g.appendChild(sv("circle", { cx: x0 + P + 40, cy: yy + 8, r: 8, fill: "#90a4ae" }));
+    line(g, x0 + P + 48, yy + 8, x0 + P + 48, yy + 40, "#555", 1); for (let k = 0; k < s.M / 0.5; k++) g.appendChild(sv("rect", { x: x0 + P + 40, y: yy + 40 + k * 5, width: 16, height: 4, fill: "#c9a227" }));
+    g.appendChild(sv("rect", { x: X(0.05) - 6, y: yy + 22, width: 12, height: 8, fill: "#6a1b9a" })); txt(g, X(0.05), yy + 66, "驱动线圈", 7, "#6a1b9a", "middle");
+    txt(g, x + 10, y + 30, `钢丝弦，最大允许张力 ${K.SON.FMAX} N；砝码 ${s.M.toFixed(1)} kg（张力 T = Mg）；驱动频率 ${s.gen ? "由信号源设定" : `${K.SON.F.toFixed(1)} Hz（固定）`}`, 9, "#333");
+    // the generator and the scope (pick-up coil)
+    const gx = x + 10, gy = y + 160;
+    g.appendChild(sv("rect", { x: gx, y: gy, width: 200, height: 56, rx: 5, fill: "#263238" }));
+    txt(g, gx + 8, gy + 14, s.gen ? "信号源（扫频）" : "信号源（未用，驱动固定 200 Hz）", 8.5, "#b0bec5");
+    txt(g, gx + 190, gy + 42, `${s.f.toFixed(1)} Hz`, 16, s.gen ? "#7CFC6E" : "#555", "end", 600);
+    const ox = x + 230, oy = y + 160;
+    g.appendChild(sv("rect", { x: ox, y: oy, width: 220, height: 80, rx: 4, fill: "#102018" }));
+    txt(g, ox + 6, oy + 12, "示波器 · 拾振线圈", 8, "#7fb89a");
+    let d2 = ""; for (let k = 0; k <= 100; k++) { const tt = k / 100 * 0.02; d2 += (k ? "L" : "M") + (ox + 10 + k * 2).toFixed(1) + " " + (oy + 46 - 28 * a * Math.sin(2 * Math.PI * s.f * tt)).toFixed(1); }
+    g.appendChild(sv("path", { d: d2, fill: "none", stroke: "#9cff6b", "stroke-width": 1 }));
+    const by = y + 250;
+    ctl(g, x + 10, by, "砝码 −0.5 kg", false, () => { son.setM(M, m, s.M - 0.5); act("sonM", s.M); }); ctl(g, x + 100, by, "砝码 +0.5 kg", false, () => { son.setM(M, m, s.M + 0.5); act("sonM", s.M); });
+    if (s.broken) ctl(g, x + 190, by, "换一根弦", false, () => { s.broken = false; s.M = 0.5; act("restring"); });
+    [["◀◀", -0.01], ["◀", -0.001], ["‹", -0.0002], ["›", 0.0002], ["▶", 0.001], ["▶▶", 0.01]].forEach(([t, d], i) => ctl(g, x + 470 + i * 34, by, t, false, () => { s.L = r2(Math.min(K.SON.LMAX, Math.max(0.1, s.L + d)), 0.0001); act("bridge", s.L); }, "son-" + i));
+    txt(g, x + 470, by - 8, "移动劈尖", 8, "#333");
+    ctl(g, x + 700, by, s.gen ? "改回固定驱动" : "改用信号源驱动", s.gen, () => { s.gen = !s.gen; s.sawGen = s.sawGen || s.gen; if (!s.gen) s.f = K.SON.F; act("gen", s.gen); });
+    if (s.gen) [["−10", -10], ["−1", -1], ["−0.1", -0.1], ["+0.1", 0.1], ["+1", 1], ["+10", 10]].forEach(([t, d], i) => ctl(g, x + 470 + i * 40, by + 20, t + " Hz", false, () => { s.f = r2(Math.max(20, s.f + d), 0.1); act("f", s.f); }));
+  },
+  snap(M, m, inst, auto) {
+    const s = m.st, { a, n } = son.amp(s);
+    inst["mc.L"] = { v: s.L * 1000, tol: 0.6, how: "米尺估读到 0.5 mm" };
+    if (s.gen) inst["mc.f"] = { v: s.f, tol: 0.06, how: "信号源显示" };
+    auto["mc.sw"] = `${s.M.toFixed(1)} kg · ${a > 0.9 ? `${n} 个波腹` : "未共振"}`;
+  },
+};
+
 const mean3 = (a) => (a[0] + a[1] + a[2]) / 3;
 
-root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler });
-root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, finishCounter };
+root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son });
+root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, finishCounter };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQMECHDYN;
 })(typeof window !== "undefined" ? window : globalThis);

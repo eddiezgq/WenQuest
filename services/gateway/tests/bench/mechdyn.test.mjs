@@ -125,3 +125,19 @@ test("strain gauge: reads the elastic strain once zeroed; unloading reads a litt
   D.yng.add(M, m, false); const up = D.yng.n(M, m); D.yng.add(M, m, false); D.yng.remove(M, m);
   assert.ok(Math.abs(D.yng.n(M, m) - up - D.K.YNG.HYST) < 1e-9);
 });
+
+test("sonometer: resonances at L = nλ/2 with v = √(T/μ); the window is narrow; over 50 N the string breaks", () => {
+  const M = make(14, [{ id: "S", type: "sonometer" }]), m = M.mod("S"), s = m.st, half = D.son.v(s) / (2 * D.K.SON.F);
+  for (let n = 1; n <= 4; n++) { s.L = n * half; const r = D.son.amp(s); assert.equal(r.n, n); assert.ok(r.a > 0.999); }
+  s.L = 2 * half + 0.004; assert.ok(D.son.amp(s).a < 0.5);
+  D.son.setM(M, m, 5.0); assert.equal(s.broken, false);
+  D.son.setM(M, m, 5.5); assert.equal(s.broken, true);
+  assert.equal(M.B.events.filter((e) => e.kind === "broken").length, 1);
+  assert.equal(D.son.amp(s).a, 0);
+});
+
+test("sonometer: with the generator the resonance is at fₙ = nv/(2L)", () => {
+  const M = make(15, [{ id: "S", type: "sonometer" }]), s = M.mod("S").st;
+  s.gen = true; s.L = 0.5; s.f = 2 * D.son.v(s) / (2 * s.L);
+  const r = D.son.amp(s); assert.equal(r.n, 2); assert.ok(r.a > 0.999);
+});

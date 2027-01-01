@@ -253,3 +253,55 @@ scenarios:
     - {id: sg4, check: "lab:sg4", text: 零载荷时电桥调零，再读至少四个载荷下的应变, hint: ""}
     - {id: results, check: "results", text: 用逐差法算 Δn，算出钢丝直径和两种方法的杨氏模量并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J1-5:
+    id: J1-5
+    item: J1-5
+    kind: bench
+    board: panel
+    panelH: 320
+    title: J1-5 弦振动与驻波（弦音计）
+    instruments: [mech]
+    parts: []
+    schematic: j1_5
+    hint: "移动劈尖到弦振幅最大（共振），数波腹个数，读劈尖所在的弦长"
+    panel:
+    - {id: SON, type: sonometer, x: 10, y: 10}
+    record:
+      title: 数据表 · 弦振动
+      note: "记录时自动记下砝码质量和当时是几个波腹；弦长、频率自己读、自己填。"
+      conds:
+      - {k: ln, label: "固定张力 · 共振弦长", lab: ln, cols: [L]}
+      - {k: tm, label: "改变张力 · 共振弦长", lab: tm, cols: [L]}
+      - {k: fr, label: "信号源扫频 · 共振频率", lab: fr, cols: [f]}
+      auto: [{label: 砝码 / 波腹, src: mc.sw}]
+      cols:
+      - {k: L, label: "弦长 L / mm", src: mc.L, unit: mm}
+      - {k: f, label: "频率 f / Hz", src: mc.f, unit: Hz}
+      require: [ln, tm, fr]
+    results:
+    - {k: lam, label: "0.5 kg 下的波长 λ", unit: "m"}
+    - {k: v1, label: "0.5 kg 下的波速 v", unit: "m/s"}
+    - {k: vr, label: "λ(1.0 kg) / λ(0.5 kg)", unit: ""}
+    - {k: mu, label: "弦的线密度 μ", unit: "g/m"}
+    - {k: vg, label: "扫频法波速（平均）", unit: "m/s"}
+    docs: |
+      <h2>J1-5 弦振动与驻波 · 实验资料</h2>
+      {{sch:j1_5}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>驻波</td><td>弦一端固定，另一端绕过滑轮挂砝码，张力 T = Mg。驱动线圈以 f = 200.0 Hz 推动钢丝，弦长（固定端到劈尖）L = nλ/2 时形成 n 个波腹的驻波，振幅最大（共振）</td></tr>
+      <tr><td>波速</td><td>v = fλ = √(T/μ)，μ 是单位长度的质量。v² 对 T 是过原点的直线，斜率 1/μ</td></tr>
+      <tr><td>找共振</td><td>先粗调劈尖（◀◀ ▶▶ 每次 10 mm）找到波形，再细调（‹ › 每次 0.2 mm）到振幅最大，数波腹个数 n，读劈尖所在的刻度（估读到 0.5 mm）</td></tr>
+      <tr><td>信号源扫频</td><td>改用信号源驱动，劈尖固定，调频率到示波器上拾振线圈的信号最大，读信号源频率：fₙ = nv/(2L)</td></tr>
+      <tr><td>注意</td><td>钢丝最大允许张力 50 N，超过就断（记进报告）</td></tr>
+      </table><p>弦的线密度为示例值；g = 9.8 m/s²。</p>
+    tasks:
+    - {id: m05, check: "lab:m05", text: 挂 0.5 kg 砝码, hint: ""}
+    - {id: ln1, check: "lab:ln1", text: 移动劈尖找到第一个共振（一个波腹），读弦长并记下, hint: "粗调到看得见波形，再细调到振幅最大。"}
+    - {id: ln4, check: "lab:ln4", text: 0.5 kg 下依次找 1～4 个波腹的共振，各记一行, hint: ""}
+    - {id: nodes, check: "lab:nodes", text: 3 个波腹时看清两个波节的位置（离固定端 L/3、2L/3）, hint: ""}
+    - {id: ln3b, check: "lab:ln3b", text: 换 1.0 kg，找 1～3 个波腹的共振，各记一行, hint: ""}
+    - {id: tm5, check: "lab:tm5", text: 改变张力：0.5～2.5 kg 五个张力下各找一次共振（几个波腹都行）, hint: ""}
+    - {id: gen, check: "lab:gen", text: 改用信号源驱动, hint: ""}
+    - {id: fr3, check: "lab:fr3", text: 劈尖固定，调频率找三个共振（不同波腹数或不同弦长），各记一行, hint: ""}
+    - {id: results, check: "results", text: 算出波长、波速、张力加倍后的波长比、线密度和扫频法波速并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
