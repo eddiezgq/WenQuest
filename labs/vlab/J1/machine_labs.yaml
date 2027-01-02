@@ -322,10 +322,12 @@ scenarios:
     board: panel
     panelH: 380
     title: J1-9 凯特可逆摆测重力加速度
-    instruments: [mech]
+    instruments: [mech, j1_9_3d]
+    real3d: true
+    model: j1_93d.glb
     parts: []
     schematic: j1_9
-    hint: "正挂、倒挂周期调到几乎相等；计时器数 50 个周期；摆角约 2°"
+    hint: "鼠标按住发光的部件拖动、点一下使用；正挂、倒挂周期调到几乎相等；计时器数 50 个周期；摆角约 2°"
     panel:
     - {id: KAT, type: kater, x: 10, y: 10}
     record:
@@ -365,6 +367,7 @@ scenarios:
     - {id: t50, check: "lab:t50", text: 在这个位置正挂、倒挂各数 50 个周期, hint: ""}
     - {id: zc, check: "row:zc", text: 把摆平放在单刀口上找重心，读平衡点刻度, hint: ""}
     - {id: lk, check: "row:lk", text: 读测高仪上的刀口间距, hint: ""}
+    - {id: fault, check: "lab:fault", text: 找出并排除装置里的毛病（练习模式一处、考核模式两处；学习模式没有）, hint: "计时器不走、摆几下就停、换挂法后周期跳，都是线索。"}
     - {id: results, check: "results", text: 算出 T₁、T₂、近似 g 和贝塞尔公式 g 并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   J1-6:

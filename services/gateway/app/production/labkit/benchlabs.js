@@ -1557,6 +1557,7 @@ L["J1-9"] = {
     lk: () => null,
   },
   checks: {
+    fault: () => { const P = root.WQJ1REAL; return !P || P.RG.r3.clear(); },
     askew: (ctx) => kOf(ctx).askewRuns >= 2,
     square: (ctx) => !kOf(ctx).askew,
     big: (ctx) => kOf(ctx).sawBig,
@@ -1705,6 +1706,6 @@ L["J1-8"] = {
 };
 
 // 第 220 轮: the J1 labs that are real-lab pages
-for (const k of ["J1-1", "J1-3"]) realWrap(L[k]);
+for (const k of ["J1-1", "J1-3", "J1-9"]) realWrap(L[k]);
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

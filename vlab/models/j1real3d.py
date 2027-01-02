@@ -295,28 +295,50 @@ def j1_8(add):
 
 # ---------------------------------------------------------------- J1-9 凯特可逆摆
 def j1_9(add):
-    """组：frame（落地支架：底座、立柱、顶部刀承平台）、frame_screw1 / frame_screw2（底座调平螺丝）、
-    pend（可逆摆杆 + 两个刀口）、mass_big（大重锤，可沿杆移）、mass_fine（细调小锤）、pg…（光电门，放在摆杆下端）、
-    timer…（计时器，放台上）、tape（卷尺）"""
+    """组：frame（落地支架：底座、立柱、顶臂、刀承平台 frame__bearing*）、frame_screw1 / frame_screw2（底座调平螺丝）、
+    pend（可逆摆杆 + 两个刀口 + 杆上刻度面 pend__face）、mass_big（下端固定重锤）、mass_mov（活动摆锤）+ mass_fine（它的细调旋钮），
+    pg…（光电门，放在摆杆下端）、hg / hg_slide（数显测高仪与游标滑座，滑座上有数码窗）、kstand（台上的单刀口支座，平放找重心）、
+    timer…（计时器，放台上）。尺寸按 mechdyn.js 的 K.KAT：杆长 1200、刀口离上端 150、两刀口相距 900、下端重锤离上端 1180、
+    活动摆锤离上端 200–1000。正挂时上刀口落在刀承上（z = 2105）。"""
     K.bench(add, "bench", 450, -150, 900, 600)
     fx, fy = -350.0, 80.0
+    kz = 2105.0                       # 刀口落点
+    top = kz + 150                    # 正挂时杆的上端
     add("frame", "base", rbox(fx - 220, fx + 220, fy - 180, fy + 180, 0, 40, rv=30, r=4), "cast")
     level_screw(add, "frame_screw1", fx - 180, fy - 140, 0, h=40)
     level_screw(add, "frame_screw2", fx + 180, fy - 140, 0, h=40)
-    add("frame", "column", box(fx - 30, fx + 30, fy + 100, fy + 160, 40, 1900), "cast_grey")
-    add("frame", "arm", box(fx - 30, fx + 30, fy - 40, fy + 160, 1860, 1900), "cast_grey")
-    add("frame", "bearing", box(fx - 40, fx + 40, fy - 60, fy - 20, 1880, 1890), "steel")
-    top = 1880.0
-    add("pend", "bar", box(fx - 12, fx + 12, fy - 45, fy - 35, top - 1200, top + 60), "steel_satin")
-    for name, zk in (("knife1", top), ("knife2", top - 994)):
-        add("pend", name, Pos(fx, fy - 40, zk) * Rot(0, 45, 0) * Box(14, 30, 14), "steel_dark")
-        add("pend", name + "_block", box(fx - 25, fx + 25, fy - 55, fy - 25, zk - 10, zk + 5), "brass")
-    add("mass_big", "bob", cyl("z", (fx, fy - 40), 55, top - 1120, top - 1060), "brass")
-    add("mass_fine", "bob", cyl("z", (fx, fy - 40), 30, top - 700, top - 680), "brass")
-    add("pg", "pedestal", box(fx - 40, fx + 40, fy - 80, fy, 40, top - 1290), "cast_grey")
-    K.photogate(add, "pg", fx, fy - 40, top - 1290, axis="x", gap=40, h=110)
+    add("frame", "column", box(fx - 30, fx + 30, fy + 100, fy + 160, 40, 2320), "cast_grey")
+    add("frame", "arm", box(fx - 60, fx + 60, fy - 10, fy + 160, 2080, 2120), "cast_grey")
+    for sx in (-1, 1):
+        x0, x1 = sorted((fx + sx * 9, fx + sx * 45))
+        add("frame", f"bearing{sx}", box(x0, x1, fy - 80, fy - 10, kz - 12, kz), "steel_dark")
+        x0, x1 = sorted((fx + sx * 9, fx + sx * 30))
+        add("frame", f"agate{sx}", box(x0, x1, fy - 52, fy - 28, kz - 1, kz), "ivory")
+    # 摆杆（正挂姿态建模）
+    add("pend", "bar", box(fx - 14, fx + 14, fy - 44, fy - 36, top - 1200, top), "steel_satin")
+    add("pend", "face", box(fx - 12, fx + 12, fy - 44.5, fy - 44, top - 1195, top - 5), "ivory")
+    for name, zk in (("knife1", kz), ("knife2", kz - 900)):
+        add("pend", name, Pos(fx, fy - 40, zk + 5) * Rot(0, 45, 0) * Box(10, 90, 10), "steel_dark")
+        add("pend", name + "_block", box(fx - 22, fx + 22, fy - 50, fy - 30, zk + 4, zk + 24), "brass")
+    add("mass_big", "bob", cyl("z", (fx, fy - 40), 50, top - 1180 - 30, top - 1180 + 30), "brass")
+    zm = top - 600
+    add("mass_mov", "bob", cyl("z", (fx, fy - 40), 40, zm - 25, zm + 25) - cyl("z", (fx, fy - 40), 16, zm - 30, zm + 30), "brass")
+    add("mass_mov", "screw", cyl("y", (fx + 30, zm + 10), 4, fy - 90, fy - 78), "steel_dark")
+    knurl(add, "mass_fine", "ring", (fx, fy - 40), 30, zm - 35, zm - 25, mat="steel_dark", n=16)
+    add("pg", "pedestal", box(fx - 40, fx + 40, fy - 80, fy, 40, 980), "cast_grey")
+    K.photogate(add, "pg", fx, fy - 40, 980, axis="x", gap=40, h=90)
+    # 数显测高仪（高 2.3 m）
+    hx, hy = fx + 280, fy - 40
+    add("hg", "base", rbox(hx - 90, hx + 90, hy - 70, hy + 70, 0, 50, rv=14, r=3), "cast")
+    add("hg", "column", box(hx - 14, hx + 14, hy - 14, hy + 14, 50, 2300), "steel_satin")
+    add("hg", "scale", box(hx - 12, hx + 12, hy - 15, hy - 14, 60, 2290), "ivory")
+    add("hg_slide", "block", box(hx - 30, hx + 30, hy - 30, hy + 30, kz - 40, kz + 20), "panel_dark")
+    add("hg_slide", "lcd", box(hx - 24, hx + 18, hy - 31, hy - 30, kz - 20, kz + 6), "lcd")
+    add("hg_slide", "arm", box(fx + 20, hx - 30, hy - 3, hy + 3, kz + 2, kz + 6), "steel")
     K.digital_timer(add, "timer", 450, -50, Z)
-    K.tape(add, "tape", 250, -300, Z)
+    # 单刀口支座（平放找重心）
+    add("kstand", "block", box(120, 200, -320, -200, Z, Z + 60), "cast")
+    add("kstand", "edge", Pos(160, -260, Z + 62) * Rot(45, 0, 0) * Box(80, 8, 8), "steel_dark")
 
 
 LABS = {"J1-1": j1_1, "J1-2": j1_2, "J1-3": j1_3, "J1-5": j1_5, "J1-6": j1_6, "J1-7": j1_7, "J1-8": j1_8, "J1-9": j1_9}

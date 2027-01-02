@@ -10,6 +10,10 @@
 - - 摆角 θ₀ 大了周期变长：T ≈ T₀(1 + θ₀²/16)；刀口放歪时摆动轴不固定，周期每次不同。
   - A larger swing lengthens the period, T ≈ T₀(1 + θ₀²/16); an askew edge leaves the axis ill-defined and the period changes from run to run.
 步骤:
+- - 三维实验室里都用手操作：拖摆杆拉开放手（拖得短约 2°，拖得长约 10°）；点摆杆换正挂、倒挂；点刀承放正刀口；上下拖活动摆锤粗调、拖它下面的细调环微调；点台上的单刀口支座把摆平放上去找重心；点测高仪滑座两下：对上刀口清零、对下刀口读 L。
+  - 'Everything in the 3D room is done by hand: drag the bar to pull it aside and let go (a short drag about 2°, a long one about 10°); click the bar to turn it over; click the bearing to square the knife edge; drag the movable bob for coarse steps and the ring under it for fine ones; click the knife-edge stand on the bench to lay the pendulum on it and find its centre of mass; click the height-gauge slide twice: zero on the upper knife edge, read L on the lower.'
+- - 练习模式装置里有一处毛病、考核模式有两处：计时器不走、摆几下就停、换挂法后周期跳，都要找到原因并动手排除。
+  - 'In practice mode the apparatus hides one fault, in exam mode two: a timer that does not count, a swing that dies away, or a period that jumps after turning the pendulum over has a cause to find and fix by hand.'
 - - 刀口没放正时连续数两次 10 个周期看稳定性；放正刀口。拉开 10° 测一次看偏差。
   - With the edge askew, count 10 periods twice and see how steady they are; square the edge. Swing 10° once and see the bias.
 - - 摆角约 2°，正挂、倒挂各数 10 个周期；移动活动摆锤，调到两者相差小于 1 ms。

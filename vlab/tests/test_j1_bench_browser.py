@@ -528,6 +528,10 @@ def test_j1_9_kater_pendulum(tmp_path):
         ev("T.kat((s) => { s.bal = true; })")
         rz = ev("T.mrow('zc', 0)")
         assert rz["ok"], rz
+        # 第 220 轮: J1-9 is a real-lab page — L is read on the height gauge: zeroed on the upper knife edge, read on the lower
+        bad = ev("T.mrow('lk', 0)")
+        assert not bad["ok"] and "测高仪" in bad["why"], bad
+        ev("(() => { T.kat((s) => { s.bal = false; }); const S = WQJ1_9.P.S3; S.act('hg_slide', 'click'); S.act('hg_slide', 'click'); })()")
         rl = ev("T.mrow('lk', 0)")
         assert rl["ok"], rl
         T1, T2, Lm, h1 = p[1], p[2], rl["vals"]["l"] / 1000, rz["vals"]["z"] / 1000 - 0.150
@@ -537,7 +541,7 @@ def test_j1_9_kater_pendulum(tmp_path):
         gs = 4 * math.pi ** 2 * Lm / ((T1 + T2) / 2) ** 2
         res = _results(ev, {"T1": round(T1, 6), "T2": round(T2, 6), "gs": round(gs, 5), "g": round(g, 5)})
         assert res["all"], res
-        _finish(L, ev, "J1-9", 11)
+        _finish(L, ev, "J1-9", 12)
 
 
 VJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('VIS');
@@ -941,4 +945,55 @@ def test_j1_3_real_lab_by_hand(tmp_path):
         assert ev("WQJ1_3.P.RG.r3.faults.torscrew") == "fixed"
         ev(f"(() => {{ {A}('tor_plate', 'drag', 50, 0); {A}('timer_key1', 'click'); for (let i = 0; i < 400; i++) {M}.step(0.1); }})()")
         assert abs(ev(f"{M}.mod('TOR').st.cnt.total") - ev(f"10 * WQMECHDYN.tor.period({M}.mod('TOR').st)")) < 1e-6
+        L.until("WQLAB.st.done.fault", 20)
+
+
+def test_j1_9_real_lab_by_hand(tmp_path):
+    """第 220 轮: J1-9 in the 3D room — swing, flip, square the knife edge, the movable bob, the knife-edge stand, the height gauge, and three faults."""
+    with _Lab(tmp_path, "J1-9") as L:
+        ev = _lab(L)
+        ev(KJS)
+        A, K = "WQJ1_9.P.S3.act", "WQLAB.B.mech.mod('KAT').st"
+        ev("document.querySelectorAll('.r3-modes button')[1].click()")
+        ev("WQJ1_9.P.RG.r3.faults = { pgmiss: 'on', bearing: 'on', masslock: 'on' }")
+        # a short pull swings 2°, a long one 10°
+        ev(f"{A}('pend', 'drag', 40, 0)")
+        assert ev(f"{K}.swinging") and not ev(f"{K}.big")
+        ev(f"{A}('pend', 'drag', 400, 0)")
+        assert ev(f"{K}.big") and ev(f"{K}.sawBig")
+        ev(f"{A}('pend', 'drag', 40, 0)")
+        # squaring the knife edge on the bearing
+        ev(f"{K}.askew = true")
+        ev(f"{A}('bearing', 'click', 0, 0, {{ point: {{ x: -0.35, y: 2.105, z: -0.04 }} }})")
+        assert not ev(f"{K}.askew")
+        # the gate misses: the count never runs; moved straight it counts
+        ev(f"(() => {{ {A}('timer_key1', 'click'); for (let i = 0; i < 40; i++) WQLAB.B.mech.step(0.1); }})()")
+        assert ev(f"{K}.cnt.state") == "count" and ev(f"WQLAB.B.mech.t - {K}.cnt.t0") < 0.2
+        ev(f"{A}('pg', 'drag', 40, 0)")
+        assert ev("WQJ1_9.P.RG.r3.faults.pgmiss") == "fixed"
+        # a dirty bearing stops the swing before 50 periods; cleaned, it counts them
+        ev(f"(() => {{ {A}('timer_key0', 'click'); {A}('timer_key0', 'click'); {A}('pend', 'drag', 40, 0); {A}('timer_key1', 'click'); for (let i = 0; i < 1200; i++) WQLAB.B.mech.step(0.1); }})()")
+        assert ev(f"{K}.cnt.N") == 50 and ev(f"{K}.cnt.state") == "count" and not ev(f"{K}.swinging")
+        ev(f"{A}('bearing', 'click', 0, 0, {{ point: {{ x: -0.35, y: 2.105, z: -0.04 }} }})")
+        assert ev("WQJ1_9.P.RG.r3.faults.bearing") == "fixed"
+        ev(f"(() => {{ {A}('pend', 'drag', 40, 0); {A}('timer_key1', 'click'); for (let i = 0; i < 1200; i++) WQLAB.B.mech.step(0.1); }})()")
+        assert ev(f"{K}.cnt.state") == "done"
+        # a loose bob slides when the pendulum is turned over; tightened, it stays
+        z0 = ev(f"{K}.zm")
+        ev(f"{A}('pend', 'click')")
+        assert ev(f"{K}.edge") == 2 and abs(ev(f"{K}.zm") - z0 - 0.002) < 1e-9
+        ev(f"{A}('mass_mov', 'click')")
+        assert ev("WQJ1_9.P.RG.r3.faults.masslock") == "fixed"
+        z1 = ev(f"{K}.zm"); ev(f"{A}('pend', 'click')")
+        assert ev(f"{K}.zm") == z1 and ev(f"{K}.edge") == 1
+        # the bob: coarse by the bob, fine by the ring below it
+        ev(f"{A}('mass_mov', 'drag', 100, 0)")
+        assert abs(ev(f"{K}.zm") - z1 - 0.05) < 1e-6
+        ev(f"{A}('mass_fine', 'drag', 20, 0)")
+        assert abs(ev(f"{K}.zm") - z1 - 0.0502) < 1e-6
+        # the knife-edge stand and the height gauge
+        ev(f"{A}('kstand', 'click')")
+        assert ev(f"{K}.bal") and ev("T.mrow('zc', 0)")["ok"]
+        ev(f"(() => {{ {A}('kstand', 'click'); {A}('hg_slide', 'click'); {A}('hg_slide', 'click'); }})()")
+        assert ev("T.mrow('lk', 0)")["ok"]
         L.until("WQLAB.st.done.fault", 20)
