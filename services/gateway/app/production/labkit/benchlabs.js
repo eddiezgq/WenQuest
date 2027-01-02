@@ -1568,5 +1568,45 @@ L["J1-9"] = {
   explain: (ctx, w) => `T₁ = ${w.T1.v.toFixed(5)} s，T₂ = ${w.T2.v.toFixed(5)} s；近似公式 g = ${w.gs.v.toFixed(4)} m/s²，贝塞尔公式 g = ${w.g.v.toFixed(4)} m/s²。T₁、T₂ 越接近，结果越不依赖重心位置。刀口放歪，周期一次一个样；摆角大了周期变长、g 偏小。地质勘探用的重力仪，测的就是这样万分之一的 g 差别。`,
 };
 
+// J1-6 液体黏滞系数（落球法）
+const vOfS = (ctx) => mOf(ctx, "viscometer").st;
+L["J1-6"] = {
+  conds: {
+    zero: (ctx) => mOf(ctx, "micrometer").st.mode === "zero" ? null : "测杆、测砧直接闭合（用棘轮），读零点",
+    bd: (ctx) => { const s = mOf(ctx, "micrometer").st; if (s.mode !== "ball") return "千分尺要夹住钢球"; return s.ratchet ? null : "直接拧紧把钢球压住了：退开，用棘轮重新夹"; },
+    ft: (ctx) => { const s = vOfS(ctx), R = s.run;
+      if (s.laser) return "两道光电门才给 A→B 的时间：改回两道光电门";
+      if (!R || R.t < R.tB) return "放球，等小球过了光电门 B 再记";
+      if (R.ai === 0) return "上光电门离液面只有 20 mm：小球还带着入液时的扰动，过这一段偏快，时间偏短，黏度偏小；把 A 移到 60 mm 以下";
+      if (R.wall) return "小球贴着管壁落：管壁附近阻力大得多，落得慢，黏度偏大；从量筒中心放球";
+      return null; },
+  },
+  checks: {
+    bd2: (ctx) => { const by = {}; for (const r of ctx.okRows("bd")) (by[r.sn.truth.ball] = by[r.sn.truth.ball] || new Set()).add(r.sn.truth.pos); return Object.values(by).filter((x) => x.size >= 3).length >= 2; },
+    near: (ctx) => vOfS(ctx).sawNear, wall: (ctx) => vOfS(ctx).sawWall,
+    laser: (ctx) => { const s = vOfS(ctx), R = s.run; return s.sawLaser && !!R && R.done; },
+    f2: (ctx) => new Set(ctx.okRows("ft").filter((r) => r.sn.truth.liq === "gear" && r.sn.truth.T === 20).map((r) => r.sn.truth.ball)).size >= 2,
+    f30: (ctx) => ctx.okRows("ft").some((r) => r.sn.truth.liq === "gear" && r.sn.truth.T === 30),
+    fg: (ctx) => ctx.okRows("ft").some((r) => r.sn.truth.liq === "gly" && r.sn.truth.T === 20),
+  },
+  truth(ctx, k) { const s = vOfS(ctx), R = s.run || {};
+    if (k === "zero" || k === "bd") return { ball: s.ball, pos: mOf(ctx, "micrometer").st.pos };
+    return { liq: R.liq, T: R.T, ball: R.ball, rho: root.WQMECHDYN.vis.rho({ liq: R.liq, T: R.T }) }; },
+  results(ctx) {
+    const out = {}, V = root.WQMECHDYN.K.VIS, z = ctx.val("zero", "k"), dOf = {};
+    for (const b of [0, 1, 2]) { const a = ctx.okRows("bd").filter((r) => r.sn.truth.ball === b).map((r) => r.vals.k); if (a.length >= 3 && z != null) dOf[b] = mean(a) - z; }
+    const eta = (liq, T, corr) => { const r = ctx.okRows("ft").filter((x) => x.sn.truth.liq === liq && x.sn.truth.T === T && dOf[x.sn.truth.ball] != null); if (!r.length) return null;
+      return mean(r.map((x) => { const d = dOf[x.sn.truth.ball] / 1000; return (7800 - x.sn.truth.rho) * 9.8 * d * d * x.vals.t / (18 * V.L * (corr ? 1 + 2.4 * d / V.D : 1)); })); };
+    const e20 = eta("gear", 20, true), e20n = eta("gear", 20, false), e30 = eta("gear", 30, true), eg = eta("gly", 20, true);
+    const R = (v, h, why) => v != null ? { v, tol: 0.01 * v, hint: h } : { v: null, why };
+    out.e20 = R(e20, "η = (ρs − ρ)g d² t/[18 l (1 + 2.4d/D)]，各个球平均（Pa·s）", "量过直径的球在 20 °C 齿轮油里落一次");
+    out.e20n = R(e20n, "同上但不乘管壁修正 (1 + 2.4d/D)（Pa·s）", "同上");
+    out.e30 = R(e30, "30 °C 齿轮油（Pa·s）", "30 °C 齿轮油里落一次（球要量过直径）");
+    out.eg = R(eg, "20 °C 甘油（Pa·s）", "20 °C 甘油里落一次（球要量过直径）");
+    return out;
+  },
+  explain: (ctx, w) => `齿轮油 20 °C η = ${w.e20.v.toFixed(3)} Pa·s（不修正管壁 ${w.e20n.v.toFixed(3)}，偏大 ${(100 * (w.e20n.v / w.e20.v - 1)).toFixed(0)}%），30 °C ${w.e30.v.toFixed(3)} Pa·s；甘油 20 °C ${w.eg.v.toFixed(3)} Pa·s。温度升 10 °C 黏度掉一半左右，所以机器人减速器冬天冷启动阻力大。上光电门离液面太近黏度偏小，贴壁落黏度偏大。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

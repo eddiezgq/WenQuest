@@ -1268,6 +1268,31 @@ def j1_9(d):
     d.text(420, 196, "摆角约 2°；计时器数 50 个周期", "middle", 10)
 
 
+@sch("j1_6", "J1", 660, 250)
+def j1_6(d):
+    # the falling-ball viscometer: cylinder, liquid, gates A and B, the ball and the forces on it
+    d.add('<rect x="80" y="20" width="60" height="210" fill="none" stroke="#607d8b" stroke-width="2"/>')
+    d.add('<rect x="81" y="34" width="58" height="195" fill="#d9b65a" opacity="0.7"/>')
+    for y, n in ((70, "A"), (190, "B")):
+        d.wire((60, y), (160, y))
+        d.text(168, y + 4, n, "start", 10)
+    d.wire((200, 70), (200, 190))
+    d.text(206, 134, "l", "start", 11)
+    d.wire((70, 34), (70, 70))
+    d.text(64, 56, "离液面", "end", 8)
+    d.add('<circle cx="110" cy="120" r="5" fill="#333"/>')
+    d.wire((110, 125), (110, 150))
+    d.text(116, 152, "mg", "start", 9)
+    d.wire((110, 115), (110, 96))
+    d.text(116, 100, "浮力 + 3πηdv", "start", 9)
+    d.wire((80, 232), (140, 232))
+    d.text(110, 246, "D", "middle", 10)
+    d.text(430, 80, "匀速时：mg = ρgV + 3πηdv", "middle", 11)
+    d.text(430, 112, "η = (ρs − ρ)g d² t / [18 l (1 + 2.4d/D)]", "middle", 11)
+    d.text(430, 150, "A 离液面要足够远；从量筒中心放球", "middle", 10)
+    d.text(430, 176, "η(T) 随温度升高很快下降", "middle", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

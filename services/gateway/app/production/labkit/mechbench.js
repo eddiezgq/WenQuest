@@ -43,7 +43,8 @@ class MechBench {
     const vol = Math.PI / 4 * (od * od - id * id) * h / 1000;        // cm³
     this.sample.mass = r2(vol * K.CYL.RHO * (1 + (r() - 0.5) * 0.01), 0.001);
     this.sample.wc = r2(20 + 10 * r(), 0.001);                       // where the wire lies under the microscope (mm)
-    { const q = mulberry32(((B.seed || 1) * 2654435761) ^ 0x2184a), yd = r2(0.600 + (q() - 0.5) * 0.02, 0.0001); this.sample.yw = [0, 1, 2].map(() => r2(yd + (q() - 0.5) * 0.004, 0.0001)); }   // the Young's-modulus wire (J1-4)
+    { const q = mulberry32(((B.seed || 1) * 2654435761) ^ 0x2184a), yd = r2(0.600 + (q() - 0.5) * 0.02, 0.0001); this.sample.yw = [0, 1, 2].map(() => r2(yd + (q() - 0.5) * 0.004, 0.0001));
+      this.sample.sb = [2, 3, 4].map((dn) => { const c = r2(dn + (q() - 0.5) * 0.01, 0.0001); return [0, 1, 2].map(() => r2(c + (q() - 0.5) * 0.003, 0.0001)); }); }   // the falling-ball steel balls (J1-6)   // the Young's-modulus wire (J1-4)
     this.mods = mods.map((m) => ({ ...m, st: this.init(m) }));
     if (!B.events) B.events = [];
     this.t = 0;
@@ -70,7 +71,8 @@ class MechBench {
   }
   micR(m) {                                 // micrometer reading (mm)
     const s = m.st; if (s.mode === "open") return 12.5;
-    const obj = s.mode === "ball" ? this.sample[m.obj === "wire" ? "yw" : "ball"][s.pos] : 0;
+    const vb = () => { const v = this.ofType("viscometer")[0]; return v ? v.st.ball : 0; };
+    const obj = s.mode === "ball" ? (m.obj === "sball" ? this.sample.sb[vb()] : this.sample[m.obj === "wire" ? "yw" : "ball"])[s.pos] : 0;
     return obj + s.zero - (s.mode === "ball" && !s.ratchet ? K.MIC.SQUEEZE : 0);
   }
   edges(m) { const d = this.sample.wire[m.st.pos], c = this.sample.wc; return [c - d / 2, c + d / 2]; }

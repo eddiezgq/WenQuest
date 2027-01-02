@@ -1,61 +1,108 @@
-# J1-6 指导书（第 207 轮新写）。
+# J1-6 指导书（第 218 轮重做：落球法，千分尺量钢球、两道光电门、管壁修正、控温；激光光电门组；上光电门太近、贴壁的后果）。
 原理:
-- - 小球在黏滞液体中下落，受重力、浮力和黏滞阻力。速度很小时阻力服从斯托克斯公式 f = 3πηdv。很快三力平衡，小球匀速下落（收尾速度）：
-  - 'A ball falling through a viscous liquid feels gravity, buoyancy and drag. At low speed the drag follows Stokes''s law f = 3πηdv. The forces soon balance and the ball falls at constant (terminal) speed:'
-- 式: η = (ρs − ρ)g d² / (18v)
-- - 液体装在有限粗的量筒里，管壁使阻力变大，要乘修正因子（D 为量筒内径）：
-  - 'In a cylinder of finite width the wall raises the drag, so a correction factor is applied (D = inner diameter):'
-- 式: η = (ρs − ρ)g d² t / [18 l (1 + 2.4 d/D)]，v = l/t
+- - 小球在黏滞液体中下落，受重力、浮力和黏滞阻力。速度很小时阻力服从斯托克斯公式 f = 3πηdv，三力很快平衡，小球匀速下落（收尾速度）：η = (ρs − ρ)g d²/(18v)。
+  - 'A ball falling through a viscous liquid feels gravity, buoyancy and drag; at low speed the drag is Stokes''s f = 3πηdv. The forces soon balance and the ball falls at its terminal speed: η = (ρs − ρ)g
+    d²/(18v).'
+- - 量筒内径 D 有限，管壁使阻力变大，乘修正因子：η = (ρs − ρ)g d² t/[18 l (1 + 2.4d/D)]，v = l/t。
+  - 'The finite inner diameter D raises the drag, so: η = (ρs − ρ)g d² t/[18 l (1 + 2.4d/D)], with v = l/t.'
+- - 小球刚入液时带着液面的扰动和附着的气泡，头一两厘米落得偏快；上光电门要在这段之下。贴着管壁落，阻力大得多。
+  - Just after entry the ball carries the surface disturbance and a clinging bubble and falls too fast for a centimetre or two; the upper gate must be below that. Falling beside the wall, the drag is much
+    larger.
+- - 液体黏度随温度升高很快下降（大致按指数），所以要控温、要记温度。
+  - Viscosity falls fast (roughly exponentially) as the temperature rises, so the temperature is controlled and recorded.
 步骤:
-- - 选“机器人：减速器齿轮油”，选一种钢球直径，点“放球”，读出小球经过上、下刻线之间（l = 0.200 m）的时间 t。
-  - 'Choose “Robot: gear oil”, pick a ball diameter, press “Drop the ball” and read the time t between the upper and lower marks (l = 0.200 m).'
-- - 换 3 种直径各测一次（或点“2、3、4 mm 各放一次”）。分别算 η（先不修正、再修正），比较。
-  - Time three diameters (or press “Drop 2, 3 and 4 mm balls”). Compute η for each, first without and then with the wall correction, and compare.
-- - 把修正后的平均值调到“你算出的 η”提交；判断这瓶油是不是 VG 220。
-  - Submit the corrected mean as “Your η”; decide whether the oil is VG 220.
-- - 选“甘油”重做一遍。
-  - Repeat with glycerol.
+- - 千分尺读零点，选两种钢球各量三个方向的直径。
+  - Read the micrometer's zero and measure two balls in three directions each.
+- - 光电门 A 放在液面下 20 mm 放一次球、贴壁放一次，看偏差；换激光光电门组看速度随深度的变化。
+  - Drop once with gate A only 20 mm down and once beside the wall to see the errors; use the laser gates to see the speed against depth.
+- - A 放到 60 mm 或 100 mm，20 °C 齿轮油里两种球各从中心放一次；水浴 30 °C 再测；换甘油测。
+  - With A at 60 or 100 mm, drop both balls from the centre in gear oil at 20 °C; repeat at 30 °C; then glycerol.
 数据表:
 - 标题:
-  - 表  落球时间（l = 0.200 m，D = 40.0 mm）
-  - Table  Fall times (l = 0.200 m, D = 40.0 mm)
+  - 表 1  钢球直径
+  - Table 1  Ball diameters
   表头:
+  - 规格
+  - 零点 / mm
+  - 方向 1 / mm
+  - 方向 2 / mm
+  - 方向 3 / mm
   - d / mm
-  - t / s
-  - v / (m/s)
-  - η 未修正 / (Pa·s)
-  - η 修正后 / (Pa·s)
   表头英文:
+  - Size
+  - Zero / mm
+  - Dir. 1 / mm
+  - Dir. 2 / mm
+  - Dir. 3 / mm
+  - d / mm
+  行:
+  - - 2 mm
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - 3 mm
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - 4 mm
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 2  落球时间（l = 200.0 mm，D = 40.0 mm）
+  - Table 2  Fall times (l = 200.0 mm, D = 40.0 mm)
+  表头:
+  - 液体
+  - T / °C
+  - ρ / (kg/m³)
   - d / mm
   - t / s
-  - v / (m/s)
-  - η uncorrected / (Pa·s)
-  - η corrected / (Pa·s)
+  - η / (Pa·s)
+  表头英文:
+  - Liquid
+  - T / °C
+  - ρ / (kg/m³)
+  - d / mm
+  - t / s
+  - η / (Pa·s)
   行:
-  - - '{{d1}}'
-    - '{{t1}}'
-    - ''
-    - ''
-    - ''
-  - - '{{d2}}'
-    - '{{t2}}'
-    - ''
-    - ''
-    - ''
-  - - '{{d3}}'
-    - '{{t3}}'
-    - ''
-    - ''
-    - ''
+  - - 齿轮油
+    - '20'
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - 齿轮油
+    - '20'
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - 齿轮油
+    - '30'
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - 甘油
+    - '20'
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - 秒表有人的反应误差（±0.04 s 以内）；小球越大下落越快，相对误差越大。
-  - The stopwatch carries a reaction error (within ±0.04 s); bigger balls fall faster, so their relative error is larger.
-- - ρs = 7.80×10³ kg/m³；齿轮油 ρ = 890 kg/m³，甘油 ρ = 1260 kg/m³；g = 9.80 m/s²。
-  - ρs = 7.80×10³ kg/m³; gear oil ρ = 890 kg/m³, glycerol ρ = 1260 kg/m³; g = 9.80 m/s².
+- - 液体黏度和钢球直径为示例值；入液扰动按示例模型处理。
+  - Viscosities and ball diameters are example values; the entry disturbance is a modelled effect.
+- - 等水浴温度稳定后再放球。
+  - Wait for the bath temperature to settle before dropping.
 思考题:
-- - 为什么上刻线不能紧挨液面？
-  - Why can't the upper mark sit right at the surface?
-- - 小球越大，管壁修正越大还是越小？
-  - Does the wall correction grow or shrink with ball size?
-- - 液体温度升高 5 °C，下落时间会怎样？这对减速器低温启动说明什么？
-  - If the liquid warms by 5 °C, what happens to the time? What does this say about cold starts of a gearbox?
+- - 不做管壁修正，4 mm 球的 η 偏大多少？为什么球越大修正越大？
+  - Without the wall correction, how much too large is η with the 4 mm ball, and why does the correction grow with the ball?
+- - 算一下 4 mm 球的雷诺数 Re = ρvd/η，斯托克斯公式还适用吗？
+  - Work out Re = ρvd/η for the 4 mm ball. Does Stokes's law still hold?

@@ -12,6 +12,8 @@ const K = {
   YNG: { E: 2.00e11, L: 0.800, B: 0.0700, D: 1.500, PRE: 2, SLACK: 0.08e-3, HYST: 0.08, NMAX: 7, SGZ: 40 },
   SON: { MU: 5.55e-4, F: 200.0, Q: 120, LMAX: 1.200, FMAX: 50, M0: 0.5 },
   KAT: { MR: 1.60, LR: 1.20, MB: 1.40, ZB: 1.18, MM: 0.60, Z1: 0.150, L: 0.9000, ZM0: 0.600, ZMIN: 0.200, ZMAX: 1.000, G: 9.7940, JIT: 1.5e-3 },
+  VIS: { D: 0.0400, L: 0.200, H: 0.400, RHOS: 7800, ENT: 0.8, LEN: 0.015, WALL: 0.80, AS: [0.020, 0.060, 0.100], LASER: [0.010, 0.020, 0.030, 0.045, 0.060, 0.080, 0.110, 0.150],
+    LIQ: { gear: { name: "减速器齿轮油（VG 220）", eta: 0.70, b: 0.075, rho: 890 }, gly: { name: "甘油", eta: 1.41, b: 0.084, rho: 1261 } } },
   AIR: { X0: 0.20, XA: 0.40, XB: 0.90, END: 1.10, D: 0.0100, TILT: 5e-4, PIECE: 0.005, HOOK: 0.005, NP: 6, PLATE: 0.050, PUSH: [0.30, 0.50], X2: 0.65, TAU: 0.030 },
 };
 function rng(M, tag) { return root.WQMECH.mulberry32(((M.B.seed || 1) * 2654435761) ^ tag); }
@@ -468,9 +470,71 @@ const kat = {
   },
 };
 
+// ================================================================= J1-6 落球法黏滞系数（两道光电门；激光光电门组）
+// Terminal speed v_t = (ρs − ρ)g d²/(18η(1 + 2.4d/D)), η(T) = η₂₀·e^{−b(T−20)}. Just below the surface the ball still
+// carries the disturbance of its entry (and a clinging bubble): v = v_t(1 + 0.8·e^{−x/15 mm}) — a modelled effect,
+// 示例. Dropped near the wall it falls slower still. Time between depths a and b: ∫dx/v = [x + λ ln(1 + 0.8e^{−x/λ})]/v_t.
+const vis = {
+  label: "落球法黏滞系数仪（光电门 · 激光光电门组）", w: 560, h: 380,
+  init(M) { const r = rng(M, 0x2187), V = K.VIS;
+    return { liq: "gear", T: 20, ball: 0, ai: 2, wall: false, laser: false, run: null, sawNear: false, sawWall: false, sawLaser: false,
+      eta: { gear: r2(V.LIQ.gear.eta * (1 + (r() - 0.5) * 0.1), 1e-4), gly: r2(V.LIQ.gly.eta * (1 + (r() - 0.5) * 0.06), 1e-4) } }; },
+  rho(s) { return r2(K.VIS.LIQ[s.liq].rho * (1 - 7e-4 * (s.T - 20)), 0.1); },
+  eta(s) { return s.eta[s.liq] * Math.exp(-K.VIS.LIQ[s.liq].b * (s.T - 20)); },
+  vt(M, s) { const V = K.VIS, d = mean3(M.sample.sb[s.ball]) / 1000; return (V.RHOS - vis.rho(s)) * G * d * d / (18 * vis.eta(s) * (1 + 2.4 * d / V.D)) * (s.wall ? V.WALL : 1); },
+  tTo(M, s, x) { const V = K.VIS; return (x + V.LEN * Math.log(1 + V.ENT * Math.exp(-x / V.LEN)) - V.LEN * Math.log(1 + V.ENT)) / vis.vt(M, s); },
+  drop(M, m) { const s = m.st, V = K.VIS, A = V.AS[s.ai];
+    if (s.ai === 0) s.sawNear = true; if (s.wall) s.sawWall = true; if (s.laser) s.sawLaser = true;
+    s.run = { t: 0, tend: vis.tTo(M, s, V.H - 0.01), tA: vis.tTo(M, s, A), tB: vis.tTo(M, s, A + V.L), laser: V.LASER.map((x) => vis.tTo(M, s, x)), key: `${s.liq}/${s.T}/${s.ball}/${s.ai}/${s.wall}`, liq: s.liq, T: s.T, ball: s.ball, ai: s.ai, wall: s.wall }; },
+  step(M, m, dt) { const R = m.st.run; if (R && !R.done) { R.t += dt; if (R.t >= R.tend) { R.t = R.tend; R.done = true; } } },
+  finish(M, m) { const R = m.st.run; if (R) { R.t = R.tend; R.done = true; } },
+  depth(M, s) { const R = s.run; if (!R) return 0; let lo = 0, hi = K.VIS.H; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (vis.tTo(M, s, mid) < R.t) lo = mid; else hi = mid; } return lo; },
+  draw(D, g, m, x, y) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, V = K.VIS, P = 680, tx = x + 40, ty = y + 30, tw = V.D * 1500, A = V.AS[s.ai];
+    g.appendChild(sv("rect", { x: tx, y: ty, width: tw, height: (V.H + 0.02) * P, fill: "none", stroke: "#607d8b", "stroke-width": 2 }));
+    g.appendChild(sv("rect", { x: tx + 1, y: ty + 0.02 * P, width: tw - 2, height: V.H * P, fill: s.liq === "gear" ? "#d9b65a" : "#e3f2fd", opacity: 0.8 }));
+    const gate = (d, col) => { const Y = ty + (0.02 + d) * P; line(g, tx - 14, Y, tx + tw + 14, Y, col, 1); g.appendChild(sv("rect", { x: tx - 20, y: Y - 3, width: 6, height: 6, fill: col })); };
+    if (s.laser) V.LASER.forEach((d) => gate(d, "#e53935")); else { gate(A, "#1565c0"); gate(A + V.L, "#1565c0"); txt(g, tx + tw + 18, ty + (0.02 + A) * P + 3, "A", 9, "#1565c0"); txt(g, tx + tw + 18, ty + (0.02 + A + V.L) * P + 3, "B", 9, "#1565c0"); }
+    if (s.run) { const d = vis.depth(M, s), bx = s.run.wall ? tx + 5 : tx + tw / 2; g.appendChild(sv("circle", { cx: bx, cy: ty + (0.02 + d) * P, r: 2 + s.run.ball, fill: "#333" })); }
+    // controls and read-outs
+    const cx = x + 140;
+    txt(g, cx, y + 40, `${V.LIQ[s.liq].name}；水浴 ${s.T} °C；ρ液 = ${vis.rho(s).toFixed(1)} kg/m³；钢球 ρ = 7800 kg/m³`, 8.5, "#333");
+    txt(g, cx, y + 54, `量筒内径 D = ${(V.D * 1000).toFixed(1)} mm（示例值）；光电门 A 在液面下 ${(A * 1000).toFixed(0)} mm，A、B 相距 l = ${(V.L * 1000).toFixed(1)} mm`, 8.5, "#333");
+    txt(g, cx, y + 68, `钢球：${[2, 3, 4][s.ball]} mm 规格（直径用千分尺量）；放球位置：${s.wall ? "贴着管壁" : "量筒中心"}`, 8.5, s.wall ? "#c62828" : "#333");
+    const R = s.run, ex = cx, ey = y + 84;
+    g.appendChild(sv("rect", { x: ex, y: ey, width: 200, height: 50, rx: 5, fill: "#263238" }));
+    txt(g, ex + 8, ey + 13, "光电计时器：A→B 时间", 8.5, "#b0bec5");
+    txt(g, ex + 190, ey + 40, s.laser ? "（看右边的图）" : R && R.t >= R.tB ? `${(R.tB - R.tA).toFixed(3)} s` : R ? "计时中……" : "——", 15, "#7CFC6E", "end", 600);
+    if (s.laser && R) {                          // speed against depth from the laser gates
+      const px = cx + 210, py = ey, pw = 190, ph = 110, pts = [];
+      for (let i = 1; i < V.LASER.length; i++) if (R.t >= R.laser[i]) pts.push([(V.LASER[i] + V.LASER[i - 1]) / 2, (V.LASER[i] - V.LASER[i - 1]) / (R.laser[i] - R.laser[i - 1])]);
+      g.appendChild(sv("rect", { x: px, y: py, width: pw, height: ph, fill: "#fff", stroke: "#888" }));
+      txt(g, px + 4, py + 11, "激光光电门组：速度–深度", 8, "#333");
+      const vt = vis.vt(M, s);
+      line(g, px + 10, py + ph - 20 - (1 / 1.9) * (ph - 36), px + pw - 6, py + ph - 20 - (1 / 1.9) * (ph - 36), "#bbb", 0.6);
+      for (const [d, v] of pts) g.appendChild(sv("circle", { cx: px + 10 + d / 0.16 * (pw - 20), cy: py + ph - 20 - (v / vt / 1.9) * (ph - 36), r: 2.5, fill: "#e53935" }));
+      txt(g, px + 10, py + ph - 6, "深度 0 → 160 mm；灰线 = 收尾速度", 7.5, "#555");
+      if (pts.length) txt(g, px + pw - 4, py + 24, `最后一段 ${(pts[pts.length - 1][1] * 1000).toFixed(2)} mm/s`, 8, "#e53935", "end");
+    }
+    const by = y + 250;
+    [["gear", "齿轮油"], ["gly", "甘油"]].forEach(([k, t], i) => ctl(g, cx + i * 60, by, t, s.liq === k, () => { s.liq = k; s.run = null; act("liq", k); }));
+    [20, 25, 30, 35].forEach((T, i) => ctl(g, cx + 130 + i * 52, by, `${T} °C`, s.T === T, () => { s.T = T; s.run = null; act("T", T); }));
+    ["2 mm", "3 mm", "4 mm"].forEach((t, i) => ctl(g, cx + i * 56, by + 22, t, s.ball === i, () => { s.ball = i; s.run = null; act("ball", i); }));
+    ["A 在 20 mm", "A 在 60 mm", "A 在 100 mm"].forEach((t, i) => ctl(g, cx + 180 + i * 80, by + 22, t, s.ai === i, () => { s.ai = i; s.run = null; act("gateA", i); }));
+    ctl(g, cx, by + 44, s.wall ? "改为中心放球" : "改为贴壁放球", s.wall, () => { s.wall = !s.wall; act("wall", s.wall); });
+    ctl(g, cx + 120, by + 44, s.laser ? "改回两道光电门" : "换激光光电门组", s.laser, () => { s.laser = !s.laser; s.run = null; act("laser", s.laser); });
+    ctl(g, cx + 260, by + 44, "用镊子放球", false, () => { vis.drop(M, m); act("drop"); });
+  },
+  snap(M, m, inst, auto) {
+    const s = m.st, R = s.run;
+    if (R && R.t >= R.tB && !s.laser) inst["mc.ft"] = { v: R.tB - R.tA, tol: 6e-4, how: "计时器读到 0.001 s" };
+    auto["mc.vw"] = `${K.VIS.LIQ[s.liq].name.slice(0, 3)} ${s.T} °C · ${[2, 3, 4][s.ball]} mm 球`;
+  },
+};
+
 const mean3 = (a) => (a[0] + a[1] + a[2]) / 3;
 
-root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son, kater: kat });
-root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, kat, finishCounter };
+root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son, kater: kat, viscometer: vis });
+root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, kat, vis, finishCounter };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQMECHDYN;
 })(typeof window !== "undefined" ? window : globalThis);

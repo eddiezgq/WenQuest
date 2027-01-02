@@ -502,3 +502,55 @@ def test_j1_9_kater_pendulum(tmp_path):
         res = _results(ev, {"T1": round(T1, 6), "T2": round(T2, 6), "gs": round(gs, 5), "g": round(g, 5)})
         assert res["all"], res
         _finish(L, ev, "J1-9", 11)
+
+
+VJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('VIS');
+  window.T.vis = (f) => { const s = m().st; if (f) f(s); return s; };
+  window.T.drop = () => { D.vis.drop(M(), m()); D.vis.finish(M(), m()); return m().st.run; }; })()"""
+
+
+def test_j1_6_falling_ball(tmp_path):
+    with _Lab(tmp_path, "J1-6") as L:
+        ev = _lab(L)
+        ev(VJS)
+        ev("(() => { WQLAB.B.mech.mod('MIC').st.mode = 'zero'; })()")
+        z = ev("T.mrow('zero', 0)")["vals"]["k"]
+        d = {}
+        for b in (1, 2):
+            ks = []
+            for pos in range(3):
+                ev(f"(() => {{ T.vis((s) => {{ s.ball = {b}; }}); const s = WQLAB.B.mech.mod('MIC').st; s.mode = 'ball'; s.ratchet = true; s.pos = {pos}; }})()")
+                r = ev("T.mrow('bd', 0)")
+                assert r["ok"], r
+                ks.append(r["vals"]["k"])
+            d[b] = (sum(ks) / 3 - z) / 1000
+        L.until("WQLAB.st.done.bd2", 20)
+        ev("T.vis((s) => { s.ai = 0; }); T.drop()")
+        bad = ev("T.mrow('ft', 0)")
+        assert not bad["ok"] and "20 mm" in bad["why"], bad
+        L.until("WQLAB.st.done.near", 20)
+        ev("T.vis((s) => { s.ai = 2; s.wall = true; }); T.drop()")
+        bad = ev("T.mrow('ft', 0)")
+        assert not bad["ok"] and "管壁" in bad["why"], bad
+        L.until("WQLAB.st.done.wall", 20)
+        ev("T.vis((s) => { s.wall = false; s.laser = true; }); T.drop()")
+        L.until("(T.me(0.1), WQLAB.st.done.laser)", 20)
+        ev("T.vis((s) => { s.laser = false; })")
+
+        def eta(liq, T, b, corr=True):
+            ev(f"T.vis((s) => {{ s.liq = '{liq}'; s.T = {T}; s.ball = {b}; s.ai = 1; }}); T.drop()")
+            r = ev("T.mrow('ft', 0)")
+            assert r["ok"], (liq, T, b, r)
+            rho = ev("WQMECHDYN.vis.rho(T.vis())")
+            return lambda c: (7800 - rho) * 9.8 * d[b] ** 2 * r["vals"]["t"] / (18 * 0.2 * (1 + 2.4 * d[b] / 0.04 if c else 1))
+        e1, e2 = eta("gear", 20, 1), eta("gear", 20, 2)
+        L.until("WQLAB.st.done.f2", 20)
+        e30 = eta("gear", 30, 2)
+        L.until("WQLAB.st.done.f30", 20)
+        eg = eta("gly", 20, 1)
+        L.until("WQLAB.st.done.fg", 20)
+        true20 = ev("T.vis((s) => { s.liq = 'gear'; s.T = 20; }).eta.gear")
+        assert abs((e1(True) + e2(True)) / 2 / true20 - 1) < 0.01, ((e1(True) + e2(True)) / 2, true20)
+        res = _results(ev, {"e20": round((e1(True) + e2(True)) / 2, 5), "e20n": round((e1(False) + e2(False)) / 2, 5), "e30": round(e30(True), 5), "eg": round(eg(True), 5)})
+        assert res["all"], res
+        _finish(L, ev, "J1-6", 10)

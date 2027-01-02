@@ -357,3 +357,55 @@ scenarios:
     - {id: lk, check: "row:lk", text: 读测高仪上的刀口间距, hint: ""}
     - {id: results, check: "results", text: 算出 T₁、T₂、近似 g 和贝塞尔公式 g 并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J1-6:
+    id: J1-6
+    item: J1-6
+    kind: bench
+    board: panel
+    panelH: 400
+    title: J1-6 液体黏滞系数（落球法）
+    instruments: [mech]
+    parts: []
+    schematic: j1_6
+    hint: "小球从量筒中心放下；上光电门要在液面下足够深处；计时器读到 0.001 s"
+    panel:
+    - {id: VIS, type: viscometer, x: 10, y: 10}
+    - {id: MIC, type: micrometer, obj: sball, x: 580, y: 10}
+    record:
+      title: 数据表 · 落球法
+      note: "记录时自动记下液体、温度和球的规格；千分尺量的是落球仪上选中的那个球。读数自己读、自己填。"
+      conds:
+      - {k: zero, label: "千分尺 · 零点读数", lab: zero, cols: [k]}
+      - {k: bd, label: "千分尺 · 钢球直径读数", lab: bd, cols: [k]}
+      - {k: ft, label: "落球 · A→B 时间", lab: ft, cols: [t]}
+      auto: [{label: 落球, src: mc.vw}, {label: 千分尺, src: mc.mw}]
+      cols:
+      - {k: k, label: "千分尺 / mm", src: mc.mic, unit: mm}
+      - {k: t, label: "t / s", src: mc.ft, unit: s}
+      require: [zero, bd, ft]
+    results:
+    - {k: e20, label: "齿轮油 20 °C 黏度（管壁修正后）", unit: "Pa·s"}
+    - {k: e20n, label: "齿轮油 20 °C 黏度（不修正）", unit: "Pa·s"}
+    - {k: e30, label: "齿轮油 30 °C 黏度", unit: "Pa·s"}
+    - {k: eg, label: "甘油 20 °C 黏度", unit: "Pa·s"}
+    docs: |
+      <h2>J1-6 液体黏滞系数 · 实验资料</h2>
+      {{sch:j1_6}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>小球在黏滞液体里受重力、浮力和斯托克斯阻力 3πηdv，很快匀速下落：η = (ρs − ρ)g d² t/[18 l (1 + 2.4d/D)]，(1 + 2.4d/D) 是量筒管壁修正</td></tr>
+      <tr><td>光电门</td><td>A、B 两道光电门相距 l = 200.0 mm，计时器显示小球从 A 到 B 的时间。A 要离液面足够远：小球入液时带着液面的扰动和附着的小气泡，头一两厘米落得偏快（本实验按示例模型处理）</td></tr>
+      <tr><td>放球</td><td>用镊子夹住钢球，在量筒中心、贴近液面松开。贴着管壁落，阻力大得多，落得慢</td></tr>
+      <tr><td>温度</td><td>水浴控温 20～35 °C；黏度随温度升高很快下降，液体密度 ρ 随温度略降（面板显示）</td></tr>
+      <tr><td>激光光电门组</td><td>八道激光光电门在液面下 10～150 mm，逐段算出速度，看到入液后先减速、再匀速</td></tr>
+      </table><p>液体的黏度、钢球直径为示例值；钢球密度 7800 kg/m³，g = 9.8 m/s²。</p>
+    tasks:
+    - {id: zero, check: "row:zero", text: 千分尺读零点, hint: ""}
+    - {id: bd2, check: "lab:bd2", text: 选两种规格的钢球，各量三个方向的直径（用棘轮）, hint: "千分尺量的是落球仪上选中的球。"}
+    - {id: near, check: "lab:near", text: 把光电门 A 放在液面下 20 mm 放一次球，看记下的行为什么被拒, hint: ""}
+    - {id: wall, check: "lab:wall", text: 贴着管壁放一次球，看结果, hint: ""}
+    - {id: laser, check: "lab:laser", text: 换激光光电门组放一次球，看速度随深度怎么变, hint: ""}
+    - {id: f2, check: "lab:f2", text: A 放在 60 mm 或 100 mm，20 °C 齿轮油里两种球各从中心放一次并记下时间, hint: ""}
+    - {id: f30, check: "lab:f30", text: 水浴调到 30 °C，再测一次齿轮油, hint: ""}
+    - {id: fg, check: "lab:fg", text: 换甘油（20 °C）测一次, hint: ""}
+    - {id: results, check: "results", text: 算出齿轮油 20 °C（修正与不修正）、30 °C 和甘油的黏度并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

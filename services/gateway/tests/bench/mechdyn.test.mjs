@@ -167,3 +167,20 @@ test("Kater pendulum: the 0.2 mm fine adjustment can always bring |T₁ − T₂
     assert.ok(best < 1e-3, [seed, best]);
   }
 });
+
+test("falling ball: the A→B time gives back η with the wall correction; a gate near the surface and a wall drop are biased", () => {
+  const M = make(18, [{ id: "V", type: "viscometer" }]), m = M.mod("V"), s = m.st, V = D.K.VIS;
+  s.ball = 2; s.ai = 2; D.vis.drop(M, m); const R = s.run, t = R.tB - R.tA, d = M.sample.sb[2].reduce((a, x) => a + x, 0) / 3 / 1000;
+  const eta = (V.RHOS - D.vis.rho(s)) * 9.8 * d * d * t / (18 * V.L * (1 + 2.4 * d / V.D));
+  assert.ok(Math.abs(eta / D.vis.eta(s) - 1) < 1e-4, [eta, D.vis.eta(s)]);
+  s.ai = 0; D.vis.drop(M, m); const tn = s.run.tB - s.run.tA; assert.ok(tn < t * 0.99, [tn, t]);
+  s.ai = 2; s.wall = true; D.vis.drop(M, m); assert.ok(s.run.tB - s.run.tA > t * 1.2);
+});
+
+test("falling ball: the laser gates show the ball slowing to its terminal speed; 10 °C warmer roughly halves η", () => {
+  const M = make(19, [{ id: "V", type: "viscometer" }]), m = M.mod("V"), s = m.st, V = D.K.VIS;
+  D.vis.drop(M, m); const L = s.run.laser, v = []; for (let i = 1; i < L.length; i++) v.push((V.LASER[i] - V.LASER[i - 1]) / (L[i] - L[i - 1]));
+  for (let i = 1; i < v.length; i++) assert.ok(v[i] <= v[i - 1] + 1e-12);
+  assert.ok(v[0] > 1.2 * v[v.length - 1] && Math.abs(v[v.length - 1] / D.vis.vt(M, s) - 1) < 0.01, v);
+  const e20 = D.vis.eta(s); s.T = 30; assert.ok(D.vis.eta(s) / e20 > 0.4 && D.vis.eta(s) / e20 < 0.55);
+});
