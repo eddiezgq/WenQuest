@@ -45,7 +45,7 @@ jobs:
           if (-not $c) { Get-Content "$R\logs\server.log" -ErrorAction SilentlyContinue; throw "server did not start" }
           Write-Host "labs $($c.labs) items $($c.items) done $($c.done)"
           if ($c.labs -ne 86 -or $c.done -lt 15) { throw "catalogue wrong" }
-          $p = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/J1-6"
+          $p = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/J8-1"   # a web (non-bench) lab page: J1-6 became a bench lab in 第 218 轮
           if ($p.Headers["Content-Security-Policy"] -notlike "default-src 'none'*") { throw "lab page CSP missing" }
           if ($p.Content -notmatch 'data-lang="both"') { throw "lab page not bilingual" }
           $i = Invoke-RestMethod "http://127.0.0.1:8766/api/item/M2-6"
