@@ -214,26 +214,53 @@ def j1_5(add):
 
 # ---------------------------------------------------------------- J1-6 落球法
 def j1_6(add):
-    """组：jar（玻璃量筒、底座、盖与中心导管）、oil（蓖麻油液柱）、mark_a / mark_b（两条标线橡皮圈，可上下挪）、
-    dish（装小钢球的培养皿）+ b0…b4（小钢球）、tw（镊子）、th / th_col（插在油里的温度计）、sw / sw_crown（秒表）、
-    rm…（读数显微镜）、tape（卷尺）"""
+    """组：jar1 / jar2（齿轮油、甘油两支量筒：内管内径 40、液柱 400，外面套水浴夹套，顶上中心导管 jarN__guide）、oil1 / oil2（液柱）、
+    gateA（上光电门，夹在量筒上，可上下挪到液面下 20 / 60 / 100 mm）、gateB（下光电门，在 A 下方 200 mm，跟着 A 走）、
+    laser（激光光电门组，竖杆上 8 个激光头，点一下装到量筒旁）、dish（三格培养皿）+ bs0 / bs1 / bs2（2、3、4 mm 钢球各一格）、
+    tw（镊子）、th / th_col（插在齿轮油里的温度计）、bath…（恒温水浴：设定旋钮 bath_knob、循环泵开关 bath_power、数码窗）、hoseb（水浴管）、
+    mic / mic_thimble（千分尺）、timer…（计时器）。尺寸按 mechdyn.js 的 K.VIS。"""
     K.bench(add, "bench", 0, 0, 1300, 700)
-    jx, jy, H = -200.0, 80.0, 620.0
-    add("jar", "base", cyl("z", (jx, jy), 75, Z, Z + 20), "cast")
-    add("jar", "wall", cyl("z", (jx, jy), 45, Z + 20, Z + 20 + H) - cyl("z", (jx, jy), 41, Z + 23, Z + 25 + H), "glass_cyl")
-    add("oil", "oil", cyl("z", (jx, jy), 40.5, Z + 23, Z + 20 + H - 40), "oil")
-    add("jar", "cap", cyl("z", (jx, jy), 47, Z + 20 + H, Z + 30 + H) - cyl("z", (jx, jy), 6, Z + 15 + H, Z + 35 + H), "black")
-    add("jar", "guide", cyl("z", (jx, jy), 7, Z + 30 + H, Z + 70 + H) - cyl("z", (jx, jy), 4, Z + 25 + H, Z + 75 + H), "glass")
-    for g, zm in (("mark_a", Z + 20 + H - 140), ("mark_b", Z + 20 + 120)):
-        K.torus(add, g, "band", jx, jy, zm, 46, 2.0, "rubber_red")
-    add("dish", "dish", cyl("z", (120, -180), 45, Z, Z + 12) - cyl("z", (120, -180), 42, Z + 2, Z + 14), "glass")
-    for k in range(5):
-        K.ball(add, f"b{k}", 100 + (k % 3) * 18, -190 + (k // 3) * 20, Z + 2, 1.0 + 0.25 * k)
-    K.tweezers(add, "tw", 180, -250, Z)
-    K.thermometer(add, "th", jx + 25, jy, Z + 200, length=480)
-    K.stopwatch(add, "sw", 300, -200, Z)
-    K.reading_microscope(add, "rm", 350, 130, Z)
-    K.tape(add, "tape", -450, -200, Z)
+    H, z0 = 400.0, Z + 30
+    for k, (jx, mat) in enumerate(((-250.0, "oil"), (-90.0, "water")), start=1):
+        jy = 80.0
+        add(f"jar{k}", "base", cyl("z", (jx, jy), 70, Z, z0), "cast")
+        add(f"jar{k}", "jacket", cyl("z", (jx, jy), 45, z0, z0 + H + 30) - cyl("z", (jx, jy), 42, z0 + 3, z0 + H + 35), "glass_cyl")
+        add(f"jar{k}", "tube", cyl("z", (jx, jy), 22, z0, z0 + H + 60) - cyl("z", (jx, jy), 20, z0 + 3, z0 + H + 65), "glass")
+        add(f"oil{k}", "liq", cyl("z", (jx, jy), 19.6, z0 + 3, z0 + H), "oil" if k == 1 else "plexi")
+        add(f"jar{k}", "cap", cyl("z", (jx, jy), 24, z0 + H + 60, z0 + H + 68) - cyl("z", (jx, jy), 5, z0 + H + 55, z0 + H + 75), "black")
+        add(f"jar{k}", "guide", cyl("z", (jx, jy), 6, z0 + H + 68, z0 + H + 100) - cyl("z", (jx, jy), 3.5, z0 + H + 60, z0 + H + 105), "glass")
+        for q in (-1, 1):
+            add(f"jar{k}", f"nip{q}", cyl("y", (jx + q * 30, z0 + (60 if q < 0 else H)), 5, jy - 70, jy - 40), "glass")
+    # 光电门 A、B（画在齿轮油量筒上；A 在液面下 100 mm 的位置建模）
+    jx, jy, top = -250.0, 80.0, z0 + H
+    for g, zz in (("gateA", top - 100), ("gateB", top - 300)):
+        add(g, "ring", cyl("z", (jx, jy), 56, zz - 6, zz + 6) - cyl("z", (jx, jy), 47, zz - 8, zz + 8), "black")
+        for q in (-1, 1):
+            add(g, f"head{q}", box(jx + q * 56 - 8, jx + q * 56 + 8, jy - 10, jy + 10, zz - 14, zz + 14), "black")
+            add(g, f"eye{q}", cyl("x", (jy, zz), 3, jx + q * 48 - 1, jx + q * 48 + 1), "red")
+        add(g, "screw", cyl("y", (jx, zz), 4, jy - 70, jy - 56), "steel")
+    add("laser", "bar", box(-420, -404, 60, 76, Z, Z + 470), "alu_anod")
+    add("laser", "foot", box(-450, -374, 40, 96, Z, Z + 12), "black")
+    for k in range(8):
+        add("laser", f"led{k}", cyl("x", (68, Z + 440 - k * 50), 4, -404, -398), "red")
+    add("dish", "dish", cyl("z", (130, -180), 60, Z, Z + 12) - cyl("z", (130, -180), 57, Z + 2, Z + 14), "glass")
+    for q in range(3):
+        a = math.radians(90 + q * 120)
+        add("dish", f"wall{q}", Pos(130 + 28 * math.cos(a), -180 + 28 * math.sin(a), Z + 7) * Rot(0, 0, math.degrees(a)) * Box(56, 1.5, 10), "glass")
+    for q, r in enumerate((1.0, 1.5, 2.0)):
+        a = math.radians(30 + q * 120)
+        cx, cy = 130 + 32 * math.cos(a), -180 + 32 * math.sin(a)
+        for n in range(4):
+            K.ball(add, f"bs{q}", cx + (n % 2) * 6 - 3, cy + (n // 2) * 6 - 3, Z + 2, r)
+    K.tweezers(add, "tw", 220, -270, Z)
+    K.thermometer(add, "th", jx + 12, jy + 10, z0 + 150, length=340)
+    K.box_instrument(add, "bath", 330, 170, Z, 240, 220, 150, lcd=(0.1, 0.6, 0.6, 0.86), keys=0, knob=True, posts=0, body="white_plastic")
+    add("hoseb", "h1", cyl("x", (150, Z + 50), 6, -250, 210), "black")
+    add("hoseb", "h2", cyl("x", (165, Z + 70), 6, -90, 210), "black")
+    for hx in (-250.0, -90.0):
+        add("hoseb", f"up{int(hx)}", cyl("z", (hx, 135), 6, Z + 44, Z + 90), "black")
+    K.micrometer(add, "mic", -500, -200, Z)
+    K.digital_timer(add, "timer", 80, 230, Z)
 
 
 # ---------------------------------------------------------------- J1-7 混合法比热

@@ -545,7 +545,9 @@ def test_j1_9_kater_pendulum(tmp_path):
 
 
 VJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('VIS');
-  window.T.vis = (f) => { const s = m().st; if (f) f(s); return s; };
+  window.T.vis = (f) => { const s = m().st; if (f) f(s);
+    const P = window.WQJ1_6 && WQJ1_6.P; if (P) { P.r3.setT = P.r3.Tact = s.T; }      // 第 220 轮: the water bath set and settled (the by-hand test turns its knob)
+    return s; };
   window.T.drop = () => { D.vis.drop(M(), m()); D.vis.finish(M(), m()); return m().st.run; }; })()"""
 
 
@@ -593,7 +595,7 @@ def test_j1_6_falling_ball(tmp_path):
         assert abs((e1(True) + e2(True)) / 2 / true20 - 1) < 0.01, ((e1(True) + e2(True)) / 2, true20)
         res = _results(ev, {"e20": round((e1(True) + e2(True)) / 2, 5), "e20n": round((e1(False) + e2(False)) / 2, 5), "e30": round(e30(True), 5), "eg": round(eg(True), 5)})
         assert res["all"], res
-        _finish(L, ev, "J1-6", 10)
+        _finish(L, ev, "J1-6", 11)
 
 
 CJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('CAL');
@@ -1048,4 +1050,59 @@ def test_j1_2_real_lab_by_hand(tmp_path):
         ev(f"(() => {{ {A}('fsensor', 'click'); {A}('slider1', 'drag', 60, 0); }})()"); ev(fin); ev(fin)
         r = ev("T.mrow('sn')")
         assert ev(f"{S}.mode") == "sensor" and r["ok"], r
+        L.until("WQLAB.st.done.fault", 20)
+
+
+def test_j1_6_real_lab_by_hand(tmp_path):
+    """第 220 轮: J1-6 in the 3D room — the ball picked and dropped at the centre or the wall, gate A moved, the laser gates, the bath, and two faults."""
+    with _Lab(tmp_path, "J1-6") as L:
+        ev = _lab(L)
+        ev(VJS)
+        A, S = "WQJ1_6.P.S3.act", "WQLAB.B.mech.mod('VIS').st"
+        centre, wall = "{ point: { x: -0.25, y: 1.25, z: -0.08 } }", "{ point: { x: -0.235, y: 1.25, z: -0.08 } }"
+        fin = "(() => { for (let i = 0; i < 300; i++) WQLAB.B.mech.step(0.1); })()"
+        ev("document.querySelectorAll('.r3-modes button')[1].click()")
+        ev("WQJ1_6.P.RG.r3.faults = { bubble: 'on', pump: 'on' }")
+        # no ball in the tweezers: nothing falls
+        ev(f"{A}('jar1', 'click', 0, 0, {centre})")
+        assert not ev(f"{S}.run")
+        # gate A moved to 60 mm; a 3 mm ball from the centre: with bubbles in the oil the times scatter
+        ev(f"(() => {{ {A}('gateA', 'drag', 0, -60); {A}('gateA', 'drag', 0, 30); }})()")
+        assert ev(f"{S}.ai") == 1
+        ts = []
+        for _ in range(3):
+            ev(f"(() => {{ {A}('bs1', 'click'); {A}('jar1', 'click', 0, 0, {centre}); }})()"); ev(fin)
+            ts.append(ev(f"{S}.run.tB - {S}.run.tA"))
+        assert max(ts) - min(ts) > 0.01, ts
+        ev(f"{A}('jar1', 'click')")
+        assert ev("WQJ1_6.P.RG.r3.faults.bubble") == "fixed"
+        ev(f"(() => {{ {A}('bs1', 'click'); {A}('jar1', 'click', 0, 0, {centre}); }})()"); ev(fin)
+        r = ev("T.mrow('ft')")
+        assert r["ok"], r
+        # at the wall: refused
+        ev(f"(() => {{ {A}('bs1', 'click'); {A}('jar1', 'click', 0, 0, {wall}); }})()"); ev(fin)
+        assert ev(f"{S}.run.wall") and not ev("T.mrow('ft')")["ok"]
+        # the laser gate set
+        ev(f"(() => {{ {A}('laser', 'click'); {A}('bs2', 'click'); {A}('jar1', 'click', 0, 0, {centre}); }})()"); ev(fin)
+        assert ev(f"{S}.laser") and ev("WQLAB.st.done.laser") is not False
+        ev(f"{A}('laser', 'click')")
+        # the bath: set to 30 °C; the pump does not run until restarted; then the water warms and settles
+        ev(f"{A}('bath_knob', 'drag', 80, 0)")
+        ev("(() => { for (let i = 0; i < 40; i++) WQJ1_6.P.S3.onFrame(0.1); })()")
+        assert ev("WQJ1_6.P.r3.setT") == 30 and ev("WQJ1_6.P.r3.Tact") == 20
+        ev(f"(() => {{ {A}('bs1', 'click'); {A}('jar1', 'click', 0, 0, {centre}); }})()"); ev(fin)
+        bad = ev("T.mrow('ft')")
+        assert not bad["ok"] and "水温" in bad["why"], bad
+        ev(f"{A}('bath_power', 'click')")
+        assert ev("WQJ1_6.P.RG.r3.faults.pump") == "fixed"
+        ev("(() => { for (let i = 0; i < 300; i++) WQJ1_6.P.S3.onFrame(0.1); })()")
+        assert ev("WQJ1_6.P.stable()") and ev(f"{S}.T") == 30
+        ev(f"(() => {{ {A}('bs1', 'click'); {A}('jar1', 'click', 0, 0, {centre}); }})()"); ev(fin)
+        assert ev("T.mrow('ft')")["ok"]
+        # the micrometer measures the ball picked in the dish
+        ev(f"(() => {{ {A}('mic', 'click'); {A}('mic_thimble', 'drag', -2000, 0, {{ ratchet: true }}); }})()")
+        assert ev("T.mrow('zero')")["ok"]
+        ev(f"(() => {{ {A}('bs2', 'click'); {A}('mic_thimble', 'drag', -3000, 0, {{ ratchet: true }}); }})()")
+        r = ev("T.mrow('bd')")
+        assert r["ok"] and abs(r["vals"]["k"] - ev("WQLAB.B.mech.sample.sb[2][0]") - ev("WQLAB.B.mech.mod('MIC').st.zero")) < 0.002, r
         L.until("WQLAB.st.done.fault", 20)

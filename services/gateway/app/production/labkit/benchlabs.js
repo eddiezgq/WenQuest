@@ -1609,6 +1609,7 @@ L["J1-6"] = {
     f2: (ctx) => new Set(ctx.okRows("ft").filter((r) => r.sn.truth.liq === "gear" && r.sn.truth.T === 20).map((r) => r.sn.truth.ball)).size >= 2,
     f30: (ctx) => ctx.okRows("ft").some((r) => r.sn.truth.liq === "gear" && r.sn.truth.T === 30),
     fg: (ctx) => ctx.okRows("ft").some((r) => r.sn.truth.liq === "gly" && r.sn.truth.T === 20),
+    fault: () => { const P = root.WQJ1REAL; return !P || P.RG.r3.clear(); },
   },
   truth(ctx, k) { const s = vOfS(ctx), R = s.run || {};
     if (k === "zero" || k === "bd") return { ball: s.ball, pos: mOf(ctx, "micrometer").st.pos };
@@ -1707,6 +1708,6 @@ L["J1-8"] = {
 };
 
 // 第 220 轮: the J1 labs that are real-lab pages
-for (const k of ["J1-1", "J1-2", "J1-3", "J1-9"]) realWrap(L[k]);
+for (const k of ["J1-1", "J1-2", "J1-3", "J1-6", "J1-9"]) realWrap(L[k]);
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

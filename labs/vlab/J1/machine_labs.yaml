@@ -380,10 +380,12 @@ scenarios:
     board: panel
     panelH: 400
     title: J1-6 液体黏滞系数（落球法）
-    instruments: [mech]
+    instruments: [mech, j1_6_3d]
+    real3d: true
+    model: j1_63d.glb
     parts: []
     schematic: j1_6
-    hint: "小球从量筒中心放下；上光电门要在液面下足够深处；计时器读到 0.001 s"
+    hint: "鼠标按住发光的部件拖动、点一下使用；小球从导管口中心放下；上光电门要在液面下足够深处；计时器读到 0.001 s"
     panel:
     - {id: VIS, type: viscometer, x: 10, y: 10}
     - {id: MIC, type: micrometer, obj: sball, x: 580, y: 10}
@@ -423,6 +425,7 @@ scenarios:
     - {id: f2, check: "lab:f2", text: A 放在 60 mm 或 100 mm，20 °C 齿轮油里两种球各从中心放一次并记下时间, hint: ""}
     - {id: f30, check: "lab:f30", text: 水浴调到 30 °C，再测一次齿轮油, hint: ""}
     - {id: fg, check: "lab:fg", text: 换甘油（20 °C）测一次, hint: ""}
+    - {id: fault, check: "lab:fault", text: 找出并排除装置里的毛病（练习模式一处、考核模式两处；学习模式没有）, hint: "时间对不上、水温不动，都是线索。"}
     - {id: results, check: "results", text: 算出齿轮油 20 °C（修正与不修正）、30 °C 和甘油的黏度并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   J1-7:

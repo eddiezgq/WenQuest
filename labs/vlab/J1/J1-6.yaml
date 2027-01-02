@@ -11,6 +11,10 @@
 - - 液体黏度随温度升高很快下降（大致按指数），所以要控温、要记温度。
   - Viscosity falls fast (roughly exponentially) as the temperature rises, so the temperature is controlled and recorded.
 步骤:
+- - 三维实验台上都用手操作：点量筒选齿轮油或甘油；点培养皿里的钢球用镊子夹起，点导管口中心放下（点筒口边上是贴壁放）；上下拖光电门 A 换深度；点激光光电门组装上；拖恒温水浴旋钮设温度，等显示的水温和设定一致；千分尺量选中的钢球。
+  - 'Everything on the 3D bench is done by hand: click a tube to choose gear oil or glycerin; click a ball in the dish to pick it up with the tweezers and click the guide at the centre to drop it (the rim is a drop at the wall); drag gate A up or down; click the laser gate set to fit it; drag the water-bath knob to set the temperature and wait until the shown water temperature equals it; measure the chosen ball with the micrometer.'
+- - 练习模式装置里有一处毛病、考核模式有两处：几次落下的时间对不上、水温不动，都要找到原因并动手排除。
+  - 'In practice mode the apparatus hides one fault, in exam mode two: drop times that do not repeat or a water temperature that does not move has a cause to find and fix by hand.'
 - - 千分尺读零点，选两种钢球各量三个方向的直径。
   - Read the micrometer's zero and measure two balls in three directions each.
 - - 光电门 A 放在液面下 20 mm 放一次球、贴壁放一次，看偏差；换激光光电门组看速度随深度的变化。
