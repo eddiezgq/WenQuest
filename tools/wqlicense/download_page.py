@@ -146,7 +146,7 @@ def tutorials(region: str) -> str:
       "Run it. The beta has no code-signing certificate, so Windows will probably stop it once — follow “<a href=\"#unblock\">Windows won't let me install</a>” below; it takes a few minutes.")}</li>
 <li>{T("选语言 → 同意使用说明与许可 → 选安装位置（默认即可）→ 安装，约 3–5 分钟。", "Pick a language → accept the terms → choose a folder (the default is fine) → Install, about 3–5 minutes.")}</li>
 <li>{T("装完桌面上有<b>问渠 CAD</b>，双击打开；窗口标题以 “WenQuest CAD” 开头。", "A <b>WenQuest CAD</b> shortcut appears on the desktop; the window title starts with “WenQuest CAD”.")}</li>
-<li>{T("<b>以前装过 0.22.0 或更早的版本</b>：第一次打开会问要不要搬旧设置，旧设置会保留。旧文件能直接打开；用新版存过的文件，拿回旧版不保证能打开，两边都用请先另存一份。",
+<li>{T("<b>以前装过 0.22.0 或更早的版本</b>：首次打开会问要不要搬旧设置，旧设置会保留。旧文件能直接打开；用新版存过的文件，拿回旧版不保证能打开，两边都用请先另存一份。",
       "<b>Upgrading from 0.22.0 or earlier</b>: the first start asks whether to migrate your old settings; the old ones are kept. Old files open directly; files saved by the new version may not open in the old one, so save a copy first if you need both.")}</li>
 </ol>
 <h3 id="unblock">{T("Windows 不让装怎么办（按你看到的提示找）", "Windows won't let me install (find the message you see)")}</h3>
