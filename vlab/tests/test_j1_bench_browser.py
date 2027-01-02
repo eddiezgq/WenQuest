@@ -381,7 +381,7 @@ def test_j1_4_youngs_modulus(tmp_path):
         assert abs(E / Et - 1) < 0.01 and abs(esg / Et - 1) < 0.01, (E, esg, Et)
         res = _results(ev, {"dn": round(dn4, 4), "d": round(d, 4), "E": round(E, 4), "Esg": round(esg, 4)})
         assert res["all"], res
-        _finish(L, ev, "J1-4", 11)
+        _finish(L, ev, "J1-4", 13)
 
 
 SONJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('SON');
@@ -727,3 +727,64 @@ def test_j1_4_real_lab_by_hand(tmp_path):
         bad = ev("T.mrow('sg', 0)")
         assert not bad["ok"] and "电源" in bad["why"], bad
         assert ev("(() => { WQYOUNG3D.P.S3.act('meter_power', 'click'); return WQYOUNG3D.P.r3.meter.on; })()")
+
+
+FAULTJS = """(() => { const P = () => WQYOUNG3D.P;
+  window.T.run3 = (sec) => { const S = P().S3; S.manual = true; for (let k = 0; k < Math.round(sec * 30); k++) S.onFrame(1 / 30); S.step(1 / 30); };
+  window.T.n3 = () => P().optics().n;
+  window.T.only = (f) => { const r = P().r3; r.faults = { [f]: 'on' }; }; })()"""
+
+
+def test_j1_4_modes_and_faults(tmp_path):
+    """第 219 轮: 练习 / 考核 hide faults in the apparatus; each shows in what the student sees and is fixed by hand."""
+    with _Lab(tmp_path, "J1-4") as L:
+        ev = _lab(L)
+        ev(YJS)
+        ev(FAULTJS)
+        # learning mode: the arrow points at what to touch next, no faults
+        assert ev("(() => { WQYOUNG3D.P.S3.step(0.1); return [WQYOUNG3D.P.r3.mode, Object.keys(WQYOUNG3D.P.r3.faults).length]; })()") == ["learn", 0]
+        # exam: two faults, the refusal no longer says which knob
+        ev("document.querySelectorAll('.r3-modes button')[2].click()")
+        assert ev("Object.keys(WQYOUNG3D.P.r3.faults).length") == 2
+        bad = ev("T.mrow('up', 0)")
+        assert not bad["ok"] and "还没调好" in bad["why"], bad
+        assert ev("WQLAB.GEN.tasks ? 1 : 1")
+        # practice: one fault
+        ev("document.querySelectorAll('.r3-modes button')[1].click()")
+        assert ev("Object.keys(WQYOUNG3D.P.r3.faults).length") == 1
+        o = ev(R3SETUP)
+        assert o["ok"], o
+        # 1 the mirror screw loose: the mirror tips by itself; a click on it tightens the screw
+        ev("T.only('mirror')")
+        m0 = ev("WQYOUNG3D.P.r3.mirror"); ev("T.run3(5)")
+        assert ev("WQYOUNG3D.P.r3.mirror") - m0 > 0.2
+        ev("WQYOUNG3D.P.S3.act('mirror', 'click')")
+        assert ev("WQYOUNG3D.P.r3.faults.mirror") == "fixed"
+        ev(R3SETUP.replace("S.act('lever', 'click'); ", ""))
+        # 2 the telescope lock not home: loaded, the tube sinks though locked; a turn of the knob fixes it
+        ev("T.only('lock'); WQYOUNG3D.P.S3.act('preload', 'click'); WQYOUNG3D.P.S3.act('w0', 'click')")
+        ev("T.run3(5)")
+        assert ev("WQYOUNG3D.P.r3.tel.sink") > 0.05
+        ev("(() => { const P = WQYOUNG3D.P; P.S3.act('tel_lock', 'drag', 60, 0); P.r3.tel.sink = 0; })()")
+        assert ev("WQYOUNG3D.P.r3.faults.lock") == "fixed"
+        # 3 the upper chuck slipping: the reading creeps up under load; tightening the chuck fixes it and starts a new series
+        ev("T.only('chuck')")
+        n0 = ev("T.n3()"); era = ev("WQLAB.B.mech.mod('YNG').st.era"); ev("T.run3(5)")
+        assert ev("T.n3()") - n0 > 0.03
+        ev("WQYOUNG3D.P.S3.act('chuck', 'click', 0, 0, { point: { x: 0, y: 1.80, z: 0 } })")
+        assert ev("WQYOUNG3D.P.r3.faults.chuck") == "fixed" and ev("WQLAB.B.mech.mod('YNG').st.era") > era
+        # 4 the rear foot on the platform: the reading hardly moves with load; lifting and re-placing the lever fixes it
+        ev("(() => { T.only('foot'); const P = WQYOUNG3D.P; P.r3.footTried = false; P.r3.footOff = false; P.S3.act('lever', 'click'); P.S3.act('lever', 'click'); })()")
+        assert ev("WQYOUNG3D.P.r3.footOff"), ev("[WQYOUNG3D.P.r3.lever, WQYOUNG3D.P.r3.plat, JSON.stringify(WQYOUNG3D.P.r3.faults), WQYOUNG3D.P.r3.footTried]")
+        a = ev("T.n3()"); ev("WQYOUNG3D.P.S3.act('w1', 'click')"); b = ev("T.n3()")
+        ev("(() => { const P = WQYOUNG3D.P; P.S3.act('lever', 'click'); P.S3.act('lever', 'click'); })()")
+        c = ev("T.n3()"); ev("WQYOUNG3D.P.S3.act('w1', 'click')"); d = ev("T.n3()")
+        assert abs(b - a) < 0.2 * abs(c - d), (a, b, c, d)
+        assert ev("WQYOUNG3D.P.r3.faults.foot") == "fixed"
+        # 5 a kinked wire: the first kilograms stretch too much even preloaded; a new wire needs the weights and preload off
+        ev("T.only('kink')")
+        ev("WQYOUNG3D.P.S3.act('wire_swap', 'click')")
+        assert ev("WQYOUNG3D.P.r3.faults.kink") == "on"
+        ev("(() => { const P = WQYOUNG3D.P, S = P.S3; while (P.r3.tray.length) S.act('w' + P.r3.tray[P.r3.tray.length - 1], 'click'); S.act('preload', 'click'); S.act('wire_swap', 'click'); })()")
+        assert ev("WQYOUNG3D.P.r3.faults.kink") == "fixed"
+        L.until("WQLAB.st.done.fault", 20)

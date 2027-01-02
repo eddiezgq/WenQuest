@@ -1432,6 +1432,7 @@ const yOf = (ctx) => mOf(ctx, "youngs").st;
 // 第 219 轮: on the real-lab page a lever reading needs the apparatus set up and the scale seen sharp in the telescope
 const R3 = () => (globalThis.WQYOUNG3D && globalThis.WQYOUNG3D.P) || null;
 const r3Block = () => { const P = R3(); if (!P) return null; const r = P.r3, o = P.optics();
+  if (r.mode === "exam") return o.ok ? null : "望远镜里读不到清楚的标尺像：装置还没调好";
   if (!P.levelOK()) return "底座还没调平：拧三个调平螺丝，让水准泡居中";
   if (r.lever !== "placed") return "光杠杆还没放好（后足在管制器顶面，两前足在平台凹槽里）";
   if (!o.aimed) return "望远镜没对准镜子：从镜筒上方缺口和准星看过去，对准光杠杆的镜面";
@@ -1461,6 +1462,8 @@ L["J1-4"] = {
     sg: (ctx) => { const s = yOf(ctx); const P = R3(); if (P && !P.r3.meter.on) return "应变仪还没开：先打开电源开关"; if (!s.pre) return "先加预载把钢丝拉直"; return s.zeroed ? null : "电桥没调零：读数里带着初始不平衡，先在零载荷调零"; },
   },
   checks: {
+    setup: (ctx) => { const P = R3(); return P ? !!yOf(ctx).setupOK : true; },
+    fault: (ctx) => { const s = yOf(ctx); return s.faultsClear ? s.faultsClear() && (!R3() || R3().r3.mode === "learn" || Object.keys(R3().r3.faults).length > 0) : true; },
     nopre: (ctx) => new Set(ctx.okRows("up").filter((r) => !r.sn.truth.pre).map((r) => r.sn.truth.i)).size >= 4,
     pre: (ctx) => yOf(ctx).pre,
     bump: (ctx) => yOf(ctx).bumps > 0,

@@ -105,7 +105,7 @@ function initR3(M, s) {
   return { lvl: [pm() * (0.8 + r()), pm() * (0.8 + r()), pm() * (0.8 + r())], platLock: true, plat: pm() * (3 + 3 * r()), lever: "bench",
     mirror: pm() * (3.5 + 1.5 * r()), tel: { yaw: pm() * (4 + 4 * r()), pitch: pm() * (2 + 2 * r()), lock: true, sink: 0, eye: 0.15 + 0.2 * r(), foc: 0.15 + 0.2 * r() },
     view: false, eyeDy: 0, preload: "bench", tray: [], mic: { at: "bench", pos: 0, rr: 2.5 }, tape: {}, feet: false, ruleB: false, meter: { on: false, off: Math.round(pm() * (30 + 30 * r())) },
-    rnd: r, faults: {} };
+    rnd: r, faults: {}, mode: "learn" };
 }
 // level: the three screws tilt the base; the bubble sits at the tilt (mm of bubble travel per mm of screw)
 function tiltOf(r3) { const [f, l, rr] = r3.lvl; return { x: (rr - l) / 400, y: (f - (l + rr) / 2) / 360 }; }
@@ -113,7 +113,10 @@ function levelOK(r3) { const t = tiltOf(r3); return Math.hypot(t.x, t.y) < 0.000
 function optics(M, m) {
   const s = m.st, r3 = s.r3, t = r3.tel, D = s.D * 1000;
   const aimed = Math.abs(t.yaw - OPT.AIM_YAW) < 1.2 && Math.abs(t.pitch - OPT.AIM_PITCH) < 0.8 && r3.lever === "placed";
-  const n = root.WQMECHDYN.yng.n(M, m) + 180 + D * Math.tan(2 * r3.mirror * D2R) - t.sink * 2;     // mm on the scale at the crosshair
+  const Y_ = root.WQMECHDYN.yng, f = r3.faults || {};
+  let n = Y_.n(M, m) + 180 + D * Math.tan(2 * r3.mirror * D2R) - t.sink * 2;     // mm on the scale at the crosshair
+  if (f.kink === "on") n += 0.9 * (1 - Math.exp(-s.i / 1.2));                     // the kink straightening under the first kilograms
+  if (r3.footOff) n -= 0.93 * 2 * s.D / s.b * Y_.dL(M, s, s.i) * 1000;           // rear foot on the platform: hardly follows the wire
   const onScale = aimed && n > 12 && n < 388;
   const fe = Math.abs(t.foc - OPT.FOC), ee = Math.abs(t.eye - OPT.EYE);
   return { aimed, n, onScale, fe, ee, sharp: fe < 0.02, cross: ee < 0.05, ok: onScale && fe < 0.02 && ee < 0.05 && levelOK(r3) && r3.lever === "placed" && t.lock };
@@ -141,8 +144,33 @@ function mount(o) {
   [["all", "全景"], ["tester", "测定仪"], ["base", "底座"], ["lever", "平台与光杠杆"], ["tel", "望远镜"], ["scale", "标尺"], ["rack", "砝码"], ["mic", "千分尺"], ["meter", "应变仪"]].forEach(([k, t]) => {
     const b = document.createElement("button"); b.textContent = t; b.onclick = () => S3.view(k); walk.appendChild(b); });
   deskEl.appendChild(walk);
-  const say = (t) => { hud.textContent = t; };
+  // modes: 学习 (an arrow shows the next part, no faults), 练习 (one fault, hints), 考核 (two faults, no hints)
+  const modes = document.createElement("div"); modes.className = "r3-walk r3-modes";
+  const MODES = [["learn", "学习模式"], ["practice", "练习模式"], ["exam", "考核模式"]];
+  const paintModes = () => modes.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", MODES[i][0] === r3.mode));
+  MODES.forEach(([k, t]) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => setMode(k); modes.appendChild(b); });
+  deskEl.insertBefore(modes, walk);
+  const say = (t, always) => { if (r3.mode === "exam" && !always) return; hud.textContent = t; };
   const ev = (k, t) => M.ev(k, t);
+  // ---------------------------------------------------------------- faults (练习 one, 考核 two): each shows in what the student sees, and is fixed by hand
+  const FAULTS = {
+    chuck: "上夹头螺钉没拧紧：加载后钢丝慢慢滑，望远镜里读数一直往上爬",
+    kink: "钢丝上有弯折：加了预载，头几千克的读数增量还是偏大",
+    foot: "光杠杆后足没落在管制器上、搭在了平台上：加砝码读数几乎不动",
+    mirror: "镜子的固定螺钉松了：镜面自己慢慢往下倒，标尺像跑出视场",
+    lock: "望远镜锁紧手轮没拧到位：加砝码一震，镜筒一点一点往下沉",
+  };
+  function setMode(k) {
+    if (s.pre || r3.tray.length) { say("做到一半不能换模式：刷新页面重新开始", true); return; }
+    r3.mode = k; r3.faults = {};
+    const keys = Object.keys(FAULTS), nf = k === "practice" ? 1 : k === "exam" ? 2 : 0, rr = root.WQMECH.mulberry32(((M.B.seed || 1) * 7919) ^ (k === "exam" ? 0x2b : 0x1f));
+    while (Object.keys(r3.faults).length < nf) r3.faults[keys[Math.floor(rr() * keys.length)]] = "on";
+    act("mode", k); paintModes();
+    say({ learn: "学习模式：绿色箭头指着下一步要动的部件", practice: "练习模式：装置里藏着一处毛病，做的时候留心读数和现象", exam: "考核模式：装置里有两处毛病；没有提示，操作全部记进报告" }[k], true);
+  }
+  const bad = (f) => r3.faults[f] === "on";
+  const fix = (f, how) => { if (!bad(f)) return false; r3.faults[f] = "fixed"; s.era++; ev("warn", `发现并排除：${FAULTS[f].split("：")[0]}（${how}）——之前这一组读数作废，从零载荷重读`); say(`排除了：${how}`, true); act("fix", f); return true; };
+  s.faultsClear = () => Object.values(r3.faults).every((v) => v !== "on");
 
   // ---------------------------------------------------------------- base: the three levelling screws and the bubble
   const screws = ["screw_foot_f", "screw_foot_l", "screw_foot_r"];
@@ -154,22 +182,22 @@ function mount(o) {
   });
   // ---------------------------------------------------------------- the optical lever: pick it up, put it on the platform; tilt the mirror
   S3.touch({ name: "lever", groups: ["lever"], click: () => {
-    if (r3.lever === "placed" || r3.lever === "fallen") { r3.lever = "hand"; say("拿起了光杠杆：点平台放上去（后足放进管制器顶面，两前足放进凹槽）"); act("lever", "hand"); return; }
+    if (r3.lever === "placed" || r3.lever === "fallen") { if (r3.footOff) { r3.footOff = false; fix("foot", "重新放光杠杆，后足落进管制器顶面"); } r3.lever = "hand"; say("拿起了光杠杆：点平台放上去（后足放进管制器顶面，两前足放进凹槽）"); act("lever", "hand"); return; }
     if (r3.lever === "bench" || r3.lever === "hand") { placeLever(); }
   } });
   function placeLever() {
     if (Math.abs(r3.plat) > 2) { r3.lever = "fallen"; ev("warn", "管制器顶面和平台面差得太多：光杠杆一放就倒了"); say("光杠杆放不稳倒了：先把平台调到和管制器顶面平齐"); }
-    else { r3.lever = "placed"; say(Math.abs(r3.plat) > 0.5 ? "放上了，但后足比前足高出一截：光杠杆是斜的（调平台再放）" : "光杠杆放好了：后足在管制器顶面，两前足在凹槽里"); }
+    else { r3.lever = "placed"; r3.footOff = bad("foot") && !r3.footTried; r3.footTried = true; say(Math.abs(r3.plat) > 0.5 ? "放上了，但后足比前足高出一截：光杠杆是斜的（调平台再放）" : "光杠杆放好了：后足在管制器顶面，两前足在凹槽里"); }
     act("lever", r3.lever);
   }
-  S3.touch({ name: "mirror", groups: ["mirror"], drag: (dx, dy) => { if (r3.lever !== "placed") return; r3.mirror += dy * 0.01; act("mirror", r3.mirror.toFixed(2)); }, click: () => say("上下拖镜子：改变镜面俯仰") });
+  S3.touch({ name: "mirror", groups: ["mirror"], drag: (dx, dy) => { if (r3.lever !== "placed") return; r3.mirror += dy * 0.01; act("mirror", r3.mirror.toFixed(2)); }, click: () => { if (!fix("mirror", "拧紧镜子的固定螺钉")) say("上下拖镜子：改变镜面俯仰"); } });
   // ---------------------------------------------------------------- telescope: aim, lock, eyepiece, focus; look through it
   S3.touch({ name: "tel_tube", groups: ["tel_tube"], drag: (dx, dy) => { r3.tel.yaw += dx * 0.04; r3.tel.pitch -= dy * 0.025; act("aim", `${r3.tel.yaw.toFixed(2)},${r3.tel.pitch.toFixed(2)}`); },
     click: () => say("拖镜筒：左右、上下转动望远镜。先沿镜筒上的豁口和准星看过去，让准星对准光杠杆的镜子（三点一线）") });
   S3.touch({ name: "tel_eye", groups: ["tel_eye"], drag: (dx) => { r3.tel.eye = Math.max(0, Math.min(1, r3.tel.eye + dx * 0.002)); act("eyepiece", r3.tel.eye.toFixed(3)); },
     click: () => { r3.view = true; act("look"); } });
   S3.touch({ name: "tel_focus", groups: ["tel_focus"], drag: (dx) => { r3.tel.foc = Math.max(0, Math.min(1, r3.tel.foc + dx * 0.001)); act("focus", r3.tel.foc.toFixed(3)); }, click: () => say("左右拖物镜调焦手轮：把标尺的像调清楚") });
-  S3.touch({ name: "tel_lock", groups: ["tel_slide"], click: () => { r3.tel.lock = !r3.tel.lock; act("tellock", r3.tel.lock); say(r3.tel.lock ? "高度锁紧了" : "高度手轮松开了"); } });
+  S3.touch({ name: "tel_lock", groups: ["tel_slide"], drag: (dx) => { if (r3.tel.lock && Math.abs(dx) > 20 && !fix("lock", "把锁紧手轮再拧紧一圈")) say("锁紧手轮已经拧紧了"); }, click: () => { r3.tel.lock = !r3.tel.lock; act("tellock", r3.tel.lock); say(r3.tel.lock ? "高度锁紧了" : "高度手轮松开了"); } });
   // ---------------------------------------------------------------- weights: preload first, then 1 kg each; a careless drop knocks the lever
   const onTray = () => r3.tray.length;
   S3.touch({ name: "preload", groups: ["preload"], click: () => {
@@ -197,6 +225,16 @@ function mount(o) {
     r3.mic.rr = Math.min(25, rr); act("micturn", r3.mic.rr.toFixed(3));
   };
   S3.touch({ name: "mic_thimble", groups: ["mic_thimble"], down: (d) => { d.ratchet = d.ratchet != null ? d.ratchet : !!(d.point && d.point.x * 1000 > MIC.X + 81 + r3.mic.rr); }, drag: (dx, dy, d) => turnMic(dx * 0.004, !!d.ratchet), click: () => say("左右拖微分筒转动；快接触时改拧右端的棘轮（听到“咔咔”就停）") });
+  // ---------------------------------------------------------------- the upper chuck screw, and a new wire
+  S3.touch({ name: "chuck", groups: ["frame"], when: () => tapeFrom == null, click: (d) => {
+    if (d.point && d.point.y * 1000 < Y.TOP + Y.UPPER - 60) return;
+    if (!fix("chuck", "拧紧上夹头螺钉")) say("上夹头：钢丝上端夹在这里");
+  } });
+  S3.touch({ name: "wire_swap", groups: ["wire"], when: () => !r3.mic.hold, click: () => {
+    if (!bad("kink")) { say("钢丝是直的"); return; }
+    if (r3.tray.length || s.pre) { say("换钢丝先把砝码和预载都取下来"); return; }
+    fix("kink", "换上一根新钢丝");
+  } });
   // ---------------------------------------------------------------- tape measure (L, D), footprints and rule (b)
   let tapeFrom = null;
   S3.touch({ name: "tape", groups: ["tape"], click: () => { tapeFrom = "pick"; say("拉出卷尺：点上夹头再点管制器量钢丝长 L；或者点镜子再点标尺量 D"); } });
@@ -210,6 +248,20 @@ function mount(o) {
   S3.touch({ name: "meter_power", groups: ["meter_power"], click: () => { r3.meter.on = !r3.meter.on; act("meter", r3.meter.on); } });
   S3.touch({ name: "meter_zero", groups: ["meter_zero"], drag: (dx) => { if (!r3.meter.on) return; r3.meter.off += dx * 0.5; s.sgz = Math.round(r3.meter.off); s.zeroed = Math.abs(s.sgz) < 1 && s.i === 0; act("sgz", s.sgz); } });
 
+  // ---------------------------------------------------------------- learning mode: which part to touch next
+  function nextPart() {
+    if (!levelOK(r3)) { let k = 0; r3.lvl.forEach((v, i) => { if (Math.abs(v - (r3.lvl[0] + r3.lvl[1] + r3.lvl[2]) / 3) > Math.abs(r3.lvl[k] - (r3.lvl[0] + r3.lvl[1] + r3.lvl[2]) / 3)) k = i; }); return screws[k]; }
+    if (r3.lever !== "placed" && Math.abs(r3.plat) > 0.5) return "platform";
+    if (r3.lever !== "placed") return "lever";
+    const O = optics(M, m);
+    if (!O.aimed) return "tel_tube";
+    if (!O.onScale) return "mirror";
+    if (!O.cross) return "tel_eye";
+    if (!O.sharp) return "tel_focus";
+    if (!r3.tel.lock) return "tel_slide";
+    if (!s.pre) return "preload";
+    return null;
+  }
   // ---------------------------------------------------------------- what the eye sees in the telescope
   const ecv = eye.querySelector("canvas"), eg = ecv.getContext("2d");
   eye.addEventListener("pointermove", (e2) => { const rc = ecv.getBoundingClientRect(); r3.eyeDy = ((e2.clientY - rc.top) / rc.height - 0.5) * 2; });
@@ -296,7 +348,7 @@ function mount(o) {
     if (G.hanger) G.hanger.position.z = -dL;
     const L = r3.lever;
     leverHold.visible = L !== "hand";
-    if (L === "placed") { leverHold.position.set(0, 0, (Math.max(-2, Math.min(2, r3.plat)) - dL * 500) / 1000); leverHold.rotation.set(0, 0, 0); }
+    if (L === "placed") { leverHold.position.set(r3.footOff ? 0.016 : 0, 0, (Math.max(-2, Math.min(2, r3.plat)) - (r3.footOff ? 0 : dL * 500)) / 1000); leverHold.rotation.set(0, 0, 0); }
     else if (L === "fallen") { leverHold.position.set(0.0, -0.03, r3.plat / 1000 - 0.004); leverHold.rotation.set(0.45, 0, 0.2); }
     else { leverHold.position.set(0.09, -0.27, -Y.PLAT_Z / 1000); leverHold.rotation.set(0, 0, 0); }
     mirPivot.rotation.x = r3.mirror * D2R;
@@ -306,6 +358,10 @@ function mount(o) {
     for (let k = 0; k < 10; k++) { const g = G["w" + k]; if (!g) continue; const at = r3.tray.indexOf(k), [x, y, z] = rackPos(k);
       if (at < 0) g.position.set(0, 0, 0); else { const zt = TRAY_TOP + (r3.preload === "tray" ? 31.4 : 0) + at * 16 - dL * 1000; g.position.set(-x / 1000, -y / 1000, (zt - z) / 1000); } }
     if (!r3.tel.lock) r3.tel.sink = Math.min(40, r3.tel.sink + dt * 0.6);
+    if (bad("lock") && r3.tel.lock && s.i > 0) r3.tel.sink = Math.min(40, r3.tel.sink + dt * 0.02 * s.i);
+    if (bad("chuck") && s.i > 0) s.off = (s.off || 0) + dt * 0.012 * s.i;
+    if (bad("mirror") && r3.lever === "placed") r3.mirror = Math.min(12, r3.mirror + dt * 0.06);
+    if (r3.mode === "learn") S3.point(nextPart()); else S3.point(null);
     S3.setMic(r3.mic.rr);
     micWire.visible = false;
     const onW = r3.mic.at === "wire", zW = [960, 760, 560][r3.mic.pos || 0] - 90;   // mm above the bench top: upper, middle, lower
@@ -323,13 +379,15 @@ function mount(o) {
     return sn;
   };
   m.st.r3opt = () => optics(M, m);
+  paintModes();
+  S3.onFrame = (dt) => { sync(dt); if (!s.setupOK && optics(M, m).ok) { s.setupOK = true; act("setup", 1); say("装置调好了：底座水平、光杠杆放好、望远镜里标尺清楚无视差", true); } if (r3.view) drawEye(); eye.style.display = r3.view ? "flex" : "none"; };
   const P = { S3, r3, optics: () => optics(M, m), sync, drawEye, levelOK: () => levelOK(r3), M, m, mic, rul };
   o.P = P;
   return P;
 }
 const PLUGIN = {
   mount(o) { if (!o.INST.includes("real3d") || !root.WQMECH || !THREE) return; this.P = mount(o); root.WQYOUNG3D.P = this.P; },
-  frame(dt) { const P = this.P; if (!P) return; P.sync(dt); P.S3.tick(dt); if (P.r3.view) { P.drawEye(); } const e = P.S3.R.domElement.parentElement.parentElement.querySelector(".r3-eye"); if (e) e.style.display = P.r3.view ? "flex" : "none"; },
+  frame() { /* the 3D room runs its own loop (lab3d.js): see S3.onFrame in mount */ },
 };
 root.WQBENCHPLUGINS = (root.WQBENCHPLUGINS || []).concat([PLUGIN]);
 root.WQYOUNG3D = { Y, decorate, drawScale, optics, levelOK, tiltOf, initR3, OPT, PLUGIN };

@@ -12,6 +12,10 @@
 - - 电阻应变片贴在钢丝上，电阻随应变变化，静态应变仪直接显示 ε；E = σ/ε。
   - A resistance strain gauge bonded to the wire changes resistance with strain; the static strain meter shows ε directly; E = σ/ε.
 步骤:
+- - 调装置：拧三个调平螺丝让水准泡进黑圈；松开平台锁紧手轮，把平台调到和管制器顶面平齐再锁紧；光杠杆后足放在管制器顶面、两前足放进平台凹槽；转望远镜沿豁口和准星对准镜子，先转目镜看清叉丝，再转调焦手轮看清标尺像，上下移眼看无视差，拧紧高度锁紧手轮。
+  - 'Set up: turn the three levelling screws until the bubble is inside the ring; unlock the platform, bring it level with the top of the chuck and lock it; put the lever''s back foot on the chuck and its front feet in the groove; aim the telescope at the mirror along the notch and bead, focus the eyepiece on the crosshair, then the objective on the scale until there is no parallax; lock the height knob.'
+- - 练习模式装置里有一处毛病、考核模式有两处：读数一直爬、几乎不动、标尺像跑出视场，都要找到原因并动手排除，排除后从零载荷重读。
+  - 'In practice mode the apparatus hides one fault, in exam mode two: a reading that creeps, hardly moves or drifts out of the field has a cause to find and fix by hand; then start the readings again from zero load.'
 - - 先不加预载，0～3 kg 各读一次，看增量；卸到零，加 2 kg 预载把钢丝拉直。
   - Without preload read 0 to 3 kg and look at the increments; unload, then hang the 2 kg preload to straighten the wire.
 - - 零载荷读 n₀，每轻轻加 1 kg 读一次到 7 kg，再逐个卸下读数。碰动光杠杆就卸到零重读。

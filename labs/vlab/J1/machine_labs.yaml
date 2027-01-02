@@ -244,9 +244,11 @@ scenarios:
       <tr><td>应变片</td><td>钢丝上贴了电阻应变片，静态应变仪直接显示应变 ε（µε = 10⁻⁶）；零载荷（只有预载）时先电桥调零。E = σ/ε，σ = mg/A</td></tr>
       </table><p>钢丝的 E、尺寸、镜尺距等为示例值；g = 9.8 m/s²。</p>
     tasks:
+    - {id: setup, check: "lab:setup", text: 调好装置：底座调平，平台与管制器平齐、放好光杠杆，望远镜对准镜子，叉丝和标尺像清楚无视差, hint: "学习模式里绿色箭头指着下一步要动的部件。"}
     - {id: nopre, check: "lab:nopre", text: 先不加预载，从 0 kg 加到 3 kg 各读一次，看增量为什么不均匀, hint: ""}
     - {id: pre, check: "lab:pre", text: 卸到零，加 2 kg 预载把钢丝拉直, hint: ""}
     - {id: bump, check: "lab:bump", text: 体会一次：加砝码时手碰到光杠杆，读数怎么样了, hint: "碰过以后这一组作废，卸到零重读。"}
+    - {id: fault, check: "lab:fault", text: 找出并排除装置里的毛病（练习模式一处、考核模式两处；学习模式没有）, hint: "读数爬、不动、跑出视场，都是线索：看看是哪个部件。"}
     - {id: up8, check: "lab:up8", text: 同一组：0～7 kg 每加 1 kg 读一次（8 个读数）, hint: ""}
     - {id: down8, check: "lab:down8", text: 再从 7 kg 一个一个卸到 0，每次读, hint: ""}
     - {id: zero, check: "row:zero", text: 千分尺读零点, hint: ""}

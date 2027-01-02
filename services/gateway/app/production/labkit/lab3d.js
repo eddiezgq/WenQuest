@@ -105,6 +105,19 @@ function stage(host, glbB64, opts = {}) {
     if (T) { T.t = Math.min(T.dur, T.t + dt); const k = T.dur ? 0.5 - 0.5 * Math.cos(Math.PI * T.t / T.dur) : 1; cam.position.lerpVectors(T.p0, T.p1, k); ctl.target.lerpVectors(T.t0, T.t1, k); if (T.t >= T.dur) S.tween = null; }
     ctl.update(); R.render(scene, cam);
   };
+  // its own frame loop, as smooth as the screen allows (the bench's loop runs at ~11 Hz for the electronics and tasks);
+  // S.onFrame(dt) moves the parts; S.manual = true stops the loop so a recording can step frame by frame with S.step(dt)
+  S.onFrame = null; S.manual = false;
+  // learning mode: a green arrow bobbing over the part to touch next (S.point(group name) or S.point(null))
+  const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 24), new THREE.MeshStandardMaterial({ color: 0x2fbf5a, emissive: 0x1a7a35, emissiveIntensity: 0.6, transparent: true, opacity: 0.9 }));
+  arrow.rotation.x = Math.PI; arrow.visible = false; scene.add(arrow);
+  let arrowAt = null, arrowT = 0; const box = new THREE.Box3();
+  S.point = (name) => { arrowAt = name && G[name] ? name : null; arrow.visible = !!arrowAt; };
+  const moveArrow = (dt) => { if (!arrowAt) return; arrowT += dt; box.setFromObject(G[arrowAt]); const c = box.getCenter(new THREE.Vector3()); arrow.position.set(c.x, box.max.y + 0.03 + 0.008 * Math.sin(arrowT * 5), c.z); };
+  S.step = (dt) => { if (S.onFrame) S.onFrame(dt); moveArrow(dt); S.tick(dt); };
+  let lastT = 0;
+  const loop = (now) => { const dt = Math.min(0.1, lastT ? (now - lastT) / 1000 : 0.016); lastT = now; if (!S.manual && host.isConnected) S.step(dt); root.requestAnimationFrame(loop); };
+  root.requestAnimationFrame(loop);
   S.resize();
   // the hand: hover highlights what can be touched; press on it to grab, drag to turn or move, click to use
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), H = S.hand = { rules: [], hover: null, drag: null };
