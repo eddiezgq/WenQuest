@@ -127,7 +127,7 @@ function mount(o) {
     frame: (dt) => sync(dt),
   });
   const { S3, G, say, bad, fix, look, unlook } = RG;
-  const W = S3.W;
+  const W = S3.W, mv = (x, y, z) => new THREE.Vector3(x / 1000, y / 1000, z / 1000);   // offsets of groups under the world group are in model coordinates
   const done = () => (root.WQLAB && root.WQLAB.st && root.WQLAB.st.done) || {};
 
   // ---------------------------------------------------------------- faults change what the instruments show
@@ -151,7 +151,7 @@ function mount(o) {
   const paperG = G.paper, paper0 = paperG ? paperG.position.clone() : null;
   const wG = W0.map((_, i) => G["wbox_w" + i]), w0pos = wG.map((g) => (g ? g.position.clone() : null));
   // the electronic balance display
-  const lcd = RL.panel(0.058, 0.016, 2400, (c, w, h, txt) => { c.fillStyle = "#0b120e"; c.fillRect(0, 0, w, h); if (!txt) return; c.fillStyle = "#7dff6e"; c.font = `bold ${Math.round(h * 0.8)}px monospace`; c.textAlign = "right"; c.textBaseline = "middle"; c.fillText(txt, w * 0.95, h * 0.55); });
+  const lcd = RL.panel(0.058, 0.016, 2400, (c, w, h, txt) => { c.fillStyle = "#0b120e"; c.fillRect(0, 0, w, h); if (!txt) return; c.fillStyle = "#7dff6e"; c.font = `bold ${Math.round(h * 0.68)}px monospace`; c.textAlign = "right"; c.textBaseline = "middle"; c.fillText(txt, w * 0.95, h * 0.55); });
   lcd.mesh.position.copy(W(P.EB[0] - 10, P.EB[1] - 125 - 1.2, P.EB[2] + 26)); S3.scene.add(lcd.mesh);
   let lcdTxt = null;
 
@@ -290,7 +290,7 @@ function mount(o) {
     // micrometer thimble: out along the axis and turned
     thH.position.x = W(P.MIC[0], P.MIC[1], MICZC).x + r3.mic.rr / 1000;
     thH.rotation.x = -2 * Math.PI * r3.mic.rr / 0.5;
-    if (ballG && ball0) { if (r3.mic.ball) { const d = M.sample.ball[mic.st.pos]; ballG.position.copy(ball0).add(W(MX + 4 + d / 2 - P.BALL[0], P.MIC[1] - P.BALL[1], MICZC - P.BALL_R - P.BALL[2])); } else ballG.position.copy(ball0); }
+    if (ballG && ball0) { if (r3.mic.ball) { const d = M.sample.ball[mic.st.pos]; ballG.position.copy(ball0).add(mv(MX + 4 + d / 2 - P.BALL[0], P.MIC[1] - P.BALL[1], MICZC - P.BALL_R - P.BALL[2])); } else ballG.position.copy(ball0); }
     // microscope carriage rides the screw
     if (G.rm_carriage && carr0) G.rm_carriage.position.x = carr0.x + (mi.st.r - 18) / 1000 * 2;
     // the balance beam swings about its knife edge
@@ -298,19 +298,19 @@ function mount(o) {
     beamH.rotation.z = -phi;
     if (G.bal_rider && rider0) G.bal_rider.position.x = rider0.x + bal.st.rider * 0.13;
     const panDz = 150 * Math.sin(phi) / 1000;
-    if (G.bal_panL) G.bal_panL.position.y = panDz; if (G.bal_panR) G.bal_panR.position.y = -panDz;
+    if (G.bal_panL) G.bal_panL.position.z = panDz; if (G.bal_panR) G.bal_panR.position.z = -panDz;
     // the tube wherever it was put
     if (tubeG && tube0) {
       const at = { mat: [0, 0, 0], hand: [0, 0, 30], balL: [B0[0] - 150 - P.TUBE[0], B0[1] - P.TUBE[1], P.BAL[2] + 119 - P.TUBE[2]], balR: [B0[0] + 150 - P.TUBE[0], B0[1] - P.TUBE[1], P.BAL[2] + 119 - P.TUBE[2]], eb: [P.EB[0] - P.TUBE[0], P.EB[1] + 5 - P.TUBE[1], P.EB[2] + 73.4 - P.TUBE[2]] }[r3.tube];
-      tubeG.position.set(tube0.x + at[0] / 1000, tube0.y + at[2] / 1000 + (r3.tube === "balL" ? panDz : r3.tube === "balR" ? -panDz : 0), tube0.z - at[1] / 1000);
+      tubeG.position.set(tube0.x + at[0] / 1000, tube0.y + at[1] / 1000, tube0.z + at[2] / 1000 + (r3.tube === "balL" ? panDz : r3.tube === "balR" ? -panDz : 0));
     }
     // weights on the pan opposite the sample
     const wPan = bal.st.obj === "R" ? -1 : 1;
     let k = 0;
     wG.forEach((g, i) => { if (!g || !w0pos[i]) return; if (!bal.st.w[i]) { g.position.copy(w0pos[i]); return; }
       const bx = -560 - 88 + (i % 5) * 44, by = 200 - 24 + Math.floor(i / 5) * 48, tx = B0[0] + wPan * 150 + ((k % 3) - 1) * 28, ty = B0[1] + (Math.floor(k / 3) - 0.5) * 28; k++;
-      g.position.set(w0pos[i].x + (tx - bx) / 1000, w0pos[i].y + (P.BAL[2] + 116 - (Z + 40)) / 1000 + (wPan > 0 ? -panDz : panDz), w0pos[i].z - (ty - by) / 1000); });
-    if (paperG && paper0) { if (r3.paper === "eb") paperG.position.set(paper0.x + (P.EB[0] - 20 - P.PAPER[0] - 20) / 1000, paper0.y + 0.0735, paper0.z - (P.EB[1] + 5 - P.PAPER[1] + 40) / 1000); else paperG.position.copy(paper0); }
+      g.position.set(w0pos[i].x + (tx - bx) / 1000, w0pos[i].y + (ty - by) / 1000, w0pos[i].z + (P.BAL[2] + 116 - (Z + 40)) / 1000 + (wPan > 0 ? -panDz : panDz)); });
+    if (paperG && paper0) { if (r3.paper === "eb") paperG.position.set(paper0.x + (P.EB[0] - P.PAPER[0]) / 1000, paper0.y + (P.EB[1] + 5 - P.PAPER[1]) / 1000, paper0.z + 0.0735); else paperG.position.copy(paper0); }
     const v = M.ebal(eb), txt = v == null ? "" : v.toFixed(2) + " g";
     if (txt !== lcdTxt) { lcd.redraw(txt); lcdTxt = txt; }
   }

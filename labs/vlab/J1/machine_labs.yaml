@@ -146,10 +146,12 @@ scenarios:
     board: panel
     panelH: 350
     title: J1-3 转动惯量（三线摆、扭摆）
-    instruments: [mech]
+    instruments: [mech, j1_3_3d]
+    real3d: true
+    model: j1_33d.glb
     parts: []
     schematic: j1_3
-    hint: "计时器数完预置的周期数后读 n 和 t；周期 T = t/n。起摆要轻（摆角小于 5°）"
+    hint: "鼠标按住发光的部件拖动、点一下使用；计时器数完预置的周期数后读 n 和 t，周期 T = t/n；起摆要轻"
     panel:
     - {id: TRI, type: trifilar, x: 10, y: 10}
     - {id: TOR, type: torsion, x: 575, y: 10}
@@ -194,6 +196,7 @@ scenarios:
     - {id: tc, check: "lab:tc", text: 放上标准圆柱测一次, hint: ""}
     - {id: tsph, check: "lab:tsph", text: 换实心球测一次, hint: ""}
     - {id: rod5, check: "lab:rod5", text: 换细杆，两个滑块放五个位置各测一次, hint: ""}
+    - {id: fault, check: "lab:fault", text: 找出并排除装置里的毛病（练习模式一处、考核模式两处；学习模式没有）, hint: "调平了水准泡还偏、计时器不走、几次时间对不上，都是线索。"}
     - {id: results, check: "results", text: 算出 I₀、圆环、I–d² 斜率、秒表偏差、K、实心球、滑块质量并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   J1-4:

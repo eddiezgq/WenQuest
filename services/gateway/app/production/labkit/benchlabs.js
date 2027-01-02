@@ -1318,7 +1318,6 @@ L["J1-1"] = {
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 // 第 220 轮: on a real-lab page the 3D room can refuse a row the apparatus is not set up for (root.WQJ1REAL.block(k))
 const realWrap = (Lab) => { for (const k of Object.keys(Lab.conds)) { const f = Lab.conds[k]; Lab.conds[k] = (ctx) => { const P = root.WQJ1REAL, m = P && P.block ? P.block(k, ctx) : null; return m || f(ctx); }; } };
-realWrap(L["J1-1"]);
 
 // J1-2 牛顿第二定律与动量守恒（气垫导轨）
 const AIRD = () => root.WQMECHDYN.K.AIR;
@@ -1401,6 +1400,7 @@ L["J1-3"] = {
     tc: (ctx) => ctx.okRows("k").some((r) => r.sn.truth.obj === "cyl"),
     tsph: (ctx) => ctx.okRows("k").some((r) => r.sn.truth.obj === "sphere"),
     rod5: (ctx) => new Set(ctx.okRows("k").filter((r) => r.sn.truth.obj === "rod").map((r) => r.sn.truth.xi)).size >= 5,
+    fault: () => { const P = root.WQJ1REAL; return !P || P.RG.r3.clear(); },
   },
   truth(ctx, k) {
     const s = mOf(ctx, k === "k" ? "torsion" : "trifilar").st;
@@ -1704,5 +1704,7 @@ L["J1-8"] = {
   explain: (ctx, w) => `稳态 E₁ = ${w.e1.v.toFixed(3)} mV、E₂ = ${w.e2.v.toFixed(3)} mV，E₂ 处冷却速率 ${(w.rate.v * 1000).toFixed(3)} µV/s，橡胶导热系数 λ = ${w.lam.v.toFixed(3)} W/(m·K)。稳态时通过样品的热流等于散热盘向外散的热，这个散热速率用冷却法在同一温度下测出；因子 (R_P + 2h_P)/(2R_P + 2h_P) 是稳态时只有下表面和侧面散热。没到稳态、没压紧，λ 都偏小。机器人电机、电池包的隔热垫、导热垫选型，看的就是这个数。`,
 };
 
+// 第 220 轮: the J1 labs that are real-lab pages
+for (const k of ["J1-1", "J1-3"]) realWrap(L[k]);
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

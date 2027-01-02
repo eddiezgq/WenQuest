@@ -235,6 +235,17 @@ def test_j1_3_moment_of_inertia(tmp_path):
         P2 = 4 * math.pi ** 2
         s = ev("(() => { const s = WQLAB.B.mech.mod('TRI').st; return { m0: s.m0, m1: s.m1, mc: s.mc, R: s.R, r: s.r, H: s.H }; })()")
         Itri = lambda T, m: m * 9.8 * s["R"] * s["r"] * T * T / (P2 * s["H"]) * 1e4  # noqa: E731
+        # 第 220 轮: J1-3 is a real-lab page — an unlevelled stand gives no trifilar row; the three foot screws level it
+        ev("T.count('TRI', (s) => { s.obj = 'disc'; s.big = false; })")
+        bad = ev("T.mrow('t', 0)")
+        assert not bad["ok"] and "水平" in bad["why"], bad
+        ev("(() => { const P = WQJ1_3.P; ['tri_screw1', 'tri_screw2', 'tri_screw3'].forEach((n, k) => P.S3.act(n, 'drag', -P.r3.lvl[k] / 0.01, 0)); })()")
+        assert ev("WQJ1_3.P.levelOK()")
+        # the small cylinders put on the lower disc sit on it, symmetric about the axis
+        ev(WHERE); ev("(() => { const S = WQJ1_3.P.S3; S.act('tc1', 'click'); S.onFrame(0.02); })()")
+        c1, c2, dsk = ev("T.where(WQJ1_3.P.S3, 'tc1')"), ev("T.where(WQJ1_3.P.S3, 'tc2')"), ev("T.where(WQJ1_3.P.S3, 'tri_lower')")
+        assert abs((c1[0] + c2[0]) / 2 - (-330)) < 3 and abs(c2[0] - c1[0] - 40) < 3 and abs(c1[2] - 1030) < 5, (c1, c2, dsk)
+        ev("(() => { const S = WQJ1_3.P.S3; S.act('tc1', 'click'); S.act('tc1', 'click'); S.act('tc1', 'click'); S.act('tc1', 'click'); })()")
         ev("T.count('TRI', (s) => { s.obj = 'disc'; s.big = false; })")
         r = ev("T.mrow('t', 0)")
         assert r["ok"], r
@@ -286,7 +297,7 @@ def test_j1_3_moment_of_inertia(tmp_path):
         res = _results(ev, {"I0": round(I0, 4), "Iring": round(Iring, 4), "mc2": round(mc2, 5), "swe": round(swe, 2), "K": round(K, 6),
                             "Isph": round(K * T["sphere"] ** 2 / P2 * 1e4, 4), "msl": round(lsq(xs, ys) * K / (2 * P2), 5)})
         assert res["all"], res
-        _finish(L, ev, "J1-3", 11)
+        _finish(L, ev, "J1-3", 12)
 
 
 YJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('YNG');
@@ -802,6 +813,10 @@ def test_j1_4_modes_and_faults(tmp_path):
         L.until("WQLAB.st.done.fault", 20)
 
 
+WHERE = """(() => { window.T.where = (S, n) => { const T3 = WQ3D.THREE, bb = new T3.Box3().setFromObject(S.G[n]), c = bb.getCenter(new T3.Vector3());
+  return [c.x * 1000, -c.z * 1000, c.y * 1000]; }; })()"""   # a part's centre in model mm (x, y, z up)
+
+
 def test_j1_1_real_lab_by_hand(tmp_path):
     """第 220 轮: J1-1 in the 3D room — every instrument by the hand, and the five faults seen and fixed."""
     with _Lab(tmp_path, "J1-1") as L:
@@ -861,6 +876,10 @@ def test_j1_1_real_lab_by_hand(tmp_path):
         k0 = ev(f"{M}.mod('BAL').st.knocks")
         ev(f"(() => {{ {A}('tube', 'click'); {A}('bal_panL', 'click', 0, 0, {{ point: {{ x: -0.41, y: 0.88, z: -0.18 }} }}); }})()")
         assert ev(f"{M}.mod('BAL').st.obj") == "L" and ev(f"{M}.mod('BAL').st.knocks") > k0
+        # and it is really on the left pan in the room (2027-01-02: groups were first moved in scene axes and landed under the bench)
+        ev(WHERE); ev("WQJ1_1.P.S3.onFrame(0.02)")
+        tp, pan = ev("T.where(WQJ1_1.P.S3, 'tube')"), ev("T.where(WQJ1_1.P.S3, 'bal_panL')")
+        assert abs(tp[0] - pan[0]) < 15 and abs(tp[1] - pan[1]) < 15 and abs(tp[2] - (760 + 119 + 20)) < 25, (tp, pan)   # standing on the pan plate (z 879), give or take the swing
         # the electronic balance: paper, tare, sample; a pan that is not seated gives a jumping reading until put straight
         ev("WQJ1_1.P.RG.r3.faults = { ebpan: 'on' }")
         ev(f"(() => {{ {A}('bal_arrest', 'click'); {A}('tube', 'click'); {A}('paper', 'click'); }})()")
@@ -871,4 +890,55 @@ def test_j1_1_real_lab_by_hand(tmp_path):
         r = ev("T.mrow('e')")
         assert r["ok"] and abs(r["vals"]["e"] - ev(f"{M}.sample.mass")) < 0.006, r
         assert ev("WQJ1_1.P.S3.lastSound") in ("clunk", "beep")
+        L.until("WQLAB.st.done.fault", 20)
+
+
+def test_j1_3_real_lab_by_hand(tmp_path):
+    """第 220 轮: J1-3 in the 3D room — levelling, starting the swing by the lever, the timer's keys, the stopwatch, and the four faults."""
+    with _Lab(tmp_path, "J1-3") as L:
+        ev = _lab(L)
+        ev(ROTJS)
+        A, M = "WQJ1_3.P.S3.act", "WQLAB.B.mech"
+        ev("document.querySelectorAll('.r3-modes button')[2].click()")           # exam mode: two faults
+        assert ev("Object.keys(WQJ1_3.P.RG.r3.faults).length") == 2
+        # a line of the wrong length: the base levelled, the bubble still off; the line-length knob on the upper disc fixes it
+        ev("WQJ1_3.P.RG.r3.faults = { tilt: 'on' }")
+        ev(f"(() => {{ const P = WQJ1_3.P; ['tri_screw1', 'tri_screw2', 'tri_screw3'].forEach((n, k) => {A}(n, 'drag', -P.r3.lvl[k] / 0.01, 0)); }})()")
+        assert not ev("WQJ1_3.P.levelOK()")
+        ev(f"{A}('tri_upper', 'click', 0, 0, {{ point: {{ x: -0.330, y: 1.53, z: -0.040 }} }})")
+        assert ev("WQJ1_3.P.RG.r3.faults.tilt") == "fixed" and ev("WQJ1_3.P.levelOK()")
+        # a gentle flick swings 3°, a hard one 12° (and is seen)
+        ev(f"{A}('tri_upper', 'drag', 40, 0)")
+        assert ev(f"{M}.mod('TRI').st.swinging") and not ev(f"{M}.mod('TRI').st.big")
+        ev(f"{A}('tri_upper', 'drag', 400, 0)")
+        assert ev(f"{M}.mod('TRI').st.big") and ev(f"{M}.mod('TRI').st.sawBig")
+        ev(f"{A}('tri_upper', 'drag', 40, 0)")
+        # the photogate missing its flag: the count never runs; moved straight, it counts
+        ev("WQJ1_3.P.RG.r3.faults = { tripg: 'on' }")
+        ev(f"{A}('timer_key1', 'click')")
+        ev(f"(() => {{ for (let i = 0; i < 40; i++) {M}.step(0.1); }})()")
+        assert ev(f"{M}.mod('TRI').st.cnt.state") == "count" and ev(f"{M}.t - {M}.mod('TRI').st.cnt.t0") < 0.2
+        ev(f"{A}('tri_pg', 'drag', 40, 0)")
+        assert ev("WQJ1_3.P.RG.r3.faults.tripg") == "fixed"
+        ev(f"{A}('timer_key1', 'click')")
+        ev(f"(() => {{ for (let i = 0; i < 300; i++) {M}.step(0.1); }})()")
+        assert ev(f"{M}.mod('TRI').st.cnt.state") == "done"
+        assert ev("T.mrow('t', 0)")["ok"]
+        # the stopwatch: pressed twice
+        ev(f"(() => {{ {A}('sw', 'click'); for (let i = 0; i < 15; i++) {M}.step(0.1); {A}('sw', 'click'); }})()")
+        assert 1.0 < ev(f"{M}.mod('TRI').st.sw.shown") < 2.0
+        # the torsion pendulum: the rod put on, the sliders moved out, a loose plate screw scatters the times until tightened
+        ev("WQJ1_3.P.RG.r3.faults = { torscrew: 'on', torpg: 'on' }")
+        ev(f"(() => {{ {A}('rod_s', 'click'); {A}('rod_m1', 'click'); {A}('tor_plate', 'drag', 50, 0); {A}('timer_key2', 'click'); {A}('timer_key1', 'click'); }})()")
+        assert ev(f"{M}.mod('TOR').st.obj") == "rod" and ev(f"{M}.mod('TOR').st.xi") == 1
+        ev(f"(() => {{ for (let i = 0; i < 40; i++) {M}.step(0.1); }})()")
+        assert ev(f"{M}.mod('TOR').st.cnt.state") == "count"                       # the gate misses the flag
+        ev(f"(() => {{ {A}('tor_pg', 'drag', 40, 0); {A}('timer_key1', 'click'); for (let i = 0; i < 400; i++) {M}.step(0.1); }})()")
+        t1 = ev(f"{M}.mod('TOR').st.cnt.total")
+        exact = ev(f"10 * WQMECHDYN.tor.period({M}.mod('TOR').st)")
+        assert abs(t1 - exact) > 0.001, (t1, exact)                                 # scattered by the loose screw
+        ev(f"(() => {{ {A}('tor_plate', 'drag', 50, 0); {M}.mod('TOR').st.swinging = false; {A}('tor_plate', 'click'); }})()")
+        assert ev("WQJ1_3.P.RG.r3.faults.torscrew") == "fixed"
+        ev(f"(() => {{ {A}('tor_plate', 'drag', 50, 0); {A}('timer_key1', 'click'); for (let i = 0; i < 400; i++) {M}.step(0.1); }})()")
+        assert abs(ev(f"{M}.mod('TOR').st.cnt.total") - ev(f"10 * WQMECHDYN.tor.period({M}.mod('TOR').st)")) < 1e-6
         L.until("WQLAB.st.done.fault", 20)

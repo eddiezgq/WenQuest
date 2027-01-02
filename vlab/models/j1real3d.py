@@ -107,53 +107,66 @@ def j1_2(add):
 
 # ---------------------------------------------------------------- J1-3 三线摆、扭摆
 def j1_3(add):
-    """三线摆（左）：组 tri（底座、立柱、横梁）、tri_screw1…3（地脚调平螺丝）、tri_upper（上圆盘 + 启动扳手）、
-    tri_lower（下圆盘，三根悬线跟着它）、tri_level（下盘上的水准仪）、tri_pg（光电门）、ring_s / cyl_s（待测圆环、圆柱）。
-    扭摆（右）：组 tor（底座、螺旋弹簧、轴）、tor_plate（载物盘）、tor_pg（光电门）、rod_s（细长杆 + 滑块）。
-    timer…（光电计时器，两台共用一台）"""
+    """三线摆（左）：组 tri（底座、立柱、横梁）、tri_screw1…3（地脚调平螺丝）、tri_upper（上圆盘 + 启动扳手 + 调线长旋钮）、
+    tri_lower（下圆盘 + 挡杆 + 三根悬线，绕轴转）、tri_level（下盘上的水准仪）、tri_pg（光电门）、ring_s（圆环）、
+    tc1 / tc2（两个小圆柱）。扭摆（右）：组 tor（底座、涡卷弹簧、轴）、tor_plate（载物盘 + 挡片）、tor_pg（光电门）、
+    tcyl（标准圆柱）、tsph（实心球）、rod_s（细杆 + 两个滑块 rod_m1 / rod_m2）。timer…（光电计时器，两路）、sw…（电子秒表）。
+    尺寸按 mechdyn.js 的 K.TRI、K.TOR（下盘半径 80、悬点半径 R 70 / r 30、两盘间距 H 500；标准圆柱直径 100、实心球直径 110、
+    细杆长 610）。"""
     K.bench(add, "bench", 0, 0, 1500, 750)
-    cx, cy = -330.0, 60.0
-    add("tri", "base", rbox(cx - 200, cx + 200, cy - 200, cy + 200, Z + 10, Z + 40, rv=60, r=4), "cast")
+    cx, cy = -330.0, 40.0
+    add("tri", "base", rbox(cx - 200, cx + 200, cy - 180, cy + 220, Z + 10, Z + 40, rv=60, r=4), "cast")
     for k, a in enumerate((90, 210, 330)):
-        level_screw(add, f"tri_screw{k+1}", cx + 170 * math.cos(math.radians(a)), cy + 170 * math.sin(math.radians(a)), Z, h=36)
-    add("tri", "column", cyl("z", (cx, cy + 170), 16, Z + 40, Z + 760), "chrome")
-    add("tri", "beam", box(cx - 30, cx + 30, cy - 10, cy + 190, Z + 740, Z + 780), "cast")
-    up = "tri_upper"
-    add(up, "disc", cyl("z", (cx, cy), 40, Z + 715, Z + 735), "alu")
-    add(up, "knob", cyl("z", (cx, cy), 10, Z + 735, Z + 740), "steel")
-    add(up, "lever", box(cx + 30, cx + 110, cy - 4, cy + 4, Z + 722, Z + 728), "steel")
-    add(up, "grip", cyl("z", (cx + 110, cy), 6, Z + 715, Z + 735), "black")
-    lo = "tri_lower"
-    zl = Z + 260
-    add(lo, "disc", cyl("z", (cx, cy), 120, zl, zl + 12), "alu")
-    add(lo, "rim", cyl("z", (cx, cy), 121, zl + 4, zl + 8), "steel_dark")
+        level_screw(add, f"tri_screw{k+1}", cx + 170 * math.cos(math.radians(a)), cy + 20 + 170 * math.sin(math.radians(a)), Z, h=36)
+    add("tri", "column", cyl("z", (cx, cy + 190), 16, Z + 40, Z + 800), "chrome")
+    add("tri", "beam", box(cx - 30, cx + 30, cy - 10, cy + 210, Z + 780, Z + 820), "cast")
+    up, zu = "tri_upper", Z + 755
+    add(up, "disc", cyl("z", (cx, cy), 40, zu, zu + 20), "alu")
+    add(up, "knob", cyl("z", (cx, cy), 10, zu + 20, zu + 30), "steel")
+    add(up, "lever", box(cx + 30, cx + 110, cy - 4, cy + 4, zu + 7, zu + 13), "steel")
+    add(up, "grip", cyl("z", (cx + 110, cy), 6, zu, zu + 20), "black")
+    lo, zl = "tri_lower", zu - 500 - 12
+    add(lo, "disc", cyl("z", (cx, cy), 80, zl, zl + 12), "alu")
+    add(lo, "rim", cyl("z", (cx, cy), 81, zl + 4, zl + 8), "steel_dark")
+    add(lo, "flag", box(cx + 76, cx + 100, cy - 0.8, cy + 0.8, zl - 30, zl), "black")
+    for k in range(4):
+        for sgn in (-1, 1):
+            add(lo, f"hole{k}{sgn}", cyl("z", (cx + sgn * (20 + 10 * k), cy), 1.5, zl + 12, zl + 12.3), "black")
     for k, a in enumerate((90, 210, 330)):
-        ux, uy = cx + 35 * math.cos(math.radians(a)), cy + 35 * math.sin(math.radians(a))
-        lx, ly = cx + 110 * math.cos(math.radians(a)), cy + 110 * math.sin(math.radians(a))
-        dx, dy, dz = ux - lx, uy - ly, (Z + 715) - (zl + 12)
+        ux, uy = cx + 30 * math.cos(math.radians(a)), cy + 30 * math.sin(math.radians(a))
+        lx, ly = cx + 70 * math.cos(math.radians(a)), cy + 70 * math.sin(math.radians(a))
+        dx, dy, dz = ux - lx, uy - ly, zu - (zl + 12)
         length = math.sqrt(dx * dx + dy * dy + dz * dz)
         tilt = math.degrees(math.acos(dz / length))
         az = math.degrees(math.atan2(dy, dx))
-        add(lo, f"line{k}", Pos((ux + lx) / 2, (uy + ly) / 2, (Z + 715 + zl + 12) / 2) * Rot(0, 0, az) * Rot(0, tilt, 0) * Box(1, 1, length), "string")
-    add("tri_level", "cup", cyl("z", (cx + 60, cy - 50), 12, zl + 12, zl + 18), "steel")
-    add("tri_level", "glass", cyl("z", (cx + 60, cy - 50), 10, zl + 18, zl + 19), "glass")
-    K.photogate(add, "tri_pg", cx + 135, cy - 30, zl - 60, axis="y", gap=24, h=90)
-    K.ring(add, "ring_s", cx - 60, cy - 330, Z, 50, 60, 20, "brass")
-    add("cyl_s", "cyl", cyl("z", (cx + 100, cy - 330), 35, Z, Z + 40), "steel")
+        add(lo, f"line{k}", Pos((ux + lx) / 2, (uy + ly) / 2, (zu + zl + 12) / 2) * Rot(0, 0, az) * Rot(0, tilt, 0) * Box(1, 1, length), "string")
+    add("tri_level", "cup", cyl("z", (cx - 40, cy - 40), 10, zl + 12, zl + 17), "steel")
+    add("tri_level", "glass", cyl("z", (cx - 40, cy - 40), 8, zl + 17, zl + 18), "glass")
+    add("tri_pg", "post", box(cx + 100, cx + 118, cy - 9, cy + 9, Z + 40, zl - 57), "black")
+    K.photogate(add, "tri_pg", cx + 89, cy, zl - 57, axis="y", gap=40, h=60)
+    K.ring(add, "ring_s", cx - 80, cy - 330, Z, 50, 75, 14, "brass")
+    for k, xs in ((1, cx + 60), (2, cx + 100)):
+        add(f"tc{k}", "cyl", cyl("z", (xs, cy - 330), 10, Z, Z + 30), "steel")
     # 扭摆
     tx, ty = 330.0, 60.0
-    add("tor", "base", rbox(tx - 110, tx + 110, ty - 110, ty + 110, Z, Z + 30, rv=20, r=3), "cast")
+    add("tor", "base", rbox(tx - 120, tx + 120, ty - 120, ty + 120, Z, Z + 30, rv=20, r=3), "cast")
     add("tor", "post", cyl("z", (tx, ty), 8, Z + 30, Z + 90), "steel")
     for k in range(6):
         K.torus(add, "tor", f"spring{k}", tx, ty, Z + 42 + k * 6, 14 + k * 5, 1.2, "steel")
     add("tor", "shaft", cyl("z", (tx, ty), 4, Z + 90, Z + 140), "steel")
     add("tor_plate", "plate", cyl("z", (tx, ty), 55, Z + 140, Z + 146), "alu")
-    add("tor_plate", "flag", box(tx + 50, tx + 80, ty - 1, ty + 1, Z + 136, Z + 146), "black")
-    K.photogate(add, "tor_pg", tx + 70, ty - 90, Z + 30, axis="y", gap=20, h=110)
-    add("rod_s", "rod", cyl("x", (ty - 300, Z + 6), 6, tx - 300, tx + 300), "steel")
-    for s in (-1, 1):
-        add("rod_s", f"mass{s}", cyl("x", (ty - 300, Z + 6), 14, tx + s * 200 - 15, tx + s * 200 + 15), "brass")
+    add("tor_plate", "screw", cyl("z", (tx, ty), 6, Z + 146, Z + 152), "steel_dark")
+    add("tor_plate", "flag", box(tx + 50, tx + 80, ty - 1, ty + 1, Z + 130, Z + 146), "black")
+    add("tor_pg", "post", box(tx + 60, tx + 80, ty - 150, ty - 130, Z + 30, Z + 100), "black")
+    K.photogate(add, "tor_pg", tx + 65, ty - 20, Z + 100, axis="y", gap=20, h=50)
+    add("tcyl", "cyl", cyl("z", (tx - 60, ty - 330), 50, Z, Z + 100), "steel_satin")
+    add("tsph", "ball", Pos(tx + 110, ty - 310, Z + 55) * Sphere(55), "steel")
+    add("tsph", "stand", cyl("z", (tx + 110, ty - 310), 20, Z, Z + 8), "black")
+    add("rod_s", "rod", cyl("x", (ty + 260, Z + 10), 5, tx - 305, tx + 305), "steel")
+    for k, sgn in ((1, -1), (2, 1)):
+        add(f"rod_m{k}", "mass", cyl("x", (ty + 260, Z + 10), 14, tx + sgn * 50 - 15, tx + sgn * 50 + 15), "brass")
     K.digital_timer(add, "timer", 20, 250, Z)
+    K.stopwatch(add, "sw", -60, -260, Z)
 
 
 # ---------------------------------------------------------------- J1-5 弦振动

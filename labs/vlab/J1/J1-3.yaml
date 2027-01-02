@@ -14,6 +14,10 @@
 - - 计时误差：秒表每按一次有零点一秒左右的反应误差，只测一个周期误差可达百分之几；计时器数 n 个周期，误差小 n 倍。
   - 'Timing: each stopwatch press carries a reaction error of about a tenth of a second, so one period is off by several percent; counting n periods divides the error by n.'
 步骤:
+- - 三维实验台上都用手操作：拧三个地脚螺丝让下盘上的水准泡进黑圈；拨上盘扳手起摆（轻拨约 3°，用力拨约 12° 还会晃）；圆环、小圆柱亲手放上下盘（点小圆柱一次外移一格）；计时器三个键：预置周期数、开始、切换通道（1 三线摆、2 扭摆）。
+  - 'Everything on the 3D bench is done by hand: turn the three foot screws until the bubble on the lower disc is inside the ring; flick the lever on the upper disc (gently about 3°, hard about 12° with wobble); put the ring and the small cylinders on the disc yourself (each click moves the cylinders one hole out); the timer has three keys: preset periods, start, and channel (1 trifilar, 2 torsion).'
+- - 练习模式装置里有一处毛病、考核模式有两处：调平了水准泡还偏、计时器不走、几次测的时间对不上，都要找到原因并动手排除。
+  - 'In practice mode the apparatus hides one fault, in exam mode two: a bubble that stays off after levelling, a timer that does not count, or times that do not repeat has a cause to find and fix by hand.'
 - - 三线摆调水平，只放下盘，轻轻转动上盘起摆（小于 5°），计时器预置 10 个周期，读 n 和 t。
   - Level the trifilar pendulum; with the disc only, twist the upper disc gently (under 5°), preset the timer to 10 periods and read n and t.
 - - 用力转一次（约 12°），看偏差；再轻轻起摆，用秒表测一个周期，和计时器比。
