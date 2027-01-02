@@ -74,6 +74,15 @@ def test_j1_1_length_and_mass(tmp_path):
         assert r0["vals"]["k"] < balls[0] - 0.003
         L.until("WQLAB.st.done.b3", 20)
         # the microscope: each place, left edge then right edge, both approached turning the drum forward
+        # 第 220 轮: J1-1 is a real-lab page — an unfocused microscope gives no reading; the focus wheel is turned by hand
+        if ev("!!window.WQJ1_1 && !!WQJ1_1.P"):
+            ev("(() => { const M = WQLAB.B.mech, m = M.mod('MI'); M.moveMicro(m, -1.5); M.moveMicro(m, -0.5); })()")
+            e = ev("WQLAB.B.mech.edges(WQLAB.B.mech.mod('MI'))")
+            ev(f"T.seekEdge({e[0]}, 1)")
+            bad = ev("T.mrow('e1')")
+            assert not bad["ok"] and "调焦" in bad["why"], bad
+            ev("(() => { const P = WQJ1_1.P; P.S3.act('rm_focus', 'drag', (0.62 - P.r3.foc) / 0.001, 0); })()")
+            assert ev("WQJ1_1.P.focusOK()")
         wires = []
         for pos in range(3):
             e = ev(f"(() => {{ const M = WQLAB.B.mech, m = M.mod('MI'); m.st.pos = {pos}; M.moveMicro(m, -1.5); M.moveMicro(m, -0.5); return M.edges(m); }})()")
@@ -132,7 +141,7 @@ def test_j1_1_length_and_mass(tmp_path):
         res = _results(ev, {"rho": round(rho, 4), "m": round(m, 3), "dball": round(dball, 4), "dwire": round(sum(wires) / 3, 4), "me": re["vals"]["e"]},
                        {"rho": round(2 * rel * rho, 4), "dball": round(2 * math.hypot(_sdm(balls), 0.004 / math.sqrt(3)), 4)})
         assert res["all"], res
-        _finish(L, ev, "J1-1", 14)
+        _finish(L, ev, "J1-1", 15)
 
 
 AIRJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('AIR');
@@ -790,4 +799,76 @@ def test_j1_4_modes_and_faults(tmp_path):
         assert ev("WQYOUNG3D.P.r3.faults.kink") == "on"
         ev("(() => { const P = WQYOUNG3D.P, S = P.S3; while (P.r3.tray.length) S.act('w' + P.r3.tray[P.r3.tray.length - 1], 'click'); S.act('preload', 'click'); S.act('wire_swap', 'click'); })()")
         assert ev("WQYOUNG3D.P.r3.faults.kink") == "fixed"
+        L.until("WQLAB.st.done.fault", 20)
+
+
+def test_j1_1_real_lab_by_hand(tmp_path):
+    """第 220 轮: J1-1 in the 3D room — every instrument by the hand, and the five faults seen and fixed."""
+    with _Lab(tmp_path, "J1-1") as L:
+        ev = _lab(L)
+        ev(YJS)
+        A = "WQJ1_1.P.S3.act"
+        M = "WQLAB.B.mech"
+        ev("document.querySelectorAll('.r3-modes button')[1].click()")           # practice mode
+        # the caliper: picked up, put on the outer wall, the slide pushed shut — the reading is the sample there
+        ev("WQJ1_1.P.RG.r3.faults = { calzero: 'on' }")
+        ev(f"(() => {{ {A}('cal', 'click'); {A}('cal_slide', 'drag', 3000, 0); }})()")   # shut empty: the zero is off
+        assert abs(ev(f"{M}.cal(Object.assign({{}}, {M}.mod('CAL'), {{ st: Object.assign({{}}, {M}.mod('CAL').st, {{ clamp: true }}) }}))") - ev(f"{M}.sample.od[0]") - 0.04) < 1e-9
+        ev(f"{A}('cal', 'click', 0, 0, {{ point: {{ x: -0.490, y: 0.77, z: 0.25 }} }})")   # wipe the jaws
+        assert ev("WQJ1_1.P.RG.r3.faults.calzero") == "fixed"
+        ev(f"(() => {{ {A}('tube', 'click', 0, 0, {{ where: 'od', pos: 1 }}); {A}('cal_slide', 'drag', 3000, 0); }})()")
+        r = ev("T.mrow('od')")
+        assert r["ok"] and abs(r["vals"]["c"] - ev(f"{M}.sample.od[1]")) < 0.011, r
+        ev(f"{A}('cal', 'click')")
+        assert not ev(f"{M}.mod('CAL').st.clamp")
+        # the micrometer: the lock on, nothing turns; the lock released; zero by the ratchet; the ball squeezed, then by the ratchet
+        ev("WQJ1_1.P.RG.r3.faults = { miclock: 'on' }")
+        ev(f"(() => {{ {A}('mic', 'click'); {A}('mic_thimble', 'drag', -2000, 0, {{ ratchet: true }}); }})()")
+        assert ev(f"{M}.mod('MIC').st.mode") == "open"
+        ev(f"{A}('mic', 'click', 0, 0, {{ point: {{ x: -0.158, y: 0.78, z: 0.16 }} }})")
+        assert ev("WQJ1_1.P.RG.r3.faults.miclock") == "fixed"
+        ev(f"{A}('mic_thimble', 'drag', -2000, 0, {{ ratchet: true }})")
+        assert ev(f"{M}.mod('MIC').st.mode") == "zero" and ev("T.mrow('zero')")["ok"]
+        assert ev("WQJ1_1.P.S3.lastSound") == "ratchet"
+        ev(f"(() => {{ {A}('sball', 'click'); {A}('mic_thimble', 'drag', -3000, 0, {{ ratchet: false }}); }})()")
+        bad = ev("T.mrow('ball')")
+        assert not bad["ok"] and ev(f"{M}.mod('MIC').st.squeezed"), bad
+        ev(f"(() => {{ {A}('mic_thimble', 'drag', 500, 0, {{ ratchet: false }}); {A}('mic_thimble', 'drag', -3000, 0, {{ ratchet: true }}); }})()")
+        assert ev("T.mrow('ball')")["ok"]
+        ev(f"{A}('mic', 'click')")
+        # the microscope: a tilted crosshair cannot be set on an edge until the eyepiece is turned straight
+        ev("WQJ1_1.P.RG.r3.faults = { cross: 'on' }")
+        ev(f"(() => {{ const P = WQJ1_1.P; {A}('rm_focus', 'drag', (0.62 - P.r3.foc) / 0.001, 0); }})()")
+        e = ev(f"(() => {{ const m = {M}.mod('MI'); {M}.moveMicro(m, -1.5); {M}.moveMicro(m, -0.5); return {M}.edges(m); }})()")
+        ev(f"T.seekEdge({e[0]}, 1)")
+        bad = ev("T.mrow('e1')")
+        assert not bad["ok"] and "叉丝" in bad["why"], bad
+        ev(f"{A}('rm_eye', 'drag', 60, 0)")
+        assert ev("WQJ1_1.P.RG.r3.faults.cross") == "fixed" and ev("T.mrow('e1')")["ok"]
+        # the balance: levelled by the two screws; a pan off its knife edge keeps the pointer dead until hung back
+        ev("WQJ1_1.P.RG.r3.faults = { hang: 'on' }")
+        t0 = ev(f"{M}.mod('BAL').st.tilt")
+        ev(f"{A}('bal_screw1', 'drag', {40 * t0}, 0)")
+        assert ev(f"{M}.mod('BAL').st.tilt") == 0
+        ev(f"(() => {{ {M}.mod('BAL').st.nut = 0.08; {A}('bal_arrest', 'click'); }})()")
+        ev(f"(() => {{ WQJ1_1.P.S3.onFrame(0.1); T.me(1.0); WQJ1_1.P.S3.onFrame(0.1); }})()")
+        assert abs(ev(f"{M}.mod('BAL').st.th")) < 1e-9                           # stuck
+        ev(f"{A}('bal_panL', 'click', 0, 0, {{ point: {{ x: -0.41, y: 1.08, z: -0.18 }} }})")
+        assert ev("WQJ1_1.P.RG.r3.faults.hang") == "fixed"
+        ev("T.me(1.0)")
+        assert abs(ev(f"{M}.mod('BAL').st.th")) > 0.5                              # it swings now
+        # the tube put on the pan with the beam released: a knock
+        k0 = ev(f"{M}.mod('BAL').st.knocks")
+        ev(f"(() => {{ {A}('tube', 'click'); {A}('bal_panL', 'click', 0, 0, {{ point: {{ x: -0.41, y: 0.88, z: -0.18 }} }}); }})()")
+        assert ev(f"{M}.mod('BAL').st.obj") == "L" and ev(f"{M}.mod('BAL').st.knocks") > k0
+        # the electronic balance: paper, tare, sample; a pan that is not seated gives a jumping reading until put straight
+        ev("WQJ1_1.P.RG.r3.faults = { ebpan: 'on' }")
+        ev(f"(() => {{ {A}('bal_arrest', 'click'); {A}('tube', 'click'); {A}('paper', 'click'); }})()")
+        ev(f"{A}('eb', 'click')")                                                  # straighten the pan first
+        assert ev("WQJ1_1.P.RG.r3.faults.ebpan") == "fixed"
+        ev(f"(() => {{ {A}('paper', 'click'); {A}('eb', 'click'); {A}('eb_tare', 'click'); {A}('tube', 'click'); {A}('eb', 'click'); }})()")
+        assert ev(f"{M}.mod('EB').st.obj") and ev(f"{M}.mod('EB').st.paper")
+        r = ev("T.mrow('e')")
+        assert r["ok"] and abs(r["vals"]["e"] - ev(f"{M}.sample.mass")) < 0.006, r
+        assert ev("WQJ1_1.P.S3.lastSound") in ("clunk", "beep")
         L.until("WQLAB.st.done.fault", 20)

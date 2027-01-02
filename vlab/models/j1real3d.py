@@ -31,7 +31,8 @@ def level_screw(add, grp, x, y, z0, h=30, r=9):
 
 # ---------------------------------------------------------------- J1-1 长度与质量
 def j1_1(add):
-    """组：cal/cal_slide（游标卡尺）、mic/mic_thimble（千分尺）、rm…（读数显微镜）、eb…（电子天平）、
+    """组：cal/cal_slide（游标卡尺）、mic/mic_thimble（千分尺）、rm…（读数显微镜）、eb…（电子天平）、bal…（物理天平）、
+    wbox…（砝码盒与砝码 wbox_w0…w8、镊子）、paper（称量纸）、
     tube（空心铜管）、rod（实心钢柱）、sball（小钢球）、wire（细铜丝，放显微镜载物台上）、mat（绒布垫）"""
     K.bench(add, "bench", 0, 0, 1300, 700)
     add("mat", "felt", box(-520, -60, -300, -80, Z, Z + 2), "felt")
@@ -43,6 +44,9 @@ def j1_1(add):
     add("rod", "rod", cyl("z", (-360, -130), 8, Z + 2, Z + 52), "steel")
     K.ball(add, "sball", -300, -120, Z + 2, 5)
     add("wire", "wire", cyl("y", (120, Z + 31), 0.3, 30, 110), "copper")
+    K.phys_balance(add, "bal", -260, 180, Z)
+    K.weight_box(add, "wbox", -560, 200, Z)
+    add("paper", "sheet", box(340, 420, -260, -180, Z, Z + 0.4), "paper")
 
 
 # ---------------------------------------------------------------- J1-2 气垫导轨

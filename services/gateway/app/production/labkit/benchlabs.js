@@ -1284,6 +1284,7 @@ L["J1-1"] = {
     b3: (ctx) => new Set(ctx.okRows("ball").map((r) => r.sn.truth.pos)).size >= 3,
     e3: (ctx) => new Set(ctx.okRows("e2").map((r) => r.sn.truth.pos)).size >= 3,
     level: (ctx) => mOf(ctx, "balance").st.tilt === 0,
+    fault: () => { const P = root.WQJ1REAL; return !P || P.RG.r3.clear(); },
     bzero: (ctx) => { const s = mOf(ctx, "balance").st; return s.tilt === 0 && s.rel && !s.obj && MEv(ctx).wsum(mOf(ctx, "balance")) === 0 && Math.abs(s.th) <= 0.5 && Math.abs(s.om) < 0.4; },
   },
   truth(ctx, k) {
@@ -1315,6 +1316,9 @@ L["J1-1"] = {
   explain: (ctx, w) => `铜圆柱密度 ${w.rho.v.toFixed(3)} ± ${w.rho.U.toFixed(3)} g/cm³，复称法质量 ${w.m.v.toFixed(2)} g（电子天平 ${w.me.v.toFixed(2)} g），钢球直径 ${w.dball.v.toFixed(3)} ± ${w.dball.U.toFixed(3)} mm，细丝直径 ${w.dwire.v.toFixed(3)} mm。千分尺不读零点，每个读数都差一个零点；显微镜来回转，读数差一个回程；天平两臂不等长，复称一次就消掉。工厂里检验轴承、销轴也是千分尺加棘轮，读数前先对零。`,
 };
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
+// 第 220 轮: on a real-lab page the 3D room can refuse a row the apparatus is not set up for (root.WQJ1REAL.block(k))
+const realWrap = (Lab) => { for (const k of Object.keys(Lab.conds)) { const f = Lab.conds[k]; Lab.conds[k] = (ctx) => { const P = root.WQJ1REAL, m = P && P.block ? P.block(k, ctx) : null; return m || f(ctx); }; } };
+realWrap(L["J1-1"]);
 
 // J1-2 牛顿第二定律与动量守恒（气垫导轨）
 const AIRD = () => root.WQMECHDYN.K.AIR;

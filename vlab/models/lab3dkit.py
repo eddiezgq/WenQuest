@@ -180,6 +180,64 @@ def ebalance(add, p, x, y, z0, lcd_w=60):
         add(p + "_feet", f"f{k}", cyl("z", (x + dx, y + dy), 7, z0, z0 + 6), "black")
 
 
+def phys_balance(add, p, x, y, z0):
+    """物理天平（感量 0.02 g，最大称量 500 g）：底座、两个调平螺丝（p_screw1、p_screw2）、水准泡（p__bubble）、立柱、
+    横梁（p_beam：梁、中刀口、两端平衡螺母 nutL / nutR、长指针；绕中刀口转）、游码（p_rider，沿右臂滑 0–1 g，跟着横梁转）、
+    两个秤盘（p_panL、p_panR：吊架 + 盘，随横梁升降）、指针标尺（p__scale，页面画 ±10 格）、止动旋钮（p_arrest）。
+    梁的转轴：(x, y, z0 + 330) 沿 y。"""
+    zb = z0 + 330
+    add(p, "base", rbox(x - 160, x + 160, y - 70, y + 70, z0 + 14, z0 + 40, rv=16, r=3), "cast")
+    add(p, "bubble", cyl("z", (x + 110, y + 30), 9, z0 + 40, z0 + 44), "steel")
+    add(p, "bubble_glass", cyl("z", (x + 110, y + 30), 7.5, z0 + 44, z0 + 45), "glass")
+    add(p, "column", cyl("z", (x, y), 13, z0 + 40, zb - 12), "chrome")
+    add(p, "head", box(x - 18, x + 18, y - 14, y + 14, zb - 20, zb - 6), "cast")
+    add(p, "scale", box(x - 40, x + 40, y - 16, y - 15, z0 + 60, z0 + 82), "ivory")
+    add(p, "scale_bar", box(x - 44, x + 44, y - 15, y - 10, z0 + 56, z0 + 86), "cast")
+    for k, sx in ((1, -1), (2, 1)):
+        g = f"{p}_screw{k}"
+        add(g, "pad", cyl("z", (x + sx * 135, y - 45), 11, z0, z0 + 3), "rubber")
+        add(g, "rod", cyl("z", (x + sx * 135, y - 45), 3.5, z0 + 3, z0 + 22), "steel")
+        knurl(add, g, "wheel", (x + sx * 135, y - 45), 9, z0 + 6, z0 + 13)
+    add(p, "foot_back", cyl("z", (x, y + 50), 9, z0, z0 + 14), "rubber")
+    add(p + "_arrest", "knob", cyl("y", (x, z0 + 27), 11, y - 86, y - 70), "black")
+    add(p + "_arrest", "mark", box(x - 1, x + 1, y - 87, y - 86, z0 + 30, z0 + 37), "ivory")
+    bm = p + "_beam"
+    add(bm, "beam", box(x - 165, x + 165, y - 4, y + 4, zb - 5, zb + 5), "steel_satin")
+    add(bm, "knife", Pos(x, y, zb - 6) * Rot(0, 45, 0) * Box(6, 20, 6), "steel_dark")
+    add(bm, "pointer", box(x - 1.2, x + 1.2, y - 12, y - 10, z0 + 62, zb), "black")
+    add(bm, "tip", box(x - 0.8, x + 0.8, y - 13, y - 12, z0 + 62, z0 + 84), "red")
+    add(bm, "nutL", cyl("x", (y, zb), 6, x - 185, x - 165), "brass")
+    add(bm, "nutR", cyl("x", (y, zb), 6, x + 165, x + 185), "brass")
+    add(bm, "rider_scale", box(x + 20, x + 150, y - 5, y - 4, zb - 3, zb + 3), "ivory")
+    add(p + "_rider", "rider", box(x + 18, x + 24, y - 7, y + 7, zb + 5, zb + 11), "steel")
+    for side, sx in (("L", -1), ("R", 1)):
+        g = f"{p}_pan{side}"
+        px = x + sx * 150
+        add(g, "hook", box(px - 10, px + 10, y - 3, y + 3, zb - 14, zb - 6), "steel")
+        for q in (-1, 1):
+            add(g, f"wire{q}", box(px + q * 45 - 1, px + q * 45 + 1, y - 1, y + 1, z0 + 118, zb - 14), "steel")
+        add(g, "bar", box(px - 46, px + 46, y - 2, y + 2, zb - 16, zb - 12), "steel")
+        add(g, "pan", cyl("z", (px, y), 55, z0 + 112, z0 + 116), "steel_satin")
+        add(g, "rim", cyl("z", (px, y), 56, z0 + 116, z0 + 119) - cyl("z", (px, y), 53, z0 + 115, z0 + 120), "steel_satin")
+
+
+def weight_box(add, p, x, y, z0, grams=(100, 50, 20, 20, 10, 5, 2, 2, 1)):
+    """砝码盒：木盒、红绒衬、掀开的盒盖，一套砝码（p_w0…，组名按 grams 顺序）和一把镊子（p_tw）。"""
+    add(p, "box", rbox(x - 110, x + 110, y - 60, y + 60, z0, z0 + 40, rv=6, r=2), "wood")
+    add(p, "felt", box(x - 104, x + 104, y - 54, y + 54, z0 + 39, z0 + 40.5), "rubber_red")
+    add(p, "lid", box(x - 110, x + 110, y + 60, y + 66, z0 + 40, z0 + 150), "wood")
+    for k, gm in enumerate(grams):
+        r = 6 + 4.5 * (gm ** (1 / 3))
+        h = r * 1.6
+        cx = x - 88 + (k % 5) * 44
+        cy = y - 24 + (k // 5) * 48
+        g = f"{p}_w{k}"
+        add(g, "body", cyl("z", (cx, cy), r * 0.9, z0 + 40, z0 + 40 + h), "brass")
+        add(g, "neck", cyl("z", (cx, cy), r * 0.35, z0 + 40 + h, z0 + 46 + h), "brass")
+        add(g, "knob", Pos(cx, cy, z0 + 48 + h) * Sphere(r * 0.45), "brass")
+    tweezers(add, p + "_tw", x - 100, y - 80, z0)
+
+
 def photogate(add, p, x, y, z0, axis="x", gap=30, h=80):
     """光电门：U 形黑色门体（两臂夹着被测物通过的缝，缝宽 gap），臂上红色发射头、接收头，底座与一根线。
     axis：被测物运动方向（门体横跨它）。组：p。"""

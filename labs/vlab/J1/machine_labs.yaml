@@ -13,7 +13,9 @@ scenarios:
     board: panel
     panelH: 760
     title: J1-1 长度与质量测量（力学热学实验台）
-    instruments: [mech]
+    instruments: [mech, j1_1_3d]
+    real3d: true
+    model: j1_13d.glb
     parts: []
     schematic: j1_1
     panel:
@@ -74,6 +76,7 @@ scenarios:
     - {id: w1, check: "row:w1", text: 止动横梁，样品放左盘，加砝码、移游码到指针停在中间，记 m₁, hint: "先大后小加砝码；每次加减前都要止动。"}
     - {id: w2, check: "row:w2", text: 复称：样品换到右盘、砝码放左盘，记 m₂, hint: ""}
     - {id: e, check: "row:e", text: 电子天平：先放称量纸去皮，再放样品，记读数, hint: ""}
+    - {id: fault, check: "lab:fault", text: 找出并排除仪器的毛病（练习模式一处、考核模式两处；学习模式没有）, hint: "零点对不上、拧不动、对不准、指针不动、读数跳，都是线索。"}
     - {id: results, check: "results", text: 算出密度（带不确定度）、复称法质量、钢球直径（带不确定度）、细丝直径和电子天平读数并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   J1-2:

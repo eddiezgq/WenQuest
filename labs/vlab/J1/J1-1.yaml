@@ -11,6 +11,10 @@
 - - 不确定度：A 类 u_A = s/√n，B 类 u_B = Δ/√3（卡尺 Δ = 0.02 mm，千分尺 Δ = 0.004 mm），u_c = √(u_A² + u_B²)，扩展不确定度 U = 2u_c；间接量按相对不确定度传递。
   - 'Uncertainty: type A u_A = s/√n, type B u_B = Δ/√3 (caliper Δ = 0.02 mm, micrometer Δ = 0.004 mm), u_c = √(u_A² + u_B²), expanded U = 2u_c; derived quantities by relative propagation.'
 步骤:
+- - 三维实验台上每件仪器都用手操作：拿起卡尺先空着推拢看零点，再点圆柱的外壁、内孔口或顶面外圈放上去、推拢尺框；读数在右上角的近看里自己读。
+  - 'Every instrument on the 3D bench is worked by hand: pick up the caliper and close it empty to see the zero, then click the outer wall, the bore or the top rim of the cylinder and push the slide shut; read the scales yourself in the close look at the top right.'
+- - 练习模式仪器里有一处毛病、考核模式有两处：零点对不上、微分筒拧不动、叉丝对不准边缘、指针不摆、读数跳，都要找到原因并动手排除，再重新测。
+  - 'In practice mode one instrument hides a fault, in exam mode two: a zero that is off, a thimble that will not turn, a crosshair that will not sit on an edge, a pointer that will not swing or a reading that jumps has a cause to find and fix by hand; then measure again.'
 - - 卡尺量空心圆柱外径、内径、高度，各三处。
   - 'Caliper: outer diameter, inner diameter and height of the hollow cylinder, three places each.'
 - - 千分尺先闭合读零点，再用棘轮从三个方向量钢球；试一次不用棘轮的读数。

@@ -150,3 +150,7 @@ html, body { margin: 0; height: 100%; background: #c9cfd5; font: 13px/1.45 "Noto
 .r3-eye canvas{width:min(78vh,560px);height:min(78vh,560px)}
 .r3-eye-t{color:#cfd6da;margin-top:10px;font-size:14px}
 .r3-modes button.on{background:#2f6fb0;color:#fff;border-color:#2f6fb0}
+.r3-inset{position:absolute;right:12px;top:12px;width:330px;background:rgba(14,18,22,.92);border-radius:8px;padding:8px;display:none;z-index:5}
+.r3-inset canvas{width:314px;height:314px;display:block;border-radius:4px}
+.r3-inset-t{color:#e6ecef;font-size:13px;margin:0 22px 6px 2px}
+.r3-inset-x{position:absolute;right:6px;top:4px;background:none;border:0;color:#cfd6da;font-size:18px;cursor:pointer}

@@ -186,5 +186,61 @@ function upgrade(o) {
   return m;
 }
 
-root.WQREAL3D = { stage, panel, labRoom, roomEnv, parseGLB };
+// ---------------------------------------------------------------- the real-lab rig (第 220 轮): what every real-lab page has around its 3D room
+// opts: { views: {name: {eye, at}}, walk: [[view, label]…], faults: {key: "what the student sees"}, busy(): started?, next(): group to point at,
+//         key: number (seeds the faults), onMode(k) }
+// returns { S3, G, W, r3: { mode, faults }, say(t, always), ev(kind, text), bad(f), fix(f, how), setMode(k), look(title, draw(ctx, w, h)), unlook() }
+// The close look (look) is an inset in the corner of the room, so the hands stay on the apparatus while the eye reads the scale.
+function rig(o, opts) {
+  const { B, deskEl, act } = o, M = B.mech;
+  let glb = ""; try { glb = JSON.parse(document.getElementById("lab-data").textContent).glb; } catch (e) { /* tests pass it */ }
+  glb = o.glb || glb;
+  const host = document.createElement("div"); host.className = "r3-host"; deskEl.appendChild(host);
+  const hud = document.createElement("div"); hud.className = "r3-hud"; deskEl.appendChild(hud);
+  const S3 = stage(host, glb);
+  S3.views = opts.views; S3.view(Object.keys(opts.views)[0], 0);
+  const R = { mode: "learn", faults: {} };
+  const inset = document.createElement("div"); inset.className = "r3-inset";
+  inset.innerHTML = `<div class="r3-inset-t"></div><button class="r3-inset-x" title="不看了">×</button><canvas width="420" height="420"></canvas>`;
+  host.appendChild(inset);
+  const icv = inset.querySelector("canvas"), ig = icv.getContext("2d");
+  let looking = null, lookName = null;
+  const look = (title, draw, name) => { looking = draw; lookName = name || title; inset.querySelector(".r3-inset-t").textContent = title; inset.style.display = "block"; };
+  const unlook = () => { looking = null; lookName = null; inset.style.display = "none"; };
+  inset.querySelector(".r3-inset-x").onclick = (e) => { e.stopPropagation(); unlook(); act("look", 0); };
+  const walk = document.createElement("div"); walk.className = "r3-walk";
+  for (const [k, t] of opts.walk) { const b = document.createElement("button"); b.textContent = t; b.onclick = () => S3.view(k); walk.appendChild(b); }
+  const modes = document.createElement("div"); modes.className = "r3-walk r3-modes";
+  const MODES = [["learn", "学习模式"], ["practice", "练习模式"], ["exam", "考核模式"]];
+  const paint = () => modes.querySelectorAll("button.r3-mode").forEach((b, i) => b.classList.toggle("on", MODES[i][0] === R.mode));
+  for (const [k, t] of MODES) { const b = document.createElement("button"); b.className = "r3-mode"; b.textContent = t; b.onclick = () => setMode(k); modes.appendChild(b); }
+  const mute = document.createElement("button"); mute.className = "r3-mute"; const pm = () => { mute.textContent = S3.muted ? "声音：关" : "声音：开"; };
+  mute.onclick = () => { S3.muted = !S3.muted; pm(); }; pm(); modes.appendChild(mute);
+  deskEl.appendChild(modes); deskEl.appendChild(walk);
+  const say = (t, always) => { if (R.mode === "exam" && !always) return; hud.textContent = t; };
+  const ev = (k, t) => M.ev(k, t);
+  function setMode(k) {
+    if (opts.busy && opts.busy()) { say("做到一半不能换模式：刷新页面重新开始", true); return; }
+    R.mode = k; R.faults = {};
+    const keys = Object.keys(opts.faults || {}), nf = Math.min(keys.length, k === "practice" ? 1 : k === "exam" ? 2 : 0);
+    const rr = root.WQMECH.mulberry32(((B.seed || 1) * 7919) ^ (opts.key || 0) ^ (k === "exam" ? 0x2b : 0x1f));
+    while (Object.keys(R.faults).length < nf) R.faults[keys[Math.floor(rr() * keys.length)]] = "on";
+    act("mode", k); paint(); if (opts.onMode) opts.onMode(k);
+    say({ learn: "学习模式：绿色箭头指着下一步要动的部件", practice: "练习模式：装置里藏着一处毛病，做的时候留心读数和现象", exam: "考核模式：装置里有两处毛病；没有提示，操作全部记进报告" }[k], true);
+  }
+  const bad = (f) => R.faults[f] === "on";
+  const fix = (f, how) => { if (!bad(f)) return false; R.faults[f] = "fixed"; ev("warn", `发现并排除：${(opts.faults[f] || f).split("：")[0]}（${how}）——之前相关的读数作废，重新测`); say(`排除了：${how}`, true); act("fix", f); if (opts.onFix) opts.onFix(f); return true; };
+  R.clear = () => Object.values(R.faults).every((v) => v !== "on") && (R.mode === "learn" || Object.keys(R.faults).length > 0);
+  paint();
+  const frame = S3.onFrame;
+  S3.onFrame = (dt) => {
+    if (frame) frame(dt);
+    if (opts.frame) opts.frame(dt);
+    S3.point(R.mode === "learn" && opts.next ? opts.next() : null);
+    if (looking) { ig.save(); ig.clearRect(0, 0, icv.width, icv.height); looking(ig, icv.width, icv.height); ig.restore(); }
+  };
+  return { S3, G: S3.G, W: S3.W, r3: R, say, ev, bad, fix, setMode, look, unlook, isLooking: (name) => (name ? lookName === name : !!looking), host };
+}
+
+root.WQREAL3D = { stage, panel, labRoom, roomEnv, parseGLB, rig };
 })(typeof window !== "undefined" ? window : globalThis);
