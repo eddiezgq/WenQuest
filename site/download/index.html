@@ -55,7 +55,7 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
 <h2><span data-zh>下载</span><span data-en>Downloads</span></h2>
 <div class="cards">
 <div class="card" data-key="wqcad"><h3><span data-zh>问渠 CAD</span><span data-en>WenQuest CAD</span> <span class="tag"><span data-zh>Windows 10/11 64 位</span><span data-en>Windows 10/11, 64-bit</span></span></h3>
-<p><span data-zh>基于 FreeCAD 1.1.4 + 42 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。</span><span data-en>FreeCAD 1.1.4 + 42 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.</span></p>
+<p><span data-zh>基于 FreeCAD 26.3 + 52 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。</span><span data-en>FreeCAD 26.3 + 52 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.</span></p>
 <div class="meta" data-meta><span data-zh>安装包准备中</span><span data-en>Installer being built</span> </div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden><span data-zh>下载</span><span data-en>Download</span></a><a class="btn" href="#tut-cad"><span data-zh>安装教程</span><span data-en>Install guide</span></a><a class="btn" data-zh href="https://learn.wenquestrobotics.com/static/help/wqcad/">培训课程</a><a class="btn" data-en href="https://learn.wenquestrobotics.com/static/help/wqcad/en/">Training course</a></div></div>
 <div class="card" data-key="wqeda"><h3><span data-zh>问渠电子</span><span data-en>WenQuest Electronics</span> <span class="tag"><span data-zh>Windows 10/11 64 位</span><span data-en>Windows 10/11, 64-bit</span></span></h3>
@@ -114,10 +114,11 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
 <p><span data-zh>Windows 10 / 11（64 位）；内存 8 GB 以上（16 GB 更好）；硬盘留 8 GB；首次打开 AI 功能要联网。</span><span data-en>Windows 10 / 11 (64-bit); 8 GB RAM or more (16 GB better); 8 GB free disk; internet for the AI features.</span></p>
 <h3><span data-zh>安装</span><span data-en>Install</span></h3>
 <ol>
-<li><span data-zh>下载 <b>WenQuestCAD-…-Setup.exe</b>（约 1.4 GB）。可以用页面上的校验码核对文件是否完整。</span><span data-en>Download <b>WenQuestCAD-…-Setup.exe</b> (about 1.4 GB); you can check it against the SHA-256 shown.</span></li>
+<li><span data-zh>下载 <b>WenQuestCAD-…-Setup.exe</b>（约 1.6 GB）。可以用页面上的校验码核对文件是否完整。</span><span data-en>Download <b>WenQuestCAD-…-Setup.exe</b> (about 1.6 GB); you can check it against the SHA-256 shown.</span></li>
 <li><span data-zh>双击运行。测试版没有买代码签名证书，Windows 多半会拦一下——照下面“<a href="#unblock">Windows 不让装怎么办</a>”一步步做，几分钟就能装上。</span><span data-en>Run it. The beta has no code-signing certificate, so Windows will probably stop it once — follow “<a href="#unblock">Windows won't let me install</a>” below; it takes a few minutes.</span></li>
 <li><span data-zh>选语言 → 同意使用说明与许可 → 选安装位置（默认即可）→ 安装，约 3–5 分钟。</span><span data-en>Pick a language → accept the terms → choose a folder (the default is fine) → Install, about 3–5 minutes.</span></li>
-<li><span data-zh>装完桌面上有<b>问渠 CAD</b>，双击打开；窗口标题是 “WenQuest CAD 1.1.4”。</span><span data-en>A <b>WenQuest CAD</b> shortcut appears on the desktop; the window title reads “WenQuest CAD 1.1.4”.</span></li>
+<li><span data-zh>装完桌面上有<b>问渠 CAD</b>，双击打开；窗口标题以 “WenQuest CAD” 开头。</span><span data-en>A <b>WenQuest CAD</b> shortcut appears on the desktop; the window title starts with “WenQuest CAD”.</span></li>
+<li><span data-zh><b>以前装过 0.22.0 或更早的版本</b>：第一次打开会问要不要搬旧设置，旧设置会保留。旧文件能直接打开；用新版存过的文件，拿回旧版不保证能打开，两边都用请先另存一份。</span><span data-en><b>Upgrading from 0.22.0 or earlier</b>: the first start asks whether to migrate your old settings; the old ones are kept. Old files open directly; files saved by the new version may not open in the old one, so save a copy first if you need both.</span></li>
 </ol>
 <h3 id="unblock"><span data-zh>Windows 不让装怎么办（按你看到的提示找）</span><span data-en>Windows won't let me install (find the message you see)</span></h3>
 <ol>
@@ -195,7 +196,7 @@ html:not([lang="en"]) [data-en],html[lang="en"] [data-zh]{display:none!important
 <div class="tut">
 <p><b><span data-zh>测试授权收费吗？</span><span data-en>Is the beta licence free?</span></b> <span data-zh>不收费。注册用户每人一个，一年有效，到期可以续。</span><span data-en>Yes: one per registered user, valid one year, renewable.</span></p>
 <p><b><span data-zh>换电脑了怎么办？</span><span data-en>New computer?</span></b> <span data-zh>在本页再点一次“领取”，会显示同一个授权码，粘贴到新电脑即可。</span><span data-en>Click “Get” again here: it shows the same code; paste it on the new computer.</span></p>
-<p><b><span data-zh>问渠 CAD 和 FreeCAD 什么关系？</span><span data-en>WenQuest CAD and FreeCAD?</span></b> <span data-zh>问渠 CAD 基于开源的 FreeCAD 1.1.4，带上 42 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。</span><span data-en>WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 42 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.</span></p>
+<p><b><span data-zh>问渠 CAD 和 FreeCAD 什么关系？</span><span data-en>WenQuest CAD and FreeCAD?</span></b> <span data-zh>问渠 CAD 基于开源的 FreeCAD 26.3，带上 52 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。</span><span data-en>WenQuest CAD is based on the open-source FreeCAD 26.3 with 52 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.</span></p>
 <p><b><span data-zh>质量和 ERP 为什么不在线用？</span><span data-en>Why are Quality and ERP not online?</span></b> <span data-zh>这些软件每天都产生企业的生产和质量数据，装在企业自己的服务器或电脑上，数据只留在企业自己那里。</span><span data-en>They hold a company’s production and quality data every day, so they run on the company’s own server or PC and the data stays there.</span></p>
 </div>
 

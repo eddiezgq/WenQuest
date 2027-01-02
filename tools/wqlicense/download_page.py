@@ -141,11 +141,13 @@ def tutorials(region: str) -> str:
       "Windows 10 / 11 (64-bit); 8 GB RAM or more (16 GB better); 8 GB free disk; internet for the AI features.")}</p>
 <h3>{T("安装", "Install")}</h3>
 <ol>
-<li>{T("下载 <b>WenQuestCAD-…-Setup.exe</b>（约 1.4 GB）。可以用页面上的校验码核对文件是否完整。", "Download <b>WenQuestCAD-…-Setup.exe</b> (about 1.4 GB); you can check it against the SHA-256 shown.")}</li>
+<li>{T("下载 <b>WenQuestCAD-…-Setup.exe</b>（约 1.6 GB）。可以用页面上的校验码核对文件是否完整。", "Download <b>WenQuestCAD-…-Setup.exe</b> (about 1.6 GB); you can check it against the SHA-256 shown.")}</li>
 <li>{T("双击运行。测试版没有买代码签名证书，Windows 多半会拦一下——照下面“<a href=\"#unblock\">Windows 不让装怎么办</a>”一步步做，几分钟就能装上。",
       "Run it. The beta has no code-signing certificate, so Windows will probably stop it once — follow “<a href=\"#unblock\">Windows won't let me install</a>” below; it takes a few minutes.")}</li>
 <li>{T("选语言 → 同意使用说明与许可 → 选安装位置（默认即可）→ 安装，约 3–5 分钟。", "Pick a language → accept the terms → choose a folder (the default is fine) → Install, about 3–5 minutes.")}</li>
-<li>{T("装完桌面上有<b>问渠 CAD</b>，双击打开；窗口标题是 “WenQuest CAD 1.1.4”。", "A <b>WenQuest CAD</b> shortcut appears on the desktop; the window title reads “WenQuest CAD 1.1.4”.")}</li>
+<li>{T("装完桌面上有<b>问渠 CAD</b>，双击打开；窗口标题以 “WenQuest CAD” 开头。", "A <b>WenQuest CAD</b> shortcut appears on the desktop; the window title starts with “WenQuest CAD”.")}</li>
+<li>{T("<b>以前装过 0.22.0 或更早的版本</b>：第一次打开会问要不要搬旧设置，旧设置会保留。旧文件能直接打开；用新版存过的文件，拿回旧版不保证能打开，两边都用请先另存一份。",
+      "<b>Upgrading from 0.22.0 or earlier</b>: the first start asks whether to migrate your old settings; the old ones are kept. Old files open directly; files saved by the new version may not open in the old one, so save a copy first if you need both.")}</li>
 </ol>
 <h3 id="unblock">{T("Windows 不让装怎么办（按你看到的提示找）", "Windows won't let me install (find the message you see)")}</h3>
 <ol>
@@ -197,8 +199,8 @@ def tutorials(region: str) -> str:
 <div class="tut">
 <p><b>{T("测试授权收费吗？", "Is the beta licence free?")}</b> {T("不收费。注册用户每人一个，一年有效，到期可以续。", "Yes: one per registered user, valid one year, renewable.")}</p>
 <p><b>{T("换电脑了怎么办？", "New computer?")}</b> {T("在本页再点一次“领取”，会显示同一个授权码，粘贴到新电脑即可。", "Click “Get” again here: it shows the same code; paste it on the new computer.")}</p>
-<p><b>{T("问渠 CAD 和 FreeCAD 什么关系？", "WenQuest CAD and FreeCAD?")}</b> {T("问渠 CAD 基于开源的 FreeCAD 1.1.4，带上 42 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。",
-   "WenQuest CAD is based on the open-source FreeCAD 1.1.4 with 42 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.")}</p>
+<p><b>{T("问渠 CAD 和 FreeCAD 什么关系？", "WenQuest CAD and FreeCAD?")}</b> {T("问渠 CAD 基于开源的 FreeCAD 26.3，带上 52 个补丁（我们在《FreeCAD 内核解密、验证与修正》里验证过的内核修正，以及问渠 CAM）和问渠的 AI 工作台。按 FreeCAD、OpenCASCADE 的开源许可（LGPL），这些补丁的源代码随安装包说明提供。",
+   "WenQuest CAD is based on the open-source FreeCAD 26.3 with 52 patches (kernel fixes verified in our FreeCAD kernel book, plus WenQuest CAM) and the WenQuest AI workbench. Under FreeCAD’s and OpenCASCADE’s LGPL, the source of these patches is provided as stated in the installer.")}</p>
 {"" if cn else OPS_FAQ}</div>
 """
 
@@ -245,8 +247,8 @@ def render(region: str = "us", footer: str = "", head: str = "") -> str:
 <h2>{T("下载", "Downloads")}</h2>
 <div class="cards">
 <div class="card" data-key="wqcad"><h3>{T("问渠 CAD", "WenQuest CAD")} <span class="tag">{T("Windows 10/11 64 位", "Windows 10/11, 64-bit")}</span></h3>
-<p>{T("基于 FreeCAD 1.1.4 + 42 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。",
-      "FreeCAD 1.1.4 + 42 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.")}</p>
+<p>{T("基于 FreeCAD 26.3 + 52 个补丁（内核修正与问渠 CAM）+ 问渠 AI 工作台（AI 选零件、企业零件库、AI 设计零件、质量检验特性）。一个安装包，装完就能用，不用装别的。",
+      "FreeCAD 26.3 + 52 patches (kernel fixes and WenQuest CAM) + the WenQuest AI workbench (AI part selection, enterprise parts library, AI part design, inspection characteristics). One installer, nothing else to install.")}</p>
 <div class="meta" data-meta>{T("安装包准备中", "Installer being built")} {cad_note}</div><div class="sha" data-sha></div>
 <div class="row"><a class="btn pri" data-dl hidden>{T("下载", "Download")}</a><a class="btn" href="#tut-cad">{T("安装教程", "Install guide")}</a>{course_btn}</div></div>
 {EDA_CARD.replace("/help/wqeda/en/", "/help/wqeda/zh/") if cn else EDA_CARD}{"" if cn else OPS_CARDS}<div class="card" data-key="sewing-freecad"><h3>{T("问渠缝纫机", "WenQuest Sewing")} <span class="tag">{T("FreeCAD 工作台", "FreeCAD workbench")}</span></h3>
