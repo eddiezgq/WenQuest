@@ -1315,6 +1315,26 @@ def j1_7(d):
     d.text(330, 20, "m样c(T样 − T末) = (m水c水 + m筒c铝)(T末 − T初)", "start", 10)
 
 
+@sch("j1_8", "J1", 660, 250)
+def j1_8(d):
+    # the stack: heater plate A, sample B, lower plate P on three supports, thermocouples to the DVM
+    d.add('<rect x="60" y="40" width="200" height="24" fill="#ef9a9a" stroke="#333"/>')
+    d.add('<rect x="60" y="64" width="200" height="16" fill="#8d6e63" stroke="#333"/>')
+    d.add('<rect x="60" y="80" width="200" height="14" fill="#d4a94a" stroke="#333"/>')
+    for x in (90, 160, 230):
+        d.wire((x, 94), (x, 124))
+    d.text(270, 56, "加热盘 A（T₁）", "start", 10)
+    d.text(270, 76, "样品 B（λ，h_B）", "start", 10)
+    d.text(270, 92, "散热盘 P（m，c，T₂）", "start", 10)
+    d.wire((60, 52), (30, 52))
+    d.wire((60, 87), (30, 87))
+    d.text(26, 56, "E₁", "end", 10)
+    d.text(26, 91, "E₂", "end", 10)
+    d.text(330, 160, "稳态：λ(T₁ − T₂)πR_B²/h_B = 散热盘散热速率", "middle", 11)
+    d.text(330, 186, "λ = m c (dT/dt) (R_P + 2h_P)/(2R_P + 2h_P) · h_B/[(T₁ − T₂)πR_B²]", "middle", 11)
+    d.text(330, 212, "dT/dt：取下样品后散热盘单独冷却，在 T₂ 处的斜率", "middle", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

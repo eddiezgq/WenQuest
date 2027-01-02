@@ -618,3 +618,48 @@ def test_j1_7_specific_heat(tmp_path):
         res = _results(ev, {"t1": round(t1, 3), "tf": round(tf, 3), "c": round(c, 5), "cn": round(cn, 5)})
         assert res["all"], res
         _finish(L, ev, "J1-7", 11)
+
+
+NJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('CON');
+  window.T.con = (f) => { const s = m().st; if (f) f(s); return s; };
+  window.T.run = (sec) => { for (let i = 0; i < sec; i++) M().step(1 / m().st.fast); return m().st.clock; }; })()"""
+
+
+def test_j1_8_conductivity(tmp_path):
+    with _Lab(tmp_path, "J1-8") as L:
+        ev = _lab(L)
+        ev(NJS)
+        ev("T.con((s) => { s.pressed = true; s.heat = true; s.daq = true; s.sawDaq = true; })")
+        L.until("WQLAB.st.done.press && WQLAB.st.done.heat && WQLAB.st.done.daq", 20)
+        ev("T.run(1200)")
+        bad = ev("T.mrow('st', 0)")
+        assert not bad["ok"] and "稳态" in bad["why"], bad
+        L.until("WQLAB.st.done.early", 20)
+        ev("T.run(7000)")
+        L.until("WQLAB.st.done.steady", 20)
+        r = ev("T.mrow('st', 0)")
+        assert r["ok"], r
+        e1, e2 = r["vals"]["e1"], r["vals"]["e2"]
+        assert 2 < e1 < 4 and 1 < e2 < 3, (e1, e2)          # typed in mV (the instrument reports volts)
+        ev(f"(() => {{ const s = T.con((s) => {{ s.phase = 'reheat'; }}); for (let i = 0; i < 4000 && WQMECHDYN.con.E(s, 'e2') < {e2} + 0.4; i++) WQLAB.B.mech.step(1); }})()")
+        L.until("WQLAB.st.done.reheat", 20)
+        ev("T.con((s) => { s.phase = 'cool'; s.cooled = true; s.coolStart = s.clock; })")
+        pts = []
+        for _ in range(60):
+            ev("T.run(30)")
+            r = ev("T.mrow('cl', 0)")
+            assert r["ok"], r
+            pts.append((ev("T.con().clock"), r["vals"]["e"]))
+            if r["vals"]["e"] < e2 - 0.3:
+                break
+        L.until("WQLAB.st.done.cl8", 20)
+        near = [p for p in pts if abs(p[1] - e2) <= 0.15]
+        n = len(near)
+        mx, my = sum(p[0] for p in near) / n, sum(p[1] for p in near) / n
+        rate = -sum((p[0] - mx) * (p[1] - my) for p in near) / sum((p[0] - mx) ** 2 for p in near)
+        s = ev("(() => { const s = T.con(); return { mp: s.mp, lam: s.lam }; })()")
+        lam = s["mp"] * 385 * rate * (0.065 + 0.014) / (0.13 + 0.014) * 0.008 / ((e1 - e2) * math.pi * 0.065 ** 2)
+        assert abs(lam / s["lam"] - 1) < 0.05, (lam, s)
+        res = _results(ev, {"e1": e1, "e2": e2, "rate": round(rate, 7), "lam": round(lam, 5)})
+        assert res["all"], res
+        _finish(L, ev, "J1-8", 10)

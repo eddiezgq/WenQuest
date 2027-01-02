@@ -16,6 +16,7 @@ const K = {
     LIQ: { gear: { name: "减速器齿轮油（VG 220）", eta: 0.70, b: 0.075, rho: 890 }, gly: { name: "甘油", eta: 1.41, b: 0.084, rho: 1261 } } },
   CAL: { TR: 24.0, CW: 4.18, CC: 0.900, MC: 60.0, MW: 150, TB: 99.6, TAUH: 40, TAUX: 20, KL: 8e-4, KAIR: 0.012, FAST: 0.5, SLOW: 6,
     SAMP: { cu: { name: "铜块", c: 0.385, m: 120 }, al: { name: "铝块", c: 0.900, m: 60 } } },
+  CON: { TR: 24.0, SET: 75.0, LAM: 0.18, RB: 0.0650, HB: 0.0080, RP: 0.0650, HP: 0.0070, RHOP: 8900, CP: 385, CB: 200, HC: 6.0, GAP: 0.58, GD: 5.0, TAU1: 120 },
   AIR: { X0: 0.20, XA: 0.40, XB: 0.90, END: 1.10, D: 0.0100, TILT: 5e-4, PIECE: 0.005, HOOK: 0.005, NP: 6, PLATE: 0.050, PUSH: [0.30, 0.50], X2: 0.65, TAU: 0.030 },
 };
 function rng(M, tag) { return root.WQMECH.mulberry32(((M.B.seed || 1) * 2654435761) ^ tag); }
@@ -625,9 +626,74 @@ const cal = {
   },
 };
 
+// ================================================================= J1-8 稳态法测不良导体导热系数（热电偶 + 数字电压表；温度采集）
+// Heater plate at T1 (controlled), sample (λ, h_B, R_B), brass/copper lower plate (m_P, c, R_P, h_P) losing heat to the
+// room as q = h(T − T_r)^1.25 per area (bottom + rim in the steady state; both faces + rim when it cools alone).
+// A loose sample leaves an air layer (extra resistance). Copper–constantan thermocouples, cold junctions in ice:
+// E (mV) = 0.0387T + 4.2×10⁻⁵T².
+const emf = (T) => 0.0387 * T + 4.2e-5 * T * T;
+const con = {
+  label: "稳态法导热仪（热电偶 · 数字电压表 · 温度采集）", w: 980, h: 330,
+  init(M) { const r = rng(M, 0x218a), C = K.CON;
+    return { lam: r2(C.LAM * (1 + (r() - 0.5) * 0.2), 1e-4), mp: r2(C.RHOP * Math.PI * C.RP ** 2 * C.HP * (1 + (r() - 0.5) * 0.02), 1e-4), tr: r2(C.TR + (r() - 0.5) * 2, 0.1),
+      t1: null, t2: null, heat: false, pressed: false, phase: "steady", hist: [], clock: 0, fast: 1, daq: false, sawDaq: false, sawEarly: false, cooled: false, probe: "e1" }; },
+  G(s) { const C = K.CON, g = s.lam * Math.PI * C.RB ** 2 / C.HB; return s.pressed ? g : 1 / (1 / g + C.GAP); },
+  loss(s, T, all) { const C = K.CON, A = (all ? 2 : 1) * Math.PI * C.RP ** 2 + 2 * Math.PI * C.RP * C.HP; return C.HC * A * Math.max(0, T - s.tr) ** 1.25; },
+  step(M, m, dt0) {
+    const s = m.st, C = K.CON; if (s.t1 == null) { s.t1 = s.tr; s.t2 = s.tr; }
+    let left = dt0 * s.fast; while (left > 1e-9) { const h = Math.min(1, left); left -= h; s.clock += h;
+      if (s.heat) s.t1 += (C.SET - s.t1) * h / C.TAU1; else s.t1 -= (s.t1 - s.tr) * h / 900;
+      const Cp = s.mp * C.CP;
+      if (s.phase === "steady") s.t2 += (con.G(s) * (s.t1 - s.t2) - con.loss(s, s.t2, false)) * h / (Cp + C.CB / 2);
+      else if (s.phase === "reheat") s.t2 += (C.GD * (s.t1 - s.t2) - con.loss(s, s.t2, true)) * h / Cp;
+      else s.t2 -= con.loss(s, s.t2, true) * h / Cp;
+      if (Math.floor(s.clock) % 10 === 0 && (!s.hist.length || s.clock - s.hist[s.hist.length - 1][0] >= 10)) { s.hist.push([s.clock, s.t1, s.t2]); if (s.hist.length > 2000) s.hist.shift(); }
+    }
+  },
+  drift10(s) { const H = s.hist; if (!H.length || s.clock < 600) return null; const old = H.find((p) => p[0] >= s.clock - 600); return old ? Math.abs(s.t2 - old[2]) : null; },
+  steady(s) { const d = con.drift10(s); return s.phase === "steady" && d != null && d < 0.1 && Math.abs(s.t1 - K.CON.SET) < 0.2; },
+  E(s, k) { return r2(emf(k === "e1" ? s.t1 : s.t2), 0.001); },
+  draw(D, g, m, x, y) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, C = K.CON, ox = x + 40, oy = y + 40;
+    // the stack: heater plate, sample, lower plate on three supports; thermocouple leads
+    const lay = (yy, hh, col, lab) => { g.appendChild(sv("rect", { x: ox, y: yy, width: 200, height: hh, fill: col, stroke: "#333" })); txt(g, ox + 210, yy + hh / 2 + 3, lab, 8, "#333"); };
+    lay(oy, 22, s.heat ? "#ef9a9a" : "#e0e0e0", `加热盘 A（控温 ${C.SET} °C）`);
+    if (s.phase === "steady") { lay(oy + 22 + (s.pressed ? 0 : 3), 14, "#8d6e63", `样品 B（橡胶，h_B = ${(C.HB * 1000).toFixed(2)} mm，直径 ${(2 * C.RB * 1000).toFixed(1)} mm）${s.pressed ? "" : "——没压紧，有空气层"}`); lay(oy + 38 + (s.pressed ? 0 : 3), 12, "#d4a94a", "散热盘 P（铜）"); }
+    else if (s.phase === "reheat") lay(oy + 22, 12, "#d4a94a", "散热盘 P 直接贴着加热盘加热");
+    else { lay(oy + 80, 12, "#d4a94a", "散热盘 P 单独在空气中冷却（加热盘已移开）"); }
+    const pb = oy + (s.phase === "steady" ? 50 + (s.pressed ? 0 : 3) : s.phase === "reheat" ? 34 : 92); for (const k of [0, 1, 2]) line(g, ox + 30 + k * 70, pb, ox + 30 + k * 70, oy + 130, "#555", 2);
+    txt(g, ox, oy + 150, `散热盘 m_P = ${(s.mp * 1000).toFixed(1)} g，c = 385 J/(kg·K)，R_P = ${(C.RP * 1000).toFixed(1)} mm，h_P = ${(C.HP * 1000).toFixed(1)} mm（示例值）；室温 ${s.tr.toFixed(1)} °C`, 8.5, "#333");
+    txt(g, ox, oy + 166, `热电偶：铜–康铜，冷端在冰水里；时间 ${(s.clock / 60).toFixed(1)} min（快进 ×${s.fast}）`, 8.5, "#333");
+    // the DVM with its switch
+    const vx = x + 470, vy = y + 40;
+    g.appendChild(sv("rect", { x: vx, y: vy, width: 190, height: 56, rx: 5, fill: "#263238" }));
+    txt(g, vx + 8, vy + 13, `数字电压表：热电偶 ${s.probe === "e1" ? "1（加热盘）" : "2（散热盘）"}`, 8.5, "#b0bec5");
+    txt(g, vx + 182, vy + 44, `${con.E(s, s.probe).toFixed(3)} mV`, 16, "#7CFC6E", "end", 600);
+    ctl(g, vx, vy + 62, "切换 1 / 2", false, () => { s.probe = s.probe === "e1" ? "e2" : "e1"; act("probe", s.probe); });
+    if (s.daq) {
+      const px = x + 680, py = y + 20, pw = 280, ph = 170, H = s.hist; g.appendChild(sv("rect", { x: px, y: py, width: pw, height: ph, fill: "#fff", stroke: "#888" }));
+      txt(g, px + 6, py + 12, "温度采集（两路热电偶换算成温度）", 8.5, "#333");
+      if (H.length > 1) { const t0 = H[0][0], t1 = Math.max(t0 + 600, H[H.length - 1][0]), lo = s.tr - 2, hi = C.SET + 5;
+        for (const [j, col] of [[1, "#c62828"], [2, "#1565c0"]]) { let d = ""; H.forEach((p, i) => { d += (i ? "L" : "M") + (px + 10 + (p[0] - t0) / (t1 - t0) * (pw - 20)).toFixed(1) + " " + (py + ph - 20 - (p[j] - lo) / (hi - lo) * (ph - 40)).toFixed(1); }); g.appendChild(sv("path", { d, fill: "none", stroke: col, "stroke-width": 1.2 })); } }
+      const d10 = con.drift10(s); txt(g, px + 6, py + ph - 6, `散热盘 10 min 内变化：${d10 == null ? "—" : d10.toFixed(2) + " °C"}${con.steady(s) ? "（已稳态）" : ""}`, 8.5, con.steady(s) ? "#2e7d32" : "#333");
+    }
+    const by = y + 250;
+    ctl(g, x + 10, by, s.pressed ? "已压紧（松开）" : "拧紧螺旋压紧样品", s.pressed, () => { if (s.phase === "steady") { s.pressed = !s.pressed; act("press", s.pressed); } });
+    ctl(g, x + 150, by, s.heat ? "关加热" : "开加热（控温 75 °C）", s.heat, () => { s.heat = !s.heat; act("heat", s.heat); });
+    ctl(g, x + 300, by, s.daq ? "关温度采集" : "开温度采集", s.daq, () => { s.daq = !s.daq; s.sawDaq = s.sawDaq || s.daq; act("cdaq", s.daq); });
+    [1, 10, 60].forEach((f, i) => ctl(g, x + 420 + i * 60, by, `×${f}`, s.fast === f, () => { s.fast = f; act("cfast", f); }));
+    ctl(g, x + 10, by + 22, "取下样品，散热盘贴加热盘加热", s.phase === "reheat", () => { if (s.phase === "steady") { s.phase = "reheat"; act("reheat"); } });
+    ctl(g, x + 230, by + 22, "移开加热盘，散热盘单独冷却", s.phase === "cool", () => { if (s.phase === "reheat") { s.phase = "cool"; s.cooled = true; s.coolStart = s.clock; act("cool"); } });
+  },
+  snap(M, m, inst, auto) {
+    const s = m.st; inst["mc.e1"] = { v: con.E(s, "e1") / 1000, tol: 0.0006e-3, how: "电压表读到 0.001 mV" }; inst["mc.e2"] = { v: con.E(s, "e2") / 1000, tol: 0.0006e-3, how: "电压表读到 0.001 mV" };   // volts: the column unit is mV
+    auto["mc.cw2"] = s.phase === "cool" ? `冷却 ${(s.clock - s.coolStart).toFixed(0)} s` : `${(s.clock / 60).toFixed(1)} min`;
+  },
+};
+
 const mean3 = (a) => (a[0] + a[1] + a[2]) / 3;
 
-root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son, kater: kat, viscometer: vis, calorimeter: cal });
-root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, kat, vis, cal, finishCounter };
+root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son, kater: kat, viscometer: vis, calorimeter: cal, conductivity: con });
+root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, kat, vis, cal, con, emf, finishCounter };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQMECHDYN;
 })(typeof window !== "undefined" ? window : globalThis);

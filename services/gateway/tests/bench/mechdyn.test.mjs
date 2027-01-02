@@ -205,3 +205,33 @@ test("calorimeter: a slow drop cools the sample on the way and c comes out small
   assert.ok(sl.c < f.c * 0.97, [sl.c, f.c]);
   assert.equal(sl.M.B.events.filter((e) => e.kind === "warn").length, 1);
 });
+
+const conRun = (seed, pressed) => {
+  const M = make(seed, [{ id: "C", type: "conductivity" }]), m = M.mod("C"), s = m.st, C = D.K.CON;
+  s.pressed = pressed; s.heat = true; let early = null;
+  for (let i = 0; i < 9000; i++) { M.step(1); if (i === 1500) early = [D.con.E(s, "e1"), D.con.E(s, "e2")]; }
+  const E1 = D.con.E(s, "e1"), E2 = D.con.E(s, "e2"), steady = D.con.steady(s);
+  s.phase = "reheat"; for (let i = 0; i < 4000 && D.con.E(s, "e2") < E2 + 0.4; i++) M.step(1);
+  s.phase = "cool"; const pts = []; for (let i = 0; i < 3000; i++) { M.step(1); if (i % 30 === 0) pts.push([s.clock, D.con.E(s, "e2")]); }
+  const rateAt = (e) => { const a = pts.filter((p) => Math.abs(p[1] - e) <= 0.15), n = a.length, mx = a.reduce((q, p) => q + p[0], 0) / n, my = a.reduce((q, p) => q + p[1], 0) / n; return -a.reduce((q, p) => q + (p[0] - mx) * (p[1] - my), 0) / a.reduce((q, p) => q + (p[0] - mx) ** 2, 0); };
+  const lam = (e1, e2) => s.mp * 385 * rateAt(e2) * (C.RP + 2 * C.HP) / (2 * C.RP + 2 * C.HP) * C.HB / ((e1 - e2) * Math.PI * C.RB ** 2);
+  return { s, steady, lam: lam(E1, E2), lamEarly: lam(...early) };
+};
+
+test("steady-state method: λ from E₁, E₂ and the cooling slope at E₂ comes within 5% (the EMF is not quite linear); early readings give it small", () => {
+  const r = conRun(24, true);
+  assert.ok(r.steady);
+  assert.ok(Math.abs(r.lam / r.s.lam - 1) < 0.05, [r.lam, r.s.lam]);
+  assert.ok(r.lamEarly < r.lam * 0.9, [r.lamEarly, r.lam]);
+});
+
+test("steady-state method: a loose sample (air layer) makes λ come out small", () => {
+  const a = conRun(25, true), b = conRun(25, false);
+  assert.ok(b.lam < a.lam * 0.9, [b.lam, a.lam]);
+});
+
+test("benchlabs.js loads (no clashing names) and carries every J1 lab", () => {
+  globalThis.WQMECH = W; globalThis.WQMECHDYN = D;
+  require("../../app/production/labkit/benchlabs.js");
+  for (const k of ["J1-1", "J1-2", "J1-3", "J1-4", "J1-5", "J1-6", "J1-7", "J1-8", "J1-9"]) assert.ok(globalThis.WQBENCHLABS[k], k);
+});

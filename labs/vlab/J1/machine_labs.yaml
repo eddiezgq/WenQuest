@@ -463,3 +463,54 @@ scenarios:
     - {id: post, check: "lab:post", text: 投入后每 10～20 s 读一次，读到 4 分钟以上（至少 15 次）, hint: ""}
     - {id: results, check: "results", text: 作图外推初温、末温，算出比热容（修正与不修正）并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J1-8:
+    id: J1-8
+    item: J1-8
+    kind: bench
+    board: panel
+    panelH: 350
+    title: J1-8 不良导体导热系数（稳态法）
+    instruments: [mech]
+    parts: []
+    schematic: j1_8
+    hint: "等到稳态（散热盘 10 分钟内变化小于 0.1 °C）再读 E₁、E₂；冷却时每 30 s 读一次 E₂。可以快进"
+    panel:
+    - {id: CON, type: conductivity, x: 10, y: 10}
+    record:
+      title: 数据表 · 稳态法
+      note: "记录时自动记下时间（冷却时是冷却开始后的秒数）；电压自己读、自己填。"
+      conds:
+      - {k: st, label: "稳态 · E₁ 和 E₂", lab: st, cols: [e1, e2]}
+      - {k: cl, label: "冷却 · E₂（按时间）", lab: cl, cols: [e]}
+      auto: [{label: 时间, src: mc.cw2}]
+      cols:
+      - {k: e1, label: "E₁ / mV", src: mc.e1, unit: mV}
+      - {k: e2, label: "E₂ / mV", src: mc.e2, unit: mV}
+      - {k: e, label: "冷却 E₂ / mV", src: mc.e2, unit: mV}
+      require: [st, cl]
+    results:
+    - {k: e1, label: "稳态 E₁", unit: "mV"}
+    - {k: e2, label: "稳态 E₂", unit: "mV"}
+    - {k: rate, label: "E₂ 处冷却速率 dE/dt", unit: "mV/s"}
+    - {k: lam, label: "导热系数 λ", unit: "W/(m·K)"}
+    docs: |
+      <h2>J1-8 不良导体导热系数 · 实验资料</h2>
+      {{sch:j1_8}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>样品 B 夹在加热盘 A 和散热盘 P 之间。稳态时通过样品的热流 λ(T₁ − T₂)πR_B²/h_B 等于散热盘向空气散出的热。这个散热速率用冷却法测：取下样品，让散热盘单独冷却，在 T₂ 处的冷却速率 dT/dt 乘 m c，再乘 (R_P + 2h_P)/(2R_P + 2h_P)（稳态时上表面被样品盖着，只有下表面和侧面散热）</td></tr>
+      <tr><td>公式</td><td>λ = m c (dT/dt) (R_P + 2h_P)/(2R_P + 2h_P) · h_B/[(T₁ − T₂)πR_B²]。热电偶电动势近似和温度成正比，可以直接用 E 代替 T</td></tr>
+      <tr><td>稳态</td><td>加热盘控温 75 °C。散热盘温度 10 分钟内变化小于 0.1 °C 才算稳态（开温度采集可以看曲线和 10 分钟变化）；要一个多小时，可以快进</td></tr>
+      <tr><td>冷却</td><td>记下稳态 E₂ 后，取下样品，散热盘直接贴加热盘加热到 E₂ 高约 0.4 mV，移开加热盘让它单独冷却，每 30 s 读一次 E₂，取 E₂ 上下 0.15 mV 内的点作直线求斜率</td></tr>
+      <tr><td>接触</td><td>拧紧螺旋使样品和两盘贴紧；没压紧会留空气层，空气的热阻算进了“样品”</td></tr>
+      </table><p>样品的导热系数、散热盘质量为示例值；热电偶为铜–康铜，冷端在冰水中。</p>
+    tasks:
+    - {id: press, check: "lab:press", text: 拧紧螺旋，压紧样品, hint: ""}
+    - {id: heat, check: "lab:heat", text: 开加热（控温 75 °C）, hint: ""}
+    - {id: daq, check: "lab:daq", text: 开温度采集，看两路温度曲线, hint: ""}
+    - {id: early, check: "lab:early", text: 还没到稳态时记一次，看为什么被拒, hint: ""}
+    - {id: steady, check: "lab:steady", text: 等到稳态（散热盘 10 分钟内变化小于 0.1 °C）, hint: "可以快进 ×60。"}
+    - {id: st, check: "row:st", text: 稳态时读 E₁、E₂ 并记下, hint: "电压表切换 1、2 两路。"}
+    - {id: reheat, check: "lab:reheat", text: 取下样品，散热盘贴加热盘加热到 E₂ 高约 0.4 mV, hint: ""}
+    - {id: cl8, check: "lab:cl8", text: 移开加热盘，散热盘单独冷却，每 30 s 读一次 E₂（至少 8 次，E₂ 附近至少 4 次）, hint: ""}
+    - {id: results, check: "results", text: 求 E₂ 处的冷却速率和导热系数并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

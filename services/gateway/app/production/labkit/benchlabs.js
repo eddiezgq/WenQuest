@@ -1650,5 +1650,40 @@ L["J1-7"] = {
   explain: (ctx, w) => `外推初温 ${w.t1.v.toFixed(2)} °C、末温 ${w.tf.v.toFixed(2)} °C；比热容 ${w.c.v.toFixed(3)} J/(g·K)，直接用最高温度算得 ${w.cn.v.toFixed(3)}（偏小 ${(100 * (1 - w.cn.v / w.c.v)).toFixed(1)}%）。混合过程中量热器一直在向外散热，最高温度比“不散热时的末温”低，所以要作图外推；投样品慢了，样品在路上散热，c 也偏小。机器人电机的温升计算要用到外壳、线圈材料的比热容。`,
 };
 
+// J1-8 不良导体导热系数（稳态法）
+const ncOf = (ctx) => mOf(ctx, "conductivity").st;
+L["J1-8"] = {
+  conds: {
+    st: (ctx) => { const s = ncOf(ctx), D = root.WQMECHDYN.con;
+      if (s.phase !== "steady") return "稳态读数要在样品夹在加热盘和散热盘之间时读";
+      if (!s.heat) return "先开加热";
+      if (!s.pressed) return "样品和盘之间没压紧，有一层空气：空气层的热阻算进了“样品”，导热系数偏小；拧紧螺旋压紧再等稳态";
+      if (!D.steady(s)) { s.sawEarly = true; return "还没到稳态（散热盘 10 分钟内温度变化还大于 0.1 °C）：这时 E₁ − E₂ 偏大、散热盘温度偏低，算出的导热系数偏小；再等"; }
+      return null; },
+    cl: (ctx) => ncOf(ctx).phase === "cool" ? null : "冷却读数要在移开加热盘、散热盘单独冷却时读",
+  },
+  checks: {
+    press: (ctx) => ncOf(ctx).pressed, heat: (ctx) => ncOf(ctx).heat, daq: (ctx) => ncOf(ctx).sawDaq, early: (ctx) => ncOf(ctx).sawEarly,
+    steady: (ctx) => root.WQMECHDYN.con.steady(ncOf(ctx)),
+    reheat: (ctx) => ncOf(ctx).phase !== "steady",
+    cl8: (ctx) => { const st = ctx.okRows("st"), e2 = st.length ? st[st.length - 1].vals.e2 : null; return e2 != null && ctx.okRows("cl").filter((r) => Math.abs(r.vals.e - e2) <= 0.15).length >= 4 && ctx.okRows("cl").length >= 8; },
+  },
+  truth(ctx) { const s = ncOf(ctx); return { t: s.clock, phase: s.phase }; },
+  results(ctx) {
+    const out = {}, C = root.WQMECHDYN.K.CON, s = ncOf(ctx), st = ctx.okRows("st"), last = st[st.length - 1];
+    if (!last) { out.e1 = out.e2 = out.rate = out.lam = { v: null, why: "稳态时读 E₁、E₂" }; return out; }
+    const e1 = last.vals.e1, e2 = last.vals.e2;
+    out.e1 = { v: e1, tol: 0.002, hint: "稳态时加热盘热电偶读数（mV）" }; out.e2 = { v: e2, tol: 0.002, hint: "稳态时散热盘热电偶读数（mV）" };
+    const near = ctx.okRows("cl").filter((r) => Math.abs(r.vals.e - e2) <= 0.15);
+    if (near.length < 4) { out.rate = out.lam = { v: null, why: "冷却时在 E₂ 上下 0.15 mV 内至少读四次" }; return out; }
+    const rate = -slope(near.map((r) => r.sn.truth.t), near.map((r) => r.vals.e));
+    out.rate = { v: rate, tol: 0.03 * rate, hint: "冷却曲线在 E₂ 附近的斜率：取 E₂ ± 0.15 mV 内的点作直线（mV/s，取正值）" };
+    const lam = s.mp * 385 * rate * (C.RP + 2 * C.HP) / (2 * C.RP + 2 * C.HP) * C.HB / ((e1 - e2) * Math.PI * C.RB ** 2);
+    out.lam = { v: lam, tol: 0.03 * lam, hint: "λ = m c (dE/dt) (R_P + 2h_P)/(2R_P + 2h_P) · h_B/[(E₁ − E₂)πR_B²]（W/(m·K)）" };
+    return out;
+  },
+  explain: (ctx, w) => `稳态 E₁ = ${w.e1.v.toFixed(3)} mV、E₂ = ${w.e2.v.toFixed(3)} mV，E₂ 处冷却速率 ${(w.rate.v * 1000).toFixed(3)} µV/s，橡胶导热系数 λ = ${w.lam.v.toFixed(3)} W/(m·K)。稳态时通过样品的热流等于散热盘向外散的热，这个散热速率用冷却法在同一温度下测出；因子 (R_P + 2h_P)/(2R_P + 2h_P) 是稳态时只有下表面和侧面散热。没到稳态、没压紧，λ 都偏小。机器人电机、电池包的隔热垫、导热垫选型，看的就是这个数。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);
