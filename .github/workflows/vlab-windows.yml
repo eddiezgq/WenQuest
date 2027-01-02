@@ -110,6 +110,12 @@ jobs:
             foreach ($k in $need) { if ($pg.Content -notmatch $k) { throw "$id page lacks $k" } }
             Write-Host "$id page ok: $($pg.RawContentLength) bytes"
           }
+          # 第 218 轮: the nine J1 labs on the mechanics and heat bench (mechbench.js + mechdyn.js)
+          foreach ($id in @("J1-1","J1-2","J1-3","J1-4","J1-5","J1-6","J1-7","J1-8","J1-9")) {
+            $pg = Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8766/lab/$id"
+            foreach ($k in @("WQBENCHGEN", "WQBENCHLABS", "schSvg", "WQMECH", "WQMECHDYN")) { if ($pg.Content -notmatch $k) { throw "$id page lacks $k" } }
+            Write-Host "$id page ok: $($pg.RawContentLength) bytes"
+          }
           $chrome =@("$env:ProgramFiles\Google\Chrome\Application\chrome.exe", "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
           if ($chrome) {
             New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\shots" | Out-Null
