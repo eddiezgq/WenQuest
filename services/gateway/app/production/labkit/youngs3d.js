@@ -147,9 +147,11 @@ function mount(o) {
   // modes: 学习 (an arrow shows the next part, no faults), 练习 (one fault, hints), 考核 (two faults, no hints)
   const modes = document.createElement("div"); modes.className = "r3-walk r3-modes";
   const MODES = [["learn", "学习模式"], ["practice", "练习模式"], ["exam", "考核模式"]];
-  const paintModes = () => modes.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", MODES[i][0] === r3.mode));
-  MODES.forEach(([k, t]) => { const b = document.createElement("button"); b.textContent = t; b.onclick = () => setMode(k); modes.appendChild(b); });
+  const paintModes = () => modes.querySelectorAll("button.r3-mode").forEach((b, i) => b.classList.toggle("on", MODES[i][0] === r3.mode));
+  MODES.forEach(([k, t]) => { const b = document.createElement("button"); b.className = "r3-mode"; b.textContent = t; b.onclick = () => setMode(k); modes.appendChild(b); });
   deskEl.insertBefore(modes, walk);
+  const mute = document.createElement("button"); mute.className = "r3-mute"; const paintMute = () => { mute.textContent = S3.muted ? "声音：关" : "声音：开"; };
+  mute.onclick = () => { S3.muted = !S3.muted; paintMute(); }; paintMute(); modes.appendChild(mute);
   const say = (t, always) => { if (r3.mode === "exam" && !always) return; hud.textContent = t; };
   const ev = (k, t) => M.ev(k, t);
   // ---------------------------------------------------------------- faults (练习 one, 考核 two): each shows in what the student sees, and is fixed by hand
@@ -186,7 +188,7 @@ function mount(o) {
     if (r3.lever === "bench" || r3.lever === "hand") { placeLever(); }
   } });
   function placeLever() {
-    if (Math.abs(r3.plat) > 2) { r3.lever = "fallen"; ev("warn", "管制器顶面和平台面差得太多：光杠杆一放就倒了"); say("光杠杆放不稳倒了：先把平台调到和管制器顶面平齐"); }
+    if (Math.abs(r3.plat) > 2) { r3.lever = "fallen"; S3.sound("fall"); ev("warn", "管制器顶面和平台面差得太多：光杠杆一放就倒了"); say("光杠杆放不稳倒了：先把平台调到和管制器顶面平齐"); }
     else { r3.lever = "placed"; r3.footOff = bad("foot") && !r3.footTried; r3.footTried = true; say(Math.abs(r3.plat) > 0.5 ? "放上了，但后足比前足高出一截：光杠杆是斜的（调平台再放）" : "光杠杆放好了：后足在管制器顶面，两前足在凹槽里"); }
     act("lever", r3.lever);
   }
@@ -197,19 +199,19 @@ function mount(o) {
   S3.touch({ name: "tel_eye", groups: ["tel_eye"], drag: (dx) => { r3.tel.eye = Math.max(0, Math.min(1, r3.tel.eye + dx * 0.002)); act("eyepiece", r3.tel.eye.toFixed(3)); },
     click: () => { r3.view = true; act("look"); } });
   S3.touch({ name: "tel_focus", groups: ["tel_focus"], drag: (dx) => { r3.tel.foc = Math.max(0, Math.min(1, r3.tel.foc + dx * 0.001)); act("focus", r3.tel.foc.toFixed(3)); }, click: () => say("左右拖物镜调焦手轮：把标尺的像调清楚") });
-  S3.touch({ name: "tel_lock", groups: ["tel_slide"], drag: (dx) => { if (r3.tel.lock && Math.abs(dx) > 20 && !fix("lock", "把锁紧手轮再拧紧一圈")) say("锁紧手轮已经拧紧了"); }, click: () => { r3.tel.lock = !r3.tel.lock; act("tellock", r3.tel.lock); say(r3.tel.lock ? "高度锁紧了" : "高度手轮松开了"); } });
+  S3.touch({ name: "tel_lock", groups: ["tel_slide"], drag: (dx) => { if (r3.tel.lock && Math.abs(dx) > 20 && !fix("lock", "把锁紧手轮再拧紧一圈")) say("锁紧手轮已经拧紧了"); }, click: () => { r3.tel.lock = !r3.tel.lock; S3.sound("click"); act("tellock", r3.tel.lock); say(r3.tel.lock ? "高度锁紧了" : "高度手轮松开了"); } });
   // ---------------------------------------------------------------- weights: preload first, then 1 kg each; a careless drop knocks the lever
   const onTray = () => r3.tray.length;
   S3.touch({ name: "preload", groups: ["preload"], click: () => {
-    if (r3.preload === "bench") { if (onTray()) { say("先把槽码都取下来，再挂预载砝码"); return; } r3.preload = "tray"; s.pre = true; s.era++; const dm = (M.sample.yw[0] + M.sample.yw[1] + M.sample.yw[2]) / 3000; s.off += 2 * s.D / s.b * (2 * 9.8 * s.L / (s.E * Math.PI * dm * dm / 4)) * 1000; act("preload", 1); say("挂上预载砝码（2 kg）：钢丝拉直了"); }
+    if (r3.preload === "bench") { if (onTray()) { say("先把槽码都取下来，再挂预载砝码"); return; } S3.sound("clunk"); r3.preload = "tray"; s.pre = true; s.era++; const dm = (M.sample.yw[0] + M.sample.yw[1] + M.sample.yw[2]) / 3000; s.off += 2 * s.D / s.b * (2 * 9.8 * s.L / (s.E * Math.PI * dm * dm / 4)) * 1000; act("preload", 1); say("挂上预载砝码（2 kg）：钢丝拉直了"); }
     else { if (onTray()) { say("先把槽码取下来"); return; } r3.preload = "bench"; s.pre = false; s.era++; act("preload", 0); }
   } });
   for (let k = 0; k < 10; k++) S3.touch({ name: "w" + k, groups: ["w" + k],
-    click: () => { const at = r3.tray.indexOf(k); if (at < 0) addW(k, false); else if (at === r3.tray.length - 1) { r3.tray.pop(); yng.remove(M, m); act("w-", s.i); } else say("先取最上面的那块"); },
+    click: () => { const at = r3.tray.indexOf(k); if (at < 0) addW(k, false); else if (at === r3.tray.length - 1) { r3.tray.pop(); yng.remove(M, m); S3.sound("clunk"); act("w-", s.i); } else say("先取最上面的那块"); },
     up: (d) => { if (r3.tray.indexOf(k) < 0) addW(k, performance.now() - d.t0 < 350); } });
   function addW(k, rough) {
     if (s.i >= root.WQMECHDYN.K.YNG.NMAX) { say("最多加 7 块"); return; }
-    r3.tray.push(k); yng.add(M, m, rough); act(rough ? "w+!" : "w+", s.i);
+    r3.tray.push(k); yng.add(M, m, rough); S3.sound(rough ? "knock" : "clunk"); act(rough ? "w+!" : "w+", s.i);
     if (rough) say("砝码是甩上去的：托盘一晃，光杠杆被碰动了");
   }
   // ---------------------------------------------------------------- micrometer: on the bench for the zero, on the wire at three places
@@ -220,7 +222,7 @@ function mount(o) {
   const contact = () => (r3.mic.at === "wire" ? M.sample.yw[r3.mic.pos] : 0) + mic.st.zero;
   const turnMic = (d, ratchet) => {
     const c = contact(), before = r3.mic.rr; let rr = before + d;
-    if (rr <= c) { if (ratchet) { rr = c; mic.st.ratchet = true; } else { rr = Math.max(c - root.WQMECH.K.MIC.SQUEEZE, rr); if (!mic.st.squeezed || mic.st.ratchet) { mic.st.squeezed = true; ev("warn", "没用棘轮直接拧微分筒：测杆把钢丝压紧了，读数偏小几微米"); } mic.st.ratchet = false; } mic.st.mode = r3.mic.at === "wire" ? "ball" : "zero"; }
+    if (rr <= c) { if (ratchet) { if (rr < c - 1e-6 || !mic.st.ratchet) S3.sound("ratchet"); rr = c; mic.st.ratchet = true; } else { rr = Math.max(c - root.WQMECH.K.MIC.SQUEEZE, rr); if (!mic.st.squeezed || mic.st.ratchet) { mic.st.squeezed = true; ev("warn", "没用棘轮直接拧微分筒：测杆把钢丝压紧了，读数偏小几微米"); } mic.st.ratchet = false; } mic.st.mode = r3.mic.at === "wire" ? "ball" : "zero"; }
     else { mic.st.mode = "open"; if (ratchet) mic.st.ratchet = true; }
     r3.mic.rr = Math.min(25, rr); act("micturn", r3.mic.rr.toFixed(3));
   };

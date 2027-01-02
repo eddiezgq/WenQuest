@@ -707,8 +707,10 @@ def test_j1_4_real_lab_by_hand(tmp_path):
         assert ev("[WQLAB.B.mech.mod('YNG').st.i, WQYOUNG3D.P.r3.tray.length]") == [1, 1]
         n1 = ev("T.mrow('up', 0)")
         assert n1["ok"] and n1["vals"]["n"] > n0["vals"]["n"], (n0, n1)
+        assert ev("WQYOUNG3D.P.S3.lastSound") == "clunk"
         ev("WQYOUNG3D.P.S3.act('w1', 'drag', 0, 0)")
         assert ev("WQLAB.B.mech.mod('YNG').st.bumps") > 0
+        assert ev("WQYOUNG3D.P.S3.lastSound") == "knock"  # a dropped weight sounds different from one laid on
         L.until("WQLAB.st.done.bump", 20)
         # the micrometer: picked up, put on the middle of the wire, the thimble turned straight onto it squeezes it
         ev("(() => { const S = WQYOUNG3D.P.S3; S.act('mic', 'click'); S.act('wire', 'click', 0, 0, { point: { x: 0, y: 1.46, z: 0 } }); })()")
@@ -719,6 +721,7 @@ def test_j1_4_real_lab_by_hand(tmp_path):
         ev("(() => { const S = WQYOUNG3D.P.S3; S.act('mic_thimble', 'drag', 250, 0, { ratchet: false }); S.act('mic_thimble', 'drag', -2000, 0, { ratchet: true }); })()")
         ok = ev("T.mrow('dw', 0)")
         assert ok["ok"], ok
+        assert ev("WQYOUNG3D.P.S3.lastSound") == "ratchet"
         # the tape: pulled from the upper chuck to the chuck below, the length row is then accepted
         assert not ev("(() => { WQLAB.B.mech.mod('RUL').st.what = 'L'; return T.mrow('len', 0); })()")["ok"]
         ev("(() => { const S = WQYOUNG3D.P.S3; S.act('tape', 'click'); S.act('tape_L', 'click'); S.act('tape_L', 'click'); })()")

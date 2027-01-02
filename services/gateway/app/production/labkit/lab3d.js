@@ -108,6 +108,25 @@ function stage(host, glbB64, opts = {}) {
   // its own frame loop, as smooth as the screen allows (the bench's loop runs at ~11 Hz for the electronics and tasks);
   // S.onFrame(dt) moves the parts; S.manual = true stops the loop so a recording can step frame by frame with S.step(dt)
   S.onFrame = null; S.manual = false;
+  // sounds of the bench, made in the browser (no files): click, ratchet, clunk, knock, beep; S.muted turns them off
+  let AC = null; S.muted = false;
+  const ac = () => { try { if (!AC) { const C = root.AudioContext || root.webkitAudioContext; if (!C) return null; AC = new C(); } if (AC.state === "suspended") AC.resume(); return AC; } catch (e) { return null; } };
+  host.addEventListener("pointerdown", () => ac(), { capture: true });
+  const burst = (a, t0, dur, freq, q, gain) => { const n = a.createBuffer(1, Math.max(1, Math.round(a.sampleRate * dur)), a.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); src.buffer = n; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; g.gain.value = gain;
+    src.connect(f); f.connect(g); g.connect(a.destination); src.start(t0); };
+  const tone = (a, t0, dur, freq, gain, type) => { const o = a.createOscillator(), g = a.createGain(); o.type = type || "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.02); };
+  S.sound = (kind) => {
+    S.lastSound = kind; if (S.muted) return; const a = AC; if (!a || a.state !== "running") return; const t = a.currentTime + 0.01;
+    if (kind === "click") burst(a, t, 0.006, 3500, 2, 0.5);
+    else if (kind === "ratchet") for (let k = 0; k < 3; k++) burst(a, t + k * 0.045, 0.005, 4200, 3, 0.45);
+    else if (kind === "clunk") { tone(a, t, 0.16, 190, 0.35); burst(a, t, 0.03, 1400, 1.5, 0.35); }
+    else if (kind === "knock") { tone(a, t, 0.22, 150, 0.5); burst(a, t, 0.05, 900, 1, 0.6); for (let k = 1; k < 5; k++) burst(a, t + k * 0.06 + Math.random() * 0.02, 0.01, 2500, 2, 0.25); }
+    else if (kind === "fall") { for (let k = 0; k < 4; k++) burst(a, t + k * 0.09, 0.02, 1800 - k * 200, 1.5, 0.4 - k * 0.07); }
+    else if (kind === "beep") tone(a, t, 0.09, 2000, 0.15, "square");
+  };
   // learning mode: a green arrow bobbing over the part to touch next (S.point(group name) or S.point(null))
   const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.045, 24), new THREE.MeshStandardMaterial({ color: 0x2fbf5a, emissive: 0x1a7a35, emissiveIntensity: 0.6, transparent: true, opacity: 0.9 }));
   arrow.rotation.x = Math.PI; arrow.visible = false; scene.add(arrow);
