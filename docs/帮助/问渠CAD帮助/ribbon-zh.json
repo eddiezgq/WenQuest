@@ -1095,6 +1095,10 @@
        "label": "倒角"
       },
       {
+       "cmd": "FAP_CamDeburr",
+       "label": "锐边去毛刺"
+      },
+      {
        "cmd": "FAP_CamAddMill_engrave",
        "label": "刻字 / 刻线"
       },
@@ -1133,6 +1137,14 @@
       {
        "cmd": "FAP_CamAddMill_project",
        "label": "投影精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_flowline",
+       "label": "流线精加工"
+      },
+      {
+       "cmd": "FAP_CamAddMill_blend",
+       "label": "混合精加工"
       },
       {
        "cmd": "FAP_CamAddMill_surface",
@@ -1178,6 +1190,31 @@
       {
        "cmd": "FAP_CamLive_live_incl_hole",
        "label": "斜孔（B 轴）"
+      }
+     ]
+    },
+    {
+     "label": "五轴工序",
+     "items": [
+      {
+       "cmd": "FAP_CamFive_drill5",
+       "label": "五轴逐孔钻"
+      },
+      {
+       "cmd": "FAP_CamFive_swarf5",
+       "label": "五轴侧刃铣（直纹面）"
+      },
+      {
+       "cmd": "FAP_CamFive_surface5",
+       "label": "五轴曲面精加工（球头刀）"
+      },
+      {
+       "cmd": "FAP_CamFive_curve5",
+       "label": "五轴沿曲线"
+      },
+      {
+       "cmd": "FAP_CamFive_impeller5",
+       "label": "叶轮流道（五轴）"
       }
      ]
     },

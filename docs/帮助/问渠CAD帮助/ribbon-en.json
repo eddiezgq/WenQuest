@@ -1095,6 +1095,10 @@
        "label": "Chamfer"
       },
       {
+       "cmd": "FAP_CamDeburr",
+       "label": "Deburr sharp edges"
+      },
+      {
        "cmd": "FAP_CamAddMill_engrave",
        "label": "Engrave / trace"
       },
@@ -1133,6 +1137,14 @@
       {
        "cmd": "FAP_CamAddMill_project",
        "label": "Projection finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_flowline",
+       "label": "Flowline finishing"
+      },
+      {
+       "cmd": "FAP_CamAddMill_blend",
+       "label": "Blend finishing"
       },
       {
        "cmd": "FAP_CamAddMill_surface",
@@ -1178,6 +1190,31 @@
       {
        "cmd": "FAP_CamLive_live_incl_hole",
        "label": "Inclined hole (B axis)"
+      }
+     ]
+    },
+    {
+     "label": "Five-Axis Operation",
+     "items": [
+      {
+       "cmd": "FAP_CamFive_drill5",
+       "label": "5-axis drilling"
+      },
+      {
+       "cmd": "FAP_CamFive_swarf5",
+       "label": "5-axis swarf (ruled face)"
+      },
+      {
+       "cmd": "FAP_CamFive_surface5",
+       "label": "5-axis surface finishing (ball end mill)"
+      },
+      {
+       "cmd": "FAP_CamFive_curve5",
+       "label": "5-axis curve following"
+      },
+      {
+       "cmd": "FAP_CamFive_impeller5",
+       "label": "Impeller passage (5-axis)"
       }
      ]
     },
