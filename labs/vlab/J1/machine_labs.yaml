@@ -409,3 +409,57 @@ scenarios:
     - {id: fg, check: "lab:fg", text: 换甘油（20 °C）测一次, hint: ""}
     - {id: results, check: "results", text: 算出齿轮油 20 °C（修正与不修正）、30 °C 和甘油的黏度并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
+  J1-7:
+    id: J1-7
+    item: J1-7
+    kind: bench
+    board: panel
+    panelH: 350
+    title: J1-7 金属比热容（混合法）
+    instruments: [mech]
+    parts: []
+    schematic: j1_7
+    hint: "投入前后每 10～20 s 读一次温度（温度计估读到 0.02 °C），读到投入后 5 分钟左右；样品要迅速投入"
+    panel:
+    - {id: CAL, type: calorimeter, x: 10, y: 10}
+    record:
+      title: 数据表 · 混合法
+      note: "记录时自动记下称的是什么、读温度的时刻（秒表）；读数自己读、自己填。"
+      conds:
+      - {k: wt, label: "天平 · 质量", lab: wt, cols: [w]}
+      - {k: tb, label: "沸水浴温度", lab: tb, cols: [b]}
+      - {k: tp, label: "量热器温度（按秒表时刻）", lab: tp, cols: [T]}
+      auto: [{label: 项 / 时刻, src: mc.cal}]
+      cols:
+      - {k: w, label: "m / g", src: mc.cw, unit: g}
+      - {k: T, label: "T / °C", src: mc.tt, unit: "°C"}
+      - {k: b, label: "T浴 / °C", src: mc.tb, unit: "°C"}
+      require: [wt, tb, tp]
+    results:
+    - {k: t1, label: "外推初温 T初", unit: "°C"}
+    - {k: tf, label: "外推末温 T末", unit: "°C"}
+    - {k: c, label: "样品比热容（外推修正）", unit: "J/(g·K)"}
+    - {k: cn, label: "样品比热容（用最高温度）", unit: "J/(g·K)"}
+    docs: |
+      <h2>J1-7 金属比热容 · 实验资料</h2>
+      {{sch:j1_7}}
+      <table><tr><th>项</th><th>内容</th></tr>
+      <tr><td>原理</td><td>热样品（质量 m样，温度 T样）投入量热器的水中，达到共同温度 T末：m样c(T样 − T末) = (m水c水 + m筒c铝)(T末 − T初)</td></tr>
+      <tr><td>称量</td><td>电子天平称内筒 + 搅拌器、加水后再称（两者之差是水）、称样品</td></tr>
+      <tr><td>加热</td><td>样品在沸水浴里加热 5 分钟以上，温度取沸水浴温度计读数（本地沸点略低于 100 °C）</td></tr>
+      <tr><td>散热修正</td><td>量热器和室温之间一直在交换热量。投入前每 10～20 s 读一次温度，投入后继续读到 5 分钟左右；作 T–t 图，投入前的直线和投入 2 分钟后的降温直线都延长到投入时刻，得到修正后的 T初、T末</td></tr>
+      <tr><td>投样品</td><td>提起样品要迅速投入并盖好；投得慢，样品在空气里散热，c 偏小</td></tr>
+      <tr><td>热电偶采集</td><td>热电偶 + 数据采集 1 s 一点，自动画 T–t 曲线（可以开着对照手读的点）</td></tr>
+      </table><p>样品的比热容和质量为示例值；铝 0.900 J/(g·K)，水 4.18 J/(g·K)。</p>
+    tasks:
+    - {id: cup, check: "lab:cup", text: 称内筒 + 搅拌器, hint: ""}
+    - {id: water, check: "lab:water", text: 加水后再称, hint: ""}
+    - {id: samp, check: "lab:samp", text: 称样品, hint: ""}
+    - {id: heat, check: "lab:heat", text: 样品放进沸水浴加热 4 分钟以上, hint: "时间不够可以点“快进”。"}
+    - {id: tb, check: "row:tb", text: 读沸水浴温度, hint: ""}
+    - {id: daq, check: "lab:daq", text: 开热电偶采集，看着温度曲线, hint: ""}
+    - {id: pre3, check: "lab:pre3", text: 内筒放进量热器、开秒表，投入前至少读三次温度, hint: ""}
+    - {id: drop, check: "lab:drop", text: 迅速投入样品并盖好, hint: ""}
+    - {id: post, check: "lab:post", text: 投入后每 10～20 s 读一次，读到 4 分钟以上（至少 15 次）, hint: ""}
+    - {id: results, check: "results", text: 作图外推初温、末温，算出比热容（修正与不修正）并核对, hint: ""}
+    - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}

@@ -1,110 +1,137 @@
-# J1-7 指导书（第 207 轮新写）。
+# J1-7 指导书（第 218 轮重做：混合法，称量、沸水浴、按秒表读温度、作图外推修正散热；热电偶采集；投样品慢的后果）。
 原理:
-- - 热样品（质量 m、初温 T_h）放进装水的量热器，最后共同达到 T_f。不计散热时，样品放出的热等于水和内筒吸收的热：
-  - 'A hot sample (mass m, temperature T_h) is dropped into a calorimeter of water and they reach a common T_f. Ignoring losses, the heat given up equals the heat absorbed by the water and the inner cup:'
-- 式: c = (m水c水 + m筒c筒)(T_f − T₀) / [m(T_h − T_f)]
-- - 实际上混合要几十秒，期间量热器一直向室温散热，所以读到的最高温度比“没有散热”的末温低。修正方法：在 T–t 图上把降温的直线段反向外推到升温中点的时刻，外推值作为 T_f。
-  - 'Mixing takes tens of seconds, and meanwhile the calorimeter loses heat to the room, so the peak is lower than the loss-free final temperature. Correction: extrapolate the straight cooling part of the
-    T–t graph back to the time of the midpoint of the rise and use that value as T_f.'
+- - 热样品投入量热器的水中，样品放出的热量等于水和内筒吸收的热量：m样c(T样 − T末) = (m水c水 + m筒c铝)(T末 − T初)，由此求样品比热容 c。
+  - 'A hot sample dropped into the calorimeter''s water gives out the heat the water and inner cup take up: m_s c(T_s − T_f) = (m_w c_w + m_c c_Al)(T_f − T_i), which gives c.'
+- - 量热器并不绝热：混合过程中一直向外散热，读到的最高温度比不散热时的末温低。投入前、后都定时读温度，作 T–t 图，把投入前的直线和投入后的降温直线延长到投入时刻，得到修正后的 T初、T末。
+  - 'The calorimeter is not insulated: it loses heat all through the mixing, so the highest reading is below the no-loss final temperature. Read the temperature regularly before and after the drop, plot
+    T against t, and extend the line before and the cooling line after to the moment of the drop for the corrected T_i and T_f.'
+- - 样品在空气里停留会散热，要迅速投入。
+  - The sample cools in the air, so it must go in quickly.
 步骤:
-- - 选“机器人：铝合金散热器”，点“放入样品”，读出 0～300 s 每 10 s 的温度。
-  - 'Choose “Robot: aluminium heat sink”, press “Drop the sample” and read the temperature every 10 s from 0 to 300 s.'
-- - 作 T–t 图。取 200 s 以后的点拟合直线，外推到升温中点（温度升到一半时）的时刻，得到修正后的 T_f。
-  - Plot T against t. Fit a line to the points after 200 s and extrapolate it to the time when the rise was half complete; that gives the corrected T_f.
-- - 分别用最高温度和修正后的 T_f 算 c，比较两者，把修正后的值提交。
-  - Compute c with the peak and with the corrected T_f, compare, and submit the corrected value.
-- - 选“铸铁锅片”重做一遍。
-  - Repeat with cast iron.
+- - 称内筒 + 搅拌器，加水后再称，称样品；样品放进沸水浴加热 5 分钟以上，读沸水浴温度。
+  - Weigh the cup with stirrer, then again with water, and the sample; heat the sample in the boiling bath for five minutes or more and read the bath temperature.
+- - 内筒放进量热器，开秒表，每 10～20 s 读一次温度（边读边搅拌）。
+  - Put the cup in the calorimeter, start the stopwatch and read every 10 to 20 s, stirring.
+- - 迅速投入样品并盖好，继续每 10～20 s 读到 5 分钟左右；开着热电偶采集对照。
+  - Drop the sample in quickly and cover it; keep reading every 10 to 20 s for about five minutes, with the thermocouple logger on for comparison.
+- - 作 T–t 图外推 T初、T末，算 c；再用最高温度算一次，比较。
+  - Plot T–t, extrapolate T_i and T_f, compute c; compute it again from the highest reading and compare.
 数据表:
 - 标题:
-  - 表  温度读数 T / °C（每 10 s）
-  - Table  Temperature T / °C (every 10 s)
+  - 表 1  质量与温度
+  - Table 1  Masses and temperatures
   表头:
-  - t / s
-  - '+0'
-  - '+10'
-  - '+20'
-  - '+30'
-  - '+40'
-  - '+50'
+  - m筒 / g
+  - m筒 + 水 / g
+  - m水 / g
+  - m样 / g
+  - T样 / °C
   表头英文:
-  - t / s
-  - '+0'
-  - '+10'
-  - '+20'
-  - '+30'
-  - '+40'
-  - '+50'
+  - m_cup / g
+  - m_cup + water / g
+  - m_w / g
+  - m_s / g
+  - T_s / °C
   行:
-  - - '0'
-    - '{{T0}}'
-    - '{{T10}}'
-    - '{{T20}}'
-    - '{{T30}}'
-    - '{{T40}}'
-    - '{{T50}}'
-  - - '60'
-    - '{{T60}}'
-    - '{{T70}}'
-    - '{{T80}}'
-    - '{{T90}}'
-    - '{{T100}}'
-    - '{{T110}}'
-  - - '120'
-    - '{{T120}}'
-    - '{{T130}}'
-    - '{{T140}}'
-    - '{{T150}}'
-    - '{{T160}}'
-    - '{{T170}}'
-  - - '180'
-    - '{{T180}}'
-    - '{{T190}}'
-    - '{{T200}}'
-    - '{{T210}}'
-    - '{{T220}}'
-    - '{{T230}}'
-  - - '240'
-    - '{{T240}}'
-    - '{{T250}}'
-    - '{{T260}}'
-    - '{{T270}}'
-    - '{{T280}}'
-    - '{{T290}}'
-  - - '300'
-    - '{{T300}}'
-    - ''
-    - ''
-    - ''
-    - ''
-    - ''
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 - 标题:
-  - 表  计算
-  - Table  Results
+  - 表 2  温度–时间
+  - Table 2  Temperature against time
   表头:
-  - ''
-  - T_f / °C
-  - c / (J/(kg·K))
+  - t / s
+  - T / °C
+  - t / s
+  - T / °C
+  - t / s
+  - T / °C
   表头英文:
-  - ''
-  - T_f / °C
-  - c / (J/(kg·K))
+  - t / s
+  - T / °C
+  - t / s
+  - T / °C
+  - t / s
+  - T / °C
   行:
-  - - 用最高温度
-    - ''
-    - ''
-  - - 外推修正
-    - ''
-    - ''
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
+- 标题:
+  - 表 3  结果
+  - Table 3  Results
+  表头:
+  - T初 / °C
+  - T末 / °C
+  - c / (J/(g·K))
+  - 最高温度 / °C
+  - c（不修正）
+  表头英文:
+  - T_i / °C
+  - T_f / °C
+  - c / (J/(g·K))
+  - Highest / °C
+  - c (uncorrected)
+  行:
+  - - （填）
+    - （填）
+    - （填）
+    - （填）
+    - （填）
 注意:
-- - 水 200.0 g，c水 = 4180 J/(kg·K)；铝内筒 60.0 g，c筒 = 900 J/(kg·K)；样品初温 99.5 °C；水初温 18.0 °C，室温 22.0 °C。
-  - Water 200.0 g, c = 4180 J/(kg·K); aluminium cup 60.0 g, c = 900 J/(kg·K); sample at 99.5 °C; water at 18.0 °C, room 22.0 °C.
-- - 温度计读到 0.1 °C。
-  - The thermometer reads to 0.1 °C.
+- - 样品的比热容和质量为示例值。
+  - The sample's specific heat and mass are example values.
+- - 投入后立即盖好，并不断搅拌。
+  - Cover at once after the drop and keep stirring.
 思考题:
-- - 为什么让水的初温略低于室温？
-  - Why start the water a little below room temperature?
-- - 样品从沸水里取出、放进量热器花了 10 s，结果偏大还是偏小？
-  - If moving the sample took 10 s, is the result too big or too small?
-- - 急停时驱动器功率管 1 s 放出 200 J 热，被 150 g 铝散热片吸收，温升多少？
-  - If a drive's power devices release 200 J in 1 s on an emergency stop, absorbed by a 150 g aluminium sink, how much does it warm?
+- - 初温为什么最好比室温低几度？
+  - Why is it best to start a few degrees below room temperature?
+- - 投样品用了 6 s，c 偏小多少？怎样估算？
+  - If the drop took 6 s, how much too small is c, and how would you estimate it?

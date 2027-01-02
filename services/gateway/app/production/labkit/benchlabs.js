@@ -1608,5 +1608,47 @@ L["J1-6"] = {
   explain: (ctx, w) => `齿轮油 20 °C η = ${w.e20.v.toFixed(3)} Pa·s（不修正管壁 ${w.e20n.v.toFixed(3)}，偏大 ${(100 * (w.e20n.v / w.e20.v - 1)).toFixed(0)}%），30 °C ${w.e30.v.toFixed(3)} Pa·s；甘油 20 °C ${w.eg.v.toFixed(3)} Pa·s。温度升 10 °C 黏度掉一半左右，所以机器人减速器冬天冷启动阻力大。上光电门离液面太近黏度偏小，贴壁落黏度偏大。`,
 };
 
+// J1-7 金属比热容（混合法）
+const cOf = (ctx) => mOf(ctx, "calorimeter").st;
+const lineAt = (pts, t) => { const k = slope(pts.map((p) => p[0]), pts.map((p) => p[1])), mx = mean(pts.map((p) => p[0])), my = mean(pts.map((p) => p[1])); return my + k * (t - mx); };
+L["J1-7"] = {
+  conds: {
+    wt: (ctx) => cOf(ctx).weigh ? null : "先把要称的东西放到天平上",
+    tb: () => null,
+    tp: (ctx) => { const s = cOf(ctx);
+      if (s.clock == null) return "内筒放进量热器、开秒表后再读温度";
+      if (s.dropped && s.dropDur > 1) return `投样品用了 ${s.dropDur} s：样品在空气里散热，进水时已比沸水浴低了几度，c 偏小；倒掉重做`;
+      return null; },
+  },
+  checks: {
+    cup: (ctx) => ctx.okRows("wt").some((r) => r.sn.truth.what === "cup"),
+    water: (ctx) => ctx.okRows("wt").some((r) => r.sn.truth.what === "cupw"),
+    samp: (ctx) => ctx.okRows("wt").some((r) => r.sn.truth.what === "samp"),
+    heat: (ctx) => cOf(ctx).heatT >= 240,
+    pre3: (ctx) => ctx.okRows("tp").filter((r) => r.sn.truth.t0 == null).length >= 3,
+    drop: (ctx) => { const s = cOf(ctx); return s.dropped && s.dropDur <= 1; },
+    post: (ctx) => { const a = ctx.okRows("tp").filter((r) => r.sn.truth.t0 != null); return a.length >= 15 && Math.max(...a.map((r) => r.sn.truth.t - r.sn.truth.t0)) >= 240; },
+    daq: (ctx) => { const s = cOf(ctx); return s.sawDaq && s.log.length >= 60; },
+  },
+  truth(ctx, k) { const s = cOf(ctx); return k === "wt" ? { what: s.weigh, samp: s.samp } : { t: s.clock, t0: s.t0, samp: s.samp }; },
+  results(ctx) {
+    const out = {}, tp = ctx.okRows("tp"), t0 = (tp.find((r) => r.sn.truth.t0 != null) || { sn: { truth: {} } }).sn.truth.t0;
+    const pre = tp.filter((r) => r.sn.truth.t0 == null).map((r) => [r.sn.truth.t, r.vals.T]), post = tp.filter((r) => r.sn.truth.t0 != null && r.sn.truth.t - r.sn.truth.t0 >= 120).map((r) => [r.sn.truth.t, r.vals.T]);
+    const t1 = t0 != null && pre.length >= 3 ? lineAt(pre, t0) : null, tf = t0 != null && post.length >= 4 ? lineAt(post, t0) : null;
+    out.t1 = t1 != null ? { v: t1, tol: 0.05, hint: "投入前各点连直线，延长到投入时刻（°C）" } : { v: null, why: "投入前至少读三次" };
+    out.tf = tf != null ? { v: tf, tol: 0.05, hint: "投入 2 分钟以后的降温段连直线，反向延长到投入时刻：修正了散热的末温（°C）" } : { v: null, why: "投入后读到 4 分钟以上" };
+    const w = (k) => { const r = ctx.okRows("wt").filter((x) => x.sn.truth.what === k); return r.length ? r[r.length - 1].vals.w : null; };
+    const mc = w("cup"), mw = w("cupw") != null && mc != null ? w("cupw") - mc : null, ms = w("samp"), tb = ctx.val("tb", "b");
+    const cc = (T) => (mw * 4.18 + mc * 0.900) * (T - t1) / (ms * (tb - T));
+    if ([mc, mw, ms, tb, t1, tf].every((v) => v != null)) {
+      const c = cc(tf), mx = Math.max(...tp.filter((r) => r.sn.truth.t0 != null).map((r) => r.vals.T)), cn = cc(mx);
+      out.c = { v: c, tol: 0.01 * c, hint: "c = (m水c水 + m筒c铝)(T末 − T初)/[m样(T样 − T末)]，T 用外推修正后的值（J/(g·K)）" };
+      out.cn = { v: cn, tol: 0.01 * cn, hint: "同上，但 T末 直接用读到的最高温度（J/(g·K)）" };
+    } else { out.c = { v: null, why: "称内筒、内筒 + 水、样品，读沸水浴温度，并外推出初温、末温" }; out.cn = { v: null, why: "同上" }; }
+    return out;
+  },
+  explain: (ctx, w) => `外推初温 ${w.t1.v.toFixed(2)} °C、末温 ${w.tf.v.toFixed(2)} °C；比热容 ${w.c.v.toFixed(3)} J/(g·K)，直接用最高温度算得 ${w.cn.v.toFixed(3)}（偏小 ${(100 * (1 - w.cn.v / w.c.v)).toFixed(1)}%）。混合过程中量热器一直在向外散热，最高温度比“不散热时的末温”低，所以要作图外推；投样品慢了，样品在路上散热，c 也偏小。机器人电机的温升计算要用到外壳、线圈材料的比热容。`,
+};
+
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

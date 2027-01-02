@@ -1293,6 +1293,28 @@ def j1_6(d):
     d.text(430, 176, "η(T) 随温度升高很快下降", "middle", 10)
 
 
+@sch("j1_7", "J1", 660, 250)
+def j1_7(d):
+    # left: the calorimeter with the sample; right: the T–t graph and the extrapolation to the drop time
+    d.add('<rect x="40" y="60" width="120" height="120" fill="#eceff1" stroke="#455a64" stroke-width="2"/>')
+    d.add('<rect x="54" y="74" width="92" height="96" fill="#bbdefb" stroke="#78909c"/>')
+    d.add('<rect x="86" y="140" width="28" height="22" fill="#c77b30"/>')
+    d.wire((130, 30), (130, 150))
+    d.text(136, 40, "温度计", "start", 9)
+    d.text(100, 200, "量热器：水 + 铝内筒 + 样品", "middle", 9)
+    d.wire((300, 210), (620, 210))
+    d.wire((300, 210), (300, 30))
+    d.text(620, 226, "t", "end", 10)
+    d.text(292, 36, "T", "end", 10)
+    d.add('<path d="M310 180 L380 176 L386 80 Q400 60 430 64 L610 90" fill="none" stroke="#c62828" stroke-width="1.5"/>')
+    d.add('<path d="M380 176 L384 176" stroke="#1565c0"/><path d="M430 64 L384 57.4" fill="none" stroke="#1565c0" stroke-dasharray="4 3"/>')
+    d.wire((384, 60), (384, 210))
+    d.text(384, 244, "投入时刻", "middle", 9)
+    d.text(372, 56, "T末", "end", 10)
+    d.text(372, 180, "T初", "end", 10)
+    d.text(330, 20, "m样c(T样 − T末) = (m水c水 + m筒c铝)(T末 − T初)", "start", 10)
+
+
 def main():
     for name, (lab, w, h, f) in DRAW.items():
         d = S(w, h)

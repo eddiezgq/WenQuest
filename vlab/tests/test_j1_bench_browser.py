@@ -554,3 +554,67 @@ def test_j1_6_falling_ball(tmp_path):
         res = _results(ev, {"e20": round((e1(True) + e2(True)) / 2, 5), "e20n": round((e1(False) + e2(False)) / 2, 5), "e30": round(e30(True), 5), "eg": round(eg(True), 5)})
         assert res["all"], res
         _finish(L, ev, "J1-6", 10)
+
+
+CJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod('CAL');
+  window.T.cal = (f) => { const s = m().st; if (f) f(s); return s; };
+  window.T.cdo = (what) => { const s = m().st; if (what === 'water') D.cal.addWater(M(), m()); else if (what === 'drop') D.cal.drop(M(), m(), false);
+    else if (what === 'slow') D.cal.drop(M(), m(), true); else if (what === 'reset') D.cal.reset(M(), m()); return s.clock; }; })()"""
+
+
+def _fit_at(pts, t):
+    n = len(pts)
+    mx, my = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
+    k = sum((p[0] - mx) * (p[1] - my) for p in pts) / sum((p[0] - mx) ** 2 for p in pts)
+    return my + k * (t - mx)
+
+
+def test_j1_7_specific_heat(tmp_path):
+    with _Lab(tmp_path, "J1-7") as L:
+        ev = _lab(L)
+        ev(CJS)
+        w = {}
+        ev("T.cal((s) => { s.weigh = 'cup'; })")
+        w["cup"] = ev("T.mrow('wt', 0)")["vals"]["w"]
+        ev("T.cdo('water'); T.cal((s) => { s.weigh = 'cupw'; })")
+        w["cupw"] = ev("T.mrow('wt', 0)")["vals"]["w"]
+        ev("T.cal((s) => { s.weigh = 'samp'; })")
+        w["samp"] = ev("T.mrow('wt', 0)")["vals"]["w"]
+        L.until("WQLAB.st.done.samp", 20)
+        # a first try dropped slowly: its readings are refused; pour away and start again
+        ev("T.cal((s) => { s.weigh = null; s.heat = true; }); T.me(300)")
+        ev("T.cal((s) => { s.clock = 0; }); T.me(20); T.cdo('slow')")
+        bad = ev("T.mrow('tp', 10)")
+        assert not bad["ok"] and "投样品用了" in bad["why"], bad
+        ev("T.cdo('reset'); T.cdo('water'); T.cal((s) => { s.weigh = 'cupw'; })")
+        w["cupw"] = ev("T.mrow('wt', 0)")["vals"]["w"]
+        ev("T.cal((s) => { s.weigh = null; s.heat = true; s.daq = true; s.sawDaq = true; }); T.me(300)")
+        L.until("WQLAB.st.done.heat", 20)
+        tb = ev("T.mrow('tb', 0)")["vals"]["b"]
+        ev("T.cal((s) => { s.clock = 0; s.log = []; })")
+        pre, post = [], []
+        for _ in range(4):
+            r = ev("T.mrow('tp', 15)")
+            assert r["ok"], r
+            pre.append((ev("T.cal().clock"), r["vals"]["T"]))
+        L.until("WQLAB.st.done.pre3", 20)
+        t0 = ev("T.cdo('drop')")
+        L.until("WQLAB.st.done.drop", 20)
+        for _ in range(20):
+            r = ev("T.mrow('tp', 15)")
+            assert r["ok"], r
+            post.append((ev("T.cal().clock"), r["vals"]["T"]))
+        L.until("WQLAB.st.done.post", 20)
+        L.until("WQLAB.st.done.daq", 20)
+        t1 = _fit_at(pre, t0)
+        tf = _fit_at([p for p in post if p[0] - t0 >= 120], t0)
+        mw, mc, ms = w["cupw"] - w["cup"], w["cup"], w["samp"]
+
+        def cc(T):
+            return (mw * 4.18 + mc * 0.9) * (T - t1) / (ms * (tb - T))
+        c, cn = cc(tf), cc(max(p[1] for p in post))
+        ctrue = ev("T.cal().c.cu")
+        assert abs(c / ctrue - 1) < 0.015 and cn < c, (c, cn, ctrue)
+        res = _results(ev, {"t1": round(t1, 3), "tf": round(tf, 3), "c": round(c, 5), "cn": round(cn, 5)})
+        assert res["all"], res
+        _finish(L, ev, "J1-7", 11)

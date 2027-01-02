@@ -14,6 +14,8 @@ const K = {
   KAT: { MR: 1.60, LR: 1.20, MB: 1.40, ZB: 1.18, MM: 0.60, Z1: 0.150, L: 0.9000, ZM0: 0.600, ZMIN: 0.200, ZMAX: 1.000, G: 9.7940, JIT: 1.5e-3 },
   VIS: { D: 0.0400, L: 0.200, H: 0.400, RHOS: 7800, ENT: 0.8, LEN: 0.015, WALL: 0.80, AS: [0.020, 0.060, 0.100], LASER: [0.010, 0.020, 0.030, 0.045, 0.060, 0.080, 0.110, 0.150],
     LIQ: { gear: { name: "减速器齿轮油（VG 220）", eta: 0.70, b: 0.075, rho: 890 }, gly: { name: "甘油", eta: 1.41, b: 0.084, rho: 1261 } } },
+  CAL: { TR: 24.0, CW: 4.18, CC: 0.900, MC: 60.0, MW: 150, TB: 99.6, TAUH: 40, TAUX: 20, KL: 8e-4, KAIR: 0.012, FAST: 0.5, SLOW: 6,
+    SAMP: { cu: { name: "铜块", c: 0.385, m: 120 }, al: { name: "铝块", c: 0.900, m: 60 } } },
   AIR: { X0: 0.20, XA: 0.40, XB: 0.90, END: 1.10, D: 0.0100, TILT: 5e-4, PIECE: 0.005, HOOK: 0.005, NP: 6, PLATE: 0.050, PUSH: [0.30, 0.50], X2: 0.65, TAU: 0.030 },
 };
 function rng(M, tag) { return root.WQMECH.mulberry32(((M.B.seed || 1) * 2654435761) ^ tag); }
@@ -532,9 +534,100 @@ const vis = {
   },
 };
 
+// ================================================================= J1-7 混合法测比热容（量热器 · 沸水浴 · 电子天平 · 温度计 / 热电偶采集）
+// Water + inner cup (C_w) and the sample (C_s) exchange heat with the time constant of stirring; the calorimeter also
+// leaks to the room (k). Before the drop the water drifts toward the room temperature. The sample loses heat in the air
+// while it is carried over (fast 0.5 s, slow 6 s). Heat capacities in J/K (masses in g, c in J/(g·K)).
+const cal = {
+  label: "量热器（沸水浴 · 电子天平 · 温度计 · 热电偶采集）", w: 980, h: 330,
+  init(M) { const r = rng(M, 0x2188), C = K.CAL;
+    return { tr: r2(C.TR + (r() - 0.5) * 2, 0.1), samp: "cu", c: { cu: r2(C.SAMP.cu.c * (1 + (r() - 0.5) * 0.03), 1e-4), al: r2(C.SAMP.al.c * (1 + (r() - 0.5) * 0.03), 1e-4) },
+      ms: { cu: r2(C.SAMP.cu.m + (r() - 0.5) * 10, 0.01), al: r2(C.SAMP.al.m + (r() - 0.5) * 6, 0.01) }, mc: r2(C.MC + (r() - 0.5) * 4, 0.01), tb: r2(C.TB - r() * 0.4, 0.1),
+      mw: 0, tw: null, ts: null, heat: false, heatT: 0, clock: null, t0: null, dropDur: 0, dropped: false, daq: false, sawDaq: false, fast: 1, log: [], weigh: null, rnd: r }; },
+  Cw(s) { return s.mw * K.CAL.CW + s.mc * K.CAL.CC; },
+  Cs(s) { return s.ms[s.samp] * s.c[s.samp]; },
+  addWater(M, m) { const s = m.st; s.mw = r2(K.CAL.MW + (s.rnd() - 0.5) * 20, 0.01); s.tw = r2(s.tr - 4 - s.rnd() * 2, 0.001); },
+  step(M, m, dt0) {
+    const s = m.st, C = K.CAL, dt = dt0 * s.fast;
+    let left = dt; while (left > 1e-9) { const h = Math.min(0.1, left); left -= h;
+      if (s.ts == null) s.ts = s.tr;
+      if (s.heat && !s.dropped) s.ts += (s.tb - s.ts) * h / C.TAUH;
+      if (s.tw != null) {
+        if (s.dropped) { const G = cal.Cs(s) / C.TAUX, q = G * (s.ts - s.tw) * h; s.ts -= q / cal.Cs(s); s.tw += q / cal.Cw(s) - C.KL * (s.tw - s.tr) * h; }
+        else s.tw -= C.KL * (s.tw - s.tr) * h;
+      }
+      if (s.clock != null) { s.clock += h; if (s.daq && Math.abs(s.clock - Math.round(s.clock)) < 0.05 && (!s.log.length || s.clock - s.log[s.log.length - 1][0] > 0.9)) s.log.push([s.clock, s.tw]); }
+      if (s.heat && !s.dropped) s.heatT += h;
+    }
+  },
+  drop(M, m, slow) {
+    const s = m.st, C = K.CAL; if (s.dropped || s.tw == null || s.clock == null) return;
+    const dur = slow ? C.SLOW : C.FAST; s.ts = s.tr + (s.ts - s.tr) * Math.exp(-C.KAIR * dur); s.dropDur = dur; s.dropped = true; s.t0 = s.clock;
+    if (slow) M.ev("warn", `投样品用了 ${dur} s：样品在空气里散热，进水时已经低了 ${((s.tb - s.ts)).toFixed(1)} °C`);
+  },
+  reset(M, m) { const s = m.st; Object.assign(s, { mw: 0, tw: null, heat: false, heatT: 0, clock: null, t0: null, dropped: false, dropDur: 0, log: [], ts: s.tr }); },
+  draw(D, g, m, x, y) {
+    const { sv, txt, line, ctl, act, M } = D, s = m.st, C = K.CAL, S = C.SAMP[s.samp];
+    // the bath with the sample, the calorimeter, the thermometer
+    const bx = x + 20, by = y + 40;
+    g.appendChild(sv("rect", { x: bx, y: by + 20, width: 90, height: 80, fill: "#b3e5fc", stroke: "#455a64" })); txt(g, bx + 45, by + 116, s.heat ? "沸水浴（加热中）" : "沸水浴", 8, "#333", "middle");
+    if (s.heat) for (let k = 0; k < 6; k++) g.appendChild(sv("circle", { cx: bx + 10 + k * 14, cy: by + 40 + ((M.t * 30 + k * 13) % 50), r: 2, fill: "#fff" }));
+    if (!s.dropped) g.appendChild(sv("rect", { x: bx + 30, y: by + 50, width: 30, height: 22, fill: s.samp === "cu" ? "#c77b30" : "#b0bec5", stroke: "#333" }));
+    txt(g, bx, by + 12, `沸水浴温度计：${s.tb.toFixed(1)} °C`, 8.5, "#333");
+    const cx = x + 180, cy = by;
+    g.appendChild(sv("rect", { x: cx, y: cy + 10, width: 110, height: 100, fill: "#eceff1", stroke: "#455a64", "stroke-width": 2 }));
+    g.appendChild(sv("rect", { x: cx + 12, y: cy + 22, width: 86, height: 80, fill: s.mw ? "#bbdefb" : "#fafafa", stroke: "#78909c" }));
+    if (s.dropped) g.appendChild(sv("rect", { x: cx + 40, y: cy + 76, width: 30, height: 22, fill: s.samp === "cu" ? "#c77b30" : "#b0bec5", stroke: "#333" }));
+    txt(g, cx + 55, cy + 126, "量热器（铝内筒 + 搅拌器）", 8, "#333", "middle");
+    // the thermometer (0–50 °C, 0.1 °C divisions), magnified around the column top
+    const tx = x + 320, ty = y + 30, T = s.tw == null ? s.tr : s.tw, Pz = 60;
+    g.appendChild(sv("rect", { x: tx, y: ty, width: 60, height: 160, fill: "#fffef5", stroke: "#888" }));
+    for (let k = Math.floor((T - 1.3) * 10); k <= Math.ceil((T + 1.3) * 10); k++) { const Y = ty + 80 - (k / 10 - T) * Pz; if (Y < ty || Y > ty + 160) continue; line(g, tx + 30, Y, tx + 30 + (k % 10 ? (k % 5 ? 8 : 13) : 18), Y, "#111", 0.8); if (k % 10 === 0) txt(g, tx + 56, Y + 3, String(k / 10), 8, "#111", "end"); }
+    g.appendChild(sv("rect", { x: tx + 24, y: ty + 80, width: 4, height: 80, fill: "#b71c1c" }));
+    txt(g, tx + 30, ty + 174, "温度计（放大，0.1 °C 一格）", 7.5, "#333", "middle");
+    // the balance
+    const wx = x + 410, wy = y + 30;
+    g.appendChild(sv("rect", { x: wx, y: wy, width: 170, height: 46, rx: 5, fill: "#263238" }));
+    txt(g, wx + 8, wy + 13, `电子天平：${{ cup: "内筒 + 搅拌器", cupw: "内筒 + 搅拌器 + 水", samp: S.name }[s.weigh] || "秤盘空"}`, 8, "#b0bec5");
+    const wv = { cup: s.mc, cupw: s.mc + s.mw, samp: s.ms[s.samp] }[s.weigh]; txt(g, wx + 162, wy + 38, `${(wv || 0).toFixed(2)} g`, 15, "#7CFC6E", "end", 600);
+    // the clock and the thermocouple logger
+    txt(g, x + 20, y + 222, `秒表：${s.clock == null ? "未开始" : `${s.clock.toFixed(0)} s`}${s.t0 != null ? `（第 ${s.t0.toFixed(0)} s 投入样品）` : ""}；样品已加热 ${(s.heatT / 60).toFixed(1)} min`, 8.5, "#333");
+    txt(g, x + 20, y + 238, `室温 ${s.tr.toFixed(1)} °C；铝的比热容 0.900 J/(g·K)，水 4.18 J/(g·K)；时间快进 ×${s.fast}`, 8.5, "#333");
+    if (s.daq) {
+      const px = x + 600, py = y + 30, pw = 360, ph = 150; g.appendChild(sv("rect", { x: px, y: py, width: pw, height: ph, fill: "#fff", stroke: "#888" }));
+      txt(g, px + 6, py + 12, "热电偶 · 数据采集（1 s 一点）", 8.5, "#333");
+      const L = s.log; if (L.length > 1) { const t1 = Math.max(60, L[L.length - 1][0]), lo = Math.min(...L.map((p) => p[1])) - 0.3, hi = Math.max(...L.map((p) => p[1])) + 0.3;
+        let d = ""; L.forEach((p, i) => { d += (i ? "L" : "M") + (px + 30 + p[0] / t1 * (pw - 40)).toFixed(1) + " " + (py + ph - 16 - (p[1] - lo) / (hi - lo) * (ph - 34)).toFixed(1); });
+        g.appendChild(sv("path", { d, fill: "none", stroke: "#c62828", "stroke-width": 1.2 }));
+        txt(g, px + 6, py + 26, `${hi.toFixed(1)} °C`, 7.5, "#555"); txt(g, px + 6, py + ph - 16, `${lo.toFixed(1)} °C`, 7.5, "#555"); txt(g, px + pw - 6, py + ph - 4, `${t1.toFixed(0)} s`, 7.5, "#555", "end"); }
+      txt(g, px + pw - 6, py + 12, s.tw == null ? "" : `${s.tw.toFixed(2)} °C`, 10, "#c62828", "end", 600);
+    }
+    const b1 = y + 250;
+    [["cu", "铜块"], ["al", "铝块"]].forEach(([k, t], i) => ctl(g, x + 10 + i * 50, b1, t, s.samp === k, () => { if (!s.heat && !s.dropped) { s.samp = k; act("samp", k); } }));
+    ctl(g, x + 120, b1, "称内筒", s.weigh === "cup", () => { if (!s.mw) { s.weigh = "cup"; act("weigh", "cup"); } else M.ev("warn", "内筒里已经有水了"); });
+    ctl(g, x + 180, b1, "加水", !!s.mw, () => { if (!s.mw) { cal.addWater(M, m); act("water"); } });
+    ctl(g, x + 222, b1, "称内筒 + 水", s.weigh === "cupw", () => { if (s.mw && !s.dropped) { s.weigh = "cupw"; act("weigh", "cupw"); } });
+    ctl(g, x + 318, b1, "称样品", s.weigh === "samp", () => { if (!s.heat && !s.dropped) { s.weigh = "samp"; act("weigh", "samp"); } });
+    ctl(g, x + 386, b1, "样品放进沸水浴", s.heat, () => { s.heat = true; s.weigh = null; act("heat"); });
+    ctl(g, x + 10, b1 + 22, "内筒放进量热器，开秒表", s.clock != null, () => { if (s.mw && s.clock == null) { s.clock = 0; s.log = []; act("clock"); } });
+    ctl(g, x + 200, b1 + 22, "迅速投入样品并盖好", s.dropped, () => { cal.drop(M, m, false); act("drop"); });
+    ctl(g, x + 340, b1 + 22, "慢慢投入样品", false, () => { cal.drop(M, m, true); act("dropslow"); });
+    ctl(g, x + 460, b1 + 22, s.daq ? "关热电偶采集" : "开热电偶采集", s.daq, () => { s.daq = !s.daq; s.sawDaq = s.sawDaq || s.daq; act("daq", s.daq); });
+    ctl(g, x + 580, b1 + 22, `快进 ×${s.fast === 1 ? 5 : 1}`, s.fast > 1, () => { s.fast = s.fast === 1 ? 5 : 1; act("fast", s.fast); });
+    ctl(g, x + 680, b1 + 22, "倒掉重做", false, () => { cal.reset(M, m); act("reset"); });
+  },
+  snap(M, m, inst, auto) {
+    const s = m.st, wv = { cup: s.mc, cupw: s.mc + s.mw, samp: s.ms[s.samp] }[s.weigh];
+    if (wv) inst["mc.cw"] = { v: wv, tol: 0.006, how: "天平读到 0.01 g" };
+    inst["mc.tb"] = { v: s.tb, tol: 0.06, how: "沸水浴温度计" };
+    if (s.tw != null) inst["mc.tt"] = { v: s.tw, tol: 0.06, how: "温度计估读到 0.02 °C" };
+    auto["mc.cal"] = s.clock == null ? ({ cup: "称内筒", cupw: "称内筒 + 水", samp: "称样品" }[s.weigh] || "—") : `t = ${s.clock.toFixed(0)} s${s.t0 == null ? "（投入前）" : `（投入后 ${(s.clock - s.t0).toFixed(0)} s）`}`;
+  },
+};
+
 const mean3 = (a) => (a[0] + a[1] + a[2]) / 3;
 
-root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son, kater: kat, viscometer: vis });
-root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, kat, vis, finishCounter };
+root.WQMECHEXT = Object.assign(root.WQMECHEXT || {}, { airtrack: air, trifilar: tri, torsion: tor, youngs: yng, ruler, sonometer: son, kater: kat, viscometer: vis, calorimeter: cal });
+root.WQMECHDYN = { K, G, air, tri, tor, yng, ruler, son, kat, vis, cal, finishCounter };
 if (typeof module !== "undefined" && module.exports) module.exports = root.WQMECHDYN;
 })(typeof window !== "undefined" ? window : globalThis);

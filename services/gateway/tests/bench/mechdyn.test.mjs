@@ -184,3 +184,24 @@ test("falling ball: the laser gates show the ball slowing to its terminal speed;
   assert.ok(v[0] > 1.2 * v[v.length - 1] && Math.abs(v[v.length - 1] / D.vis.vt(M, s) - 1) < 0.01, v);
   const e20 = D.vis.eta(s); s.T = 30; assert.ok(D.vis.eta(s) / e20 > 0.4 && D.vis.eta(s) / e20 < 0.55);
 });
+
+const calRun = (seed, slow) => {
+  const M = make(seed, [{ id: "C", type: "calorimeter" }]), m = M.mod("C"), s = m.st, pts = [];
+  D.cal.addWater(M, m); s.heat = true; for (let i = 0; i < 3000; i++) M.step(0.1);
+  s.clock = 0; for (let i = 0; i < 600; i++) { M.step(0.1); if (i % 100 === 99) pts.push([s.clock, s.tw]); }
+  D.cal.drop(M, m, slow); for (let i = 0; i < 3600; i++) { M.step(0.1); if (i % 100 === 99) pts.push([s.clock, s.tw]); }
+  const fit = (a, t) => { const n = a.length, mx = a.reduce((q, p) => q + p[0], 0) / n, my = a.reduce((q, p) => q + p[1], 0) / n, k = a.reduce((q, p) => q + (p[0] - mx) * (p[1] - my), 0) / a.reduce((q, p) => q + (p[0] - mx) ** 2, 0); return my + k * (t - mx); };
+  const T1 = fit(pts.filter((p) => p[0] < s.t0), s.t0), Tf = fit(pts.filter((p) => p[0] >= s.t0 + 120), s.t0), mx = Math.max(...pts.map((p) => p[1]));
+  const cc = (T) => (s.mw * 4.18 + s.mc * 0.9) * (T - T1) / (s.ms[s.samp] * (s.tb - T));
+  return { s, M, c: cc(Tf), cn: cc(mx) };
+};
+
+test("calorimeter: extrapolating the cooling line back to the drop gives c within 1%; the highest reading gives it too small", () => {
+  for (const seed of [20, 21, 22]) { const { s, c, cn } = calRun(seed, false); assert.ok(Math.abs(c / s.c.cu - 1) < 0.01, [c, s.c.cu]); assert.ok(cn < c * 0.995, [cn, c]); }
+});
+
+test("calorimeter: a slow drop cools the sample on the way and c comes out smaller", () => {
+  const f = calRun(23, false), sl = calRun(23, true);
+  assert.ok(sl.c < f.c * 0.97, [sl.c, f.c]);
+  assert.equal(sl.M.B.events.filter((e) => e.kind === "warn").length, 1);
+});
