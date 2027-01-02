@@ -150,10 +150,10 @@ def telescope(add):
     y0, z0 = BENCH_B_Y, TOP
     g = "tel_stand"
     add(g, "base", rbox(-90, 90, y0 - 70, y0 + 70, z0, z0 + 18, rv=16, r=3), "cast")
-    add(g, "post", cyl("z", (0, y0), 11, z0 + 18, z0 + 470), "chrome")
-    add(g, "scale_arm", box(-160, 0, y0 - 45, y0 - 35, z0 + 110, z0 + 126), "alu")
-    add(g, "scale_post", cyl("z", (-150, y0 - 40), 7, z0 + 18, z0 + 570), "chrome")
-    add(g, "scale_foot", cyl("z", (-150, y0 - 40), 30, z0, z0 + 12), "cast")
+    add(g, "post", cyl("z", (0, y0), 11, z0 + 18, z0 + 292), "chrome")
+    add(g, "scale_arm", box(-160, 0, y0 - 60, y0 - 50, z0 + 110, z0 + 126), "alu")
+    add(g, "scale_post", cyl("z", (-150, y0 - 55), 7, z0 + 18, z0 + 570), "chrome")
+    add(g, "scale_foot", cyl("z", (-150, y0 - 55), 30, z0, z0 + 12), "cast")
     # 标尺：竖直，刻度面朝 +y（朝镜子）；刻度由页面贴图（mm 刻线、每 cm 数字）
     add("scale", "board", box(-172, -128, SCALE_Y - 6, SCALE_Y, z0 + 140, z0 + 540), "ivory")
     # 可升降的滑块（高度锁紧手轮）与镜筒（绕竖轴、横轴转）
@@ -177,16 +177,21 @@ def telescope(add):
 
 def weights(add):
     """木质砝码架 + 十个 1 kg 槽码（w0–w9；挂上托盘的由页面移过去）"""
-    x0, y0, z0 = 300.0, 150.0, TOP
-    add("rack", "base", rbox(x0 - 90, x0 + 90, y0 - 70, y0 + 70, z0, z0 + 20, rv=8, r=2), "wood")
+    x0, y0, z0 = -300.0, 230.0, TOP
+    add("rack", "base", rbox(x0 - 110, x0 + 110, y0 - 75, y0 + 45, z0, z0 + 20, rv=8, r=2), "wood")
     for sx in (-1, 1):
-        add("rack", f"peg{sx}", cyl("z", (x0 + sx * 45, y0), 7, z0 + 20, z0 + 20 + 5 * WEIGHT_T + 20), "wood")
+        add("rack", f"peg{sx}", cyl("z", (x0 + sx * 58, y0 - 20), 7, z0 + 20, z0 + 20 + 5 * WEIGHT_T + 20), "wood")
+    # 预载砝码（2 kg 铸铁圆盘，红色标环，开口槽）：先挂上把钢丝拉直；放在台面前部
+    px, py = -130.0, -290.0
+    add("preload", "body", cyl("z", (px, py), 50, z0, z0 + 31.4), "iron")
+    add("preload", "ring", cyl("z", (px, py), 50.6, z0 + 12, z0 + 19), "red")
+    add("preload", "slot", box(px - 4, px + 4, py - 52, py, z0 - 0.2, z0 + 31.6), "bench")
     for k in range(10):
         sx = -1 if k < 5 else 1
         zz = z0 + 20 + (k % 5) * WEIGHT_T
         g = f"w{k}"
-        add(g, "disc", cyl("z", (x0 + sx * 45, y0), 50, zz, zz + WEIGHT_T - 0.6), "iron")
-        add(g, "slot", box(x0 + sx * 45 - 4, x0 + sx * 45 + 4, y0 - 52, y0, zz - 0.2, zz + WEIGHT_T - 0.4), "bench")
+        add(g, "disc", cyl("z", (x0 + sx * 58, y0 - 20), 50, zz, zz + WEIGHT_T - 0.6), "iron")
+        add(g, "slot", box(x0 + sx * 58 - 4, x0 + sx * 58 + 4, y0 - 72, y0 - 20, zz - 0.2, zz + WEIGHT_T - 0.4), "bench")
 
 
 def small_tools(add):

@@ -1429,8 +1429,20 @@ L["J1-3"] = {
 
 // J1-4 杨氏模量（光杠杆、应变片）
 const yOf = (ctx) => mOf(ctx, "youngs").st;
+// 第 219 轮: on the real-lab page a lever reading needs the apparatus set up and the scale seen sharp in the telescope
+const R3 = () => (globalThis.WQYOUNG3D && globalThis.WQYOUNG3D.P) || null;
+const r3Block = () => { const P = R3(); if (!P) return null; const r = P.r3, o = P.optics();
+  if (!P.levelOK()) return "底座还没调平：拧三个调平螺丝，让水准泡居中";
+  if (r.lever !== "placed") return "光杠杆还没放好（后足在管制器顶面，两前足在平台凹槽里）";
+  if (!o.aimed) return "望远镜没对准镜子：从镜筒上方缺口和准星看过去，对准光杠杆的镜面";
+  if (!o.onScale) return "望远镜里看不到标尺：调镜面俯仰，让标尺像进到视场中间";
+  if (!r.tel.lock) return "望远镜的高度锁紧手轮没拧紧：读数会跟着镜筒下沉";
+  if (!o.cross) return "目镜里叉丝不清楚：先转目镜看清叉丝";
+  if (!o.sharp) return "标尺像不清楚：转物镜调焦手轮，直到标尺像清楚、上下移眼没有视差";
+  return null; };
 const loadRow = (dir) => (ctx) => {
   const s = yOf(ctx), up = ctx.okRows("up").filter((r) => r.sn.truth.era === s.era);
+  const blk = r3Block(); if (blk) return blk;
   if (dir === "up") {
     if (s.i > 0 && !up.some((r) => r.sn.truth.i === 0)) return "这一组先在零载荷读一次（加、卸预载或碰动光杠杆后都要从零载荷重读）";
     if (s.dir === "down" && s.i > 0) return "现在是在卸载，读数记到“卸载”里";
@@ -1446,7 +1458,7 @@ L["J1-4"] = {
     zero: (ctx) => { const s = mOf(ctx, "micrometer").st; return s.mode === "zero" ? null : "测杆、测砧直接闭合（用棘轮），读零点"; },
     dw: (ctx) => { const s = mOf(ctx, "micrometer").st; if (s.mode !== "ball") return "千分尺要夹住钢丝"; return s.ratchet ? null : "直接拧紧把钢丝压扁了：退开，用棘轮重新夹"; },
     len: () => null,
-    sg: (ctx) => { const s = yOf(ctx); if (!s.pre) return "先加预载把钢丝拉直"; return s.zeroed ? null : "电桥没调零：读数里带着初始不平衡，先在零载荷调零"; },
+    sg: (ctx) => { const s = yOf(ctx); const P = R3(); if (P && !P.r3.meter.on) return "应变仪还没开：先打开电源开关"; if (!s.pre) return "先加预载把钢丝拉直"; return s.zeroed ? null : "电桥没调零：读数里带着初始不平衡，先在零载荷调零"; },
   },
   checks: {
     nopre: (ctx) => new Set(ctx.okRows("up").filter((r) => !r.sn.truth.pre).map((r) => r.sn.truth.i)).size >= 4,

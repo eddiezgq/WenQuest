@@ -140,3 +140,12 @@ html, body { margin: 0; height: 100%; background: #c9cfd5; font: 13px/1.45 "Noto
 .pw-svg { width: 100%; height: auto; display: block; } .pw-term { cursor: pointer; } .pw-wire { cursor: pointer; } .pw-btn { cursor: pointer; }
 .pwm { min-width: 190px; } .pw-lcd { font: 600 26px/1.2 "DSEG7 Classic", monospace; background: #b8c9a3; color: #1d2a17; border-radius: 4px; padding: 4px 10px; text-align: right; margin: 4px 0; }
 .pw-lcd.s { font-size: 16px; }
+/* 第 219 轮: the real-lab 3D room on the bench page */
+.r3-host{position:relative;width:100%;height:660px;border-radius:6px;overflow:hidden;background:#dfe3e6}
+.r3-host canvas{display:block;width:100%!important;height:100%!important}
+.r3-hud{margin:6px 2px;min-height:20px;font-size:14px;color:#1f2a33}
+.r3-walk{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.r3-walk button{font-size:13px;padding:3px 10px;border:1px solid #9aa6ae;border-radius:14px;background:#f4f6f7;cursor:pointer}
+.r3-eye{position:fixed;inset:0;background:rgba(5,6,7,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50}
+.r3-eye canvas{width:min(78vh,560px);height:min(78vh,560px)}
+.r3-eye-t{color:#cfd6da;margin-top:10px;font-size:14px}

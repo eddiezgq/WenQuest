@@ -110,12 +110,13 @@ class MechBench {
 function mount(o) {
   const { B, S, deskEl, act } = o, el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
   const M = new MechBench(B, S.panel); B.mech = M; o.M = M;
+  o.S = S;
   const NS = "http://www.w3.org/2000/svg", sv = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   const txt = (g, x, y, s, size, fill, anchor, weight) => { const t = sv("text", { x, y, "font-size": size || 10, fill: fill || "#333", "text-anchor": anchor || "start" }); if (weight) t.setAttribute("font-weight", weight); t.textContent = s; g.appendChild(t); return t; };
   const line = (g, x1, y1, x2, y2, stroke, w) => g.appendChild(sv("line", { x1, y1, x2, y2, stroke: stroke || "#222", "stroke-width": w || 1 }));
   const wrap = el("div", "pw-wrap"), H = S.panelH || 560, svg = sv("svg", { viewBox: `0 0 1000 ${H}`, class: "pw-svg" });
   const hint = el("div", "bb-hint"); hint.textContent = S.hint || "照实物读数：游标读到 0.02 mm，千分尺和显微镜估读到 0.001 mm";
-  wrap.append(svg, hint); deskEl.appendChild(wrap);
+  wrap.append(svg, hint); if (!S.real3d) deskEl.appendChild(wrap);      // 第 219 轮: a real-lab page shows the 3D room instead
   const TY = (t) => TYPES[t] || EXT()[t];
   for (const m of M.mods) { const T = TY(m.type); m.box = { x: m.x, y: m.y, w: m.w || T.w, h: m.h || T.h }; }
   function ctl(g, x, y, text, on, f, cls) {
@@ -297,7 +298,7 @@ function mount(o) {
 }
 const PLUGIN = {
   mount(o) { if (!o.INST.includes("mech")) return; this.o = mount(o); },
-  frame(dt) { const o = this.o; if (!o) return; o.M.step(Math.min(dt, 0.1)); o.draw(); },
+  frame(dt) { const o = this.o; if (!o) return; o.M.step(Math.min(dt, 0.1)); if (!o.S.real3d) o.draw(); },
 };
 root.WQBENCHPLUGINS = (root.WQBENCHPLUGINS || []).concat([PLUGIN]);
 root.WQMECH = { K, TYPES, WEIGHTS, MechBench, r2, mulberry32, make: (B, mods) => new MechBench(B, mods), PLUGIN };

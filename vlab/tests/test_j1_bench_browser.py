@@ -56,7 +56,7 @@ def test_j1_1_length_and_mass(tmp_path):
         # an open caliper has no reading: the row is refused
         ev("(() => { WQLAB.B.mech.mod('CAL').st.clamp = false; })()")
         assert not ev("T.mrow('od')")["ok"]
-        ev("(() => { WQLAB.B.mech.mod('MIC').st.mode = 'zero'; })()")
+        ev("(() => { WQLAB.B.mech.mod('MIC').st.mode = 'zero'; const P = window.WQYOUNG3D && WQYOUNG3D.P; if (P) { P.r3.tape = { L: true, D: true }; P.r3.ruleB = true; P.r3.meter.on = true; } })()")
         r = ev("T.mrow('zero')")
         assert r["ok"], r
         z = r["vals"]["k"]
@@ -67,7 +67,7 @@ def test_j1_1_length_and_mass(tmp_path):
         assert not r0["ok"]
         balls = []
         for pos in range(3):
-            ev(f"(() => {{ const s = WQLAB.B.mech.mod('MIC').st; s.mode = 'ball'; s.ratchet = true; s.pos = {pos}; }})()")
+            ev(f"(() => {{ const s = WQLAB.B.mech.mod('MIC').st; s.mode = 'ball'; s.ratchet = true; s.pos = {pos}; if (window.WQYOUNG3D && WQYOUNG3D.P) WQYOUNG3D.P.r3.mic.at = 'wire'; }})()")
             r = ev("T.mrow('ball')")
             assert r["ok"], (pos, r)
             balls.append(r["vals"]["k"])
@@ -285,10 +285,26 @@ YJS = """(() => { const D = WQMECHDYN, M = () => WQLAB.B.mech, m = () => M().mod
     else if (what === 'pre') { s.pre = !s.pre; s.era++; } else if (what === 'zero') s.zeroed = true; return { i: s.i, era: s.era }; }; })()"""
 
 
+# 第 219 轮: J1-4 is the real-lab page — the apparatus is set up with the student's hands (level, platform, lever, telescope)
+R3SETUP = """(() => { const P = WQYOUNG3D.P, S = P.S3, r = P.r3, O = WQYOUNG3D.OPT, knob = { point: { x: 0.15, y: 0, z: 0 } };
+  ['screw_foot_f', 'screw_foot_l', 'screw_foot_r'].forEach((n, k) => S.act(n, 'drag', -r.lvl[k] / 0.01, 0));
+  S.act('plat_lock', 'click', 0, 0, knob); S.act('plat_lock', 'drag', 0, r.plat / 0.02); S.act('plat_lock', 'click', 0, 0, knob);
+  S.act('lever', 'click'); S.act('mirror', 'drag', 0, -r.mirror / 0.01);
+  S.act('tel_tube', 'drag', -r.tel.yaw / 0.04, (r.tel.pitch - O.AIM_PITCH) / 0.025);
+  S.act('tel_eye', 'drag', (O.EYE - r.tel.eye) / 0.002, 0); S.act('tel_focus', 'drag', (O.FOC - r.tel.foc) / 0.001, 0);
+  if (!r.tel.lock) S.act('tel_lock', 'click');
+  return P.optics(); })()"""
+
+
 def test_j1_4_youngs_modulus(tmp_path):
     with _Lab(tmp_path, "J1-4") as L:
         ev = _lab(L)
         ev(YJS)
+        # before the apparatus is set up the telescope shows no scale: the reading is refused, saying what is wrong
+        bad = ev("T.mrow('up', 0)")
+        assert not bad["ok"] and bad["why"], bad
+        o = ev(R3SETUP)
+        assert o["ok"], o
         raw = []
         for i in range(4):
             r = ev("T.mrow('up', 0)")
@@ -327,11 +343,11 @@ def test_j1_4_youngs_modulus(tmp_path):
         L.until("WQLAB.st.done.down8", 20)
         nb = [(up[i] + dn[i]) / 2 for i in range(8)]
         dn4 = sum(nb[i + 4] - nb[i] for i in range(4)) / 4
-        ev("(() => { WQLAB.B.mech.mod('MIC').st.mode = 'zero'; })()")
+        ev("(() => { WQLAB.B.mech.mod('MIC').st.mode = 'zero'; const P = window.WQYOUNG3D && WQYOUNG3D.P; if (P) { P.r3.tape = { L: true, D: true }; P.r3.ruleB = true; P.r3.meter.on = true; } })()")
         z = ev("T.mrow('zero', 0)")["vals"]["k"]
         dw = []
         for pos in range(3):
-            ev(f"(() => {{ const s = WQLAB.B.mech.mod('MIC').st; s.mode = 'ball'; s.ratchet = true; s.pos = {pos}; }})()")
+            ev(f"(() => {{ const s = WQLAB.B.mech.mod('MIC').st; s.mode = 'ball'; s.ratchet = true; s.pos = {pos}; if (window.WQYOUNG3D && WQYOUNG3D.P) WQYOUNG3D.P.r3.mic.at = 'wire'; }})()")
             r = ev("T.mrow('dw', 0)")
             assert r["ok"], r
             dw.append(r["vals"]["k"])
@@ -513,13 +529,13 @@ def test_j1_6_falling_ball(tmp_path):
     with _Lab(tmp_path, "J1-6") as L:
         ev = _lab(L)
         ev(VJS)
-        ev("(() => { WQLAB.B.mech.mod('MIC').st.mode = 'zero'; })()")
+        ev("(() => { WQLAB.B.mech.mod('MIC').st.mode = 'zero'; const P = window.WQYOUNG3D && WQYOUNG3D.P; if (P) { P.r3.tape = { L: true, D: true }; P.r3.ruleB = true; P.r3.meter.on = true; } })()")
         z = ev("T.mrow('zero', 0)")["vals"]["k"]
         d = {}
         for b in (1, 2):
             ks = []
             for pos in range(3):
-                ev(f"(() => {{ T.vis((s) => {{ s.ball = {b}; }}); const s = WQLAB.B.mech.mod('MIC').st; s.mode = 'ball'; s.ratchet = true; s.pos = {pos}; }})()")
+                ev(f"(() => {{ T.vis((s) => {{ s.ball = {b}; }}); const s = WQLAB.B.mech.mod('MIC').st; s.mode = 'ball'; s.ratchet = true; s.pos = {pos}; if (window.WQYOUNG3D && WQYOUNG3D.P) WQYOUNG3D.P.r3.mic.at = 'wire'; }})()")
                 r = ev("T.mrow('bd', 0)")
                 assert r["ok"], r
                 ks.append(r["vals"]["k"])
@@ -663,3 +679,51 @@ def test_j1_8_conductivity(tmp_path):
         res = _results(ev, {"e1": e1, "e2": e2, "rate": round(rate, 7), "lam": round(lam, 5)})
         assert res["all"], res
         _finish(L, ev, "J1-8", 10)
+
+
+def test_j1_4_real_lab_by_hand(tmp_path):
+    """第 219 轮: every step by the parts themselves — no step buttons. What each hand does shows in the state and in
+    the rows the record accepts or refuses."""
+    with _Lab(tmp_path, "J1-4") as L:
+        ev = _lab(L)
+        ev(YJS)
+        # a lever put on a platform that is far off the chuck top falls over
+        st = ev("(() => { const P = WQYOUNG3D.P, r = P.r3; r.plat = 5; P.S3.act('lever', 'click'); return r.lever; })()")
+        assert st == "fallen"
+        ev("(() => { const P = WQYOUNG3D.P; P.S3.act('lever', 'click'); P.r3.plat = 0.0; })()")
+        o = ev(R3SETUP)
+        assert o["ok"], o
+        # an unlocked telescope sinks and the reading is refused
+        ev("WQYOUNG3D.P.S3.act('tel_lock', 'click')")
+        bad = ev("T.mrow('up', 0)")
+        assert not bad["ok"] and "锁紧" in bad["why"], bad
+        ev("(() => { const r = WQYOUNG3D.P.r3; WQYOUNG3D.P.S3.act('tel_lock', 'click'); r.tel.sink = 0; })()")
+        # preload, then weights laid on gently (a click) and one dropped on (a quick drag): the knock is recorded
+        ev("WQYOUNG3D.P.S3.act('preload', 'click')")
+        assert ev("WQLAB.B.mech.mod('YNG').st.pre")
+        n0 = ev("T.mrow('up', 0)")
+        assert n0["ok"], n0
+        ev("WQYOUNG3D.P.S3.act('w0', 'click')")
+        assert ev("[WQLAB.B.mech.mod('YNG').st.i, WQYOUNG3D.P.r3.tray.length]") == [1, 1]
+        n1 = ev("T.mrow('up', 0)")
+        assert n1["ok"] and n1["vals"]["n"] > n0["vals"]["n"], (n0, n1)
+        ev("WQYOUNG3D.P.S3.act('w1', 'drag', 0, 0)")
+        assert ev("WQLAB.B.mech.mod('YNG').st.bumps") > 0
+        L.until("WQLAB.st.done.bump", 20)
+        # the micrometer: picked up, put on the middle of the wire, the thimble turned straight onto it squeezes it
+        ev("(() => { const S = WQYOUNG3D.P.S3; S.act('mic', 'click'); S.act('wire', 'click', 0, 0, { point: { x: 0, y: 1.46, z: 0 } }); })()")
+        assert ev("WQYOUNG3D.P.r3.mic.at") == "wire"
+        ev("WQYOUNG3D.P.S3.act('mic_thimble', 'drag', -2000, 0, { ratchet: false })")
+        bad = ev("T.mrow('dw', 0)")
+        assert not bad["ok"] and "棘轮" in bad["why"], bad
+        ev("(() => { const S = WQYOUNG3D.P.S3; S.act('mic_thimble', 'drag', 250, 0, { ratchet: false }); S.act('mic_thimble', 'drag', -2000, 0, { ratchet: true }); })()")
+        ok = ev("T.mrow('dw', 0)")
+        assert ok["ok"], ok
+        # the tape: pulled from the upper chuck to the chuck below, the length row is then accepted
+        assert not ev("(() => { WQLAB.B.mech.mod('RUL').st.what = 'L'; return T.mrow('len', 0); })()")["ok"]
+        ev("(() => { const S = WQYOUNG3D.P.S3; S.act('tape', 'click'); S.act('tape_L', 'click'); S.act('tape_L', 'click'); })()")
+        assert ev("T.mrow('len', 0)")["ok"]
+        # the strain meter: off → refused; on → accepted once zeroed
+        bad = ev("T.mrow('sg', 0)")
+        assert not bad["ok"] and "电源" in bad["why"], bad
+        assert ev("(() => { WQYOUNG3D.P.S3.act('meter_power', 'click'); return WQYOUNG3D.P.r3.meter.on; })()")

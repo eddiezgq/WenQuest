@@ -200,10 +200,12 @@ scenarios:
     board: panel
     panelH: 410
     title: J1-4 杨氏模量（光杠杆、应变片）
-    instruments: [mech]
+    instruments: [mech, real3d]
+    real3d: true
+    model: youngs3d.glb
     parts: []
     schematic: j1_4
-    hint: "望远镜里的标尺估读到 0.1 mm；加减砝码要轻，别碰光杠杆"
+    hint: "鼠标按住能动的部件（会发蓝光）拖动、点一下使用；右键拖动或滚轮看周围"
     panel:
     - {id: YNG, type: youngs, x: 10, y: 10}
     - {id: MIC, type: micrometer, obj: wire, x: 580, y: 10}

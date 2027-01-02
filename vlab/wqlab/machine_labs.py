@@ -31,7 +31,7 @@ KINDS = {
               "js": ["labrec.js", "robot.js", "tpui.js", "plc.js", "cnclab.js", "robotcell.js", "robotlab.js"], "boot": "WQROBOTLAB.boot"},
     # 第 213 轮 electronics bench: no 3D model, the instruments are front panels
     "bench": {"model": None, "css": ["bench.css"],
-              "js": ["labrec.js", "bench.js", "benchsim.js", "benchckt.js", "benchlogic.js", "powerbench.js", "cabinet.js", "physbench.js", "mechdyn.js", "mechbench.js", "benchlab.js", "benchlabs.js", "benchui.js"],
+              "js": ["labrec.js", "bench.js", "benchsim.js", "benchckt.js", "benchlogic.js", "powerbench.js", "cabinet.js", "physbench.js", "mechdyn.js", "mechbench.js", "lab3d.js", "youngs3d.js", "benchlab.js", "benchlabs.js", "benchui.js"],
               "boot": "WQBENCHUI.boot", "three": False},
 }
 DATAS = [Path("labs/vlab/M7/machine_labs.yaml"), Path("labs/vlab/R16/machine_labs.yaml"), Path("labs/vlab/E1/machine_labs.yaml"),
@@ -108,6 +108,6 @@ def page(iid: str, root: Path) -> str:
     return (f'<!doctype html><html lang="zh-CN" data-machine="1"><head><meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{sc["title"]} · 问渠虚拟实验室</title>\n'
             f'<style>{css}</style></head><body><div id="app"><div class="lab-loading">正在装载设备……</div></div>\n'
-            + (f'<script>{read(THREE)}</script>\n' if K.get("three", True) else "") + f'<script>{js}</script>\n'
+            + (f'<script>{read(THREE)}</script>\n' if K.get("three", True) or sc.get("real3d") else "") + f'<script>{js}</script>\n'
             f'<script id="lab-data" type="application/json">{data}</script>\n'
             f'<script>{K["boot"]}(JSON.parse(document.getElementById("lab-data").textContent));</script></body></html>')

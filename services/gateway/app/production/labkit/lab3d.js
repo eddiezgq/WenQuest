@@ -3,8 +3,37 @@
 // and the hand: pick and place, drag a knob round, drag a slider. Lab behaviour lives in the lab's own file.
 (function (root) {
 "use strict";
+if (!root.WQ3D) return;                 // pages without the 3D engine (plain benches) load this file too
 const { THREE, OrbitControls } = root.WQ3D;
-const L3 = root.WQLAB3D;
+
+// a glb written by vlab/models/*.py (trimesh): named nodes, one primitive each, PBR factors (same reader as cnclab.js)
+function parseGLB(b64) {
+  const bin = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)).buffer;
+  const dv = new DataView(bin), jl = dv.getUint32(12, true);
+  const J = JSON.parse(new TextDecoder().decode(new Uint8Array(bin, 20, jl))), binStart = 20 + jl + 8;
+  const acc = (i) => {
+    const a = J.accessors[i], v = J.bufferViews[a.bufferView], off = binStart + (v.byteOffset || 0) + (a.byteOffset || 0);
+    const n = a.count * ({ SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 })[a.type];
+    const T = { 5126: Float32Array, 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array }[a.componentType];
+    return new T(bin.slice(off, off + n * T.BYTES_PER_ELEMENT));
+  };
+  const out = [];
+  for (const nd of J.nodes) {
+    if (nd.mesh == null) continue;
+    const pr = J.meshes[nd.mesh].primitives[0], g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(acc(pr.attributes.POSITION), 3));
+    if (pr.attributes.NORMAL != null) g.setAttribute("normal", new THREE.BufferAttribute(acc(pr.attributes.NORMAL), 3));
+    if (pr.indices != null) g.setIndex(new THREE.BufferAttribute(acc(pr.indices), 1));
+    if (!g.attributes.normal) g.computeVertexNormals();
+    const mt = J.materials[pr.material] || {}, pb = mt.pbrMetallicRoughness || {}, cf = pb.baseColorFactor || [1, 1, 1, 1];
+    const m = new THREE.MeshStandardMaterial({ color: new THREE.Color(cf[0], cf[1], cf[2]), metalness: pb.metallicFactor ?? 0, roughness: pb.roughnessFactor ?? 0.5,
+      transparent: cf[3] < 1, opacity: cf[3], side: mt.doubleSided ? THREE.DoubleSide : THREE.FrontSide });
+    m.name = mt.name || "";
+    out.push({ name: nd.name, geometry: g, material: m });
+  }
+  return out;
+}
+const L3 = { parseGLB };
 
 // the room: light grey epoxy floor, white walls with a dado, a window wall, ceiling light panels — for the reflections
 function roomEnv(R) {
@@ -77,6 +106,41 @@ function stage(host, glbB64, opts = {}) {
     ctl.update(); R.render(scene, cam);
   };
   S.resize();
+  // the hand: hover highlights what can be touched; press on it to grab, drag to turn or move, click to use
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), H = S.hand = { rules: [], hover: null, drag: null };
+  const pick = (ev) => {
+    const r = R.domElement.getBoundingClientRect(); ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    for (const hit of ray.intersectObjects(world.children, true)) {
+      let o = hit.object; while (o && o.parent !== world) o = o.parent;
+      const rule = o && H.rules.find((q) => q.groups.includes(o.name) && (!q.when || q.when()));
+      if (rule) return { rule, grp: o.name, point: hit.point };
+      if (hit.object.material && hit.object.material.opacity === 1) break;         // something solid in front
+    }
+    return null;
+  };
+  const glow = (grp, on) => { const g = G[grp]; if (!g) return; g.traverse((o) => { if (o.isMesh) { if (on) { o.userData.em = o.material; o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x3a6ea8); o.material.emissiveIntensity = 0.35; } else if (o.userData.em) { o.material.dispose(); o.material = o.userData.em; delete o.userData.em; } } }); };
+  const el = R.domElement;
+  el.addEventListener("pointermove", (ev) => {
+    if (H.drag) { const d = H.drag; d.rule.drag && d.rule.drag(ev.clientX - d.x, ev.clientY - d.y, d, ev); d.x = ev.clientX; d.y = ev.clientY; d.moved = true; return; }
+    const p = pick(ev), g = p ? p.grp : null;
+    if (g !== H.hover) { if (H.hover) glow(H.hover, false); if (g) glow(g, true); H.hover = g; el.style.cursor = g ? "grab" : ""; S.onHover && S.onHover(p); }
+  });
+  el.addEventListener("pointerdown", (ev) => {
+    const p = pick(ev); if (!p) return;
+    ctl.enabled = false; el.setPointerCapture(ev.pointerId); el.style.cursor = "grabbing";
+    H.drag = { rule: p.rule, grp: p.grp, x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, t0: performance.now(), moved: false, point: p.point };
+    p.rule.down && p.rule.down(H.drag, ev);
+  });
+  const up = (ev) => {
+    const d = H.drag; if (!d) return; H.drag = null; ctl.enabled = true; el.style.cursor = H.hover ? "grab" : "";
+    if (!d.moved || Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < 4) d.rule.click && d.rule.click(d, ev); else d.rule.up && d.rule.up(d, ev);
+  };
+  el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  S.touch = (rule) => { H.rules.push(rule); return rule; };
+  // a test (or a keyboard user) can act on a rule by name, exactly as a hand would
+  S.act = (name, how, a, b, extra) => { const q = H.rules.find((x) => x.name === name); if (!q) throw new Error("no such part: " + name); const d = Object.assign({ rule: q, grp: q.groups[0], moved: true, t0: performance.now() }, extra || {});
+    if (how === "click") q.click && q.click(d); else if (how === "drag") { q.down && q.down(d); q.drag && q.drag(a || 0, b || 0, d); q.up && q.up(d); } };
   return S;
 }
 
@@ -90,5 +154,5 @@ function upgrade(o) {
   return m;
 }
 
-root.WQREAL3D = { stage, panel, labRoom, roomEnv };
+root.WQREAL3D = { stage, panel, labRoom, roomEnv, parseGLB };
 })(typeof window !== "undefined" ? window : globalThis);
