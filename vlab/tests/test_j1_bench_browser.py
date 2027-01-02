@@ -217,7 +217,7 @@ def test_j1_2_air_track(tmp_path):
                             "pr": round(sum((m1_ * v1 + m2 * v2) / (m1_ * v0_) for m1_, m2, v0_, v1, v2 in cols) / 2, 4),
                             "e": round(sum((v2 - v1) / v0_ for _, _, v0_, v1, v2 in cols) / 2, 4), "lk": round(lk, 4), "jr": round(jr, 4)})
         assert res["all"], res
-        _finish(L, ev, "J1-2", 11)
+        _finish(L, ev, "J1-2", 12)
         assert "划伤" in ev("WQLAB.GEN.res.report['过程中的损坏']")
 
 
@@ -996,4 +996,56 @@ def test_j1_9_real_lab_by_hand(tmp_path):
         assert ev(f"{K}.bal") and ev("T.mrow('zc', 0)")["ok"]
         ev(f"(() => {{ {A}('kstand', 'click'); {A}('hg_slide', 'click'); {A}('hg_slide', 'click'); }})()")
         assert ev("T.mrow('lk', 0)")["ok"]
+        L.until("WQLAB.st.done.fault", 20)
+
+
+def test_j1_2_real_lab_by_hand(tmp_path):
+    """第 220 轮: J1-2 in the 3D room — air, levelling, drift, weights moved between glider and hook, plates, collision pieces, and three faults."""
+    with _Lab(tmp_path, "J1-2") as L:
+        ev = _lab(L)
+        ev(YJS)
+        A, S = "WQJ1_2.P.S3.act", "WQLAB.B.mech.mod('AIR').st"
+        fin = "(() => { for (let i = 0; i < 80; i++) WQLAB.B.mech.step(0.05); })()"
+        ev("document.querySelectorAll('.r3-modes button')[1].click()")
+        ev("WQJ1_2.P.RG.r3.faults = { hose: 'on', pg: 'on', flag: 'on' }")
+        # air on at the blower, but the hose is off: the glider scrapes the track
+        ev(f"(() => {{ {A}('blower_power', 'click'); {A}('slider1', 'drag', 60, 0); }})()")
+        assert ev(f"{S}.air") and ev(f"{S}.scratches") == 1
+        ev(f"{A}('hose', 'click')")
+        assert ev("WQJ1_2.P.RG.r3.faults.hose") == "fixed" and ev("WQJ1_2.P.airOn()")
+        # level by the single foot screw: the drift test tells which way
+        t0 = ev(f"{S}.tilt")
+        ev(f"(() => {{ {A}('hanger', 'click'); {A}('slider1', 'click'); }})()")
+        assert ev(f"{S}.drifted")
+        ev(f"{A}('screw_a', 'drag', {-40 * t0}, 0)")
+        assert ev(f"{S}.tilt") == 0
+        # weights from the glider to the hook, a release: gate A is too high and records nothing until lowered
+        ev(f"(() => {{ {A}('hanger', 'click'); {A}('w2', 'click'); {A}('slider1', 'drag', 60, 0); }})()")
+        assert ev(f"{S}.n") == 3 and ev(f"{S}.run.kind") == "pull"
+        ev(fin)
+        assert all(e["g"] != "A" for e in ev(f"{S}.run.ev"))
+        assert not ev("T.mrow('f')")["ok"]
+        ev(f"{A}('pg1', 'drag', 0, 40)")
+        assert ev("WQJ1_2.P.RG.r3.faults.pg") == "fixed"
+        ev(f"(() => {{ {A}('slider1', 'drag', 60, 0); }})()"); ev(fin)
+        r = ev("T.mrow('f')")
+        assert r["ok"], r
+        # plates: the mass experiment
+        ev(f"(() => {{ {A}('plate0', 'click'); {A}('plate1', 'click'); }})()")
+        assert ev(f"{S}.mode") == "mass" and ev(f"{S}.plates") == 2
+        # the spring piece: a collision; glider 2's flag has fallen so it is not timed until set upright
+        ev(f"(() => {{ {A}('plate0', 'click'); {A}('plate1', 'click'); {A}('spring_pc', 'click'); {A}('plate2', 'click'); {A}('slider1', 'drag', 60, 0); }})()")
+        assert ev(f"{S}.mode") == "spring" and ev(f"{S}.p2") == 1
+        ev(fin)
+        assert all(e["who"] != 2 for e in ev(f"{S}.run.ev"))
+        ev(f"{A}('slider2', 'click')")
+        assert ev("WQJ1_2.P.RG.r3.faults.flag") == "fixed"
+        ev(f"{A}('slider1', 'drag', 60, 0)"); ev(fin)
+        assert any(e["who"] == 2 for e in ev(f"{S}.run.ev"))
+        # velcro and the force sensor
+        ev(f"{A}('velcro_pc', 'click')")
+        assert ev(f"{S}.mode") == "velcro"
+        ev(f"(() => {{ {A}('fsensor', 'click'); {A}('slider1', 'drag', 60, 0); }})()"); ev(fin); ev(fin)
+        r = ev("T.mrow('sn')")
+        assert ev(f"{S}.mode") == "sensor" and r["ok"], r
         L.until("WQLAB.st.done.fault", 20)

@@ -1347,6 +1347,7 @@ L["J1-2"] = {
     f5: (ctx) => new Set(ctx.okRows("f").map((r) => r.sn.truth.n)).size >= 5,
     m4: (ctx) => new Set(ctx.okRows("m").map((r) => r.sn.truth.plates)).size >= 4,
     el2: (ctx) => new Set(ctx.okRows("el").map((r) => `${r.sn.truth.m1}/${r.sn.truth.m2}`)).size >= 2,
+    fault: () => { const P = root.WQJ1REAL; return !P || P.RG.r3.clear(); },
   },
   truth(ctx, k) {
     const s = mOf(ctx, "airtrack").st, R = s.run || {}, ms = root.WQMECHDYN.air.masses(s);
@@ -1706,6 +1707,6 @@ L["J1-8"] = {
 };
 
 // 第 220 轮: the J1 labs that are real-lab pages
-for (const k of ["J1-1", "J1-3", "J1-9"]) realWrap(L[k]);
+for (const k of ["J1-1", "J1-2", "J1-3", "J1-9"]) realWrap(L[k]);
 root.WQBENCHLABS = L;
 })(typeof window !== "undefined" ? window : globalThis);

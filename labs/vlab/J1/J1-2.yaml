@@ -14,6 +14,10 @@
 - - 冲量等于动量的变化：力传感器测出的 ∫F dt = m₁(v₁ + v₁′)（碰前碰后方向相反）。
   - 'Impulse equals the change of momentum: the force sensor''s ∫F dt = m₁(v₁ + v₁′) (the velocities are opposite).'
 步骤:
+- - 三维实验台上都用手操作：点气源箱上的开关开气；拖滑块 1 松手释放（碰撞时拖得长是重推）；点挂钩挂上或摘下细线，点滑块放中间看漂不漂；拧单脚端的调平螺丝；点小砝码在滑块和挂钩之间挪，点加重片放上滑块；点弹簧片、尼龙搭扣、力传感器装上去。
+  - 'Everything on the 3D bench is done by hand: click the switch on the blower; drag glider 1 and let go (in a collision a long drag is a hard push); click the hanger to hook or unhook the thread and click the glider to set it in the middle and watch the drift; turn the single-foot levelling screw; click the small weights to move them between glider and hook, and the plates to put them on a glider; click the spring piece, the velcro piece or the force sensor to fit it.'
+- - 练习模式装置里有一处毛病、考核模式有两处：开了气源滑块还擦着导轨、某个光电门不计时，都要找到原因并动手排除。
+  - 'In practice mode the apparatus hides one fault, in exam mode two: a glider that still scrapes with the blower on or a gate that does not time has a cause to find and fix by hand.'
 - - 开气源（没开气源不要推滑块）。先不调平变力释放一次，看偏差；再把滑块放中间看漂向，调底脚螺钉直到不漂。
   - Turn the air on (never push a glider without air). Release once before levelling and see the bias; then set the glider in the middle, watch which way it drifts, and turn the foot screw until it stays.
 - - 变力：挂钩上 1～6 个小砝码，各释放一次，读两个挡光时间。

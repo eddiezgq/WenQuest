@@ -86,10 +86,12 @@ scenarios:
     board: panel
     panelH: 350
     title: J1-2 牛顿第二定律与动量守恒（气垫导轨）
-    instruments: [mech]
+    instruments: [mech, j1_2_3d]
+    real3d: true
+    model: j1_23d.glb
     parts: []
     schematic: j1_2
-    hint: "毫秒计显示挡光时间（0.01 ms）；v = d/Δt。先开气源、调平，再测"
+    hint: "鼠标按住发光的部件拖动、点一下使用；毫秒计显示挡光时间（0.01 ms），v = d/Δt；先开气源、调平，再测"
     panel:
     - {id: AIR, type: airtrack, x: 10, y: 10}
     record:
@@ -137,6 +139,7 @@ scenarios:
     - {id: el2, check: "lab:el2", text: 弹簧片碰撞：两组不同的质量各碰一次并记下三个挡光时间, hint: "两滑块一样重时滑块 1 碰后几乎停住，测不到它；给滑块 2 加重片。"}
     - {id: in, check: "row:in", text: 尼龙搭扣碰撞一次并记下, hint: ""}
     - {id: sn, check: "row:sn", text: 滑块 1 撞力传感器：记下碰前碰后两个挡光时间和软件给出的冲量, hint: ""}
+    - {id: fault, check: "lab:fault", text: 找出并排除装置里的毛病（练习模式一处、考核模式两处；学习模式没有）, hint: "开了气源滑块还擦着导轨、某个光电门不计时，都是线索。"}
     - {id: results, check: "results", text: 算出 a–F 斜率、a(M+m)/(mg)、动量比、恢复系数、损失动能比例、冲量与动量变化之比并核对, hint: ""}
     - {id: report, check: "report", text: 生成并保存实验报告（合格）, hint: ""}
   J1-3:

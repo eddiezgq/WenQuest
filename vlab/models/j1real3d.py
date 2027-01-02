@@ -54,7 +54,7 @@ def j1_2(add):
     """组：track（导轨、底座、标尺 track__scale）、screw_a、screw_b1、screw_b2（调平螺丝：单脚端一个、双脚端两个）、
     blower / blower_power（气源与开关）、hose、slider1 / slider2（滑块，flag 遮光片）、pg1 / pg2（光电门，可沿导轨挪）、
     timer…（数字毫秒计）、pulley（端部滑轮）、hanger、w0…w4（5 g 砝码）、bumper_a / bumper_b（缓冲弹簧）"""
-    K.bench(add, "bench", 0, 0, 2300, 700)
+    K.bench(add, "bench", 0, 0, 1900, 700)       # 滑轮端伸出台边，砝码挂在台外
     L, z1 = 1800.0, Z + 95       # 导轨长、棱线高
     x0 = -L / 2
     # 工字钢底座 + 三个调平脚
@@ -72,10 +72,13 @@ def j1_2(add):
     level_screw(add, "screw_b1", x0 + L - 60, -25, Z)
     level_screw(add, "screw_b2", x0 + L - 60, 25, Z)
     # 气源 + 气管
-    add("blower", "case", rbox(x0 - 260, x0 - 80, 120, 300, Z, Z + 160, rv=10, r=4), "panel_blue")
-    add("blower", "grill", box(x0 - 250, x0 - 90, 119, 120, Z + 30, Z + 130), "panel_dark")
-    add("blower_power", "switch", box(x0 - 240, x0 - 222, 113, 119, Z + 135, Z + 150), "red")
-    add("hose", "hose", Pos(x0 - 60, 60, z1 - 30) * Rot(0, 0, 40) * Rot(0, 90, 0) * Box(12, 12, 150), "black")
+    add("blower", "case", rbox(x0 + 100, x0 + 280, 130, 310, Z, Z + 160, rv=10, r=4), "panel_blue")
+    add("blower", "grill", box(x0 + 110, x0 + 270, 129, 130, Z + 30, Z + 130), "panel_dark")
+    add("blower_power", "switch", box(x0 + 120, x0 + 138, 123, 129, Z + 135, Z + 150), "red")
+    add("hose", "hose1", cyl("y", (x0 + 190, Z + 40), 6, 60, 130), "black")
+    add("hose", "hose2", cyl("x", (60, Z + 40), 6, x0 - 45, x0 + 196), "black")
+    add("hose", "hose3", cyl("z", (x0 - 45, 60), 6, Z + 34, z1 - 30), "black")
+    add("hose", "hose4", cyl("y", (x0 - 45, z1 - 30), 6, 0, 66), "black")
     # 滑块：倒 V 形两块铝板 + 顶板 + 遮光片（凹形挡光片）
     for k, xs in ((1, -350.0), (2, 150.0)):
         g = f"slider{k}"
@@ -85,7 +88,7 @@ def j1_2(add):
         add(g, "flag", box(xs - 15, xs + 15, -1, 1, z1 + 10, z1 + 60), "black")
         add(g, "hook", cyl("x", (0, z1 + 14), 2, xs + 60, xs + 70), "steel")
     # 光电门（跨在导轨上方，门缝对着遮光片）
-    for k, xs in ((1, -200.0), (2, 400.0)):
+    for k, xs in ((1, -200.0), (2, 425.0)):       # 光电门 A、B：物理模型 x = 0.40、0.90 m（导轨坐标 x_model = −700 + 1250·x）
         g = f"pg{k}"
         add(g, "clamp", box(xs - 14, xs + 14, -55, -35, Z + 30, Z + 60), "black")
         add(g, "post", box(xs - 6, xs + 6, -50, -40, Z + 60, z1 + 90), "black")
@@ -99,8 +102,16 @@ def j1_2(add):
     add("pulley", "wheel", cyl("y", (x0 + L + 50, z1 + 14), 18, -3, 3), "white_plastic")
     add("hanger", "hook", cyl("z", (x0 + L + 68, 0), 1, z1 - 180, z1 + 10), "string")
     add("hanger", "pan", cyl("z", (x0 + L + 68, 0), 14, z1 - 186, z1 - 180), "steel")
-    for k in range(5):
-        add(f"w{k}", "disc", cyl("z", (560 + k * 40, -230), 12, Z, Z + 5), "brass")
+    for k in range(6):                            # 6 个 5 g 小砝码（槽码）
+        add(f"w{k}", "disc", cyl("z", (520 + k * 40, -230), 12, Z, Z + 5), "brass")
+    for k in range(4):                            # 4 块 50 g 加重片
+        add(f"plate{k}", "plate", box(300 + k * 55, 345 + k * 55, -300, -260, Z, Z + 6), "steel_dark")
+    add("spring_pc", "base", box(-100, -60, -300, -270, Z, Z + 6), "alu_anod")      # 弹簧片碰撞头
+    add("spring_pc", "leaf", box(-64, -60, -300, -270, Z + 6, Z + 40), "steel")
+    add("velcro_pc", "base", box(0, 40, -300, -270, Z, Z + 6), "alu_anod")           # 尼龙搭扣碰撞头
+    add("velcro_pc", "pad", box(36, 44, -300, -270, Z + 6, Z + 30), "rubber_red")
+    add("fsensor", "body", box(100, 160, -310, -260, Z, Z + 40), "panel_blue")       # 力传感器（带弹簧缓冲头）
+    add("fsensor", "bumper", cyl("x", (-285, Z + 24), 6, 80, 100), "steel")
     for g, xs in (("bumper_a", x0 + 10), ("bumper_b", x0 + L - 10)):
         add(g, "spring", cyl("x", (0, z1 + 14), 4, xs - 5 if g == "bumper_b" else xs, xs + 5 if g == "bumper_a" else xs), "steel")
 
